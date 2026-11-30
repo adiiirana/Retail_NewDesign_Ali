@@ -16,23 +16,44 @@
         Title="" Foreground="White"   
         Width="1024" Height="740"  Closing="Window_Closing">
     <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/NewDesignStyles.xaml"/>
+                <ResourceDictionary Source="/Resources/NewDesignDialogOverrides.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        </ResourceDictionary>
     </Window.Resources>
-    <cc:ModalWindow  x:Name="ModalWindow" Margin="0,25,0,0">
-        <Grid Margin="9">
+
+    <!-- New design (General Settings): light header with title + actions, new tabs / sections / inputs; the form itself is unchanged. -->
+    <Grid Margin="10">
+        <!-- kept for the code-behind (sets its CloseCommand); the visible chrome is drawn below -->
+        <cc:ModalWindow x:Name="ModalWindow" Visibility="Collapsed"/>
+        <Border CornerRadius="20" Background="#F4F6FB" Effect="{StaticResource ND.ShadowLarge}"/>
+        <Border CornerRadius="20" x:Name="dlgBody">
+        <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="3"/>
                 <RowDefinition Height="*"/>
 
             </Grid.RowDefinitions>
-            <Grid Grid.Row="0">
+            <Grid Grid.Row="0" Height="72">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"></ColumnDefinition>
                     <ColumnDefinition Width="Auto"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="General Settings"  x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
-                <Grid Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,20,0">
+                <Border Grid.ColumnSpan="2" Background="#FFFFFF" BorderBrush="#E3E6EF" BorderThickness="0,0,0,1"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="22,0,0,0">
+                    <Border Width="44" Height="44" CornerRadius="12" Background="#EFE7FB" Margin="0,0,14,0">
+                        <Path Data="{StaticResource ND.Icon.Sliders}" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="1.9" Width="21" Height="21"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="General Settings" x:Name="Title" FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#1B1D33" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="Store, devices, POS and online booking settings" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13" Foreground="#6B7089" Margin="0,1,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+                <Grid Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,18,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"></ColumnDefinition>
                         <ColumnDefinition Width="9"></ColumnDefinition>
@@ -42,13 +63,11 @@
                     </Grid.ColumnDefinitions>
                     <dxe:ToggleSwitch ContentPlacement="Far" HorizontalAlignment="Left" CheckedStateContent="Use 4 Digit Decimal in Purchase &amp; Receiving" UncheckedStateContent="Use 4 Digit Decimal in Purchase &amp; Receiving" FontSize="13" x:Name="chk4digit" Visibility="Hidden"/>
                     <!--<TextBlock Grid.Column="0" x:Name="txtDBVersion" FontWeight="SemiBold" TextWrapping="Wrap" Style="{DynamicResource GreenBorderInfo}" Text="DB Version" Visibility="Collapsed"></TextBlock>-->
-                    <Button Grid.Column="2" Content="CANCEL" Height="35" Width="120" FontFamily="{StaticResource OSSemiBold}" 
-                        Style="{DynamicResource CancelButtonStyle}" x:Name="btnCancel" Click="Button_Click_1" />
-                    <Button Grid.Column="4" Content="SAVE" Height="35" Width="120" FontFamily="{StaticResource OSSemiBold}" 
-                        Style="{DynamicResource SaveButtonStyle}" x:Name="btnLogin" Click="Button_Click"/>
+                    <Button Grid.Column="2" Content="Cancel" Height="42" Width="116" FontSize="15" HorizontalContentAlignment="Center" Style="{StaticResource ND.PosSoftButton}" x:Name="btnCancel" Click="Button_Click_1" />
+                    <Button Grid.Column="4" Content="Save" Height="42" Width="126" FontSize="16" Style="{StaticResource NdPurpleButton}" x:Name="btnLogin" Click="Button_Click"/>
                 </Grid>
             </Grid>
-            <Grid Grid.Row="2" Margin="0,9,0,0">
+            <Grid Grid.Row="2" Margin="16,12,16,14">
                 <dx:DXTabControl Grid.Row="2" x:Name="tcSetup" Style="{DynamicResource DxTabControl}" HorizontalContentAlignment="Stretch"  SelectionChanged="TcSetup_SelectionChanged">
                     <dx:DXTabControl.View>
                         <dx:TabControlScrollView AllowHideTabItems="False"/>
@@ -57,7 +76,7 @@
 
                         <dx:DXTabItem.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock  Text="      Store Info  " FontFamily="{DynamicResource OSSemiBold}" Style="{DynamicResource TabItemTextD}" Height="40" HorizontalAlignment="Stretch" TextAlignment="Center" Margin="0,-9,0,0"  />
+                                <TextBlock  Text="Store Info" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Stretch" TextAlignment="Center"  />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
                         <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
@@ -201,7 +220,7 @@
 
                                                 </Grid>
                                             <Grid Grid.Column="2" >
-                                                <TabControl x:Name="tabLogo" Style="{DynamicResource NoTab}" >
+                                                <TabControl x:Name="tabLogo" Style="{DynamicResource NoTab}" Background="Transparent" BorderThickness="0" Padding="0">
                                                     <TabControl.ItemContainerStyle>
                                                         <Style TargetType="{x:Type TabItem}">
                                                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -209,36 +228,17 @@
                                                     </TabControl.ItemContainerStyle>
                                                     <TabItem Header="Logo" x:Name="tplogo" >
                                                         <Grid Grid.Column="2">
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="*"/>
-                                                                <ColumnDefinition Width="5"/>
-                                                                <ColumnDefinition Width="*"/>
+                                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="Auto"/>
                                                             </Grid.ColumnDefinitions>
 
-                                                            <Border Height="128" Width="140" Style="{DynamicResource GroupBorder}" BorderThickness="1" >
+                                                            <Border Height="124" MaxWidth="140" HorizontalAlignment="Stretch" Style="{DynamicResource GroupBorder}" BorderThickness="1" >
                                                                 <Image x:Name="pictPhoto" Stretch="Uniform"/>
                                                             </Border>
-                                                            <Grid Grid.Column="2" Width="120" HorizontalAlignment="Right">
-                                                                <Grid.RowDefinitions>
-                                                                    <RowDefinition Height="*"/>
-                                                                    <RowDefinition Height="9"/>
-                                                                    <RowDefinition Height="*"/>
-                                                                    <RowDefinition Height="9"/>
-                                                                    <RowDefinition Height="*"/>
-                                                                </Grid.RowDefinitions>
-                                                                <Button Grid.Row="0" Width="120" 
-                                            Style="{DynamicResource DeletePhotoButton}" x:Name="btnClearImage" Click="BtnClearImage_Click" >
-
-                                                                </Button>
-                                                                <Button Grid.Row="2" Width="120"  
-                                Style="{DynamicResource ScanPhotoButton}" x:Name="btnScanImage">
-
-                                                                </Button>
-                                                                <Button Grid.Row="4" Width="120" MinHeight="30" 
-                                Style="{DynamicResource SelectPhotoButton}" x:Name="btnOpen" Click="BtnOpen_Click" >
-
-                                                                </Button>
-                                                            </Grid>
+                                                            <StackPanel Grid.Column="2" Width="136" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                                <Button Height="36" Margin="0,0,0,8" Style="{DynamicResource DeletePhotoButton}" x:Name="btnClearImage" Click="BtnClearImage_Click"/>
+                                                                <Button Height="36" Margin="0,0,0,8" Style="{DynamicResource ScanPhotoButton}" x:Name="btnScanImage"/>
+                                                                <Button Height="36" Style="{DynamicResource SelectPhotoButton}" x:Name="btnOpen" Click="BtnOpen_Click"/>
+                                                            </StackPanel>
                                                         </Grid>
                                                     </TabItem>
                                                     <TabItem Header="Web" x:Name="tpfixedweb">
@@ -336,6 +336,8 @@
                                                         <RowDefinition Height="Auto"/>
                                                         <RowDefinition Height="3"/>
                                                         <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="3"/>
+                                                        <RowDefinition Height="Auto"/>
                                                     </Grid.RowDefinitions>
 
                                                         <dxe:ComboBoxEdit  Grid.Row="2" SelectedIndex="0" x:Name="cmbSMTPType" IsTextEditable="False"  AutoComplete="True" ImmediatePopup="True" PreviewMouseLeftButtonDown="CmbLanguage_PreviewMouseLeftButtonDown" SelectedIndexChanged="CmbSMTPType_SelectedIndexChanged">
@@ -357,19 +359,17 @@
                                                             <ColumnDefinition Width="35*"/>
                                                             <ColumnDefinition Width="174*"/>
                                                         </Grid.ColumnDefinitions>
-                                                            <dxe:SpinEdit Grid.Column="0" Text="0"  HorizontalContentAlignment="Center" x:Name="txtREPort" EditValueChanged="TxtPhone_EditValueChanged" Grid.ColumnSpan="2">
+                                                            <dxe:SpinEdit Grid.Column="0" Text="0"  HorizontalContentAlignment="Center" x:Name="txtREPort" EditValueChanged="TxtPhone_EditValueChanged" Grid.ColumnSpan="2" AllowDefaultButton="False">
                                                                 <dxe:SpinEdit.Buttons>
                                                                     <dxe:ButtonInfoCollection>
                                                                         <dxe:ButtonInfo Command="{Binding SpinDownCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}">
                                                                             <dxe:ButtonInfo.Content>
-                                                                                <dx:DXImage Source="{DynamicResource GreenDropdownD}" Height="15" Width="16"  Margin="5,5">
-                                                                                </dx:DXImage>
+                                                                                <Path Data="{StaticResource ND.Icon.ChevronDown}" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                                             </dxe:ButtonInfo.Content>
                                                                         </dxe:ButtonInfo>
                                                                         <dxe:ButtonInfo Command="{Binding SpinUpCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}" IsLeft="True">
                                                                             <dxe:ButtonInfo.Content>
-                                                                                <dx:DXImage Source="{DynamicResource GreenDropdownU}" Height="15" Width="16"  Margin="5,5">
-                                                                                </dx:DXImage>
+                                                                                <Path Data="M5,15 L12,8 L19,15" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                                             </dxe:ButtonInfo.Content>
                                                                         </dxe:ButtonInfo>
                                                                     </dxe:ButtonInfoCollection>
@@ -493,7 +493,7 @@
 
                         <dx:DXTabItem.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Background="Transparent" Text="General" FontFamily="{DynamicResource OSSemiBold}" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,-9,0,0"  Width="100"/>
+                                <TextBlock Background="Transparent" Text="General" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
                         <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
@@ -878,7 +878,7 @@
                     <dx:DXTabItem Header="Wholesale" x:Name="tpWholeSale" Height="40" Width="175" Visibility="Collapsed">
                         <dx:DXTabItem.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Background="Transparent" Text="Wholesale" FontFamily="{DynamicResource OSSemiBold}" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,-9,0,0" Width="100"/>
+                                <TextBlock Background="Transparent" Text="Wholesale" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center"/>
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
 
@@ -984,7 +984,7 @@
                     <dx:DXTabItem Header="Convenience" x:Name="tpConvenience" Height="40" Visibility="Collapsed">
                         <dx:DXTabItem.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Background="Transparent" Text="Convenience" FontFamily="{DynamicResource OSSemiBold}" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,-9,0,0" Width="100"/>
+                                <TextBlock Background="Transparent" Text="Convenience" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center"/>
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
 
@@ -1056,7 +1056,7 @@
 
                         <dx:DXTabItem.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Background="Transparent" Text="Devices" FontFamily="{DynamicResource OSSemiBold}" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,-9,0,0"  Width="100"/>
+                                <TextBlock Background="Transparent" Text="Devices" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
 
@@ -1302,7 +1302,7 @@
                     <dx:DXTabItem Header="POS" x:Name="tpPOS" PreviewMouseLeftButtonUp="TpPOS_PreviewMouseLeftButtonUp" Height="40" Width="175" >
                         <dx:DXTabItem.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Background="Transparent" Text="POS" FontFamily="{DynamicResource OSSemiBold}" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,-9,0,0"  Width="100"/>
+                                <TextBlock Background="Transparent" Text="POS" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
                         <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
@@ -2135,7 +2135,7 @@ Unchecked="RgCustInfo_0_Checked"/>
                     <dx:DXTabItem Header="Online Booking" x:Name="tpOnlineBooking" PreviewMouseLeftButtonUp="TpOnlineBooking_PreviewMouseLeftButtonUp" Height="40" Width="175" >
                         <dx:DXTabItem.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Background="Transparent" Text="  Online Booking" FontFamily="{DynamicResource OSSemiBold}" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,-9,0,0"  />
+                                <TextBlock Background="Transparent" Text="Online Booking" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center"  />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
                         <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
@@ -2267,19 +2267,17 @@ Unchecked="RgCustInfo_0_Checked"/>
                                                     <ColumnDefinition Width="9"/>
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
-                                                <dxe:SpinEdit HorizontalContentAlignment="Center" Grid.Column="0" x:Name="rep1" Text="10" MinValue="1" MaxValue="60" Grid.ColumnSpan="2" >
+                                                <dxe:SpinEdit HorizontalContentAlignment="Center" Grid.Column="0" x:Name="rep1" Text="10" MinValue="1" MaxValue="60" Grid.ColumnSpan="2"  AllowDefaultButton="False">
                                                     <dxe:SpinEdit.Buttons>
                                                         <dxe:ButtonInfoCollection>
                                                             <dxe:ButtonInfo Command="{Binding SpinDownCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}">
                                                                 <dxe:ButtonInfo.Content>
-                                                                    <dx:DXImage Source="{DynamicResource GreenDropdownD}" Height="15" Width="16"  Margin="5,5">
-                                                                    </dx:DXImage>
+                                                                    <Path Data="{StaticResource ND.Icon.ChevronDown}" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                                 </dxe:ButtonInfo.Content>
                                                             </dxe:ButtonInfo>
                                                             <dxe:ButtonInfo Command="{Binding SpinUpCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}" IsLeft="True">
                                                                 <dxe:ButtonInfo.Content>
-                                                                    <dx:DXImage Source="{DynamicResource GreenDropdownU}" Height="15" Width="16"  Margin="5,5">
-                                                                    </dx:DXImage>
+                                                                    <Path Data="M5,15 L12,8 L19,15" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                                 </dxe:ButtonInfo.Content>
                                                             </dxe:ButtonInfo>
                                                         </dxe:ButtonInfoCollection>
@@ -2697,7 +2695,7 @@ Unchecked="RgCustInfo_0_Checked"/>
                     <dx:DXTabItem Header="Support" x:Name="tpSupport" Visibility="Collapsed" PreviewMouseLeftButtonUp="TpSupport_PreviewMouseLeftButtonUp" Height="40" Width="175" >
                         <dx:DXTabItem.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Background="Transparent" Text="Support" FontFamily="{DynamicResource OSSemiBold}" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,-9,0,0"  Width="100"/>
+                                <TextBlock Background="Transparent" Text="Support" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
 
@@ -2754,19 +2752,17 @@ Unchecked="RgCustInfo_0_Checked"/>
                                 </Border>
 
                                 <TextBlock Grid.Row="2" Text="Days after data purging will occur"/>
-                                <dxe:SpinEdit Height="32" Grid.Row="4" HorizontalContentAlignment="Center"  x:Name="spnpurge" Text="500">
+                                <dxe:SpinEdit Height="32" Grid.Row="4" HorizontalContentAlignment="Center"  x:Name="spnpurge" Text="500" AllowDefaultButton="False">
                                     <dxe:SpinEdit.Buttons>
                                         <dxe:ButtonInfoCollection>
                                             <dxe:ButtonInfo Command="{Binding SpinDownCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}">
                                                 <dxe:ButtonInfo.Content>
-                                                    <dx:DXImage Source="{DynamicResource GreenDropdownD}" Height="15" Width="16"  Margin="5,5">
-                                                    </dx:DXImage>
+                                                    <Path Data="{StaticResource ND.Icon.ChevronDown}" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                 </dxe:ButtonInfo.Content>
                                             </dxe:ButtonInfo>
                                             <dxe:ButtonInfo Command="{Binding SpinUpCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}" IsLeft="True">
                                                 <dxe:ButtonInfo.Content>
-                                                    <dx:DXImage Source="{DynamicResource GreenDropdownU}" Height="15" Width="16"  Margin="5,5">
-                                                    </dx:DXImage>
+                                                    <Path Data="M5,15 L12,8 L19,15" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                 </dxe:ButtonInfo.Content>
                                             </dxe:ButtonInfo>
                                         </dxe:ButtonInfoCollection>
@@ -3002,7 +2998,7 @@ Unchecked="RgCustInfo_0_Checked"/>
                     <dx:DXTabItem Header="Item Printers" x:Name="tpPrinter" PreviewMouseLeftButtonUp="TpPrinter_PreviewMouseLeftButtonUp" Height="40" Width="175">
                         <dx:DXTabItem.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Background="Transparent" Text="Item Printers" FontFamily="{DynamicResource OSSemiBold}" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,-9,0,0"  />
+                                <TextBlock Background="Transparent" Text="Item Printers" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center"  />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
                         <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
@@ -3145,7 +3141,7 @@ Unchecked="RgCustInfo_0_Checked"/>
                     <dx:DXTabItem Header="COM Printers" x:Name="tpCOMPrinter" PreviewMouseLeftButtonUp="TpCOMPrinter_PreviewMouseLeftButtonUp" Height="40" Width="175" >
                         <dx:DXTabItem.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Background="Transparent" Text="    COM Printers" FontFamily="{DynamicResource OSSemiBold}" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,-9,0,0" />
+                                <TextBlock Background="Transparent" Text="COM Printers" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
                         <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
@@ -3191,7 +3187,7 @@ Unchecked="RgCustInfo_0_Checked"/>
                          >
                         <dx:DXTabItem.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Background="Transparent" Text="Grid Dimensions" FontFamily="{DynamicResource OSSemiBold}" Style="{DynamicResource TabItemTextD}" Height="40" Margin="0,-9,0,0"/>
+                                <TextBlock Background="Transparent" Text="Grid Dimensions" Style="{DynamicResource TabItemTextD}"/>
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
                         <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
@@ -3283,7 +3279,7 @@ Unchecked="RgCustInfo_0_Checked"/>
 
                         <dx:DXTabItem.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Background="Transparent" Text="Accounting" FontFamily="{DynamicResource OSSemiBold}" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,-9,0,0"  Width="100"/>
+                                <TextBlock Background="Transparent" Text="Accounting" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
 
@@ -3369,7 +3365,7 @@ Unchecked="RgCustInfo_0_Checked"/>
                     <dx:DXTabItem Header="Internationalization" x:Name="tpInternational" PreviewMouseLeftButtonUp="TpInternational_PreviewMouseLeftButtonUp" Height="40" >
                         <dx:DXTabItem.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Background="Transparent" Text="Internationalization" FontFamily="{DynamicResource OSSemiBold}" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,-9,0,0"  />
+                                <TextBlock Background="Transparent" Text="Internationalization" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center"  />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
                         <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
@@ -3618,7 +3614,7 @@ Unchecked="RgCustInfo_0_Checked"/>
                     <dx:DXTabItem Header="XEPOS Integration" x:Name="tpIntegration" PreviewMouseLeftButtonUp="TpIntegration_PreviewMouseLeftButtonUp" Height="40">
                         <dx:DXTabItem.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Background="Transparent" Text="XEPOS Integration" FontFamily="{DynamicResource OSSemiBold}" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,-9,0,0"  />
+                                <TextBlock Background="Transparent" Text="XEPOS Integration" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center"  />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
 
@@ -3796,19 +3792,17 @@ Unchecked="RgCustInfo_0_Checked"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="Every" x:Name="rep415" Visibility="Hidden"/>
-                                        <dxe:SpinEdit  Grid.Column="2" x:Name="rep425" Text="1"  Visibility="Hidden" HorizontalContentAlignment="Center">
+                                        <dxe:SpinEdit  Grid.Column="2" x:Name="rep425" Text="1"  Visibility="Hidden" HorizontalContentAlignment="Center" AllowDefaultButton="False">
                                             <dxe:SpinEdit.Buttons>
                                                 <dxe:ButtonInfoCollection>
                                                     <dxe:ButtonInfo Command="{Binding SpinDownCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}">
                                                         <dxe:ButtonInfo.Content>
-                                                            <dx:DXImage Source="{DynamicResource GreenDropdownD}" Height="15" Width="16"  Margin="5,5">
-                                                            </dx:DXImage>
+                                                            <Path Data="{StaticResource ND.Icon.ChevronDown}" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                         </dxe:ButtonInfo.Content>
                                                     </dxe:ButtonInfo>
                                                     <dxe:ButtonInfo Command="{Binding SpinUpCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}" IsLeft="True">
                                                         <dxe:ButtonInfo.Content>
-                                                            <dx:DXImage Source="{DynamicResource GreenDropdownU}" Height="15" Width="16"  Margin="5,5">
-                                                            </dx:DXImage>
+                                                            <Path Data="M5,15 L12,8 L19,15" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                         </dxe:ButtonInfo.Content>
                                                     </dxe:ButtonInfo>
                                                 </dxe:ButtonInfoCollection>
@@ -3963,19 +3957,17 @@ Copy the Access Token.<LineBreak/>Your Store Address is <Hyperlink NavigateUri="
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="Every" x:Name="rep41" Visibility="Hidden"/>
-                                        <dxe:SpinEdit  Grid.Column="2" x:Name="rep42" Text="1"  Visibility="Hidden" HorizontalContentAlignment="Center">
+                                        <dxe:SpinEdit  Grid.Column="2" x:Name="rep42" Text="1"  Visibility="Hidden" HorizontalContentAlignment="Center" AllowDefaultButton="False">
                                             <dxe:SpinEdit.Buttons>
                                                 <dxe:ButtonInfoCollection>
                                                     <dxe:ButtonInfo Command="{Binding SpinDownCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}">
                                                         <dxe:ButtonInfo.Content>
-                                                            <dx:DXImage Source="{DynamicResource GreenDropdownD}" Height="15" Width="16"  Margin="5,5">
-                                                            </dx:DXImage>
+                                                            <Path Data="{StaticResource ND.Icon.ChevronDown}" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                         </dxe:ButtonInfo.Content>
                                                     </dxe:ButtonInfo>
                                                     <dxe:ButtonInfo Command="{Binding SpinUpCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}" IsLeft="True">
                                                         <dxe:ButtonInfo.Content>
-                                                            <dx:DXImage Source="{DynamicResource GreenDropdownU}" Height="15" Width="16"  Margin="5,5">
-                                                            </dx:DXImage>
+                                                            <Path Data="M5,15 L12,8 L19,15" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                         </dxe:ButtonInfo.Content>
                                                     </dxe:ButtonInfo>
                                                 </dxe:ButtonInfoCollection>
@@ -4127,19 +4119,17 @@ Here ABC.pbw is your company file
                                                         <ColumnDefinition Width="1.5*"/>
                                                     </Grid.ColumnDefinitions>
                                                     <TextBlock Grid.Column="0" Text="Every" x:Name="rep61" Visibility="Hidden"/>
-                                                    <dxe:SpinEdit  Grid.Column="2" x:Name="rep62" Text="1"  Visibility="Hidden" HorizontalContentAlignment="Center">
+                                                    <dxe:SpinEdit  Grid.Column="2" x:Name="rep62" Text="1"  Visibility="Hidden" HorizontalContentAlignment="Center" AllowDefaultButton="False">
                                                         <dxe:SpinEdit.Buttons>
                                                             <dxe:ButtonInfoCollection>
                                                                 <dxe:ButtonInfo Command="{Binding SpinDownCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}">
                                                                     <dxe:ButtonInfo.Content>
-                                                                        <dx:DXImage Source="{DynamicResource GreenDropdownD}" Height="15" Width="16"  Margin="5,5">
-                                                                        </dx:DXImage>
+                                                                        <Path Data="{StaticResource ND.Icon.ChevronDown}" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                                     </dxe:ButtonInfo.Content>
                                                                 </dxe:ButtonInfo>
                                                                 <dxe:ButtonInfo Command="{Binding SpinUpCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}" IsLeft="True">
                                                                     <dxe:ButtonInfo.Content>
-                                                                        <dx:DXImage Source="{DynamicResource GreenDropdownU}" Height="15" Width="16"  Margin="5,5">
-                                                                        </dx:DXImage>
+                                                                        <Path Data="M5,15 L12,8 L19,15" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                                     </dxe:ButtonInfo.Content>
                                                                 </dxe:ButtonInfo>
                                                             </dxe:ButtonInfoCollection>
@@ -4287,19 +4277,17 @@ Authorise QuickBooks Windows by clicking 'Sync with QuickBooks Windows' button f
                                             <ColumnDefinition Width="1.5*"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="Every" x:Name="rep51" Visibility="Hidden"/>
-                                        <dxe:SpinEdit  Grid.Column="2" x:Name="rep52" Text="1"  Visibility="Hidden" HorizontalContentAlignment="Center">
+                                        <dxe:SpinEdit  Grid.Column="2" x:Name="rep52" Text="1"  Visibility="Hidden" HorizontalContentAlignment="Center" AllowDefaultButton="False">
                                             <dxe:SpinEdit.Buttons>
                                                 <dxe:ButtonInfoCollection>
                                                     <dxe:ButtonInfo Command="{Binding SpinDownCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}">
                                                         <dxe:ButtonInfo.Content>
-                                                            <dx:DXImage Source="{DynamicResource GreenDropdownD}" Height="15" Width="16"  Margin="5,5">
-                                                            </dx:DXImage>
+                                                            <Path Data="{StaticResource ND.Icon.ChevronDown}" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                         </dxe:ButtonInfo.Content>
                                                     </dxe:ButtonInfo>
                                                     <dxe:ButtonInfo Command="{Binding SpinUpCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}" IsLeft="True">
                                                         <dxe:ButtonInfo.Content>
-                                                            <dx:DXImage Source="{DynamicResource GreenDropdownU}" Height="15" Width="16"  Margin="5,5">
-                                                            </dx:DXImage>
+                                                            <Path Data="M5,15 L12,8 L19,15" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                         </dxe:ButtonInfo.Content>
                                                     </dxe:ButtonInfo>
                                                 </dxe:ButtonInfoCollection>
@@ -4532,19 +4520,17 @@ Instructions for Sign up to XERO
                                                 <ColumnDefinition Width="1.5*"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="Every" x:Name="rep71" Visibility="Hidden"/>
-                                            <dxe:SpinEdit  Grid.Column="2" x:Name="rep72" Text="1"  Visibility="Hidden" HorizontalContentAlignment="Center">
+                                            <dxe:SpinEdit  Grid.Column="2" x:Name="rep72" Text="1"  Visibility="Hidden" HorizontalContentAlignment="Center" AllowDefaultButton="False">
                                                 <dxe:SpinEdit.Buttons>
                                                     <dxe:ButtonInfoCollection>
                                                         <dxe:ButtonInfo Command="{Binding SpinDownCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}">
                                                             <dxe:ButtonInfo.Content>
-                                                                <dx:DXImage Source="{DynamicResource GreenDropdownD}" Height="15" Width="16"  Margin="5,5">
-                                                                </dx:DXImage>
+                                                                <Path Data="{StaticResource ND.Icon.ChevronDown}" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                             </dxe:ButtonInfo.Content>
                                                         </dxe:ButtonInfo>
                                                         <dxe:ButtonInfo Command="{Binding SpinUpCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=dxe:SpinEdit}}" IsLeft="True">
                                                             <dxe:ButtonInfo.Content>
-                                                                <dx:DXImage Source="{DynamicResource GreenDropdownU}" Height="15" Width="16"  Margin="5,5">
-                                                                </dx:DXImage>
+                                                                <Path Data="M5,15 L12,8 L19,15" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="13" Height="8" Margin="8,0"/>
                                                             </dxe:ButtonInfo.Content>
                                                         </dxe:ButtonInfo>
                                                     </dxe:ButtonInfoCollection>
@@ -4615,7 +4601,7 @@ Click on the  'Retrieve Tokens' button to retrieve Access Token and Refresh Toke
                     <dx:DXTabItem Header="SumUp Transactions" x:Name="tpSumUpList" PreviewMouseLeftButtonUp="TpSumUpList_PreviewMouseLeftButtonUp" Height="40" Width="175">
                         <dx:DXTabItem.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Background="Transparent" Text="SumUp Transactions" FontFamily="{DynamicResource OSSemiBold}" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,-9,0,0"  />
+                                <TextBlock Background="Transparent" Text="SumUp Transactions" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center"  />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
 
@@ -4675,8 +4661,9 @@ Click on the  'Retrieve Tokens' button to retrieve Access Token and Refresh Toke
                 </dx:DXTabControl>
             </Grid>
 
-            <Grid Background="#3D000000" Margin="-15" Grid.RowSpan="5" x:Name="blurGrid" Visibility="Collapsed"/>
+            <Grid Background="#3D000000" Grid.RowSpan="5" x:Name="blurGrid" Visibility="Collapsed"/>
         </Grid>
-    </cc:ModalWindow>
+        </Border>
+    </Grid>
 </Window>
 

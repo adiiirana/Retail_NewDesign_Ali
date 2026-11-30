@@ -17,55 +17,48 @@
 
     <Window.Resources>
         <ResourceDictionary>
-            <Style x:Key="scTextEditStyle" TargetType="dxe:TextEdit">
-                <Setter Property="Height" Value="38"/>
-                <Setter Property="FontSize" Value="14"/>
-                <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="BorderBrush" Value="{DynamicResource scBorderBrush}"/>
-                <Setter Property="Background" Value="{DynamicResource scControlBackgroundBrush}"/>
-                <Setter Property="Foreground" Value="{DynamicResource scTextPrimaryBrush}"/>
-                <Setter Property="CornerRadius" Value="6"/>
-                <Setter Property="Padding" Value="10,0,10,0"/>
-                <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/NewDesignStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- field frame (white, rounded) that hosts a border-less DevExpress editor -->
+            <Style x:Key="MiField" TargetType="{x:Type Border}">
+                <Setter Property="Height" Value="44"/>
+                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="Background" Value="#FFFFFF"/>
+                <Setter Property="BorderBrush" Value="#C9CEDC"/>
+                <Setter Property="BorderThickness" Value="1.3"/>
+                <Setter Property="Padding" Value="10,0"/>
+            </Style>
+            <Style x:Key="MiLabel" TargetType="{x:Type TextBlock}">
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="Foreground" Value="#4A4F6A"/>
+                <Setter Property="Margin" Value="2,0,0,6"/>
             </Style>
 
-            <Style x:Key="scComboBoxEditStyle" TargetType="dxe:ComboBoxEdit">
-                <Setter Property="Height" Value="38"/>
-                <Setter Property="FontSize" Value="14"/>
-                <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="BorderBrush" Value="{DynamicResource scBorderBrush}"/>
-                <Setter Property="Background" Value="{DynamicResource scControlBackgroundBrush}"/>
-                <Setter Property="Foreground" Value="{DynamicResource scTextPrimaryBrush}"/>
-                <Setter Property="CornerRadius" Value="6"/>
-                <Setter Property="Padding" Value="10,0,10,0"/>
-                <Setter Property="VerticalContentAlignment" Value="Center"/>
-            </Style>
-
-            <Style x:Key="scPrimaryButtonStyle" TargetType="Button">
-                <Setter Property="FontSize" Value="14"/>
-                <Setter Property="FontWeight" Value="SemiBold"/>
-                <Setter Property="Foreground" Value="White"/>
-                <Setter Property="Background" Value="{DynamicResource scPrimaryGreenBrush}"/>
-                <Setter Property="Height" Value="42"/>
+            <!-- keypad key: white rounded tile -->
+            <Style x:Key="scKeypadButtonStyle" TargetType="{x:Type Button}">
+                <Setter Property="Foreground" Value="#1B1D33"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="22"/>
+                <Setter Property="Margin" Value="5"/>
+                <Setter Property="Height" Value="56"/>
                 <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
                 <Setter Property="Template">
                     <Setter.Value>
-                        <ControlTemplate TargetType="Button">
-                            <Border CornerRadius="6" Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <ContentPresenter.Resources>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground" Value="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"/>
-                                        </Style>
-                                    </ContentPresenter.Resources>
-                                </ContentPresenter>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" CornerRadius="12" Background="#FFFFFF" BorderBrush="#DCE0EC" BorderThickness="1.2">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource scPrimaryGreenHoverBrush}"/>
+                                    <Setter TargetName="bd" Property="Background" Value="#F7F5FE"/>
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="#B9A6EE"/>
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource scPrimaryGreenPressedBrush}"/>
+                                    <Setter TargetName="bd" Property="Background" Value="#ECE6FB"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -73,62 +66,21 @@
                 </Setter>
             </Style>
 
-            <Style x:Key="scSecondaryButtonStyle" TargetType="Button">
-                <Setter Property="FontSize" Value="14"/>
-                <Setter Property="Foreground" Value="{DynamicResource scTextPrimaryBrush}"/>
-                <Setter Property="Background" Value="{DynamicResource scSecondaryButtonBrush}"/>
-                <Setter Property="Height" Value="42"/>
+            <!-- qty stepper buttons -->
+            <Style x:Key="scInlineQtyButtonStyle" TargetType="{x:Type Button}">
+                <Setter Property="Width" Value="36"/>
+                <Setter Property="Height" Value="32"/>
                 <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
                 <Setter Property="Template">
                     <Setter.Value>
-                        <ControlTemplate TargetType="Button">
-                            <Border CornerRadius="6" Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" CornerRadius="8" Background="#F1ECFD">
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
-
-            <Style x:Key="scKeypadButtonStyle" TargetType="Button">
-                <Setter Property="Background" Value="{DynamicResource scKeypadBackgroundBrush}"/>
-                <Setter Property="BorderBrush" Value="{DynamicResource scBorderBrush}"/>
-                <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="Foreground" Value="{DynamicResource scTextPrimaryBrush}"/>
-                <Setter Property="FontSize" Value="18"/>
-                <Setter Property="FontWeight" Value="SemiBold"/>
-                <Setter Property="Margin" Value="3"/>
-                <Setter Property="Height" Value="50"/>
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="Button">
-                            <Border x:Name="border" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
-
-            <Style x:Key="scInlineQtyBoxStyle" TargetType="Border">
-                <Setter Property="BorderBrush" Value="{DynamicResource scBorderBrush}"/>
-                <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="CornerRadius" Value="6"/>
-                <Setter Property="Background" Value="{DynamicResource scControlBackgroundBrush}"/>
-                <Setter Property="Height" Value="42"/>
-            </Style>
-
-            <Style x:Key="scInlineQtyButtonStyle" TargetType="Button">
-                <Setter Property="Background" Value="Transparent"/>
-                <Setter Property="Width" Value="40"/>
-                <Setter Property="FontSize" Value="20"/>
-                <Setter Property="FontWeight" Value="Bold"/>
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="Button">
-                            <Border Background="{TemplateBinding Background}">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#E2D9FA"/></Trigger>
+                            </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
@@ -136,87 +88,122 @@
         </ResourceDictionary>
     </Window.Resources>
 
+    <!-- New design (Add Misc): navy header, large amount display, qty / tax / description, white keypad, Cancel / Add to Cart.
+         Names used by the code-behind are unchanged. -->
     <Grid>
-        <Border Background="#44000000" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+        <Border Background="#55101330" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
 
-        <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Width="500">
-            <Border CornerRadius="15" Margin="20">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="40" ShadowDepth="10" Opacity="0.2" Color="Black"/>
-                </Border.Effect>
-            </Border>
+        <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Width="520">
+            <!-- kept for the code-behind (sets its CloseCommand); the visible chrome is drawn below -->
+            <cc:ModalWindow x:Name="ModalWindow" Visibility="Collapsed"/>
 
-            <cc:ModalWindow x:Name="ModalWindow" Margin="5">
-                <Border Background="{DynamicResource scWindowBackgroundBrush}" CornerRadius="15" Padding="20">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+            <Border CornerRadius="20" Background="#FFFFFF" Effect="{StaticResource ND.ShadowLarge}"/>
+            <Border CornerRadius="20" x:Name="dlgBody">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="84"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                        <StackPanel Grid.Row="0" Margin="0,0,0,15" HorizontalAlignment="Center">
-                            <TextBlock Text="Add Misc" Foreground="{DynamicResource scTextSecondaryBrush}" FontSize="20" FontWeight="Bold" FontFamily="{StaticResource PoppinsBold}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Enter details for misc" Foreground="{DynamicResource scTextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" HorizontalAlignment="Center"/>
-                        </StackPanel>
+                    <!-- ===== header ===== -->
+                    <Grid Grid.Row="0">
+                        <Rectangle>
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1E2246" Offset="0"/>
+                                    <GradientStop Color="#2A2F5C" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Rectangle HorizontalAlignment="Right" Width="320" Opacity="0.85">
+                            <Rectangle.Fill>
+                                <ImageBrush ImageSource="pack://application:,,,/OfflineRetailV2;component/Resources/Images/LoginStore.jpg"
+                                            Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Bottom" Viewbox="0.42,0.78,0.5,0.22"/>
+                            </Rectangle.Fill>
+                            <Rectangle.OpacityMask>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#00000000" Offset="0"/>
+                                    <GradientStop Color="#FF000000" Offset="0.6"/>
+                                </LinearGradientBrush>
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                        <Grid Margin="22,0,18,0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="46" Height="46" CornerRadius="12" Background="#FFFFFF" Margin="0,0,14,0">
+                                <Path Data="{StaticResource ND.Icon.Tag}" Style="{StaticResource ND.IconPath}" Stroke="#1E2246" StrokeThickness="1.8" Width="22" Height="22"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Add Misc" FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#FFFFFF"/>
+                                <TextBlock Text="Enter details for misc item" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13" Foreground="#D8DBF0" Margin="0,1,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="2" Style="{StaticResource ND.DialogCloseButton}" Click="btnCancel_Click" ToolTip="Close"/>
+                        </Grid>
+                    </Grid>
 
-                        <Border Grid.Row="1" Background="{DynamicResource scPriceInput}" BorderBrush="{DynamicResource scBorderBrush}" BorderThickness="2" CornerRadius="8" Height="50" Margin="0,0,0,15">
-                            <TextBlock Text="£0.00" x:Name="numPrice" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource scTextSecondaryBrush}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <!-- ===== body ===== -->
+                    <StackPanel Grid.Row="1" Margin="22,20,22,0">
+                        <!-- amount -->
+                        <Border Background="#F1ECFD" BorderBrush="#B9A6EE" BorderThickness="1.5" CornerRadius="14" Height="74" Margin="0,0,0,16">
+                            <Grid Margin="18,0">
+                                <TextBlock Text="AMOUNT" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="11.5" Foreground="#7C6BB8" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                <TextBlock Text="£0.00" x:Name="numPrice" FontFamily="{StaticResource ND.Font.Bold}" FontSize="34" Foreground="#4A2FA8" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            </Grid>
                         </Border>
 
-                        <StackPanel Grid.Row="2" Orientation="Vertical" HorizontalAlignment="Stretch">
-                            <Grid Margin="0,0,0,15">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="140"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel Grid.Column="0" Orientation="Vertical" Margin="0,0,10,0">
-                                    <TextBlock Text="Qty" Margin="0,0,0,3" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource scTextSecondaryBrush}" x:Name="lblQty"/>
-                                    <Border Style="{StaticResource scInlineQtyBoxStyle}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Button x:Name="btnQtyMinus" Grid.Column="0" Content="−" Style="{StaticResource scInlineQtyButtonStyle}" Foreground="{DynamicResource scDestructiveBrush}" Click="btnQtyMinus_Click"/>
-                                            <TextBlock x:Name="txtQty" Grid.Column="1" Text="1" Foreground="{DynamicResource scTextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-                                            <Button x:Name="btnQtyPlus" Grid.Column="2" Content="+" Style="{StaticResource scInlineQtyButtonStyle}" Foreground="{DynamicResource scPrimaryGreenBrush}" Click="btnQtyPlus_Click"/>
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="1" Orientation="Vertical">
-                                    <TextBlock Text="Tax" Margin="0,0,0,3" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource scTextSecondaryBrush}"/>
-                                    <dxe:ComboBoxEdit x:Name="cmbTaxType" 
-                                                      Style="{StaticResource scComboBoxEditStyle}"
-                                                      IsTextEditable="False"
-                                                      Foreground="{DynamicResource scTextSecondaryBrush}"/>
-                                </StackPanel>
-                            </Grid>
-
-                            <StackPanel Margin="0,0,0,15">
-                                <TextBlock Text="Description" Margin="0,0,0,3" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource scTextSecondaryBrush}"/>
-                                <dxe:TextEdit x:Name="txtProduct"
-                                      Style="{StaticResource scTextEditStyle}"
-                                      HorizontalAlignment="Stretch"
-                                      FontSize="13" 
-                                      FontWeight="SemiBold"
-                                      Foreground="{DynamicResource scTextSecondaryBrush}"
-                                      Height="42"
-              
-                                      NullText="Enter item name..."
-                                      NullTextForeground="#808080"
-                                      ShowNullTextIfFocused="True"
-              
-                                      GotFocus="Full_GotFocus"
-                                      MouseRightButtonDown="txtProduct_MouseRightButtonDown"
-                                      MouseLeftButtonDown="txtProduct_MouseLeftButtonDown"/>
+                        <!-- qty + tax -->
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="160"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Qty" Style="{StaticResource MiLabel}" x:Name="lblQty"/>
+                                <Border Style="{StaticResource MiField}" Padding="5,0">
+                                    <Grid VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="btnQtyMinus" Grid.Column="0" Style="{StaticResource scInlineQtyButtonStyle}" Click="btnQtyMinus_Click">
+                                            <Path Data="{StaticResource ND.Icon.Minus}" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="12" Height="2"/>
+                                        </Button>
+                                        <TextBlock x:Name="txtQty" Grid.Column="1" Text="1" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="17" Foreground="#1B1D33" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Button x:Name="btnQtyPlus" Grid.Column="2" Style="{StaticResource scInlineQtyButtonStyle}" Click="btnQtyPlus_Click">
+                                            <Path Data="{StaticResource ND.Icon.Plus}" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="2.4" Width="12" Height="12"/>
+                                        </Button>
+                                    </Grid>
+                                </Border>
                             </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Tax" Style="{StaticResource MiLabel}"/>
+                                <Border Style="{StaticResource MiField}" Padding="6,0,4,0">
+                                    <dxe:ComboBoxEdit x:Name="cmbTaxType" IsTextEditable="False" ShowBorder="False" Background="Transparent"
+                                                      VerticalAlignment="Center" FontFamily="{StaticResource ND.Font.Regular}" FontSize="14.5" Foreground="#1B1D33"/>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
 
-                            <UniformGrid Columns="3" Rows="4" Margin="0,0,0,15">
+                        <!-- description -->
+                        <TextBlock Text="Description" Style="{StaticResource MiLabel}"/>
+                        <Border Style="{StaticResource MiField}" Margin="0,0,0,14">
+                            <dxe:TextEdit x:Name="txtProduct" ShowBorder="False" Background="Transparent" VerticalAlignment="Center"
+                                          FontFamily="{StaticResource ND.Font.Regular}" FontSize="14.5" Foreground="#1B1D33"
+                                          NullText="Enter item name..." NullTextForeground="#9AA0B5" ShowNullTextIfFocused="True"
+                                          GotFocus="Full_GotFocus"
+                                          MouseRightButtonDown="txtProduct_MouseRightButtonDown"
+                                          MouseLeftButtonDown="txtProduct_MouseLeftButtonDown"/>
+                        </Border>
+
+                        <!-- keypad -->
+                        <Border Background="#F4F6FB" CornerRadius="16" Padding="7">
+                            <UniformGrid Columns="3" Rows="4">
                                 <Button Content="7" Style="{StaticResource scKeypadButtonStyle}" Click="Keypad_NumClick"/>
                                 <Button Content="8" Style="{StaticResource scKeypadButtonStyle}" Click="Keypad_NumClick"/>
                                 <Button Content="9" Style="{StaticResource scKeypadButtonStyle}" Click="Keypad_NumClick"/>
@@ -226,26 +213,38 @@
                                 <Button Content="1" Style="{StaticResource scKeypadButtonStyle}" Click="Keypad_NumClick"/>
                                 <Button Content="2" Style="{StaticResource scKeypadButtonStyle}" Click="Keypad_NumClick"/>
                                 <Button Content="3" Style="{StaticResource scKeypadButtonStyle}" Click="Keypad_NumClick"/>
-                                <Button Content="Clear" Style="{StaticResource scKeypadButtonStyle}" Click="Keypad_ClearBtnClick" Foreground="{DynamicResource scDestructiveBrush}" FontSize="16"/>
+                                <Button Content="Clear" Style="{StaticResource scKeypadButtonStyle}" Click="Keypad_ClearBtnClick" Foreground="#D9534F" FontSize="17"/>
                                 <Button Content="0" Style="{StaticResource scKeypadButtonStyle}" Click="Keypad_NumClick"/>
-                                <Button Style="{StaticResource scKeypadButtonStyle}" Click="Keypad_BackspaceClick">
-                                    <TextBlock Text="⌫" FontSize="20" FontWeight="Bold"/>
+                                <Button Style="{StaticResource scKeypadButtonStyle}" Click="Keypad_BackspaceClick" ToolTip="Backspace">
+                                    <Path Data="M9,5 H20 A1,1 0 0 1 21,6 V18 A1,1 0 0 1 20,19 H9 L3,12 Z M12,9 L17,15 M17,9 L12,15" Style="{StaticResource ND.IconPath}"
+                                          Stroke="#1B1D33" StrokeThickness="1.8" Width="26" Height="20"/>
                                 </Button>
                             </UniformGrid>
-                        </StackPanel>
+                        </Border>
+                    </StackPanel>
 
-                        <Grid Grid.Row="3" Margin="0,10,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Button Content="DONE" x:Name="btnOK" Style="{StaticResource scPrimaryButtonStyle}" Grid.Column="0" Foreground="White" Margin="0,0,10,0" Click="btnOK_Click"/>
-                            <Button Content="CANCEL" x:Name="btnCancel" Style="{StaticResource scSecondaryButtonStyle}" Grid.Column="1" Width="120" Click="btnCancel_Click"/>
-                        </Grid>
+                    <!-- ===== footer ===== -->
+                    <Grid Grid.Row="2" Margin="22,18,22,22">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="1.5*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" x:Name="btnCancel" Height="52" Style="{StaticResource ND.PosSoftButton}" HorizontalContentAlignment="Center" Focusable="False" Click="btnCancel_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource ND.Icon.Close}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" StrokeThickness="2.4" Width="12" Height="12" Margin="0,0,11,0"/>
+                                <TextBlock Text="Cancel" VerticalAlignment="Center" FontSize="17"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2" x:Name="btnOK" Height="52" Style="{StaticResource ND.SuccessButton}" Focusable="False" Click="btnOK_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource ND.Icon.Check}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2.4" Width="18" Height="16" Margin="0,0,11,0"/>
+                                <TextBlock Text="Done" VerticalAlignment="Center" FontSize="17"/>
+                            </StackPanel>
+                        </Button>
                     </Grid>
-                </Border>
-            </cc:ModalWindow>
+                </Grid>
+            </Border>
         </Grid>
     </Grid>
 </Window>

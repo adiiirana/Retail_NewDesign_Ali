@@ -13,61 +13,131 @@
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
         Title="" Foreground="White" Width="600" Height="600"   
         >
-    <cc:ModalWindow  x:Name="ModalWindow">
-        <Grid Margin="9">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="9"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="9"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-            <TextBlock Text="??" x:Name="Title" Style="{DynamicResource BlueHeading}"/>
-            <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}" Height="2" VerticalAlignment="Center"  Margin="-9,0"/>
-            <Grid Grid.Row="2" Margin="0,9,0,0">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/NewDesignStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- New design (Receipt / label preview): navy header, receipt shown as a paper slip, Cancel Print / Print.
+         Names used by the code-behind are unchanged (Title, lbNoPrinter, printPCtrl, printPCtrl1, btnCancel, btnPrint, hdfont, barcd, ModalWindow). -->
+    <Grid Margin="10">
+        <!-- kept for the code-behind (sets its CloseCommand); the visible chrome is drawn below -->
+        <cc:ModalWindow x:Name="ModalWindow" Visibility="Collapsed"/>
+
+        <Border CornerRadius="20" Background="#FFFFFF" Effect="{StaticResource ND.ShadowLarge}"/>
+        <Border CornerRadius="20" x:Name="dlgBody">
+            <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="20"/>
-                    <RowDefinition Height="21"/>
+                    <RowDefinition Height="80"/>
                     <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="Printer not Present" HorizontalAlignment="Left" x:Name="lbNoPrinter" Visibility="Collapsed" />
-                
 
+                <!-- ===== header ===== -->
+                <Grid Grid.Row="0">
+                    <Rectangle>
+                        <Rectangle.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1E2246" Offset="0"/>
+                                <GradientStop Color="#2A2F5C" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <Rectangle HorizontalAlignment="Right" Width="340" Opacity="0.85">
+                        <Rectangle.Fill>
+                            <ImageBrush ImageSource="pack://application:,,,/OfflineRetailV2;component/Resources/Images/LoginStore.jpg"
+                                        Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Bottom" Viewbox="0.42,0.78,0.5,0.22"/>
+                        </Rectangle.Fill>
+                        <Rectangle.OpacityMask>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#00000000" Offset="0"/>
+                                <GradientStop Color="#FF000000" Offset="0.6"/>
+                            </LinearGradientBrush>
+                        </Rectangle.OpacityMask>
+                    </Rectangle>
+                    <Grid Margin="22,0,18,0" VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="46" Height="46" CornerRadius="12" Background="#FFFFFF" Margin="0,0,14,0">
+                            <Path Data="{StaticResource ND.Icon.Printer}" Style="{StaticResource ND.IconPath}" Stroke="#1E2246" StrokeThickness="1.8" Width="22" Height="22"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="??" x:Name="Title" FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="Preview before printing" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13" Foreground="#D8DBF0" Margin="0,1,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Style="{StaticResource ND.DialogCloseButton}" Click="btnCancel_Click" ToolTip="Close"/>
+                    </Grid>
+                </Grid>
 
+                <!-- ===== preview ===== -->
+                <Grid Grid.Row="1" Background="#F4F6FB">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
 
-                <FlowDocumentScrollViewer Grid.Row="2" x:Name="printPCtrl" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"  Zoom="100">
-                    
-                </FlowDocumentScrollViewer>
+                    <!-- printer warning (shown by the code when no printer is set up) -->
+                    <Border Grid.Row="0" Margin="18,16,18,0" CornerRadius="10" Background="#FFF6E5" BorderBrush="#F3C77A" BorderThickness="1" Padding="12,9"
+                            x:Name="noPrinterBanner" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <Grid Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center">
+                                <Ellipse Fill="#E8912A"/>
+                                <TextBlock Text="!" FontFamily="{StaticResource ND.Font.Bold}" FontSize="13" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock Text="Printer not Present" x:Name="lbNoPrinter" Visibility="Collapsed" VerticalAlignment="Center" TextWrapping="Wrap"
+                                       FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#8A5300"/>
+                        </StackPanel>
+                    </Border>
 
-                <FlowDocumentScrollViewer Grid.Row="2" x:Name="printPCtrl1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"  Zoom="100" Visibility="Collapsed">
+                    <!-- the receipt sits on a white paper slip -->
+                    <Border Grid.Row="1" Margin="18,14,18,14" CornerRadius="12" Background="#FFFFFF" BorderBrush="#E1E5EE" BorderThickness="1" Padding="6,8">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="0.08" Color="#1B1D33"/>
+                        </Border.Effect>
+                        <Grid>
+                            <FlowDocumentScrollViewer x:Name="printPCtrl" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Zoom="100"/>
+                            <FlowDocumentScrollViewer x:Name="printPCtrl1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Zoom="100" Visibility="Collapsed"/>
+                        </Grid>
+                    </Border>
+                </Grid>
 
-                </FlowDocumentScrollViewer>
+                <!-- ===== footer ===== -->
+                <Grid Grid.Row="2" Margin="18,14,18,18">
+                    <Rectangle Height="1" Fill="#E3E6EF" VerticalAlignment="Top" Margin="-18,-14,-18,0"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" x:Name="btnCancel" Height="50" Style="{StaticResource ND.PosSoftButton}" HorizontalContentAlignment="Center" Focusable="False" Click="btnCancel_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource ND.Icon.Close}" Style="{StaticResource ND.IconPath}" Stroke="#D9534F" StrokeThickness="2.4" Width="12" Height="12" Margin="0,0,11,0"/>
+                                <TextBlock Text="Cancel Print" VerticalAlignment="Center" FontSize="16.5" Foreground="#D9534F"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2" x:Name="btnPrint" Height="50" Style="{StaticResource ND.SuccessButton}" Focusable="False" Click="btnPrint_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource ND.Icon.Printer}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2" Width="18" Height="18" Margin="0,0,11,0"/>
+                                <TextBlock Text="Print" VerticalAlignment="Center" FontSize="16.5"/>
+                            </StackPanel>
+                        </Button>
 
+                        <TextBlock x:Name="hdfont" Text="ABCDEFGH13245" HorizontalAlignment="Center" Visibility="Collapsed"/>
+                        <dxe:BarCodeEdit Grid.Column="1" VerticalAlignment="Center" x:Name="barcd" Width="100" Height="60" EditValue="1" AutoModule="True" Visibility="Collapsed">
+                            <dxe:BarCodeEdit.StyleSettings>
+                                <dxe:Code128StyleSettings></dxe:Code128StyleSettings>
+                            </dxe:BarCodeEdit.StyleSettings>
+                        </dxe:BarCodeEdit>
+                    </Grid>
+                </Grid>
             </Grid>
-            <Grid Grid.Row="4" Margin="9">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="0.5*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="9"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                
-                <Button Grid.Column="2" Content="CANCEL PRINT" Height="46" FontFamily="{StaticResource OSSemiBold}" 
-                        Style="{DynamicResource CancelButtonStyle}" x:Name="btnCancel" Click="btnCancel_Click"/>
-                <Button Grid.Column="4" Content="PRINT" Height="46" FontFamily="{StaticResource OSSemiBold}" 
-                        Style="{DynamicResource SaveButtonStyle}" x:Name="btnPrint" Click="btnPrint_Click"/>
-
-                <TextBlock x:Name="hdfont" Text="ABCDEFGH13245" HorizontalAlignment="Center"
-                           Visibility="Collapsed"/>
-
-                <dxe:BarCodeEdit Grid.Column="1" VerticalAlignment="Center" x:Name="barcd" Width="100" Height="60" EditValue="1" AutoModule="True" Visibility="Collapsed" >
-                    <dxe:BarCodeEdit.StyleSettings>
-                        <dxe:Code128StyleSettings></dxe:Code128StyleSettings>
-                    </dxe:BarCodeEdit.StyleSettings>
-                </dxe:BarCodeEdit>
-            </Grid>
-            
-        </Grid>
-    </cc:ModalWindow>
+        </Border>
+    </Grid>
 </Window>

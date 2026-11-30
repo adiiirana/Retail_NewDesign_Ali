@@ -451,6 +451,12 @@ namespace OfflineRetailV2.UserControls.POSSection
             InitializeComponent();
             Loaded += Window_Loaded;
             ModalWindow.CloseCommand = new CommandBase(OnClose);
+            // new design: rounded corners
+            dlgBody.SizeChanged += (s1, e1) => dlgBody.Clip = new System.Windows.Media.RectangleGeometry(new System.Windows.Rect(dlgBody.RenderSize), 20, 20);
+            // new design: the amber warning banner follows the "no printer" message
+            System.ComponentModel.DependencyPropertyDescriptor.FromProperty(UIElement.VisibilityProperty, typeof(TextBlock))
+                .AddValueChanged(lbNoPrinter, (s2, e2) => noPrinterBanner.Visibility = lbNoPrinter.Visibility);
+            noPrinterBanner.Visibility = lbNoPrinter.Visibility;
         }
 
         private static int receiptPipelineWarmUpState = 0;

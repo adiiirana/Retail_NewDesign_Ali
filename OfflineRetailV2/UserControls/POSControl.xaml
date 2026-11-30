@@ -539,8 +539,7 @@
                             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" PanningMode="VerticalOnly">
                                 <StackPanel Margin="10,12,10,12">
                                     <!-- categories (All Items + top-level categories) -->
-                                    <StackPanel x:Name="pnlCatChips"/>
-                                    <Rectangle Height="1" Fill="#33FFFFFF" Margin="6,10,6,14"/>
+                                    <StackPanel x:Name="pnlCatChips" Visibility="Collapsed"/>   <!-- categories are tiles in the product area -->
                                     <!-- menu (the old right-hand icon bar, with labels) -->
                                     <StackPanel x:Name="pnlCatSidebarItems"/>
                                 </StackPanel>
@@ -799,9 +798,24 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <Button Grid.Column="0" Content="SELECT" Style="{DynamicResource PurpleButtonStyle}" FontFamily="{StaticResource OSSemiBold}" x:Name="btnSelectCustNew" Click="btnCustSelect_ClickNew"/>
-                                            <Button Grid.Column="2" Content="ADD CUSTOMER" Style="{DynamicResource PurpleButtonStyle}" FontFamily="{StaticResource OSSemiBold}" x:Name="btnAddCustNew" Click="btnAddCustNew_Click"/>
-                                            <Button Grid.Column="4" Content="EDIT CUSTOMER" Style="{DynamicResource PurpleButtonStyle}" FontFamily="{StaticResource OSSemiBold}" x:Name="btnEditCustNew" Click="btnEditCustNew_Click"/>
+                                            <Button Grid.Column="0" Style="{StaticResource ND.PosOptionsButton}" Height="44" MinWidth="120" HorizontalContentAlignment="Center" Padding="16,0" x:Name="btnSelectCustNew" Click="btnCustSelect_ClickNew">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Data="{StaticResource ND.Icon.Check}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2" Width="15" Height="15" Margin="0,0,9,0"/>
+                                                    <TextBlock Text="Select" VerticalAlignment="Center" FontSize="14.5"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Grid.Column="2" Style="{StaticResource ND.PosSoftButton}" Height="44" MinWidth="120" HorizontalContentAlignment="Center" Padding="16,0" x:Name="btnAddCustNew" Click="btnAddCustNew_Click">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Data="{StaticResource ND.Icon.Plus}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" StrokeThickness="2" Width="15" Height="15" Margin="0,0,9,0"/>
+                                                    <TextBlock Text="Add Customer" VerticalAlignment="Center" FontSize="14.5"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Grid.Column="4" Style="{StaticResource ND.PosSoftButton}" Height="44" MinWidth="120" HorizontalContentAlignment="Center" Padding="16,0" x:Name="btnEditCustNew" Click="btnEditCustNew_Click">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Data="{StaticResource ND.Icon.Edit}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" StrokeThickness="2" Width="15" Height="15" Margin="0,0,9,0"/>
+                                                    <TextBlock Text="Edit Customer" VerticalAlignment="Center" FontSize="14.5"/>
+                                                </StackPanel>
+                                            </Button>
 
                                         </Grid>
 
@@ -824,6 +838,14 @@
                                     <Grid Grid.Row="2" x:Name="pnlCustMain">
                                         <!--<ScrollViewer>-->
                                         <dxg:GridControl Grid.Row="4" Margin="0,0" x:Name="grdCustomer">
+                                            <dxg:GridControl.Resources>
+                                                <Style TargetType="{x:Type dxg:GridColumnHeader}">
+                                                    <Setter Property="Background" Value="#26324F"/>
+                                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                    <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                                                    <Setter Property="FontSize" Value="13.5"/>
+                                                </Style>
+                                            </dxg:GridControl.Resources>
                                             <dxg:GridControl.View>
                                                 <dxg:TableView x:Name="CgridView1" NavigationStyle="Cell" IncrementalSearchMode="Enabled" UseOnlyCurrentColumnInIncrementalSearch="True" IncrementalSearchClearDelay="3000" AllowPerPixelScrolling="True" ShowTotalSummary="False" ShowFilterPanelMode="Never" AllowColumnFiltering="False" MouseDoubleClick="CgridView1_MouseDoubleClick" />
                                                 <!--<dxg:TableView x:Name="CgridView1" NavigationStyle="Cell" IncrementalSearchMode="Enabled" UseOnlyCurrentColumnInIncrementalSearch="True" IncrementalSearchClearDelay="3000" AllowPerPixelScrolling="True" ShowTotalSummary="False" ShowFilterPanelMode="Never" AllowColumnFiltering="False" MouseDoubleClick="CgridView1_MouseDoubleClick"  PreviewMouseLeftButtonDown="CgridView1_PreviewMouseLeftButtonDown"/>-->
@@ -960,10 +982,30 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <Button Grid.Column="0" Content="SELECT ITEM" Style="{DynamicResource PurpleButtonStyle}" FontFamily="{StaticResource OSSemiBold}" x:Name="btnSelectProdNew" Click="BtnSelectProduct_Click"/>
-                                            <Button Grid.Column="2" Content="NEW ITEM" Style="{DynamicResource PurpleButtonStyle}" FontFamily="{StaticResource OSSemiBold}" x:Name="btnAddProdNew" Click="BtnAddProduct_Click"/>
-                                            <Button Grid.Column="4" Content="EDIT ITEM" Style="{DynamicResource PurpleButtonStyle}" FontFamily="{StaticResource OSSemiBold}" x:Name="btnEditProdNew" Click="BtnEditProduct_Click"/>
-                                            <Button Grid.Column="6" Content="PRINT LABEL" Style="{DynamicResource PurpleButtonStyle}" FontFamily="{StaticResource OSSemiBold}" x:Name="btnPrintBarCode" Click="BtnPrintBarCode_Click"/>
+                                            <Button Grid.Column="0" Style="{StaticResource ND.PosOptionsButton}" Height="44" MinWidth="120" HorizontalContentAlignment="Center" Padding="16,0" x:Name="btnSelectProdNew" Click="BtnSelectProduct_Click">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Data="{StaticResource ND.Icon.Check}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2" Width="15" Height="15" Margin="0,0,9,0"/>
+                                                    <TextBlock Text="Select Item" VerticalAlignment="Center" FontSize="14.5"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Grid.Column="2" Style="{StaticResource ND.PosSoftButton}" Height="44" MinWidth="120" HorizontalContentAlignment="Center" Padding="16,0" x:Name="btnAddProdNew" Click="BtnAddProduct_Click">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Data="{StaticResource ND.Icon.Plus}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" StrokeThickness="2" Width="15" Height="15" Margin="0,0,9,0"/>
+                                                    <TextBlock Text="New Item" VerticalAlignment="Center" FontSize="14.5"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Grid.Column="4" Style="{StaticResource ND.PosSoftButton}" Height="44" MinWidth="120" HorizontalContentAlignment="Center" Padding="16,0" x:Name="btnEditProdNew" Click="BtnEditProduct_Click">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Data="{StaticResource ND.Icon.Edit}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" StrokeThickness="2" Width="15" Height="15" Margin="0,0,9,0"/>
+                                                    <TextBlock Text="Edit Item" VerticalAlignment="Center" FontSize="14.5"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Grid.Column="6" Style="{StaticResource ND.PosSoftButton}" Height="44" MinWidth="120" HorizontalContentAlignment="Center" Padding="16,0" x:Name="btnPrintBarCode" Click="BtnPrintBarCode_Click">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Data="{StaticResource ND.Icon.Printer}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" StrokeThickness="2" Width="15" Height="15" Margin="0,0,9,0"/>
+                                                    <TextBlock Text="Print Label" VerticalAlignment="Center" FontSize="14.5"/>
+                                                </StackPanel>
+                                            </Button>
 
                                         </Grid>
 
@@ -972,6 +1014,15 @@
                                     <Grid Grid.Row="2" x:Name="pnlProdtMain">
                                         <!--<ScrollViewer>-->
                                         <dxg:GridControl Grid.Row="4" ShowBorder="False" x:Name="grdProduct"  >
+                                            <dxg:GridControl.Resources>
+                                                <Style TargetType="{x:Type dxg:GridColumnHeader}">
+                                                    <Setter Property="Background" Value="#26324F"/>
+                                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                    <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                                                    <Setter Property="FontSize" Value="13.5"/>
+                                                    <Setter Property="MinHeight" Value="36"/>
+                                                </Style>
+                                            </dxg:GridControl.Resources>
                                             <dxg:GridControl.View>
                                                 <dxg:TableView AllowSorting="True" x:Name="PgridView1" IncrementalSearchMode="Enabled" UseOnlyCurrentColumnInIncrementalSearch="True" IncrementalSearchClearDelay="3000"  NavigationStyle="Cell" ShowTotalSummary="False" ShowFilterPanelMode="Never" AllowColumnFiltering="False" MouseDoubleClick="PgridView1_MouseDoubleClick">
                                                     <!--<dxg:TableView AllowSorting="True" x:Name="PgridView1" IncrementalSearchMode="Enabled" UseOnlyCurrentColumnInIncrementalSearch="True" IncrementalSearchClearDelay="3000"  NavigationStyle="Cell" ShowTotalSummary="False" ShowFilterPanelMode="Never" AllowColumnFiltering="False" MouseDoubleClick="PgridView1_MouseDoubleClick" PreviewMouseLeftButtonDown="PgridView1_PreviewMouseLeftButtonDown">-->

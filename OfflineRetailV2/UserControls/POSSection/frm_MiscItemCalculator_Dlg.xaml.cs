@@ -326,6 +326,8 @@ namespace OfflineRetailV2.UserControls.POSSection
         {
             InitializeComponent();
             ModalWindow.CloseCommand = new CommandBase(OnClose);
+            // new design: rounded corners
+            dlgBody.SizeChanged += (s1, e1) => dlgBody.Clip = new System.Windows.Media.RectangleGeometry(new System.Windows.Rect(dlgBody.RenderSize), 20, 20);
             Closed += (_, __) => CloseKeyboards();
         }
 

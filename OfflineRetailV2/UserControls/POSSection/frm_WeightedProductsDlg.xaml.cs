@@ -31,7 +31,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         private Brush brushPlaceholderIcon;
         private readonly SolidColorBrush brushConnected = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2EAD4F"));
         private readonly SolidColorBrush brushDisconnected = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E53935"));
-        private readonly SolidColorBrush brushAccent = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
+        private readonly SolidColorBrush brushAccent = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#6B46E0"));   // new design: purple accent
         private const int VisibleProductRows = 4;
         private const double CardGutter = 8;
         private const double CardPadTop = 8;
@@ -52,6 +52,8 @@ namespace OfflineRetailV2.UserControls.POSSection
         {
             InitializeComponent();
             ModalWindow.CloseCommand = new CommandBase(OnCloseCommand);
+            // new design: rounded corners
+            dlgBody.SizeChanged += (s1, e1) => dlgBody.Clip = new RectangleGeometry(new Rect(dlgBody.RenderSize), 20, 20);
         }
 
         private void OnCloseCommand(object obj)
@@ -144,15 +146,15 @@ namespace OfflineRetailV2.UserControls.POSSection
             }
             else
             {
-                brushName = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1B3A4B"));
-                brushPrice = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#3D5A6C"));
-                brushCardBorder = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E6EEF1"));
-                brushPhotoBg = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F4F8F9"));
+                brushName = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1B1D33"));
+                brushPrice = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1B1D33"));
+                brushCardBorder = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E1E5EE"));
+                brushPhotoBg = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F1F3F8"));
                 brushCardBg = Brushes.White;
                 brushPlaceholderIcon = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B7C6CD"));
             }
 
-            Brush iconStroke = IsDarkTheme() ? brushAccent : brushName;
+            Brush iconStroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E2246"));   // new design: icon sits on a white tile
             if (pathTitleIcon1 != null) pathTitleIcon1.Stroke = iconStroke;
             if (pathTitleIcon2 != null) pathTitleIcon2.Stroke = iconStroke;
             if (pathTitleIcon3 != null) pathTitleIcon3.Stroke = iconStroke;
@@ -163,7 +165,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             {
                 grdCardsHost.Background = IsDarkTheme()
                     ? themeSurface
-                    : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EFF4F4"));
+                    : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F4F6FB"));
             }
             ApplySearchBoxStyle();
         }

@@ -18527,7 +18527,7 @@ namespace OfflineRetailV2.UserControls
         private int CurrentParentCategoryLevel = 1;
         private int ParentCategoryID = 0;
         /// <summary>New design: top level shows all products (categories are in the sidebar). Not for department sale or Convenience View.</summary>
-        private bool NdRootShowsAllItems { get { return ParentCategoryID == 0 && Settings.CatSale != 1 && Settings.IsConvenienceViewEnabled != 1; } }
+        private bool NdRootShowsAllItems { get { return false; } }   // categories show as tiles in the product area again (user choice)
         /// Polulate  POS Screen Category
         private void AddItemPlus_Click(object sender, RoutedEventArgs e)
         {
@@ -25965,15 +25965,29 @@ namespace OfflineRetailV2.UserControls
         {
             if (pnlPosRoot == null || tcPOS == null) return;
             bool sale = tcPOS.SelectedItem == POSTItem || tcPOS.SelectedIndex == 0;
-            if (sale)
-                pnlPosRoot.Background = TryFindResource("ND.PosBackdrop") as System.Windows.Media.Brush;
-            else
-                pnlPosRoot.ClearValue(System.Windows.Controls.Panel.BackgroundProperty);
-            if (ndPosWaves != null) ndPosWaves.Visibility = sale ? Visibility.Visible : Visibility.Collapsed;
-            if (txtPosTitle != null) txtPosTitle.Foreground = sale ? System.Windows.Media.Brushes.White : NdBrush("#1B1D33");
-            if (imgPosLogo != null) imgPosLogo.Visibility = Visibility.Collapsed;   // the main header above already shows the XE logo   // white logo only on navy
-            if (txtPosTitle != null) txtPosTitle.Visibility = sale ? Visibility.Collapsed : Visibility.Visible;
-            if (lbCategory != null) lbCategory.Foreground = sale ? System.Windows.Media.Brushes.White : NdBrush("#1B1D33");
+            // new design: the navy backdrop stays on every tab (sidebar, header and search stay readable);
+            // Customers / Items / Setup content sits in a white rounded card instead of the old light page
+            pnlPosRoot.Background = TryFindResource("ND.PosBackdrop") as System.Windows.Media.Brush;
+            if (ndPosWaves != null) ndPosWaves.Visibility = Visibility.Visible;
+            if (txtPosTitle != null) { txtPosTitle.Foreground = System.Windows.Media.Brushes.White; txtPosTitle.Visibility = Visibility.Collapsed; }
+            if (imgPosLogo != null) imgPosLogo.Visibility = Visibility.Collapsed;   // the main header above already shows the XE logo
+            if (lbCategory != null) lbCategory.Foreground = System.Windows.Media.Brushes.White;
+            if (!sale) NdCardTab(tcPOS.SelectedItem as TabItem);
+        }
+
+        /// <summary>Wraps a tab's content once in a white rounded card (named elements are unchanged).</summary>
+        private void NdCardTab(TabItem tab)
+        {
+            if (tab == null || tab == POSTItem) return;
+            var content = tab.Content as FrameworkElement;
+            if (content == null || (content is Border && ((Border)content).Tag as string == "ndCard")) return;
+            tab.Content = null;
+            tab.Content = new Border
+            {
+                Tag = "ndCard", Background = System.Windows.Media.Brushes.White, CornerRadius = new CornerRadius(16),
+                Padding = new Thickness(14, 12, 14, 12), Margin = new Thickness(6, 4, 8, 12), Child = content,
+                Effect = TryFindResource("ND.Shadow") as System.Windows.Media.Effects.Effect
+            };
         }
 
         private void BtnPosScan_Click(object sender, RoutedEventArgs e)

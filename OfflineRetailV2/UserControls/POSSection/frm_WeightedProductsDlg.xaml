@@ -10,78 +10,119 @@
         ContentRendered="Window_ContentRendered"
         Closing="Window_Closing"
         PreviewKeyDown="Window_PreviewKeyDown">
-    <cc:ModalWindow x:Name="ModalWindow" Margin="0,25,0,0">
-        <Grid Margin="9">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/NewDesignStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="WpArrow" TargetType="{x:Type Button}">
+                <Setter Property="Width" Value="40"/>
+                <Setter Property="Height" Value="38"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="#ECE6FB" BorderBrush="#B9A6EE" BorderThickness="1.2" CornerRadius="9">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#E2D9FA"/></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.45"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- New design (Weighted Products): navy header with live weight + scale status, category pills, product cards.
+         Names used by the code-behind are unchanged. -->
+    <Grid Margin="10">
+        <cc:ModalWindow x:Name="ModalWindow" Visibility="Collapsed"/>
+        <Border CornerRadius="20" Background="#F4F6FB" Effect="{StaticResource ND.ShadowLarge}"/>
+        <Border CornerRadius="20" x:Name="dlgBody">
+        <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="3"/>
+                <RowDefinition Height="92"/>
+                <RowDefinition Height="0"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
+            <!-- ===== header ===== -->
             <Grid Grid.Row="0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
-                    <Viewbox x:Name="vbTitleIcon" Width="34" Height="34" Margin="10,0,10,0" VerticalAlignment="Center">
-                        <Canvas Width="24" Height="24">
-                            <Path x:Name="pathTitleIcon1" Stroke="#1B3A4B" StrokeThickness="1.8"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                  Data="M3.5,4.5 H20.5"/>
-                            <Path x:Name="pathTitleIcon2" Stroke="#1B3A4B" StrokeThickness="1.8"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                  Data="M8,4.5 V8 M16,4.5 V8"/>
-                            <Path x:Name="pathTitleIcon3" Stroke="#1B3A4B" StrokeThickness="1.8" StrokeLineJoin="Round"
-                                  Fill="Transparent"
-                                  Data="M7,8 H17 L20.5,20.5 H3.5 Z"/>
-                            <Path x:Name="pathTitleIcon4" Stroke="#1B3A4B" StrokeThickness="1.6" StrokeLineJoin="Round"
-                                  Fill="Transparent"
-                                  Data="M12,12.2 L14.3,14.8 L12,17.4 L9.7,14.8 Z"/>
-                        </Canvas>
-                    </Viewbox>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Weighted Products" x:Name="Title" VerticalAlignment="Center"
-                                   Style="{DynamicResource BlueHeading}" Margin="0"/>
-                        <TextBlock Text="Place item on scale and touch a product" Margin="0,2,0,0"
-                                   FontFamily="{StaticResource OSRegular}" FontSize="12"
-                                   Foreground="{DynamicResource scTextSecondaryBrush}"/>
-                    </StackPanel>
-                </StackPanel>
-
-                <Border Grid.Column="1" MinWidth="180" Height="52" CornerRadius="6"
-                        Background="{DynamicResource scPriceInput}" BorderBrush="{DynamicResource scBorderBrush}" BorderThickness="1" Padding="12,4">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="WEIGHT ON SCALE" FontSize="10" FontFamily="{StaticResource OSSemiBold}"
-                                   Foreground="{DynamicResource scTextSecondaryBrush}" HorizontalAlignment="Center"/>
-                        <TextBlock x:Name="tbLiveWeight" Text="0.000 KG" FontSize="22" FontWeight="Bold"
-                                   FontFamily="{StaticResource OSBold}" Foreground="#4F9DAD" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                </Border>
-
-                <Grid Grid.Column="2">
+                <Rectangle>
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1E2246" Offset="0"/>
+                            <GradientStop Color="#2A2F5C" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Rectangle HorizontalAlignment="Right" Width="560" Opacity="0.85">
+                    <Rectangle.Fill>
+                        <ImageBrush ImageSource="pack://application:,,,/OfflineRetailV2;component/Resources/Images/LoginStore.jpg"
+                                    Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Bottom" Viewbox="0.42,0.78,0.5,0.22"/>
+                    </Rectangle.Fill>
+                    <Rectangle.OpacityMask>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#00000000" Offset="0"/>
+                            <GradientStop Color="#FF000000" Offset="0.6"/>
+                        </LinearGradientBrush>
+                    </Rectangle.OpacityMask>
+                </Rectangle>
+                <Grid Margin="22,0,18,0" VerticalAlignment="Center">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Rectangle Width="1" Height="36" Fill="{DynamicResource DividerColor}" Margin="16,0" VerticalAlignment="Center"/>
+                    <Border Width="50" Height="50" CornerRadius="12" Background="#FFFFFF" Margin="0,0,16,0">
+                        <Viewbox x:Name="vbTitleIcon" Width="28" Height="28">
+                            <Canvas Width="24" Height="24">
+                                <Path x:Name="pathTitleIcon1" Stroke="#1E2246" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M3.5,4.5 H20.5"/>
+                                <Path x:Name="pathTitleIcon2" Stroke="#1E2246" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M8,4.5 V8 M16,4.5 V8"/>
+                                <Path x:Name="pathTitleIcon3" Stroke="#1E2246" StrokeThickness="1.8" StrokeLineJoin="Round" Fill="Transparent" Data="M7,8 H17 L20.5,20.5 H3.5 Z"/>
+                                <Path x:Name="pathTitleIcon4" Stroke="#1E2246" StrokeThickness="1.6" StrokeLineJoin="Round" Fill="Transparent" Data="M12,12.2 L14.3,14.8 L12,17.4 L9.7,14.8 Z"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Weighted Products" x:Name="Title" FontFamily="{StaticResource ND.Font.Bold}" FontSize="23" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="Place item on scale and touch a product" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13.5" Foreground="#D8DBF0" Margin="0,1,0,0"/>
+                    </StackPanel>
+
+                    <!-- live weight -->
+                    <Border Grid.Column="2" MinWidth="170" Height="58" CornerRadius="12" Background="#1AFFFFFF" BorderBrush="#40FFFFFF" BorderThickness="1" Padding="16,4" Margin="0,0,16,0">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="WEIGHT ON SCALE" FontSize="10.5" FontFamily="{StaticResource ND.Font.SemiBold}" Foreground="#C9CDE6" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="tbLiveWeight" Text="0.000 KG" FontSize="23" FontFamily="{StaticResource ND.Font.Bold}" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- scale status -->
+                    <Border Grid.Column="3" MinHeight="40" CornerRadius="20" Background="#FFFFFF" Padding="14,4" Margin="0,0,14,0" VerticalAlignment="Center">
                         <StackPanel VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
-                                <Ellipse x:Name="ellScaleStatus" Width="10" Height="10" Fill="#E53935" Margin="0,0,8,0"/>
-                                <TextBlock x:Name="tbScaleStatus" Text="Not Connected" FontSize="13" FontWeight="SemiBold"
-                                           FontFamily="{StaticResource OSSemiBold}" Foreground="#E53935"/>
+                                <Ellipse x:Name="ellScaleStatus" Width="10" Height="10" Fill="#E53935" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="tbScaleStatus" Text="Not Connected" FontSize="13" FontFamily="{StaticResource ND.Font.SemiBold}" Foreground="#E53935"/>
                             </StackPanel>
-                            <TextBlock x:Name="tbScaleReady" Text="" FontSize="12" FontFamily="{StaticResource OSRegular}"
-                                       Foreground="#E53935" Margin="18,2,0,0"/>
+                            <TextBlock x:Name="tbScaleReady" Text="" FontSize="11.5" FontFamily="{StaticResource ND.Font.Regular}" Foreground="#E53935" Margin="18,0,0,0"/>
                         </StackPanel>
-                    </StackPanel>
-                    <Button Grid.Column="2" Content="CANCEL" Height="35" Width="120" Margin="0,0,20,0"
-                            FontFamily="{StaticResource OSSemiBold}" VerticalAlignment="Center" HorizontalAlignment="Right"
-                            Style="{DynamicResource CancelButtonStyle}" x:Name="btnClose" Click="BtnClose_Click"/>
+                    </Border>
+
+                    <Button Grid.Column="4" Height="42" MinWidth="112" Margin="0,0,12,0" Style="{StaticResource ND.PosSoftButton}" HorizontalContentAlignment="Center"
+                            x:Name="btnClose" Click="BtnClose_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource ND.Icon.Close}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" StrokeThickness="2.4" Width="11" Height="11" Margin="0,0,9,0"/>
+                            <TextBlock Text="Cancel" VerticalAlignment="Center" FontSize="15"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="5" Style="{StaticResource ND.DialogCloseButton}" Click="BtnClose_Click" ToolTip="Close"/>
                 </Grid>
             </Grid>
 
@@ -91,7 +132,7 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" Margin="8,10,8,8">
+                <Grid Grid.Row="0" Margin="18,14,18,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="8"/>
@@ -109,51 +150,15 @@
                         <StackPanel x:Name="pnlCategoryTabs" Orientation="Horizontal" VerticalAlignment="Center"/>
                     </ScrollViewer>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="btnTabLeft" Width="36" Height="36" Cursor="Hand"
-                                Click="BtnTabLeft_Click" ToolTip="Previous">
-                            <Button.Template>
-                                <ControlTemplate TargetType="{x:Type Button}">
-                                    <Border x:Name="bd" Background="#4F9DAD" CornerRadius="4">
-                                        <Path Data="M14.5,7 L9,12 L14.5,17" Stroke="White" StrokeThickness="2.2"
-                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                              Stretch="Uniform" Width="12" Height="14"
-                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="bd" Property="Background" Value="#3E8A9A"/>
-                                        </Trigger>
-                                        <Trigger Property="IsEnabled" Value="False">
-                                            <Setter TargetName="bd" Property="Opacity" Value="0.4"/>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Button.Template>
+                        <Button x:Name="btnTabLeft" Style="{StaticResource WpArrow}" Click="BtnTabLeft_Click" ToolTip="Previous">
+                            <Path Data="{StaticResource ND.Icon.ChevronLeft}" Style="{StaticResource ND.IconPath}" Stroke="#4A2FA8" StrokeThickness="2.4" Width="8" Height="14"/>
                         </Button>
-                        <Button x:Name="btnTabRight" Width="36" Height="36" Margin="4,0,0,0" Cursor="Hand"
-                                Click="BtnTabRight_Click" ToolTip="Next">
-                            <Button.Template>
-                                <ControlTemplate TargetType="{x:Type Button}">
-                                    <Border x:Name="bd" Background="#4F9DAD" CornerRadius="4">
-                                        <Path Data="M9.5,7 L15,12 L9.5,17" Stroke="White" StrokeThickness="2.2"
-                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                              Stretch="Uniform" Width="12" Height="14"
-                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="bd" Property="Background" Value="#3E8A9A"/>
-                                        </Trigger>
-                                        <Trigger Property="IsEnabled" Value="False">
-                                            <Setter TargetName="bd" Property="Opacity" Value="0.4"/>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Button.Template>
+                        <Button x:Name="btnTabRight" Style="{StaticResource WpArrow}" Margin="6,0,0,0" Click="BtnTabRight_Click" ToolTip="Next">
+                            <Path Data="{StaticResource ND.Icon.ChevronRight}" Style="{StaticResource ND.IconPath}" Stroke="#4A2FA8" StrokeThickness="2.4" Width="8" Height="14"/>
                         </Button>
                     </StackPanel>
                     <cc:CustomTextBox Grid.Column="4" x:Name="txtSearch"
-                                      Width="210" Height="36" VerticalAlignment="Center"
+                                      Width="240" Height="40" VerticalAlignment="Center"
                                       BorderThickness="1" CornerRadius="18" IconOnRight="True"
                                       MaxLength="50" InfoText="Search Items"
                                       Icon="{DynamicResource Search}"
@@ -162,8 +167,8 @@
                                       TextChanged="TxtSearch_TextChanged"/>
                 </Grid>
 
-                <Grid Grid.Row="1" x:Name="grdProductArea" Margin="5,0,5,8">
-                    <Grid x:Name="grdCardsHost" Background="#EFF4F4" ClipToBounds="True">
+                <Grid Grid.Row="1" x:Name="grdProductArea" Margin="18,0,18,18">
+                    <Grid x:Name="grdCardsHost" Background="#F4F6FB" ClipToBounds="True">
                         <ScrollViewer x:Name="svProducts" VerticalScrollBarVisibility="Auto"
                                       HorizontalScrollBarVisibility="Disabled"
                                       Background="Transparent" ClipToBounds="True"
@@ -174,12 +179,12 @@
                         </ScrollViewer>
                         <TextBlock x:Name="tbEmpty" Text="No weighted products found"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   FontFamily="{StaticResource OSRegular}" FontSize="16"
-                                   Foreground="{DynamicResource scTextSecondaryBrush}"
+                                   FontFamily="{StaticResource ND.Font.Medium}" FontSize="16" Foreground="#6B7089"
                                    Visibility="Collapsed"/>
                     </Grid>
                 </Grid>
             </Grid>
         </Grid>
-    </cc:ModalWindow>
+        </Border>
+    </Grid>
 </Window>
