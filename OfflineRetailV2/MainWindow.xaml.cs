@@ -159,15 +159,39 @@ namespace OfflineRetailV2
             Main(new string[] { });
         }
 
+        /// <summary>
+        /// New design: the header has more than fits on a 1024/1280 wide screen, which pushed the Exit and
+        /// Select Customer buttons off the right edge. Drop the least important text as the window narrows.
+        /// (MaxWidth is used rather than Visibility so the existing show/hide code keeps working.)
+        /// </summary>
+        private void NdHeader_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            double w = ActualWidth;
+            if (w <= 0) return;
+            bool hideSoftware = w < 1500, hideSync = w < 1300, hideTill = w < 1200;
+            if (SoftwareNameTextBlock != null) SoftwareNameTextBlock.MaxWidth = hideSoftware ? 0 : double.PositiveInfinity;
+            if (sepHeaderSoftware != null) sepHeaderSoftware.Visibility = hideSoftware ? Visibility.Collapsed : Visibility.Visible;
+            if (SoftwareNameTextBlock != null) SoftwareNameTextBlock.Margin = new Thickness(0, 0, hideSoftware ? 0 : 20, 0);
+            if (txtCloudSyncLastTime != null) txtCloudSyncLastTime.MaxWidth = hideSync ? 0 : double.PositiveInfinity;
+            if (TillTextBlock != null) { TillTextBlock.MaxWidth = hideTill ? 0 : double.PositiveInfinity; TillTextBlock.Margin = new Thickness(0, 0, hideTill ? 0 : 22, 0); }
+            double gap = w < 1200 ? 14 : 22;
+            if (LoggedInUserTextBlock != null) LoggedInUserTextBlock.Margin = new Thickness(0, 0, gap, 0);
+            if (TimeTextBlock != null) TimeTextBlock.Margin = new Thickness(0, 0, gap, 0);
+            if (DateTextBlock != null) DateTextBlock.Margin = new Thickness(0, 0, w < 1200 ? 14 : 24, 0);
+        }
+
         public MainWindow()
         {
             DataControlBase.AllowInfiniteGridSize = true;
             InitializeComponent();
+            SizeChanged += NdHeader_SizeChanged;
             DependencyPropertyDescriptor.FromProperty(UIElement.VisibilityProperty, typeof(Border))
                 .AddValueChanged(LoginMenuBorder, LoginMenuBorder_VisibilityChanged);
             ProcessMonitor();
             this.MaxHeight = SystemParameters.MaximizedPrimaryScreenHeight;
             this.MinHeight = SystemParameters.MaximizedPrimaryScreenHeight;
+            Microsoft.Win32.SystemEvents.DisplaySettingsChanged += NdDisplaySettingsChanged;
+            Closed += (s0, e0) => Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= NdDisplaySettingsChanged;
 
             this.ResizeMode = ResizeMode.NoResize;
             this.Visibility = Visibility.Collapsed;
@@ -1348,30 +1372,37 @@ namespace OfflineRetailV2
         /// </summary>
         private void KeyPadPasswordControl_PasswordChanged(object sender, EventArgs e)
         {
-            // New design: no LOGIN button - the 4th digit logs in straight away.
-            if (KeyPadPasswordControl.Password == null || KeyPadPasswordControl.Password.Length != 4) return;
-            if (_clockMode)
-            {
-                LoginSection previous = LoginSection;
-                ClockButton_ClickKeepSelection();
-                SetClockMode(false);
-                if (!TryLogin()) LoginSection = previous;
-            }
-            else
-            {
-                TryLogin();
-            }
+            UpdateLoginActions();
         }
 
-        // "Clock In / Out" link: tap it, then enter the passcode to open Attendance instead of the selected section.
+        private bool IsPasscodeComplete()
+        {
+            return KeyPadPasswordControl.Password != null && KeyPadPasswordControl.Password.Length == 4;
+        }
+
+        /// <summary>LOGIN and the Clock In / Start Break / Clock Out tiles are enabled once 4 digits are entered.</summary>
+        private void UpdateLoginActions()
+        {
+            if (btnLogin == null) return;
+            bool ready = IsPasscodeComplete();
+            btnLogin.IsEnabled = ready;
+            btnClockIn.IsEnabled = ready;
+            btnStartBreak.IsEnabled = ready;
+            btnClockOut.IsEnabled = ready;
+        }
+
+        private void BtnLogin_Click(object sender, RoutedEventArgs e)
+        {
+            if (!IsPasscodeComplete()) return;
+            TryLogin();
+        }
+
+        // Kept so existing callers still compile; clock actions are now the three tiles on the pad.
         private bool _clockMode;
 
         private void SetClockMode(bool on)
         {
             _clockMode = on;
-            if (btnClockIn == null) return;
-            btnClockIn.Foreground = on ? (System.Windows.Media.Brush)Hex("#E08E12") : Hex("#4B4F6B");
-            txtClockLink.Text = on ? "Clock In / Out - enter passcode" : "Clock In / Out";
         }
 
         /// <summary>Validates the entered passcode for the current LoginSection and logs in. Returns true on success.</summary>
@@ -2690,6 +2721,7 @@ namespace OfflineRetailV2
             public Border Ring;
             public Border Avatar;
             public TextBlock Initials;
+            public System.Windows.Shapes.Path PersonIcon;
             public Border Tick;
             public System.Windows.Shapes.Path LockIcon;
             public TextBlock LockText;
@@ -2799,11 +2831,14 @@ namespace OfflineRetailV2
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             };
+            // new design: outline person icon (initials kept for code references, not shown)
+            parts.AvatarBg = System.Windows.Media.Brushes.Transparent;
+            parts.PersonIcon = NewIcon("ND.Icon.Person", "#1B1D33", 40, 42, 1.7);
             parts.Avatar = new Border
             {
-                Width = 62, Height = 62, CornerRadius = new CornerRadius(31),
+                Width = 64, Height = 64, CornerRadius = new CornerRadius(32),
                 Background = parts.AvatarBg, HorizontalAlignment = HorizontalAlignment.Center,
-                Child = parts.Initials
+                Child = parts.PersonIcon
             };
             stack.Children.Add(parts.Avatar);
             stack.Children.Add(new TextBlock
@@ -2817,21 +2852,12 @@ namespace OfflineRetailV2
                 MaxWidth = 186,
                 Margin = new Thickness(0, 8, 0, 0)
             });
-            stack.Children.Add(new TextBlock
-            {
-                Text = role,
-                FontFamily = semi,
-                FontSize = 13,
-                Foreground = Hex("#8A8EA8"),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                MaxWidth = 186,
-                Margin = new Thickness(0, -2, 0, 0)
-            });
+            // role line dropped in the new design (name + passcode only); kept as the card's tooltip
+            parts.Card.ToolTip = (blClockedIn ? fullName + " - clocked in" : fullName) + " (" + role + ")";
             StackPanel lockLine = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };
-            parts.LockIcon = NewIcon("ND.Icon.Lock", "#8A8EA8", 13, 15, 1.9);
+            parts.LockIcon = NewIcon("ND.Icon.Lock", "#6B7389", 13, 15, 1.9);
             lockLine.Children.Add(parts.LockIcon);
-            parts.LockText = new TextBlock { Text = parts.IdleText, FontFamily = semi, FontSize = 14, Foreground = Hex("#8A8EA8"), Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            parts.LockText = new TextBlock { Text = parts.IdleText, FontFamily = semi, FontSize = 14, Foreground = Hex("#6B7389"), Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             lockLine.Children.Add(parts.LockText);
             stack.Children.Add(lockLine);
             root.Children.Add(stack);
@@ -2846,10 +2872,10 @@ namespace OfflineRetailV2
                 });
             }
 
-            var tickPath = NewIcon("ND.Icon.Check", "#2A1A00", 15, 12, 3);
+            var tickPath = NewIcon("ND.Icon.Check", "#FFFFFF", 15, 12, 3);
             parts.Tick = new Border
             {
-                Width = 30, Height = 30, CornerRadius = new CornerRadius(15), Background = Hex("#F2A93B"),
+                Width = 30, Height = 30, CornerRadius = new CornerRadius(15), Background = Hex("#1E88E5"),
                 HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(0, 12, 12, 0), Visibility = Visibility.Collapsed, Child = tickPath
             };
@@ -3017,12 +3043,14 @@ namespace OfflineRetailV2
                 var c = kv.Value;
                 bool isSel = seletedTag != null && kv.Key == seletedTag;
                 if (isSel) selected = c;
-                c.Card.BorderBrush = isSel ? (System.Windows.Media.Brush)Hex("#3B4175") : System.Windows.Media.Brushes.Transparent;
+                c.Card.BorderBrush = isSel ? (System.Windows.Media.Brush)Hex("#1E6FD9") : System.Windows.Media.Brushes.Transparent;
                 c.Ring.Visibility = isSel ? Visibility.Visible : Visibility.Collapsed;
                 c.Tick.Visibility = isSel ? Visibility.Visible : Visibility.Collapsed;
-                c.Avatar.Background = isSel ? Hex("#2F3460") : c.AvatarBg;
-                c.Initials.Foreground = isSel ? System.Windows.Media.Brushes.White : c.AvatarFg;
-                var accent = isSel ? Hex("#3B4175") : Hex("#8A8EA8");
+                c.Avatar.Background = c.AvatarBg;   // selected: white avatar, blue person icon
+                c.Initials.Foreground = isSel ? (System.Windows.Media.Brush)Hex("#1E6FD9") : c.AvatarFg;
+                if (c.PersonIcon != null) c.PersonIcon.Stroke = isSel ? (System.Windows.Media.Brush)Hex("#1E6FD9") : (System.Windows.Media.Brush)Hex("#1B1D33");
+                if (c.PersonIcon != null) { c.PersonIcon.Width = 40; c.PersonIcon.Height = 42; }
+                var accent = isSel ? Hex("#1E6FD9") : Hex("#6B7389");
                 c.LockText.Text = isSel ? "Selected" : c.IdleText;
                 c.LockText.Foreground = accent;
                 c.LockIcon.Stroke = accent;
@@ -3063,7 +3091,9 @@ namespace OfflineRetailV2
                 var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
                 string brand = SoftwareNameTextBlock != null && !string.IsNullOrWhiteSpace(SoftwareNameTextBlock.Text)
                     ? SoftwareNameTextBlock.Text : "XEPOS Retail";
-                txtLoginFooter.Text = brand + "  ·  v" + v.Major + "." + v.Minor + "  ·  " + DateTime.Now.ToString("dddd d MMMM yyyy  ·  HH:mm");
+                txtLoginFooter.Text = brand;
+                txtLoginCopyright.Text = "© " + DateTime.Now.Year + " Express Payments. All Rights Reserved.";
+                txtLoginVersion.Text = "Version " + v.Major + "." + v.Minor + "." + v.Build;
             }
             catch (Exception ex)
             {
@@ -3746,6 +3776,7 @@ namespace OfflineRetailV2
             KeyPadPasswordControl.ShowHeader = false;   // the pad shows its own centred title
             SetClockMode(false);
             UpdateLoginInfo();
+            UpdateLoginActions();
 
             RadioButton target = rbNavOrdering.Visibility == Visibility.Visible ? rbNavOrdering : rbNavAdmin;
             if (target.IsChecked == true)
@@ -3786,10 +3817,13 @@ namespace OfflineRetailV2
             SalesSnapShotButton_Click(sender, e);
         }
 
-        /// <summary>Clock In / Out link: toggles clock mode; the next 4-digit passcode opens Attendance.</summary>
+        /// <summary>Clock In / Start Break / Clock Out tiles: with the passcode entered, open Attendance for the selected employee.</summary>
         private void BtnClockAction_Click(object sender, RoutedEventArgs e)
         {
-            SetClockMode(!_clockMode);
+            if (!IsPasscodeComplete()) return;
+            LoginSection previous = LoginSection;
+            ClockButton_ClickKeepSelection();
+            if (!TryLogin()) LoginSection = previous;
         }
 
         /// <summary>Same as ClockButton_Click but keeps the selected employee and passcode.</summary>
@@ -3837,16 +3871,64 @@ namespace OfflineRetailV2
         /// at 1024 x 712 and scaled to the available height; its width stretches so the keypad card stays
         /// on the right edge on wide screens.
         /// </summary>
+        /// <summary>
+        /// The window's height is locked to the screen height measured at start-up; when the resolution changes
+        /// (e.g. 1920x1080 -> 1024x768) re-measure so the window, and the login/POS layouts, fit the new screen.
+        /// </summary>
+        private void NdDisplaySettingsChanged(object sender, EventArgs e)
+        {
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try
+                {
+                    bool fullScreen = WindowStyle == WindowStyle.None;
+                    MinHeight = 0;
+                    MaxHeight = fullScreen ? SystemParameters.VirtualScreenHeight : SystemParameters.MaximizedPrimaryScreenHeight;
+                    MaxWidth = fullScreen ? SystemParameters.VirtualScreenWidth : double.PositiveInfinity;
+                    if (!fullScreen) MinHeight = SystemParameters.MaximizedPrimaryScreenHeight;
+                    if (WindowState == WindowState.Maximized)
+                    {
+                        // re-maximise so Windows sizes the window to the new screen
+                        WindowState = WindowState.Normal;
+                        WindowState = WindowState.Maximized;
+                    }
+                    else
+                    {
+                        Width = Math.Min(Width, SystemParameters.PrimaryScreenWidth);
+                        Left = Math.Max(0, (SystemParameters.PrimaryScreenWidth - Width) / 2);
+                        Top = 0;
+                    }
+                    LoginBorder_SizeChanged(LoginBorder, null);
+                }
+                catch { }
+            }), System.Windows.Threading.DispatcherPriority.Background);
+        }
+
         private void LoginBorder_SizeChanged(object sender, SizeChangedEventArgs e)
         {
             double h = LoginBorder.ActualHeight, w = LoginBorder.ActualWidth;
             if (h < 1 || w < 1) return;
+            // Never lay the login out past the screen's edge: if the window is taller/wider than the display
+            // (e.g. the resolution was lowered to 1024x768 while the app was open) fit to the part that is visible.
+            try
+            {
+                var src = PresentationSource.FromVisual(LoginBorder);
+                if (src != null && src.CompositionTarget != null)
+                {
+                    System.Windows.Point tl = src.CompositionTarget.TransformFromDevice.Transform(LoginBorder.PointToScreen(new System.Windows.Point(0, 0)));
+                    double visH = SystemParameters.PrimaryScreenHeight - tl.Y, visW = SystemParameters.PrimaryScreenWidth - tl.X;
+                    if (visH > 300 && visH < h) h = visH;
+                    if (visW > 400 && visW < w) w = visW;
+                }
+            }
+            catch { }
             double s = h / DesignCanvasHeight;
             if (w / s < DesignCanvasMinWidth) s = w / DesignCanvasMinWidth;   // narrower screens (4:3): fit the width
             _loginScale = s;
             LoginCanvas.LayoutTransform = new System.Windows.Media.ScaleTransform(s, s);
             LoginCanvas.Width = w / s;
             LoginCanvas.Height = Math.Max(DesignCanvasHeight, h / s);
+            LoginCanvas.HorizontalAlignment = HorizontalAlignment.Left;
             LoginCanvas.VerticalAlignment = VerticalAlignment.Top;
         }
 

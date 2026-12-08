@@ -45,8 +45,176 @@
                     </Setter.Value>
                 </Setter>
             </Style>
+            <!-- reference layout: outlined button in the sale card (Pos options, customer, Order, line actions) -->
+            <Style x:Key="NdCardOutlineButton" TargetType="{x:Type Button}">
+                <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
+                <Setter Property="Background" Value="#FFFFFF"/>
+                <Setter Property="Foreground" Value="#0B1F4D"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="14.5"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="#CFD8E6" BorderThickness="1" CornerRadius="10" Padding="8,0">
+                                <Border.Effect><DropShadowEffect BlurRadius="6" ShadowDepth="1" Direction="270" Opacity="0.07" Color="#1B2540"/></Border.Effect>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#F5F9FF"/><Setter TargetName="bd" Property="BorderBrush" Value="#7FAAE8"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#E3EDFB"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- line actions (Discount / Edit / Note): soft blue chips -->
+            <Style x:Key="NdChipButton" TargetType="{x:Type Button}">
+                <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
+                <Setter Property="Foreground" Value="#0F3F92"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="12.5"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="#EFF4FC" CornerRadius="9">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#E1EBFA"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#D2E2F8"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- Clear order: soft red -->
+            <Style x:Key="NdDangerSoftButton" TargetType="{x:Type Button}">
+                <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
+                <Setter Property="Foreground" Value="#C0392B"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="15"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="#FDF2F1" BorderBrush="#F3C9C4" BorderThickness="1" CornerRadius="10">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#FBE4E1"/><Setter TargetName="bd" Property="BorderBrush" Value="#E59A92"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#F8D5D1"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- reference layout: "Menu categories" tab (Tag="On" = selected, blue) -->
+            <Style x:Key="NdTabButton" TargetType="{x:Type Button}">
+                <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
+                <Setter Property="Height" Value="42"/>
+                <Setter Property="Background" Value="#FFFFFF"/>
+                <Setter Property="Foreground" Value="#0B1F4D"/>
+                <Setter Property="BorderBrush" Value="#DCE3EE"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16,0">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="Tag" Value="On">
+                        <Setter Property="Background" Value="#0F3F92"/>
+                        <Setter Property="BorderBrush" Value="#0F3F92"/>
+                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <!-- grid / list toggle (Tag="On" = current view) -->
+            <Style x:Key="NdViewButton" TargetType="{x:Type Button}">
+                <Setter Property="Width" Value="38"/>
+                <Setter Property="Height" Value="32"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="#0B1F4D"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="7">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="Tag" Value="On">
+                        <Setter Property="Background" Value="#0F3F92"/>
+                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <!-- breadcrumb: back square + Home link -->
+            <Style x:Key="NdCrumbBack" TargetType="{x:Type Button}">
+                <Setter Property="Width" Value="30"/>
+                <Setter Property="Height" Value="30"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="#FFFFFF" BorderBrush="#DCE3EE" BorderThickness="1" CornerRadius="8">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#EAF2FD"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="NdCrumbLink" TargetType="{x:Type Button}">
+                <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
+                <Setter Property="Foreground" Value="#4B4F6B"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="13.5"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <ContentPresenter VerticalAlignment="Center">
+                                <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                            </ContentPresenter>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#1E6FD9"/></Trigger>
+                </Style.Triggers>
+            </Style>
             <DataTemplate x:Key="NdCartRowTemplate">
-                <Border x:Name="rowBd" Background="#FFFFFF" BorderBrush="#ECEEF4" BorderThickness="0,0,0,1" Padding="8,9,4,9" MinHeight="58">
+                <Border x:Name="rowBd" Background="#FFFFFF" BorderBrush="#ECEEF4" BorderThickness="0,0,0,1" Padding="8,9,4,9" MinHeight="58" Margin="0,0,0,4" CornerRadius="0">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="40"/>
@@ -108,16 +276,22 @@
                         <Setter TargetName="btnNdPlus" Property="Visibility" Value="Visible"/>
                     </DataTrigger>
                     <DataTrigger Binding="{Binding Path=SelectionState}" Value="Focused">
-                        <Setter TargetName="rowBd" Property="Background" Value="#F4F1FD"/>
+                        <Setter TargetName="rowBd" Property="Background" Value="#EAF2FD"/>
+                        <Setter TargetName="rowBd" Property="BorderBrush" Value="#B9D3F5"/>
+                        <Setter TargetName="rowBd" Property="BorderThickness" Value="1"/>
+                        <Setter TargetName="rowBd" Property="CornerRadius" Value="10"/>
                     </DataTrigger>
                     <DataTrigger Binding="{Binding Path=SelectionState}" Value="Selected">
-                        <Setter TargetName="rowBd" Property="Background" Value="#F4F1FD"/>
+                        <Setter TargetName="rowBd" Property="Background" Value="#EAF2FD"/>
+                        <Setter TargetName="rowBd" Property="BorderBrush" Value="#B9D3F5"/>
+                        <Setter TargetName="rowBd" Property="BorderThickness" Value="1"/>
+                        <Setter TargetName="rowBd" Property="CornerRadius" Value="10"/>
                     </DataTrigger>
                 </DataTemplate.Triggers>
             </DataTemplate>
             <!-- New design: navy side menu on the POS screen (theme default is teal) -->
-            <Style TargetType="{x:Type DockPanel}" x:Key="AdminMenuHeaderMainBackground"><Setter Property="Background" Value="#1A1D38"/></Style>
-            <Style TargetType="{x:Type DockPanel}" x:Key="AdminMenuHeaderBackground"><Setter Property="Background" Value="#1A1D38"/></Style>
+            <Style TargetType="{x:Type DockPanel}" x:Key="AdminMenuHeaderMainBackground"><Setter Property="Background" Value="#0B1F4D"/></Style>
+            <Style TargetType="{x:Type DockPanel}" x:Key="AdminMenuHeaderBackground"><Setter Property="Background" Value="#0B1F4D"/></Style>
             <dxre:HtmlToContentConverter x:Key="htmlToContentConverter"></dxre:HtmlToContentConverter>
             <dxre:RtfToContentConverter x:Key="rtfToContentConverter" />
             <Style x:Key="richEditStyle" TargetType="dxre:RichEditControl">
@@ -495,12 +669,30 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <!-- New design: XEPOS logo (as on the main screen) on the navy sale view; "POS" text on the light tabs -->
+                            <!-- new design: menu drawer (Point of Sale, Customers, Items, Setup, ...) -->
+                            <Button Grid.Column="0" x:Name="btnNdMenu" Style="{StaticResource ND.PosDarkButton}" Click="NdMenuToggle_Click" ToolTip="Menu" Margin="0,0,12,0">
+                                <Path Data="{StaticResource ND.Icon.Menu}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2" Width="20" Height="16"/>
+                            </Button>
                             <Image Grid.Column="0" x:Name="imgPosLogo" Visibility="Collapsed" Source="pack://application:,,,/OfflineRetailV2;component/Resources/Icons/Logo.png" Height="40" Stretch="Uniform" VerticalAlignment="Center"
                                    Margin="0,0,20,0" RenderOptions.BitmapScalingMode="HighQuality"/>
                             <TextBlock Grid.Column="0" x:Name="txtPosTitle" Text="POS" FontFamily="{StaticResource ND.Font.Bold}" FontSize="30" Foreground="#FFFFFF"
                                        VerticalAlignment="Center" Margin="0,0,18,0" Visibility="Collapsed"/>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Image Source="{DynamicResource Back}" Height="38" Width="38" x:Name="btnBack" PreviewMouseLeftButtonDown="BtnBack_PreviewMouseLeftButtonDown" ></Image>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">   <!-- back: in the breadcrumb -->
+                                <Image Height="38" Width="38" x:Name="btnBack" PreviewMouseLeftButtonDown="BtnBack_PreviewMouseLeftButtonDown" Cursor="Hand">
+                                    <!-- new design: login-blue round button (drawn, replaces the old coloured icon) -->
+                                    <Image.Source>
+                                        <DrawingImage>
+                                            <DrawingImage.Drawing>
+                                                <DrawingGroup>
+                                                    <GeometryDrawing Brush="#0F3F92" Geometry="M0,19 A19,19 0 1 0 38,19 A19,19 0 1 0 0,19 Z"/>
+                                                    <GeometryDrawing Geometry="M27,19 H11 M17,13 L11,19 L17,25">
+                                                        <GeometryDrawing.Pen><Pen Brush="#FFFFFF" Thickness="2.2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
+                                                    </GeometryDrawing>
+                                                </DrawingGroup>
+                                            </DrawingImage.Drawing>
+                                        </DrawingImage>
+                                    </Image.Source>
+                                </Image>
                                 <Button x:Name="btnBackConv" Style="{StaticResource ConvNavBtnStyle}"
                                     Background="{DynamicResource ConvNavBackFill}" BorderBrush="{DynamicResource ConvNavBackStroke}"
                                     Visibility="Collapsed" Cursor="Hand"
@@ -509,8 +701,22 @@
                                       Stretch="Uniform" Width="18" Height="18" Fill="{DynamicResource ConvNavBackIcon}"/>
                             </Button>
                             </StackPanel>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
-                                <Image Source="{DynamicResource POSHome}" Height="38" Width="38" x:Name="btnHome" PreviewMouseLeftButtonDown="BtnHome_PreviewMouseLeftButtonDown"></Image>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0" Visibility="Collapsed">   <!-- home: in the breadcrumb -->
+                                <Image Height="38" Width="38" x:Name="btnHome" PreviewMouseLeftButtonDown="BtnHome_PreviewMouseLeftButtonDown" Cursor="Hand">
+                                    <!-- new design: login-blue round button (drawn, replaces the old coloured icon) -->
+                                    <Image.Source>
+                                        <DrawingImage>
+                                            <DrawingImage.Drawing>
+                                                <DrawingGroup>
+                                                    <GeometryDrawing Brush="#0F3F92" Geometry="M0,19 A19,19 0 1 0 38,19 A19,19 0 1 0 0,19 Z"/>
+                                                    <GeometryDrawing Geometry="M11,18 L19,11 L27,18 M13,16.5 V26 H17 V21 H21 V26 H25 V16.5">
+                                                        <GeometryDrawing.Pen><Pen Brush="#FFFFFF" Thickness="2.2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
+                                                    </GeometryDrawing>
+                                                </DrawingGroup>
+                                            </DrawingImage.Drawing>
+                                        </DrawingImage>
+                                    </Image.Source>
+                                </Image>
                                 <Button x:Name="btnHomeConv" Style="{StaticResource ConvNavBtnStyle}"
                                     Background="{DynamicResource ConvNavHomeFill}" BorderBrush="{DynamicResource ConvNavHomeStroke}"
                                     Visibility="Collapsed" Cursor="Hand"
@@ -521,12 +727,12 @@
                             </StackPanel>
                             <dxe:ComboBoxEdit Grid.Column="6" x:Name="cmbSaleType" Width="200" Height="46" IsTextEditable="False" VerticalAlignment="Center"
                                               SelectedIndex="0" SelectedIndexChanged="CmbSaleType_SelectedIndexChanged"
-                                              FontFamily="{StaticResource ND.Font.Medium}" FontSize="15" Foreground="White" 
-                                              Background="#14FFFFFF" BorderThickness="1.2" BorderBrush="#40FFFFFF" Padding="12,0,0,0">
+                                              FontFamily="{StaticResource ND.Font.Medium}" FontSize="15" Foreground="#1B1D33" 
+                                              Background="#FFFFFF" BorderThickness="1.2" BorderBrush="#D3DDEC" Padding="12,0,0,0">
                                 <dxe:ComboBoxEditItem Content="Counter Sale"/>
                                 <dxe:ComboBoxEditItem Content="Account Sale"/>
                             </dxe:ComboBoxEdit>
-                            <cc:CustomTextBox Background="#14FFFFFF" BorderBrush="#40FFFFFF" Foreground="#FFFFFF" Grid.Column="8" VerticalAlignment="Center"  HorizontalAlignment="Stretch" Height="46"  BorderThickness="1"  CornerRadius="12" MaxLength="50"
+                            <cc:CustomTextBox Background="#FFFFFF" BorderBrush="#D3DDEC" Foreground="#1B1D33" Grid.Column="8" VerticalAlignment="Center"  HorizontalAlignment="Stretch" Height="46"  BorderThickness="1"  CornerRadius="12" MaxLength="50"
                                   InfoText="Search by Item Name, SKU or Barcode..."  Icon="{DynamicResource Search}" FontSize="14"  FontFamily="{DynamicResource OSSemiBold}"  x:Name="txtSearch" LostFocus="TxtSearch_LostFocus" TextChanged="TxtSearch_TextChanged" PreviewKeyDown="Find_PreviewKeyDown" PreviewMouseDown="TxtSearch_MouseDown"  />
                             <Button Grid.Column="10" x:Name="btnPosScan" Style="{StaticResource ND.PosDarkButton}" Click="BtnPosScan_Click" ToolTip="Scan barcode">
                                 <Path Data="{StaticResource ND.Icon.Barcode}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" Width="22" Height="20"/>
@@ -534,8 +740,8 @@
                         </Grid>
 
                         <!-- New design: left sidebar = categories (top) + menu (the old right-hand icon bar, with labels) -->
-                        <Border Grid.Row="1" x:Name="pnlCatSidebar" Width="200" HorizontalAlignment="Left" Margin="22,4,0,14"
-                                Background="#14FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" CornerRadius="16">
+                        <Border Grid.Row="1" x:Name="pnlCatSidebar" Width="240" HorizontalAlignment="Left" Margin="22,4,0,14" Visibility="Collapsed" Panel.ZIndex="30"
+                                Background="#FFFFFF" BorderBrush="#E1E8F2" BorderThickness="1" CornerRadius="16" Effect="{StaticResource ND.Shadow}">
                             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" PanningMode="VerticalOnly">
                                 <StackPanel Margin="10,12,10,12">
                                     <!-- categories (All Items + top-level categories) -->
@@ -547,8 +753,8 @@
                         </Border>
 
                         <TabControl Grid.Row="1"   x:Name="tcPOS" Visibility="Visible"
-                    Style="{DynamicResource OuterPOSTabControlStyle}" SelectionChanged="tcPOS_SelectionChanged"
-                                Margin="208,-2,3,0" >
+                    Style="{DynamicResource OuterPOSTabControlStyle}" SelectionChanged="tcPOS_SelectionChanged" BorderThickness="0"
+                                Margin="8,-2,3,0" >
                             <TabItem Header="POS" x:Name="POSTItem" Width="100"
              Style="{DynamicResource OuterPOSTabItemStyle}" Visibility="Collapsed">
                                 <Grid Margin="0,0">
@@ -620,9 +826,51 @@
                                         </Grid.RowDefinitions>
 
                                         <!-- Category Label -->
-                                        <Grid Grid.Row="0" x:Name="pnlCategory" Visibility="Collapsed" Margin="9">
-                                            <TextBlock x:Name="lbCategory" FontFamily="{DynamicResource OSSemiBold}" FontSize="16"/>
-                                        </Grid>
+                                        <!-- New design (reference layout): In-Store pill, category tab + grid/list toggle, breadcrumb -->
+                                        <StackPanel Grid.Row="0" Margin="10,2,10,6">
+                                            <Border HorizontalAlignment="Left" Height="28" CornerRadius="14" Padding="10,0,12,0" Background="#0F3F92" Margin="0,0,0,10">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Path Data="{StaticResource ND.Icon.Store}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="1.8" Width="14" Height="14"/>
+                                                    <TextBlock Text="In-Store" Margin="6,0,0,0" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <Grid Margin="0,0,0,10">
+                                                <Button x:Name="btnNdCategories" Style="{StaticResource NdTabButton}" Tag="On" Click="NdHome_Click" HorizontalAlignment="Left">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Path Data="{StaticResource ND.Icon.Grid}" Style="{StaticResource ND.IconPath}" StrokeThickness="1.8" Width="17" Height="17"
+                                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                        <TextBlock Text="Menu categories" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Border HorizontalAlignment="Right" Background="#FFFFFF" BorderBrush="#DCE3EE" BorderThickness="1" CornerRadius="10" Padding="3">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Button x:Name="btnNdGridView" Style="{StaticResource NdViewButton}" Tag="On" Click="NdGridView_Click" ToolTip="Grid view">
+                                                            <Path Data="{StaticResource ND.Icon.Grid}" Style="{StaticResource ND.IconPath}" StrokeThickness="1.8" Width="15" Height="15"
+                                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                        </Button>
+                                                        <Button x:Name="btnNdListView" Style="{StaticResource NdViewButton}" Click="NdListView_Click" ToolTip="List view" Margin="3,0,0,0">
+                                                            <Path Data="{StaticResource ND.Icon.List}" Style="{StaticResource ND.IconPath}" StrokeThickness="1.8" Width="17" Height="14"
+                                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                            <!-- breadcrumb: back | Home > category -->
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                                <Button Style="{StaticResource NdCrumbBack}" Click="NdBack_Click" ToolTip="Back">
+                                                    <Path Data="{StaticResource ND.Icon.ChevronLeft}" Style="{StaticResource ND.IconPath}" Stroke="#1E6FD9" StrokeThickness="2.2" Width="8" Height="13"/>
+                                                </Button>
+                                                <Button Style="{StaticResource NdCrumbLink}" Click="NdHome_Click" Content="Home" Margin="12,0,0,0"/>
+                                                <Grid x:Name="pnlCategory" Visibility="Collapsed">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Path Data="{StaticResource ND.Icon.ChevronRight}" Style="{StaticResource ND.IconPath}" Stroke="#1E88E5" StrokeThickness="2" Width="6" Height="10" Margin="10,0,8,0"/>
+                                                        <TextBlock x:Name="lbCategory" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#0B1F4D" VerticalAlignment="Center"
+                                                                   Typography.Capitals="AllSmallCaps"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </StackPanel>
+                                            <Rectangle Height="1" Fill="#D8E0EC"/>
+                                        </StackPanel>
 
                                         <!-- ✅ One ScrollViewer containing everything -->
                                         <ScrollViewer  
@@ -714,6 +962,12 @@
                                                     </Grid>
                                                 </Grid>
                                                 <!-- END TABS -->
+                                                <!-- New design: list view (rows built from the tiles; tapping a row runs the tile's own handler) -->
+                                                <StackPanel x:Name="pnlNdList" Visibility="Collapsed" Margin="8,6,8,8"/>
+                                                <!-- narrow screens: the tiles re-flowed into fewer, wider columns -->
+                                                <WrapPanel x:Name="pnlNdFlow" Visibility="Collapsed" Margin="6,2,6,8"/>
+                                                <!-- grid view: the original tile canvases -->
+                                                <StackPanel x:Name="pnlNdGrid" Orientation="Vertical">
                                                 <Border Background="#F7F7F7"        
         CornerRadius="05"
         Margin="13,0,13,0"
@@ -762,6 +1016,7 @@
                                                     <Canvas dx:ScrollBarExtensions.ScrollBarMode="TouchOverlap" Background="Purple" Width="100" Canvas.Left="300" Height="Auto" x:Name="pnlCat4_2"/>
                                                     <Canvas dx:ScrollBarExtensions.ScrollBarMode="TouchOverlap" Background="Beige" Width="100" Canvas.Left="400" Height="Auto" x:Name="pnlCat5_2"/>
                                                 </Canvas>
+                                                </StackPanel>
 
                                             </StackPanel>
                                         </ScrollViewer>
@@ -1351,39 +1606,44 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Grid.Row="0">
-                        <!-- Current Sale header: title, clear sale, POS options -->
-                        <Grid Margin="2,2,0,10">
-                            <TextBlock Text="Current Sale" FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#1B1D33" VerticalAlignment="Center"/>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button Style="{StaticResource ND.PosIconButton}" Click="BtnDelete1_Click" ToolTip="Clear sale">
-                                    <Path Data="{StaticResource ND.Icon.Trash}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" Width="16" Height="18"/>
-                                </Button>
-                                <Button Style="{StaticResource ND.PosIconButton}" Margin="10,0,0,0" Click="BtnPosOptions_Click" ToolTip="POS options">
-                                    <Path Data="{StaticResource ND.Icon.Dots}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" StrokeThickness="3" Width="4" Height="16"/>
-                                </Button>
-                            </StackPanel>
-                        </Grid>
-                        <!-- customer selector (opens the customer list) -->
-                        <Button Style="{StaticResource ND.PosSoftButton}" Height="44" Margin="0,0,0,10" Click="BtnPosCustomer_Click">
-                            <Grid>
+                        <!-- Current Sale header (reference layout): cart badge + title -->
+                        <StackPanel Orientation="Horizontal" Margin="2,2,0,12">
+                            <Border Width="36" Height="36" CornerRadius="18" Background="#0F3F92">
+                                <Path Data="{StaticResource ND.Icon.Cart}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="1.8" Width="17" Height="17"/>
+                            </Border>
+                            <TextBlock Text="Current Sale" Margin="12,0,0,0" FontFamily="{StaticResource ND.Font.Bold}" FontSize="21" Foreground="#0B1F4D" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <!-- Pos options | customer (opens the customer list) -->
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Style="{StaticResource NdCardOutlineButton}" Height="44" Click="BtnPosOptions_Click" ToolTip="POS options">
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource ND.Icon.Person}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" Width="15" Height="17"/>
-                                    <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" FontSize="15">
-                                        <TextBlock.Style>
-                                            <Style TargetType="{x:Type TextBlock}">
-                                                <Setter Property="Text" Value="{Binding Text, ElementName=lbCustName}"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Text, ElementName=lbCustName}" Value="">
-                                                        <Setter Property="Text" Value="Walk-in Customer"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                    <Path Data="{StaticResource ND.Icon.Sliders}" Style="{StaticResource ND.IconPath}" Stroke="#0F3F92" StrokeThickness="1.8" Width="16" Height="16" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Pos options" VerticalAlignment="Center"/>
                                 </StackPanel>
-                                <Path Data="{StaticResource ND.Icon.ChevronDown}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" Width="12" Height="7" HorizontalAlignment="Right"/>
-                            </Grid>
-                        </Button>
+                            </Button>
+                            <Button Grid.Column="2" Style="{StaticResource NdCardOutlineButton}" Height="44" Click="BtnPosCustomer_Click" ToolTip="Customer">
+                                <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource ND.Icon.Person}" Style="{StaticResource ND.IconPath}" Stroke="#0F3F92" StrokeThickness="1.8" Width="15" Height="16" Margin="0,0,8,0"/>
+                                <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="Text" Value="{Binding Text, ElementName=lbCustName}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=lbCustName}" Value="">
+                                                    <Setter Property="Text" Value="Walk-in Customer"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
                         <Grid x:Name="pnlCust" Margin="7,0,0,0" Height="25" Visibility="Collapsed">
                             <!--Style="{DynamicResource LoginEmployeeBackcolor}"-->
                             <Grid.ColumnDefinitions>
@@ -1410,7 +1670,7 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <!-- New design: cart column header (normal view; hidden in Convenience View) -->
-                                <Border x:Name="pnlNdCartHeader" Grid.Row="0" Height="32" Margin="6,4,6,2" CornerRadius="8" Background="#F1F3F8">
+                                <Border x:Name="pnlNdCartHeader" Grid.Row="0" Height="30" Margin="2,0,2,4" Background="Transparent" BorderBrush="#D8E0EC" BorderThickness="0,0,0,1.5">
                                     <Grid Margin="12,0,10,0">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
@@ -1419,7 +1679,7 @@
                                             <ColumnDefinition Width="74"/>
                                             <ColumnDefinition Width="30"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Item" VerticalAlignment="Center" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="12.5" Foreground="#4B4F6B"/>
+                                        <TextBlock Grid.Column="0" Text="Product" VerticalAlignment="Center" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="12.5" Foreground="#4B4F6B"/>
                                         <TextBlock Grid.Column="1" Text="Qty" VerticalAlignment="Center" HorizontalAlignment="Center" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="12.5" Foreground="#4B4F6B"/>
                                         <TextBlock Grid.Column="2" Text="Each" VerticalAlignment="Center" HorizontalAlignment="Center" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="12.5" Foreground="#4B4F6B"/>
                                         <TextBlock Grid.Column="3" Text="Total" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="6,0,0,0" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="12.5" Foreground="#4B4F6B"/>
@@ -2274,104 +2534,120 @@
                                     </Grid>
                                 </Grid>
 
-                                <!-- New design: discount / note buttons + summary box -->
-                                <Grid Grid.Row="1" Margin="0,10,0,12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="12"/>
-                                        <ColumnDefinition Width="1.05*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Top">
-                                        <Button Style="{StaticResource ND.PosSoftButton}" Height="42" Click="BtnDiscount1_Click">
-                                            <Grid>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Path Data="{StaticResource ND.Icon.Tag}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" Width="16" Height="16"/>
-                                                    <TextBlock Text="Add Discount" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="13.5"/>
-                                                </StackPanel>
-                                                <Path Data="{StaticResource ND.Icon.ChevronRight}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" Width="7" Height="12" HorizontalAlignment="Right"/>
-                                            </Grid>
+<!-- New design (reference layout): line actions, then Items / Subtotal / Discount | Total / Tax -->
+                                <StackPanel Grid.Row="1" Margin="0,8,0,10">
+                                    <Rectangle Height="1" Fill="#E3E9F2" Margin="0,0,0,10"/>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button Style="{StaticResource NdChipButton}" Height="36" Click="BtnDiscount1_Click" ToolTip="Add a discount">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Path Data="{StaticResource ND.Icon.Tag}" Style="{StaticResource ND.IconPath}" Stroke="#0F3F92" Width="13" Height="13" Margin="0,0,6,0"/>
+                                                <TextBlock Text="Discount" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                         </Button>
-                                        <Button Style="{StaticResource ND.PosSoftButton}" Height="42" Margin="0,8,0,0" Click="simpleButton6_Click" ToolTip="Edit the selected line">
-                                            <Grid>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Path Data="{StaticResource ND.Icon.Edit}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" Width="15" Height="15"/>
-                                                    <TextBlock Text="Edit" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="13.5"/>
-                                                </StackPanel>
-                                                <Path Data="{StaticResource ND.Icon.ChevronRight}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" Width="7" Height="12" HorizontalAlignment="Right"/>
-                                            </Grid>
+                                        <Button Grid.Column="2" Style="{StaticResource NdChipButton}" Height="36" Click="simpleButton6_Click" ToolTip="Edit the selected line">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Path Data="{StaticResource ND.Icon.Edit}" Style="{StaticResource ND.IconPath}" Stroke="#0F3F92" Width="12" Height="12" Margin="0,0,6,0"/>
+                                                <TextBlock Text="Edit" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                         </Button>
-                                        <Button Style="{StaticResource ND.PosSoftButton}" Height="42" Margin="0,8,0,0" Click="btnINVNotes_Click">
-                                            <Grid>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Path Data="{StaticResource ND.Icon.NoteEdit}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" Width="15" Height="16"/>
-                                                    <TextBlock Text="Order Note" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="13.5"/>
-                                                </StackPanel>
-                                                <Path Data="{StaticResource ND.Icon.ChevronRight}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" Width="7" Height="12" HorizontalAlignment="Right"/>
-                                            </Grid>
+                                        <Button Grid.Column="4" Style="{StaticResource NdChipButton}" Height="36" Click="btnINVNotes_Click" ToolTip="Order note">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Path Data="{StaticResource ND.Icon.NoteEdit}" Style="{StaticResource ND.IconPath}" Stroke="#0F3F92" Width="12" Height="13" Margin="0,0,6,0"/>
+                                                <TextBlock Text="Note" VerticalAlignment="Center"/>
+                                            </StackPanel>
                                         </Button>
-                                    </StackPanel>
-                                    <Border Grid.Column="2" Background="#F1F3FA" CornerRadius="12" Padding="12,10,12,8" TextElement.Foreground="#1B1D33">
-                                        <Grid>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel Orientation="Horizontal" Grid.Row="0">
-                                                <TextBlock Text="Subtotal" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13.5"/>
-                                                <TextBlock x:Name="lbSubTotalQty" Text="" Margin="6,0,0,0" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13.5" Visibility="Collapsed"/>
-                                            </StackPanel>
-                                            <TextBlock Text="Discount" Grid.Row="1" Margin="0,3,0,0" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13.5"/>
-                                            <TextBlock Text="Tax" Grid.Row="2" Margin="0,3,0,0" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13.5"/>
-                                            <StackPanel Grid.Column="1" Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <TextBlock Text="£" x:Name="lbCur1" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13.5"/>
-                                                <TextBlock x:Name="numSubTotal" Text="0.00" Margin="2,0,0,0" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13.5"/>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="1" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,3,0,0">
-                                                <TextBlock Text="£" x:Name="lbCur2" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13.5"/>
-                                                <TextBlock x:Name="numDiscount" Text="0.00" Margin="2,0,0,0" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13.5"/>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="1" Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,3,0,0">
-                                                <TextBlock Text="£" x:Name="lbCur3" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13.5"/>
-                                                <TextBlock x:Name="numTax" Text="0.00" Margin="2,0,0,0" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13.5"/>
-                                            </StackPanel>
-                                            <Border Grid.Row="3" Grid.ColumnSpan="2" Margin="-12,8,-12,-8" Padding="12,8" Background="#E6E9F4" CornerRadius="0,0,12,12">
-                                                <Grid>
-                                                    <TextBlock Text="Total" FontFamily="{StaticResource ND.Font.Bold}" FontSize="19"/>
-                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                                        <TextBlock Text="{Binding Text, ElementName=lbCur4}" FontFamily="{StaticResource ND.Font.Bold}" FontSize="19"/>
-                                                        <TextBlock Text="{Binding Text, ElementName=numTotal}" Margin="2,0,0,0" FontFamily="{StaticResource ND.Font.Bold}" FontSize="19"/>
-                                                    </StackPanel>
-                                                </Grid>
-                                            </Border>
-                                        </Grid>
-                                    </Border>
-                                </Grid>
+                                    </Grid>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="22"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <Grid Height="32">
+                                                <TextBlock Text="Items" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#1B1D33" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="txtNdItems" Text="0" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#1B1D33" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="lbSubTotalQty" Text="" Visibility="Collapsed"/>
+                                            </Grid>
+                                            <Rectangle Height="1" Fill="#D8E0EC"/>
+                                            <Grid Height="32">
+                                                <TextBlock Text="Subtotal" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#1B1D33" VerticalAlignment="Center"/>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <TextBlock Text="£" x:Name="lbCur1" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#1B1D33"/>
+                                                    <TextBlock x:Name="numSubTotal" Text="0.00" Margin="2,0,0,0" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#1B1D33"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Rectangle Height="1" Fill="#D8E0EC"/>
+                                            <Grid Height="32">
+                                                <TextBlock Text="Total Discount" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#1B1D33" VerticalAlignment="Center"/>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <TextBlock Text="£" x:Name="lbCur2" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#1B1D33"/>
+                                                    <TextBlock x:Name="numDiscount" Text="0.00" Margin="2,0,0,0" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#1B1D33"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Rectangle Height="1" Fill="#D8E0EC"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                            <Grid>
+                                                <TextBlock Text="Total" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="14" Foreground="#1B1D33" VerticalAlignment="Center"/>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                    <TextBlock Text="{Binding Text, ElementName=lbCur4}" FontFamily="{StaticResource ND.Font.Bold}" FontSize="23" Foreground="#0B1F4D"/>
+                                                    <TextBlock Text="{Binding Text, ElementName=numTotal}" Margin="2,0,0,0" FontFamily="{StaticResource ND.Font.Bold}" FontSize="23" Foreground="#0B1F4D"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="0,8,0,0">
+                                                <TextBlock Text="Due" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#1B1D33"/>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                    <TextBlock Text="{Binding Text, ElementName=lbCur4}" FontFamily="{StaticResource ND.Font.Bold}" FontSize="13.5" Foreground="#1B1D33"/>
+                                                    <TextBlock Text="{Binding Text, ElementName=numTotal}" Margin="2,0,0,0" FontFamily="{StaticResource ND.Font.Bold}" FontSize="13.5" Foreground="#1B1D33"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="0,8,0,0">
+                                                <TextBlock Text="Tax" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#1B1D33"/>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                    <TextBlock Text="£" x:Name="lbCur3" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13.5" Foreground="#4B4F6B"/>
+                                                    <TextBlock x:Name="numTax" Text="0.00" Margin="2,0,0,0" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13.5" Foreground="#4B4F6B"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
                                 <Rectangle Grid.Row="2" Style="{DynamicResource DefaultLineStyle}" Height="2" Margin="0" Visibility="Collapsed"/>
                                 <Grid Grid.Row="3" Margin="0,4,0,0" x:Name="pnlPayButtonGrid">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="12"/>
-                                        <ColumnDefinition Width="0.55*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <Button Height="62" Style="{StaticResource ND.PosPayButton}" x:Name="b" Click="b_Click">
+                                    <Button Height="52" Style="{StaticResource ND.PosPayButton}" x:Name="b" Click="b_Click">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                            <Path Data="{StaticResource ND.Icon.CardPay}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" Width="24" Height="18" Margin="0,0,14,0"/>
-                                            <TextBlock x:Name="BTextBlock" Text="Pay" Foreground="White" FontFamily="{StaticResource ND.Font.SemiBold}" VerticalAlignment="Center" FontSize="21"/>
-                                            <TextBlock Text="£" Foreground="White" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="21" VerticalAlignment="Center" Margin="8,0,0,0" x:Name="lbCur4"/>
-                                            <TextBlock x:Name="numTotal" Text="0.00" Foreground="White" FontSize="21" FontFamily="{StaticResource ND.Font.SemiBold}" VerticalAlignment="Center"/>
+                                            <Path Data="{StaticResource ND.Icon.CardPay}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" Width="20" Height="15" Margin="0,0,10,0"/>
+                                            <TextBlock x:Name="BTextBlock" Text="Pay" Foreground="White" FontFamily="{StaticResource ND.Font.SemiBold}" VerticalAlignment="Center" FontSize="18"/>
+                                            <!-- amount: shown as Total in the summary above (kept here for the existing code) -->
+                                            <TextBlock Text="£" Foreground="White" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="18" VerticalAlignment="Center" Margin="8,0,0,0" x:Name="lbCur4" Visibility="Collapsed"/>
+                                            <TextBlock x:Name="numTotal" Text="0.00" Foreground="White" FontSize="18" FontFamily="{StaticResource ND.Font.SemiBold}" VerticalAlignment="Center" Visibility="Collapsed"/>
                                         </StackPanel>
                                     </Button>
-                                    <Button Grid.Column="2" Height="62" Style="{StaticResource ND.PosSoftButton}" HorizontalContentAlignment="Center" Click="btnResumeSuspend_Click"
+                                    <Button Grid.Column="2" Height="52" Style="{StaticResource NdCardOutlineButton}" FontSize="16" Click="btnResumeSuspend_Click"
                                             ToolTip="Suspend this sale (or resume one when the cart is empty)">
                                         <StackPanel Orientation="Horizontal">
-                                            <Path Data="{StaticResource ND.Icon.Send}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" Width="18" Height="18" Margin="0,0,10,0"/>
-                                            <TextBlock Text="Order" FontSize="18" VerticalAlignment="Center"/>
+                                            <Path Data="{StaticResource ND.Icon.Send}" Style="{StaticResource ND.IconPath}" Stroke="#0F3F92" Width="15" Height="15" Margin="0,0,8,0"/>
+                                            <TextBlock Text="Order" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="4" Height="52" Style="{StaticResource NdDangerSoftButton}" Click="BtnDelete1_Click" ToolTip="Clear sale">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource ND.Icon.Trash}" Style="{StaticResource ND.IconPath}" Stroke="#C0392B" Width="13" Height="15" Margin="0,0,7,0"/>
+                                            <TextBlock Text="Clear order" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
                                     <TextBlock x:Name="lbQuickTenderOutstanding" Text="Outstanding" Foreground="White" FontFamily="{StaticResource OSSemiBold}" FontSize="13" Visibility="Collapsed"
@@ -2873,7 +3149,7 @@
 
 
                     <!-- New design: function buttons live in the POS options modal (pnlPosOptions) -->
-                    <Grid Grid.Row="2" Margin="0,7,9,5">
+                    <Grid Grid.Row="2" Margin="0,7,9,5" Visibility="Collapsed">   <!-- new design: "Pos options" sits in the Current Sale card -->
                         <Button x:Name="btnPosOptions" Style="{StaticResource ND.PosOptionsButton}" Height="54" MinWidth="220"
                                 HorizontalAlignment="Left" Margin="14,0,0,8" Click="BtnPosOptions_Click">
                             <StackPanel Orientation="Horizontal">
@@ -2940,83 +3216,90 @@
         </Grid>
         <!-- ===================== POS options modal (new design, PDF page 4) =====================
              Hosts the configurable function buttons (pnlFB, built in DisplayFunctionButtons) as tiles. -->
-        <Grid x:Name="pnlPosOptions" Visibility="Collapsed" Background="#7326324F" Panel.ZIndex="50"
+        <Grid x:Name="pnlPosOptions" Visibility="Collapsed" Background="#730A1F4A" Panel.ZIndex="50"
               MouseLeftButtonDown="PnlPosOptions_MouseLeftButtonDown">
-            <Border Width="560" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#FFFFFF" CornerRadius="14"
-                    Padding="18,14,18,18" Effect="{StaticResource ND.Shadow}">
-                <StackPanel>
-                    <Grid Margin="0,0,0,14">
-                        <TextBlock Text="POS options" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="19"
+            <Border Width="602" MaxHeight="680" Margin="0,16" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#FFFFFF" CornerRadius="16"
+                    Padding="20,16,20,20" Effect="{StaticResource ND.Shadow}">
+                <DockPanel LastChildFill="True">
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,14">
+                        <TextBlock Text="Pos options" FontFamily="{StaticResource ND.Font.Bold}" FontSize="19"
                                    Foreground="{StaticResource ND.TextDark}" VerticalAlignment="Center"/>
                         <Button Style="{StaticResource ND.ModalCloseButton}" HorizontalAlignment="Right" Click="BtnPosOptionsClose_Click" ToolTip="Close"/>
                     </Grid>
+                    <Button DockPanel.Dock="Bottom" Style="{StaticResource ND.DangerOutlineButton}" Height="46" Margin="4,14,4,0" Click="BtnPosOptionsClearOrder_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource ND.Icon.Trash}" Style="{StaticResource ND.IconPath}" Stroke="#C0392B" Width="15" Height="16" Margin="0,0,8,0"/>
+                            <TextBlock Text="Clear Order" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <ScrollViewer x:Name="POSActionScrollViewer" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                                  PanningMode="VerticalOnly" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
+                    <StackPanel Width="535" HorizontalAlignment="Left" Margin="0,0,4,0">
                     <!-- PDF page 4 tiles; Separate / Hold / Send / Re-fire / Mark Sent are hospitality-only and shown disabled -->
                     <UniformGrid Columns="5" x:Name="pnlPosOptionTiles">
-                        <Button Style="{StaticResource ND.PosOptionTile}" Height="78" Margin="4" Tag="Print" Click="PosTile_Click">
+                        <Button Style="{StaticResource ND.PosOptionTile}" Height="88" Margin="4" Tag="Print" Click="PosTile_Click">
                             <Button.Resources><StaticResource x:Key="ND.TileIcon" ResourceKey="ND.Icon.Printer"/></Button.Resources>
                             <TextBlock Text="Print" TextWrapping="Wrap" TextAlignment="Center"/>
                         </Button>
-                        <Button Style="{StaticResource ND.PosOptionTile}" Height="78" Margin="4" Tag="Discount" Click="PosTile_Click">
+                        <Button Style="{StaticResource ND.PosOptionTile}" Height="88" Margin="4" Tag="Discount" Click="PosTile_Click">
                             <Button.Resources><StaticResource x:Key="ND.TileIcon" ResourceKey="ND.Icon.List"/></Button.Resources>
                             <TextBlock Text="Discount" TextWrapping="Wrap" TextAlignment="Center"/>
                         </Button>
-                        <Button Style="{StaticResource ND.PosOptionTile}" Height="78" Margin="4" Tag="Notes" Click="PosTile_Click">
+                        <Button Style="{StaticResource ND.PosOptionTile}" Height="88" Margin="4" Tag="Notes" Click="PosTile_Click">
                             <Button.Resources><StaticResource x:Key="ND.TileIcon" ResourceKey="ND.Icon.Edit"/></Button.Resources>
                             <TextBlock Text="Notes" TextWrapping="Wrap" TextAlignment="Center"/>
                         </Button>
-                        <Button Style="{StaticResource ND.PosOptionTile}" Height="78" Margin="4" Tag="Separate" Click="PosTile_Click" IsEnabled="False" ToolTip="Not available in Retail">
+                        <Button Style="{StaticResource ND.PosOptionTile}" Height="88" Margin="4" Tag="Separate" Click="PosTile_Click" IsEnabled="False" ToolTip="Not available in Retail">
                             <Button.Resources><StaticResource x:Key="ND.TileIcon" ResourceKey="ND.Icon.Swap"/></Button.Resources>
                             <TextBlock Text="Separate" TextWrapping="Wrap" TextAlignment="Center"/>
                         </Button>
-                        <Button Style="{StaticResource ND.PosOptionTile}" Height="78" Margin="4" Tag="CancelItem" Click="PosTile_Click">
+                        <Button Style="{StaticResource ND.PosOptionTile}" Height="88" Margin="4" Background="#FDECEC" Foreground="#D2453F" BorderBrush="#F1A9A4" Tag="CancelItem" Click="PosTile_Click">
                             <Button.Resources><StaticResource x:Key="ND.TileIcon" ResourceKey="ND.Icon.Close"/></Button.Resources>
                             <TextBlock Text="Cancel Item" TextWrapping="Wrap" TextAlignment="Center"/>
                         </Button>
-                        <Button Style="{StaticResource ND.PosOptionTile}" Height="78" Margin="4" Tag="Edit" Click="PosTile_Click">
+                        <Button Style="{StaticResource ND.PosOptionTile}" Height="88" Margin="4" Tag="Edit" Click="PosTile_Click">
                             <Button.Resources><StaticResource x:Key="ND.TileIcon" ResourceKey="ND.Icon.Edit"/></Button.Resources>
                             <TextBlock Text="Edit" TextWrapping="Wrap" TextAlignment="Center"/>
                         </Button>
-                        <Button Style="{StaticResource ND.PosOptionTile}" Height="78" Margin="4" Tag="Retrieve" Click="PosTile_Click">
+                        <Button Style="{StaticResource ND.PosOptionTile}" Height="88" Margin="4" Tag="Retrieve" Click="PosTile_Click">
                             <Button.Resources><StaticResource x:Key="ND.TileIcon" ResourceKey="ND.Icon.Refresh"/></Button.Resources>
                             <TextBlock Text="Retrieve" TextWrapping="Wrap" TextAlignment="Center"/>
                         </Button>
-                        <Button Style="{StaticResource ND.PosOptionTile}" Height="78" Margin="4" Tag="Recall" Click="PosTile_Click">
+                        <Button Style="{StaticResource ND.PosOptionTile}" Height="88" Margin="4" Tag="Recall" Click="PosTile_Click">
                             <Button.Resources><StaticResource x:Key="ND.TileIcon" ResourceKey="ND.Icon.History"/></Button.Resources>
                             <TextBlock Text="Recall" TextWrapping="Wrap" TextAlignment="Center"/>
                         </Button>
-                        <Button Style="{StaticResource ND.PosOptionTile}" Height="78" Margin="4" Tag="ManualDiscount" Click="PosTile_Click">
+                        <Button Style="{StaticResource ND.PosOptionTile}" Height="88" Margin="4" Tag="ManualDiscount" Click="PosTile_Click">
                             <Button.Resources><StaticResource x:Key="ND.TileIcon" ResourceKey="ND.Icon.Percent"/></Button.Resources>
                             <TextBlock Text="Manual Discount" TextWrapping="Wrap" TextAlignment="Center"/>
                         </Button>
-                        <Button Style="{StaticResource ND.PosOptionTile}" Height="78" Margin="4" Tag="AddMisc" Click="PosTile_Click">
+                        <Button Style="{StaticResource ND.PosOptionTile}" Height="88" Margin="4" Tag="AddMisc" Click="PosTile_Click">
                             <Button.Resources><StaticResource x:Key="ND.TileIcon" ResourceKey="ND.Icon.Plus"/></Button.Resources>
                             <TextBlock Text="Add Misc" TextWrapping="Wrap" TextAlignment="Center"/>
                         </Button>
-                        <Button Style="{StaticResource ND.PosOptionTile}" Height="78" Margin="4" Tag="VoidOrder" Click="PosTile_Click">
+                        <Button Style="{StaticResource ND.PosOptionTile}" Height="88" Margin="4" Background="#FDECEC" Foreground="#D2453F" BorderBrush="#F1A9A4" Tag="VoidOrder" Click="PosTile_Click">
                             <Button.Resources><StaticResource x:Key="ND.TileIcon" ResourceKey="ND.Icon.Trash"/></Button.Resources>
                             <TextBlock Text="Void Order" TextWrapping="Wrap" TextAlignment="Center"/>
                         </Button>
-                        <Button Style="{StaticResource ND.PosOptionTile}" Height="78" Margin="4" Tag="Hold" Click="PosTile_Click" IsEnabled="False" ToolTip="Not available in Retail">
+                        <Button Style="{StaticResource ND.PosOptionTile}" Height="88" Margin="4" Tag="Hold" Click="PosTile_Click" IsEnabled="False" ToolTip="Not available in Retail">
                             <Button.Resources><StaticResource x:Key="ND.TileIcon" ResourceKey="ND.Icon.Pause"/></Button.Resources>
                             <TextBlock Text="Hold Item" TextWrapping="Wrap" TextAlignment="Center"/>
                         </Button>
-                        <Button Style="{StaticResource ND.PosOptionTile}" Height="78" Margin="4" Tag="Send" Click="PosTile_Click" IsEnabled="False" ToolTip="Not available in Retail">
+                        <Button Style="{StaticResource ND.PosOptionTile}" Height="88" Margin="4" Tag="Send" Click="PosTile_Click" IsEnabled="False" ToolTip="Not available in Retail">
                             <Button.Resources><StaticResource x:Key="ND.TileIcon" ResourceKey="ND.Icon.Send"/></Button.Resources>
                             <TextBlock Text="Send Item" TextWrapping="Wrap" TextAlignment="Center"/>
                         </Button>
-                        <Button Style="{StaticResource ND.PosOptionTile}" Height="78" Margin="4" Tag="Refire" Click="PosTile_Click" IsEnabled="False" ToolTip="Not available in Retail">
+                        <Button Style="{StaticResource ND.PosOptionTile}" Height="88" Margin="4" Tag="Refire" Click="PosTile_Click" IsEnabled="False" ToolTip="Not available in Retail">
                             <Button.Resources><StaticResource x:Key="ND.TileIcon" ResourceKey="ND.Icon.Refresh"/></Button.Resources>
                             <TextBlock Text="Re-fire Item" TextWrapping="Wrap" TextAlignment="Center"/>
                         </Button>
-                        <Button Style="{StaticResource ND.PosOptionTile}" Height="78" Margin="4" Tag="MarkSent" Click="PosTile_Click" IsEnabled="False" ToolTip="Not available in Retail">
+                        <Button Style="{StaticResource ND.PosOptionTile}" Height="88" Margin="4" Tag="MarkSent" Click="PosTile_Click" IsEnabled="False" ToolTip="Not available in Retail">
                             <Button.Resources><StaticResource x:Key="ND.TileIcon" ResourceKey="ND.Icon.Check"/></Button.Resources>
                             <TextBlock Text="Mark Sent" TextWrapping="Wrap" TextAlignment="Center"/>
                         </Button>
                     </UniformGrid>
-                    <ToggleButton x:Name="tglMoreFunctions" Style="{StaticResource ND.LinkToggle}" Content="More functions" Margin="6,10,0,4" HorizontalAlignment="Left"/>
-                    <ScrollViewer x:Name="POSActionScrollViewer" MaxHeight="200"
-                                  Visibility="{Binding IsChecked, ElementName=tglMoreFunctions, Converter={StaticResource ND.BoolToVis}}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
-                                  PanningMode="VerticalOnly" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
+                    <!-- all the other function buttons, same tiles, in the same scroll area -->
+                    <ToggleButton x:Name="tglMoreFunctions" Visibility="Collapsed" IsChecked="True"/>
                         <WrapPanel Orientation="Horizontal" x:Name="pnlFB" ButtonBase.Click="PnlFB_Click">
                                             <RadioButton Visibility="Collapsed" x:Name="btnProductNote" Click="btnProductNote_Click">
                                                 <RadioButton.Content>
@@ -3275,14 +3558,9 @@
                                                 </RadioButton.Content>
                                             </RadioButton>
                         </WrapPanel>
+                    </StackPanel>
                     </ScrollViewer>
-                    <Button Style="{StaticResource ND.DangerOutlineButton}" Height="46" Margin="4,14,4,0" Click="BtnPosOptionsClearOrder_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource ND.Icon.Trash}" Style="{StaticResource ND.IconPath}" Stroke="#C0392B" Width="15" Height="16" Margin="0,0,8,0"/>
-                            <TextBlock Text="Clear Order" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
+                </DockPanel>
             </Border>
         </Grid>
         <Grid Background="#3D000000" x:Name="blurGrid" Visibility="Collapsed"/>

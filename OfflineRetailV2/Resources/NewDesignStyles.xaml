@@ -1058,6 +1058,37 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <!-- POS tile card (new design): rounded white card with a soft shadow; content fills it edge to edge
+         (the content clips its own corners). Hover = blue ring, press = light blue. -->
+    <ControlTemplate x:Key="ND.PosTileTemplate" TargetType="{x:Type Button}">
+        <Grid Margin="5">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="12" BorderBrush="#E2E8F1" BorderThickness="1">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Direction="270" Opacity="0.10" Color="#1B2540"/>
+                </Border.Effect>
+            </Border>
+            <ContentPresenter Margin="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+            </ContentPresenter>
+            <Border x:Name="ring" CornerRadius="12" BorderBrush="Transparent" BorderThickness="1.6" IsHitTestVisible="False"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ring" Property="BorderBrush" Value="#7FAAE8"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#EAF2FD"/><Setter TargetName="ring" Property="BorderBrush" Value="#1E6FD9"/></Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <!-- "Add" tile: dashed blue outline on a light card -->
+    <ControlTemplate x:Key="ND.PosAddTileTemplate" TargetType="{x:Type Button}">
+        <Grid Margin="5">
+            <Rectangle x:Name="bd" RadiusX="12" RadiusY="12" Fill="#F5F8FD" Stroke="#9DBBE6" StrokeThickness="1.5" StrokeDashArray="5 3"/>
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+            </ContentPresenter>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Fill" Value="#EAF2FD"/><Setter TargetName="bd" Property="Stroke" Value="#1E6FD9"/></Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
     <!-- White card used for POS category / product tiles (applied from code) -->
     <ControlTemplate x:Key="ND.PosCardTemplate" TargetType="{x:Type Button}">
         <Border x:Name="bd" Margin="3" Background="{TemplateBinding Background}" CornerRadius="10"
@@ -1069,10 +1100,10 @@
         </Border>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="bd" Property="BorderBrush" Value="#C3CDDB"/>
+                <Setter TargetName="bd" Property="BorderBrush" Value="#8DB6EE"/>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="#EEF2F7"/>
+                <Setter TargetName="bd" Property="Background" Value="#EAF2FD"/>
             </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
@@ -1154,12 +1185,12 @@
                     <Border x:Name="bd" CornerRadius="14">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#3B4175" Offset="0"/>
-                                <GradientStop Color="#272B4F" Offset="1"/>
+                                <GradientStop Color="#0F4AA6" Offset="0"/>
+                                <GradientStop Color="#082F75" Offset="1"/>
                             </LinearGradientBrush>
                         </Border.Background>
                         <Border.Effect>
-                            <DropShadowEffect BlurRadius="20" ShadowDepth="8" Direction="270" Opacity="0.28" Color="#272B4F"/>
+                            <DropShadowEffect BlurRadius="20" ShadowDepth="8" Direction="270" Opacity="0.30" Color="#082F75"/>
                         </Border.Effect>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
                             <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
@@ -1172,6 +1203,61 @@
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="bd" Property="Opacity" Value="0.6"/>
                         </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Login pad tiles (Clock In / Start Break / Clock Out): tinted rounded tile, icon over label; faded until a passcode is entered.
+         Set Background (tint) and Foreground (icon + text colour) on each tile. -->
+    <Style x:Key="ND.LoginTile" TargetType="{x:Type Button}">
+        <Style.Resources>
+            <Style TargetType="{x:Type TextBlock}"/>
+        </Style.Resources>
+        <Setter Property="Height" Value="76"/>
+        <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+        <Setter Property="FontSize" Value="14.5"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="bd" CornerRadius="14" Background="{TemplateBinding Background}" BorderBrush="#14000000" BorderThickness="1">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                        </ContentPresenter>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="#33000000"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Opacity" Value="0.85"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.42"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Footer bar link on the login screen (white text on navy) -->
+    <Style x:Key="ND.FooterLink" TargetType="{x:Type Button}">
+        <Style.Resources>
+            <Style TargetType="{x:Type TextBlock}"/>
+        </Style.Resources>
+        <Setter Property="Foreground" Value="#D8DBF0"/>
+        <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Background="Transparent" Padding="2,4">
+                        <ContentPresenter VerticalAlignment="Center">
+                            <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                        </ContentPresenter>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#FFFFFF"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -1247,7 +1333,7 @@
     <Geometry x:Key="ND.Icon.Home">M3,11 L12,3 L21,11 M5,9.5 V20 H10 V14 H14 V20 H19 V9.5</Geometry>
     <Geometry x:Key="ND.Icon.Back">M20,12 H4 M10,6 L4,12 L10,18</Geometry>
 
-    <!-- Purple Pay button -->
+    <!-- Blue Pay button (login blue) -->
     <Style x:Key="ND.PosPayButton" TargetType="{x:Type Button}">
         <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
         <Setter Property="Foreground" Value="#FFFFFF"/>
@@ -1261,12 +1347,12 @@
                     <Border x:Name="bd" CornerRadius="12">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#5B3CC4" Offset="0"/>
-                                <GradientStop Color="#3D2A8A" Offset="1"/>
+                                <GradientStop Color="#0F4AA6" Offset="0"/>
+                                <GradientStop Color="#082F75" Offset="1"/>
                             </LinearGradientBrush>
                         </Border.Background>
                         <Border.Effect>
-                            <DropShadowEffect BlurRadius="18" ShadowDepth="6" Direction="270" Opacity="0.25" Color="#3D2A8A"/>
+                            <DropShadowEffect BlurRadius="18" ShadowDepth="6" Direction="270" Opacity="0.25" Color="#082F75"/>
                         </Border.Effect>
                         <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center">
                             <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
@@ -1301,7 +1387,7 @@
                         </ContentPresenter>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#F7F4FE"/><Setter TargetName="bd" Property="BorderBrush" Value="#9B7BF0"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#F2F7FF"/><Setter TargetName="bd" Property="BorderBrush" Value="#1E6FD9"/></Trigger>
                         <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#E9ECF5"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1329,7 +1415,7 @@
         </Setter>
     </Style>
 
-    <!-- Translucent button on the dark POS background (scan, back, home) -->
+    <!-- Solid login-blue square button on the POS page (scan) -->
     <Style x:Key="ND.PosDarkButton" TargetType="{x:Type Button}">
         <Setter Property="Width" Value="46"/>
         <Setter Property="Height" Value="46"/>
@@ -1338,19 +1424,19 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Border x:Name="bd" Background="#14FFFFFF" BorderBrush="#40FFFFFF" BorderThickness="1.2" CornerRadius="12">
+                    <Border x:Name="bd" Background="#0F3F92" BorderBrush="#0F3F92" BorderThickness="1.2" CornerRadius="12">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#29FFFFFF"/></Trigger>
-                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#3DFFFFFF"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#1450B8"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#082F75"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
 
-    <!-- "POS Options" (bottom-left): deep purple with a light purple outline -->
+    <!-- "POS Options" (bottom-left): login blue -->
     <Style x:Key="ND.PosOptionsButton" TargetType="{x:Type Button}">
         <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
         <Setter Property="Foreground" Value="#FFFFFF"/>
@@ -1361,11 +1447,11 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Border x:Name="bd" CornerRadius="12" BorderBrush="#A98BF5" BorderThickness="2" Padding="26,0">
+                    <Border x:Name="bd" CornerRadius="12" BorderBrush="#2F7BE0" BorderThickness="1.5" Padding="26,0">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#4A2FA0" Offset="0"/>
-                                <GradientStop Color="#33236F" Offset="1"/>
+                                <GradientStop Color="#0F4AA6" Offset="0"/>
+                                <GradientStop Color="#082F75" Offset="1"/>
                             </LinearGradientBrush>
                         </Border.Background>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -1373,7 +1459,7 @@
                         </ContentPresenter>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="#C7B2FF"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="#7FB2F5"/></Trigger>
                         <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Opacity" Value="0.88"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1381,11 +1467,10 @@
         </Setter>
     </Style>
 
-    <!-- Navy backdrop for the sale tab -->
-    <LinearGradientBrush x:Key="ND.PosBackdrop" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#1C1F3D" Offset="0"/>
-        <GradientStop Color="#232852" Offset="0.55"/>
-        <GradientStop Color="#1A1D38" Offset="1"/>
+    <!-- Light page behind the POS (login-blue header above it, white cards on it) -->
+    <LinearGradientBrush x:Key="ND.PosBackdrop" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#EEF3FA" Offset="0"/>
+        <GradientStop Color="#E6EDF8" Offset="1"/>
     </LinearGradientBrush>
     <!-- ===================== Dialogs (Paid Out etc.) ===================== -->
     <Geometry x:Key="ND.Icon.Coins">M3,7 A6,2.5 0 1 0 15,7 A6,2.5 0 1 0 3,7 Z M3,7 V11 A6,2.5 0 0 0 15,11 V7 M3,11 V15 A6,2.5 0 0 0 9.5,17.4 M15,11 V12 M9,14.5 A6,2.5 0 1 0 21,14.5 A6,2.5 0 1 0 9,14.5 Z M9,14.5 V18.5 A6,2.5 0 0 0 21,18.5 V14.5</Geometry>

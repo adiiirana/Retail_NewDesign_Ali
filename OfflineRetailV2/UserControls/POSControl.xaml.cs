@@ -7140,6 +7140,7 @@ namespace OfflineRetailV2.UserControls
             {
                 lbSubTotalQty.Text = "";
                 lbSubTotalQty.Visibility = Visibility.Collapsed;
+                if (txtNdItems != null) txtNdItems.Text = "0";
                 return;
             }
 
@@ -7162,6 +7163,7 @@ namespace OfflineRetailV2.UserControls
 
             lbSubTotalQty.Text = "X " + FormatCartQty(totalQty);
             lbSubTotalQty.Visibility = Visibility.Visible;
+            if (txtNdItems != null) txtNdItems.Text = FormatCartQty(totalQty);
         }
 
         private void GetTotal()
@@ -25968,10 +25970,10 @@ namespace OfflineRetailV2.UserControls
             // new design: the navy backdrop stays on every tab (sidebar, header and search stay readable);
             // Customers / Items / Setup content sits in a white rounded card instead of the old light page
             pnlPosRoot.Background = TryFindResource("ND.PosBackdrop") as System.Windows.Media.Brush;
-            if (ndPosWaves != null) ndPosWaves.Visibility = Visibility.Visible;
+            if (ndPosWaves != null) ndPosWaves.Visibility = Visibility.Collapsed;   // light page: no waves
             if (txtPosTitle != null) { txtPosTitle.Foreground = System.Windows.Media.Brushes.White; txtPosTitle.Visibility = Visibility.Collapsed; }
             if (imgPosLogo != null) imgPosLogo.Visibility = Visibility.Collapsed;   // the main header above already shows the XE logo
-            if (lbCategory != null) lbCategory.Foreground = System.Windows.Media.Brushes.White;
+            if (lbCategory != null) lbCategory.Foreground = NdBrush("#0B1F4D");
             if (!sale) NdCardTab(tcPOS.SelectedItem as TabItem);
         }
 
@@ -26043,6 +26045,12 @@ namespace OfflineRetailV2.UserControls
                         box.Uid = "nd";
                         box.Background = System.Windows.Media.Brushes.Transparent;
                         box.BorderBrush = System.Windows.Media.Brushes.Transparent;
+                        if (box.Name == "CustomBlockButton")
+                        {
+                            box.Padding = new Thickness(0);
+                            foreach (var addBtn in NdFindButtons(box.Child)) NdStyleAddTile(addBtn);
+                            continue;
+                        }
                         foreach (var btn in NdFindButtons(box.Child))
                         {
                             if (btn.Tag is POSControls.POSCategory) NdStyleCategoryTile(btn, (POSControls.POSCategory)btn.Tag, box.Width);
@@ -26050,13 +26058,15 @@ namespace OfflineRetailV2.UserControls
                         }
                     }
                 }
-                if (products.Count == 0) return;
+                if (products.Count == 0) { NdRefreshList(); return; }
                 var prices = NdFetchPrices(products.Select(p => p.Item2.ItemID));
+                foreach (var kv in prices) _ndPrices[kv.Key] = kv.Value;
                 foreach (var p in products)
                 {
                     double price;
                     NdStyleProductTile(p.Item1, p.Item2, prices.TryGetValue(p.Item2.ItemID, out price) ? (double?)price : null, p.Item3);
                 }
+                NdRefreshList();
             }
             catch (Exception ex)
             {
@@ -26147,99 +26157,246 @@ namespace OfflineRetailV2.UserControls
 
         private static bool NdIsCompact(double tileWidth) { return double.IsNaN(tileWidth) || tileWidth < NdCompactTileWidth; }
 
-        private void NdStyleCategoryTile(System.Windows.Controls.Button btn, POSControls.POSCategory cat, double tileWidth)
+        /// <summary>"+" (add a block) tile: dashed light card with a blue plus.</summary>
+        private void NdStyleAddTile(System.Windows.Controls.Button btn)
         {
-            if (NdFindImage(btn.Content) != null) return;   // category photo tiles keep their look
-            string name = (cat.CategoryName ?? "").Trim();
-            var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
-            if (cat.CategoryID == 0 || name == "+")
+            var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            row.Children.Add(new Border
             {
-                stack.Children.Add(new System.Windows.Shapes.Path
+                Width = 30, Height = 30, CornerRadius = new CornerRadius(15), Background = NdBrush("#0F3F92"),
+                Child = new System.Windows.Shapes.Path
                 {
                     Data = TryFindResource("ND.Icon.Plus") as System.Windows.Media.Geometry, Style = TryFindResource("ND.IconPath") as Style,
-                    Stroke = NdBrush("#1B1D33"), StrokeThickness = 2, Width = 24, Height = 24
-                });
+                    Stroke = System.Windows.Media.Brushes.White, StrokeThickness = 2.4, Width = 12, Height = 12
+                }
+            });
+            row.Children.Add(new TextBlock
+            {
+                Text = "Add", Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Foreground = NdBrush("#0F3F92"),
+                FontFamily = TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily, FontSize = 14
+            });
+            if (!double.IsNaN(btn.Width) && btn.Width < 130)
+            {
+                row.Orientation = System.Windows.Controls.Orientation.Vertical;
+                ((FrameworkElement)row.Children[1]).Margin = new Thickness(0, 6, 0, 0);
+                ((TextBlock)row.Children[1]).HorizontalAlignment = System.Windows.HorizontalAlignment.Center;
+            }
+            btn.Content = row;
+            btn.Background = System.Windows.Media.Brushes.Transparent;
+            btn.BorderThickness = new Thickness(0);
+            btn.ToolTip = "Add";
+            btn.Template = TryFindResource("ND.PosAddTileTemplate") as ControlTemplate;
+        }
+
+        /// <summary>Narrow category tile (5 columns on a 1024 wide screen): picture square over a two-line name.</summary>
+        private void NdStyleCategoryTileNarrow(System.Windows.Controls.Button btn, string name, System.Windows.Media.ImageSource photo)
+        {
+            var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 6, 6, 6) };
+            var pic = new Border { Width = 36, Height = 36, CornerRadius = new CornerRadius(10), Background = NdBrush("#EAF2FD"), HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
+            if (photo != null)
+            {
+                var img = new System.Windows.Controls.Image { Source = photo, Stretch = Stretch.Uniform, Margin = new Thickness(3) };
+                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+                pic.Child = img;
             }
             else
             {
-                bool compact = NdIsCompact(tileWidth);
-                var badge = NdBadge(NdInitials(name));
-                badge.HorizontalAlignment = System.Windows.HorizontalAlignment.Center;
-                stack.Children.Add(badge);
-                stack.Children.Add(new TextBlock
+                pic.Child = new TextBlock
                 {
-                    Text = name, Foreground = NdBrush("#1B1D33"), FontSize = compact ? 12.5 : 13.5, Margin = new Thickness(0, compact ? 6 : 8, 0, 0),
-                    FontFamily = TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily,
-                    TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 40
-                });
+                    Text = NdInitials(name), Foreground = NdBrush("#0F3F92"), FontSize = 12.5,
+                    FontFamily = TryFindResource("ND.Font.Bold") as System.Windows.Media.FontFamily,
+                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
+                };
             }
+            stack.Children.Add(pic);
+            stack.Children.Add(new TextBlock
+            {
+                Text = name, Foreground = NdBrush("#0B1F4D"), FontSize = 12.5, Margin = new Thickness(0, 7, 0, 0), ToolTip = name,
+                FontFamily = TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily, TextAlignment = TextAlignment.Center,
+                TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 32, LineHeight = 16,
+                LineStackingStrategy = LineStackingStrategy.BlockLineHeight
+            });
             btn.Background = System.Windows.Media.Brushes.White;
-            stack.Margin = new Thickness(NdIsCompact(tileWidth) ? 5 : 8);
+            btn.BorderThickness = new Thickness(0);
+            btn.Padding = new Thickness(0);
+            btn.HorizontalContentAlignment = System.Windows.HorizontalAlignment.Stretch;
+            btn.VerticalContentAlignment = VerticalAlignment.Stretch;
             btn.Content = stack;
-            btn.Template = TryFindResource("ND.PosCardTemplate") as ControlTemplate;
+            btn.Template = TryFindResource("ND.PosTileTemplate") as ControlTemplate;
         }
 
-        /// <summary>Product card: photo (when wide enough), initials badge, name, price, stock pill.</summary>
+        /// <summary>Category tile: white card, icon (or photo) square, name, chevron.</summary>
+        private void NdStyleCategoryTile(System.Windows.Controls.Button btn, POSControls.POSCategory cat, double tileWidth)
+        {
+            string name = (cat.CategoryName ?? "").Trim();
+            if (cat.CategoryID == 0 || name == "+") { NdStyleAddTile(btn); return; }
+            var photo = NdFindImage(btn.Content);
+            bool compact = NdIsCompact(tileWidth);
+            if (!double.IsNaN(tileWidth) && tileWidth < 130) { NdStyleCategoryTileNarrow(btn, name, photo); return; }
+            var grid = new Grid { Margin = new Thickness(compact ? 8 : 12, 6, compact ? 8 : 12, 6) };
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            double sq = compact ? 34 : 42;
+            var pic = new Border { Width = sq, Height = sq, CornerRadius = new CornerRadius(10), Background = NdBrush("#EAF2FD"), VerticalAlignment = VerticalAlignment.Center };
+            if (photo != null)
+            {
+                var img = new System.Windows.Controls.Image { Source = photo, Stretch = Stretch.Uniform, Margin = new Thickness(4) };
+                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+                pic.Child = img;
+            }
+            else
+            {
+                pic.Child = new TextBlock
+                {
+                    Text = NdInitials(name), Foreground = NdBrush("#0F3F92"), FontSize = compact ? 12 : 14,
+                    FontFamily = TryFindResource("ND.Font.Bold") as System.Windows.Media.FontFamily,
+                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
+                };
+            }
+            grid.Children.Add(pic);
+            var text = new TextBlock
+            {
+                Text = name, Foreground = NdBrush("#0B1F4D"), FontSize = compact ? 12.5 : 14.5, Margin = new Thickness(compact ? 8 : 12, 0, 6, 0),
+                FontFamily = TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily, VerticalAlignment = VerticalAlignment.Center,
+                TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 40, LineHeight = 18
+            };
+            Grid.SetColumn(text, 1);
+            grid.Children.Add(text);
+            if (!compact)
+            {
+                var chev = new System.Windows.Shapes.Path
+                {
+                    Data = TryFindResource("ND.Icon.ChevronRight") as System.Windows.Media.Geometry, Style = TryFindResource("ND.IconPath") as Style,
+                    Stroke = NdBrush("#6B7389"), StrokeThickness = 2, Width = 7, Height = 12, VerticalAlignment = VerticalAlignment.Center
+                };
+                Grid.SetColumn(chev, 2);
+                grid.Children.Add(chev);
+            }
+            btn.Background = System.Windows.Media.Brushes.White;
+            btn.BorderThickness = new Thickness(0);
+            btn.Padding = new Thickness(0);
+            btn.HorizontalContentAlignment = System.Windows.HorizontalAlignment.Stretch;
+            btn.VerticalContentAlignment = VerticalAlignment.Stretch;
+            btn.Content = grid;
+            btn.Template = TryFindResource("ND.PosTileTemplate") as ControlTemplate;
+        }
+
+        /// <summary>Product card (reference layout): photo filling the card with the name over it, login-blue price bar underneath.
+        /// Without a photo: light-blue card with the name. Stock pill top-right when the item shows stock.</summary>
         private void NdStyleProductTile(System.Windows.Controls.Button btn, POSControls.POSItem item, double? price, double tileWidth)
         {
             var photo = NdFindImage(btn.Content);
             string name = item.ShowSKU ? item.ItemSKU + " - " + item.ItemName : (item.ItemName ?? "");
             var semi = TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily;
             var bold = TryFindResource("ND.Font.Bold") as System.Windows.Media.FontFamily;
+            bool compact = NdIsCompact(tileWidth);
+            double h = double.IsNaN(btn.Height) || btn.Height <= 0 ? btn.ActualHeight : btn.Height;
+            bool tall = h >= 130;   // room for a full photo; short tiles get a thumbnail beside the name
 
             var root = new Grid();
-            bool showPhoto = photo != null && tileWidth >= 190;
-            if (showPhoto)
+            root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            var top = new Grid { Background = System.Windows.Media.Brushes.White };
+            var nameText = new TextBlock
             {
-                root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.42, GridUnitType.Star) });
-                root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.58, GridUnitType.Star) });
-                var img = new System.Windows.Controls.Image { Source = photo, Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
+                Text = name, Foreground = NdBrush("#0B1F4D"), FontFamily = semi,
+                FontSize = compact ? 12 : 13, LineHeight = compact ? 15 : 16, LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
+                TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = compact ? 30 : 32,
+                VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Left, ToolTip = name
+            };
+            if (photo != null && tall)
+            {
+                top.Background = NdBrush("#DCE3EE");
+                var img = new System.Windows.Controls.Image { Source = photo, Stretch = Stretch.UniformToFill, HorizontalAlignment = System.Windows.HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
                 RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
-                root.Children.Add(img);
-            }
-            // compact card (small tiles): centred, no initials badge, smaller type so name, price and stock all fit
-            bool compact = !showPhoto && NdIsCompact(tileWidth);
-            var center = System.Windows.HorizontalAlignment.Center;
-            var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            if (showPhoto) Grid.SetColumn(text, 1);
-            if (!compact) text.Children.Add(NdBadge(NdInitials(item.ItemName)));
-            text.Children.Add(new TextBlock
-            {
-                Text = name, Foreground = NdBrush("#1B1D33"), FontFamily = semi, FontSize = compact ? 12 : 13, Margin = new Thickness(0, compact ? 0 : 4, 0, 0),
-                TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis,
-                MaxHeight = compact ? 32 : 36, LineHeight = compact ? 15.5 : 17,
-                TextAlignment = compact ? TextAlignment.Center : TextAlignment.Left
-            });
-            if (price.HasValue)
-            {
-                text.Children.Add(new TextBlock
+                top.Children.Add(img);
+                top.Children.Add(new Border
                 {
-                    Text = Settings.CurrencySymbol + price.Value.ToString("0.00") + (IsWeightedPosItem(item) ? " /kg" : ""),
-                    Foreground = NdBrush("#1B1D33"), FontFamily = bold, FontSize = compact ? 15 : 18, Margin = new Thickness(0, 2, 0, 0),
-                    HorizontalAlignment = compact ? center : System.Windows.HorizontalAlignment.Left
+                    VerticalAlignment = VerticalAlignment.Top, Height = 52,
+                    Background = new System.Windows.Media.LinearGradientBrush(System.Windows.Media.Color.FromArgb(0xB3, 0x0B, 0x1F, 0x4D), System.Windows.Media.Color.FromArgb(0x00, 0x0B, 0x1F, 0x4D), 90)
                 });
+                nameText.Foreground = System.Windows.Media.Brushes.White;
+                nameText.FontFamily = bold;
+                nameText.VerticalAlignment = VerticalAlignment.Top;
+                nameText.Margin = new Thickness(compact ? 8 : 12, compact ? 6 : 8, compact ? 8 : 12, 0);
+                top.Children.Add(nameText);
             }
+            else
+            {
+                top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                if (photo != null)
+                {
+                    double s = compact ? 30 : 34;
+                    var thumbImg = new System.Windows.Controls.Image
+                    {
+                        Source = photo, Stretch = Stretch.UniformToFill, Width = s, Height = s,
+                        Clip = new System.Windows.Media.RectangleGeometry(new System.Windows.Rect(0, 0, s, s), 8, 8)
+                    };
+                    RenderOptions.SetBitmapScalingMode(thumbImg, BitmapScalingMode.HighQuality);
+                    var thumb = new Border
+                    {
+                        Width = s, Height = s, Margin = new Thickness(compact ? 6 : 8, 0, 0, 0),
+                        VerticalAlignment = VerticalAlignment.Center, Child = thumbImg
+                    };
+                    top.Children.Add(thumb);
+                }
+                nameText.Margin = new Thickness(compact ? 8 : 10, 4, compact ? 6 : 10, 4);
+                Grid.SetColumn(nameText, 1);
+                top.Children.Add(nameText);
+            }
+            root.Children.Add(top);
+
+            // price bar: price on the left, stock badge on the right (never over the name)
+            var barGrid = new Grid();
+            barGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            barGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var priceText = new TextBlock
+            {
+                Text = price.HasValue ? Settings.CurrencySymbol + price.Value.ToString("0.00") + (IsWeightedPosItem(item) ? " /kg" : "") : " ",
+                Foreground = System.Windows.Media.Brushes.White, FontFamily = bold, FontSize = compact ? 13 : 14.5,
+                VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
+                HorizontalAlignment = item.DisplayStockinPOS ? System.Windows.HorizontalAlignment.Left : System.Windows.HorizontalAlignment.Center
+            };
+            if (!item.DisplayStockinPOS) Grid.SetColumnSpan(priceText, 2);
+            barGrid.Children.Add(priceText);
             if (item.DisplayStockinPOS)
             {
                 int stock = item.CurrentStock;
-                string pill = stock <= 0 ? "Out of stock" : (stock <= 5 ? "⚠ " + stock + " left" : stock + " in stock");
-                string bg = stock <= 0 ? "#FDE8E8" : (stock <= 5 ? "#FFF1C7" : "#EEF1F6");
-                string fg = stock <= 0 ? "#C53030" : (stock <= 5 ? "#8A5A00" : "#4B4F6B");
-                text.Children.Add(new Border
+                string pill = stock <= 0 ? "Out" : (compact ? stock.ToString() : (stock <= 5 ? stock + " left" : stock + " in stock"));
+                string bg = stock <= 0 ? "#F8D7D7" : (stock <= 5 ? "#FFE9A8" : "#33FFFFFF");
+                string fg = stock <= 0 ? "#B42318" : (stock <= 5 ? "#7A4B00" : "#FFFFFF");
+                var badge = new Border
                 {
-                    Background = NdBrush(bg), CornerRadius = new CornerRadius(6), Padding = new Thickness(compact ? 6 : 8, 1, compact ? 6 : 8, 1),
-                    Margin = new Thickness(0, compact ? 3 : 4, 0, 0), HorizontalAlignment = compact ? center : System.Windows.HorizontalAlignment.Left,
-                    Child = new TextBlock { Text = pill, Foreground = NdBrush(fg), FontFamily = semi, FontSize = compact ? 10 : 11, TextTrimming = TextTrimming.CharacterEllipsis }
-                });
+                    Background = NdBrush(bg), CornerRadius = new CornerRadius(8), Padding = new Thickness(6, 1, 6, 1),
+                    VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0),
+                    ToolTip = stock <= 0 ? "Out of stock" : stock + " in stock",
+                    Child = new TextBlock { Text = pill, Foreground = NdBrush(fg), FontFamily = semi, FontSize = compact ? 9.5 : 10.5 }
+                };
+                Grid.SetColumn(badge, 1);
+                barGrid.Children.Add(badge);
             }
-            root.Children.Add(text);
+            var bar = new Border
+            {
+                Background = new System.Windows.Media.LinearGradientBrush(System.Windows.Media.Color.FromRgb(0x0F, 0x4A, 0xA6), System.Windows.Media.Color.FromRgb(0x0B, 0x1F, 0x4D), 0),
+                Padding = new Thickness(compact ? 8 : 10, compact ? 4 : 6, compact ? 6 : 8, compact ? 4 : 6),
+                Child = barGrid
+            };
+            Grid.SetRow(bar, 1);
+            root.Children.Add(bar);
+
+            // round the card's corners (the template's border does not clip its content)
+            root.SizeChanged += (s1, e1) => root.Clip = new System.Windows.Media.RectangleGeometry(new System.Windows.Rect(root.RenderSize), 11, 11);
 
             btn.Background = System.Windows.Media.Brushes.White;
+            btn.BorderThickness = new Thickness(0);
+            btn.Padding = new Thickness(0);
             btn.HorizontalContentAlignment = System.Windows.HorizontalAlignment.Stretch;
             btn.VerticalContentAlignment = VerticalAlignment.Stretch;
-            root.Margin = compact ? new Thickness(5, 6, 5, 6) : new Thickness(10, 8, 10, 8);
             btn.Content = root;
-            btn.Template = TryFindResource("ND.PosCardTemplate") as ControlTemplate;
+            btn.Template = TryFindResource("ND.PosTileTemplate") as ControlTemplate;
         }
 
         #endregion
@@ -26436,6 +26593,7 @@ namespace OfflineRetailV2.UserControls
                 Console.WriteLine("NdMenu_Click: " + ex.Message);
             }
             Dispatcher.BeginInvoke(new Action(NdRefreshRctState), System.Windows.Threading.DispatcherPriority.Background);
+            if (pnlCatSidebar != null) pnlCatSidebar.Visibility = Visibility.Collapsed;   // close the menu drawer
         }
 
         /// <summary>Called from ChangeMenuButtonColor: highlight the matching sidebar entry.</summary>
@@ -26454,7 +26612,7 @@ namespace OfflineRetailV2.UserControls
                 if (m.Action != "RCT") continue;
                 bool on = bmRCT != null && bmRCT.IsChecked == true;
                 NdStyleNavButton(m.Button, false, false);
-                if (on) m.Button.Background = NdBrush("#33FFFFFF");
+                if (on) m.Button.Background = NdBrush("#EAF2FD");
             }
         }
 
@@ -26507,8 +26665,9 @@ namespace OfflineRetailV2.UserControls
 
         private void NdStyleNavButton(System.Windows.Controls.Button btn, bool selected, bool danger)
         {
-            btn.Background = selected ? System.Windows.Media.Brushes.White : System.Windows.Media.Brushes.Transparent;
-            var fg = selected ? NdBrush("#1B1D33") : NdBrush(danger ? "#FF9A9A" : "#E6E8F5");
+            // white sidebar card: selected = login-blue pill with white text, others dark text
+            btn.Background = selected ? NdBrush("#0F3F92") : System.Windows.Media.Brushes.Transparent;
+            var fg = selected ? System.Windows.Media.Brushes.White : NdBrush(danger ? "#D2453F" : "#1B1D33");
             var row = btn.Content as DockPanel;
             if (row == null) return;
             foreach (var child in row.Children)
@@ -26520,12 +26679,244 @@ namespace OfflineRetailV2.UserControls
 
         #endregion
 
+        #region New design - reference layout (menu drawer, breadcrumb, grid / list view)
+
+        private void NdMenuToggle_Click(object sender, RoutedEventArgs e)
+        {
+            if (pnlCatSidebar == null) return;
+            pnlCatSidebar.Visibility = pnlCatSidebar.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private MouseButtonEventArgs NdMouseArgs(RoutedEvent ev, object source)
+        {
+            return new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left) { RoutedEvent = ev, Source = source };
+        }
+
+        /// <summary>"Home" in the breadcrumb and the "Menu categories" tab: same as the old Home button.</summary>
+        private void NdHome_Click(object sender, RoutedEventArgs e)
+        {
+            BtnHome_PreviewMouseLeftButtonDown(btnHome, NdMouseArgs(UIElement.PreviewMouseLeftButtonDownEvent, btnHome));
+        }
+
+        /// <summary>Back arrow in the breadcrumb: same as the old Back button.</summary>
+        private void NdBack_Click(object sender, RoutedEventArgs e)
+        {
+            BtnBack_PreviewMouseLeftButtonDown(btnBack, NdMouseArgs(UIElement.PreviewMouseLeftButtonDownEvent, btnBack));
+        }
+
+        private static bool _ndListMode;   // remembered while the app runs
+        private readonly Dictionary<int, double> _ndPrices = new Dictionary<int, double>();
+
+        private void NdGridView_Click(object sender, RoutedEventArgs e) { _ndListMode = false; NdRefreshList(); }
+        private void NdListView_Click(object sender, RoutedEventArgs e) { _ndListMode = true; NdRefreshList(); }
+
+        /// <summary>The fixed 5-column canvases get too narrow on 1024/1280 wide screens: re-flow the tiles there.</summary>
+        private bool NdUseFlow()
+        {
+            if (Settings.IsConvenienceViewEnabled == 1 || pnlCat1 == null) return false;
+            double w = pnlCat1.Width;
+            return !double.IsNaN(w) && w > 0 && w < 150;
+        }
+
+        /// <summary>Tile boxes in reading order: canvases are columns, boxes stack down each column.</summary>
+        private List<System.Windows.Controls.Border> NdOrderedBoxes()
+        {
+            var boxes = new List<Tuple<double, int, System.Windows.Controls.Border>>();
+            int col = 0;
+            foreach (var canvas in NdTileCanvases())
+            {
+                col++;
+                if (canvas == null || canvas.Visibility != Visibility.Visible) continue;
+                if (canvas.Parent is UIElement && ((UIElement)canvas.Parent).Visibility != Visibility.Visible) continue;
+                foreach (UIElement child in canvas.Children)
+                {
+                    var box = child as System.Windows.Controls.Border;
+                    if (box == null || box.Visibility != Visibility.Visible) continue;
+                    double top = Canvas.GetTop(box); if (double.IsNaN(top)) top = 0;
+                    boxes.Add(Tuple.Create(top, col, box));
+                }
+            }
+            return boxes.OrderBy(x => x.Item1).ThenBy(x => x.Item2).Select(x => x.Item3).ToList();
+        }
+
+        /// <summary>A copy (list row / re-flowed tile) was tapped: run the original tile's own handler.</summary>
+        private void NdForwardTap(System.Windows.Controls.Button tile, bool isCategory)
+        {
+            try
+            {
+                if (isCategory)
+                {
+                    // categories open on press / release (their original handlers)
+                    tile.RaiseEvent(NdMouseArgs(UIElement.PreviewMouseLeftButtonDownEvent, tile));
+                    tile.RaiseEvent(NdMouseArgs(UIElement.PreviewMouseLeftButtonUpEvent, tile));
+                }
+                else tile.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, tile));
+            }
+            catch (Exception ex) { Console.WriteLine("NdForwardTap: " + ex.Message); }
+        }
+
+        private double _ndFlowWidth;
+
+        /// <summary>Shows the tile canvases (grid), the re-flowed grid (narrow screens) or rows built from the same tiles (list).</summary>
+        private void NdRefreshList()
+        {
+            if (pnlNdList == null || pnlNdGrid == null) return;
+            btnNdGridView.Tag = _ndListMode ? null : "On";
+            btnNdListView.Tag = _ndListMode ? "On" : null;
+            bool flow = !_ndListMode && pnlNdFlow != null && NdUseFlow();
+            pnlNdGrid.Visibility = _ndListMode || flow ? Visibility.Collapsed : Visibility.Visible;
+            pnlNdList.Visibility = _ndListMode ? Visibility.Visible : Visibility.Collapsed;
+            if (pnlNdFlow != null) pnlNdFlow.Visibility = flow ? Visibility.Visible : Visibility.Collapsed;
+            pnlNdList.Children.Clear();
+            if (pnlNdFlow != null) pnlNdFlow.Children.Clear();
+            _ndFlowWidth = 0;
+            if (!_ndListMode && !flow) return;
+            try
+            {
+                double avail = posScroll.ViewportWidth;
+                if (double.IsNaN(avail) || avail <= 0) avail = posScroll.ActualWidth;
+                avail -= 12;
+                const int cols = 5;   // same five columns as the wide-screen grid
+                double w = Math.Floor(avail / cols);
+                double tileH = w < 120 ? 104 : 96;
+                _ndFlowWidth = posScroll.ViewportWidth;
+                foreach (var box in NdOrderedBoxes())
+                {
+                    if (flow && box.Name == "CustomBlockButton")
+                    {
+                        foreach (var addBtn in NdFindButtons(box.Child))
+                        {
+                            if (addBtn.Visibility != Visibility.Visible) continue;
+                            var nb = new System.Windows.Controls.Button { Width = w, Height = tileH, Focusable = false, Cursor = System.Windows.Input.Cursors.Hand };
+                            NdStyleAddTile(nb);
+                            var src = addBtn;
+                            nb.Click += (s1, e1) => NdForwardTap(src, false);
+                            pnlNdFlow.Children.Add(nb);
+                        }
+                        continue;
+                    }
+                    foreach (var btn in NdFindButtons(box.Child))
+                    {
+                        if (btn.Visibility != Visibility.Visible) continue;
+                        var cat = btn.Tag as POSControls.POSCategory;
+                        var item = btn.Tag as POSControls.POSItem;
+                        if (cat == null && item == null) continue;
+                        bool isAdd = cat != null && (cat.CategoryID == 0 || (cat.CategoryName ?? "").Trim() == "+");
+                        if (!flow)
+                        {
+                            if (!isAdd) pnlNdList.Children.Add(NdListRow(btn, cat, item));
+                            continue;
+                        }
+                        var photo = NdFindImage(btn.Content);
+                        var tile = new System.Windows.Controls.Button
+                        {
+                            Width = w, Height = tileH, Focusable = false, Cursor = System.Windows.Input.Cursors.Hand, Tag = btn.Tag, ToolTip = btn.ToolTip,
+                            Content = photo != null ? new System.Windows.Controls.Image { Source = photo } : null
+                        };
+                        if (cat != null) NdStyleCategoryTile(tile, cat, w);
+                        else
+                        {
+                            double price;
+                            NdStyleProductTile(tile, item, _ndPrices.TryGetValue(item.ItemID, out price) ? (double?)price : null, w);
+                        }
+                        var src = btn;
+                        bool isCat = cat != null;
+                        tile.Click += (s1, e1) => NdForwardTap(src, isCat);
+                        pnlNdFlow.Children.Add(tile);
+                    }
+                }
+            }
+            catch (Exception ex) { Console.WriteLine("NdRefreshList: " + ex.Message); }
+        }
+
+        private System.Windows.Controls.Button NdListRow(System.Windows.Controls.Button tile, POSControls.POSCategory cat, POSControls.POSItem item)
+        {
+            string name = cat != null ? (cat.CategoryName ?? "") : (item.ShowSKU ? item.ItemSKU + " - " + item.ItemName : (item.ItemName ?? ""));
+            var semi = TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily;
+            var bold = TryFindResource("ND.Font.Bold") as System.Windows.Media.FontFamily;
+
+            var grid = new Grid();
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(56) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(17) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            // picture (or initials) in a light square
+            var pic = new Border { Width = 48, Height = 48, CornerRadius = new CornerRadius(10), Background = NdBrush("#F1F4FA"), HorizontalAlignment = System.Windows.HorizontalAlignment.Left };
+            var photo = NdFindImage(tile.Content);
+            if (photo != null)
+            {
+                var img = new System.Windows.Controls.Image { Source = photo, Stretch = Stretch.Uniform, Margin = new Thickness(5) };
+                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+                pic.Child = img;
+            }
+            else
+            {
+                pic.Child = new TextBlock { Text = NdInitials(name), FontFamily = bold, FontSize = 14, Foreground = NdBrush("#0F3F92"), HorizontalAlignment = System.Windows.HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            }
+            grid.Children.Add(pic);
+            var divider = new System.Windows.Shapes.Rectangle { Width = 1, Fill = NdBrush("#E1E7F0"), Margin = new Thickness(0, -4, 0, -4), HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
+            Grid.SetColumn(divider, 1);
+            grid.Children.Add(divider);
+            var text = new TextBlock
+            {
+                Text = name.ToUpper(), FontFamily = semi, FontSize = 14.5, Foreground = NdBrush("#2B3350"), VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(4, 0, 10, 0)
+            };
+            Grid.SetColumn(text, 2);
+            grid.Children.Add(text);
+            FrameworkElement right;
+            double price;
+            if (item != null && _ndPrices.TryGetValue(item.ItemID, out price))
+                right = new TextBlock { Text = Settings.CurrencySymbol + price.ToString("0.00"), FontFamily = bold, FontSize = 15, Foreground = NdBrush("#0B1F4D"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+            else
+                right = new System.Windows.Shapes.Path { Data = TryFindResource("ND.Icon.ChevronRight") as System.Windows.Media.Geometry, Style = TryFindResource("ND.IconPath") as Style, Stroke = NdBrush("#2B3350"), StrokeThickness = 2.2, Width = 7, Height = 12, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(right, 3);
+            grid.Children.Add(right);
+
+            var row = new System.Windows.Controls.Button
+            {
+                Content = grid, Height = 70, Margin = new Thickness(0, 0, 0, 12), Padding = new Thickness(14, 10, 14, 10),
+                HorizontalContentAlignment = System.Windows.HorizontalAlignment.Stretch, Focusable = false, Cursor = System.Windows.Input.Cursors.Hand,
+                Background = System.Windows.Media.Brushes.White, Template = NdListRowTemplate()
+            };
+            row.Click += (s1, e1) => NdForwardTap(tile, cat != null);
+            return row;
+        }
+
+        private static ControlTemplate _ndListRowTemplate;
+        private static ControlTemplate NdListRowTemplate()
+        {
+            if (_ndListRowTemplate != null) return _ndListRowTemplate;
+            var bd = new FrameworkElementFactory(typeof(Border), "bd");
+            bd.SetValue(Border.CornerRadiusProperty, new CornerRadius(14));
+            bd.SetValue(Border.BorderBrushProperty, NdBrush("#E6EBF3"));
+            bd.SetValue(Border.BorderThicknessProperty, new Thickness(1));
+            bd.SetValue(UIElement.EffectProperty, new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 10, ShadowDepth = 2, Direction = 270, Opacity = 0.10, Color = System.Windows.Media.Color.FromRgb(0x1B, 0x25, 0x40) });
+            bd.SetBinding(Border.BackgroundProperty, new System.Windows.Data.Binding("Background") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+            bd.SetBinding(Border.PaddingProperty, new System.Windows.Data.Binding("Padding") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+            var cp = new FrameworkElementFactory(typeof(ContentPresenter));
+            cp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
+            cp.SetValue(ContentPresenter.HorizontalAlignmentProperty, System.Windows.HorizontalAlignment.Stretch);
+            bd.AppendChild(cp);
+            var t = new ControlTemplate(typeof(System.Windows.Controls.Button)) { VisualTree = bd };
+            var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
+            hover.Setters.Add(new Setter(Border.BorderBrushProperty, NdBrush("#8DB6EE"), "bd"));
+            t.Triggers.Add(hover);
+            var press = new Trigger { Property = System.Windows.Controls.Primitives.ButtonBase.IsPressedProperty, Value = true };
+            press.Setters.Add(new Setter(Border.BackgroundProperty, NdBrush("#EAF2FD"), "bd"));
+            t.Triggers.Add(press);
+            _ndListRowTemplate = t;
+            return t;
+        }
+
+        #endregion
+
         #region New design - POS options modal
 
         private void BtnPosOptions_Click(object sender, RoutedEventArgs e)
         {
-            tglMoreFunctions.IsChecked = false;
-            tglMoreFunctions.Visibility = HasVisibleFunctionButtons() ? Visibility.Visible : Visibility.Collapsed;
+            // new design: every option is in one scrolling grid (the "More functions" switch stays hidden)
             POSActionScrollViewer.ScrollToTop();
             pnlPosOptions.Visibility = Visibility.Visible;
         }
@@ -26636,8 +27027,8 @@ namespace OfflineRetailV2.UserControls
                 System.Windows.Controls.Button btn = new System.Windows.Controls.Button();
 
                 // New design: POS options tile (icon above label), shown in the POS options modal
-                btn.Height = 78;
-                btn.Width = 96;
+                btn.Height = 88;
+                btn.Width = 99;
                 btn.Margin = new Thickness(4);
                 btn.Style = this.FindResource("ND.PosOptionTile") as Style;
                 System.Windows.Media.Geometry tileIcon = GetPosOptionIcon(dr["NAME"].ToString());
@@ -60586,6 +60977,8 @@ namespace OfflineRetailV2.UserControls
         private void UserControl_SizeChanged(object sender, SizeChangedEventArgs e)
         {
             RelayoutPosCategoryGrid(false);
+            if (!_ndListMode && (NdUseFlow() || (pnlNdFlow != null && pnlNdFlow.Visibility == Visibility.Visible)))
+                Dispatcher.BeginInvoke(new Action(NdRefreshList), System.Windows.Threading.DispatcherPriority.Background);
             //AlignCategory();
             //ResizeTabHeader();
 

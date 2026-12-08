@@ -30,7 +30,7 @@ namespace OfflineRetailV2.Controls
         /// </summary>
         public event EventHandler MenuRequested;
 
-        private SolidColorBrush PassFillColor = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#272B4F"));
+        private SolidColorBrush PassFillColor = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0F3F92"));
         private SolidColorBrush PassEmptyColor = new SolidColorBrush(Colors.Transparent);
         private SolidColorBrush PassEmptyStroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B9BED8"));
 
@@ -39,6 +39,12 @@ namespace OfflineRetailV2.Controls
         {
             get { return pnlPadHeader.Visibility == Visibility.Visible; }
             set { pnlPadHeader.Visibility = value ? Visibility.Visible : Visibility.Collapsed; }
+        }
+        /// <summary>Tallest a key row may grow (default 110). The login screen lifts it so the keys fill the card.</summary>
+        public double KeyRowMaxHeight
+        {
+            get { return keyRow1.MaxHeight; }
+            set { keyRow1.MaxHeight = keyRow2.MaxHeight = keyRow3.MaxHeight = keyRow4.MaxHeight = value; }
         }
         public KeyPadPasswordControl()
         {
