@@ -953,7 +953,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 pnlAccountSale.Visibility = Visibility.Collapsed;
                 //btnNP.Visibility = Visibility.Visible;
             }
-            Title.Text = Properties.Resources.Tender;
+            Title.Text = "Payment";   // new design heading
             lbPrecidiaErrorResponse.Visibility = Visibility.Collapsed;
             //posNumKeyBoard1.RearrangeForCalculatorStyle(Settings.CalculatorStyleKeyboard == "Y");--Sam
 
@@ -1562,6 +1562,16 @@ namespace OfflineRetailV2.UserControls.POSSection
 
         }
 
+        /// <summary>New design: line icon for a tender type from its name.</summary>
+        private static string NdTenderIcon(string name)
+        {
+            string n = (name ?? "").ToLowerInvariant();
+            if (n.Contains("cash")) return "ND.Icon.Cash";
+            if (n.Contains("card") || n.Contains("credit") || n.Contains("debit") || n.Contains("visa") || n.Contains("master") || n.Contains("amex")) return "ND.Icon.Card";
+            if (n.Contains("gift") || n.Contains("voucher") || n.Contains("coupon")) return "ND.Icon.Tag";
+            return "ND.Icon.Wallet";
+        }
+
         private void DisplayTenderType()
         {
             if (pnlTender == null || dtblTenderTypeForDisplay == null)
@@ -1592,23 +1602,43 @@ namespace OfflineRetailV2.UserControls.POSSection
                 //btn.Height = 100;
                 //btn.Width = 200;
                 btn.Tag = dr["ID"].ToString() + "|" + dr["Name"].ToString();
+                // New design: outlined tender card with an icon (the first one filled navy), 3 per row
+                string tenderText = dr["DisplayAs"].ToString();
+                bool primary = pnlTender.Children.Count == 0;
+                var fg = primary ? System.Windows.Media.Brushes.White : (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#0B1F4D");
+                var content = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
+                var iconData = this.TryFindResource(NdTenderIcon(dr["Name"].ToString() + " " + tenderText)) as System.Windows.Media.Geometry;
+                if (iconData != null)
+                {
+                    content.Children.Add(new System.Windows.Shapes.Path
+                    {
+                        Data = iconData, Style = this.TryFindResource("ND.IconPath") as Style, Stroke = fg, StrokeThickness = 1.8,
+                        Width = 18, Height = 16, Margin = new Thickness(0, 0, 9, 0), VerticalAlignment = System.Windows.VerticalAlignment.Center
+                    });
+                }
                 TextBlock tb = new TextBlock
                 {
-                    Text = dr["DisplayAs"].ToString().ToUpper(),
-                    FontSize = 13f
+                    Text = tenderText, FontSize = 15, Foreground = fg, VerticalAlignment = System.Windows.VerticalAlignment.Center,
+                    TextTrimming = TextTrimming.CharacterEllipsis
                 };
+                content.Children.Add(tb);
 
-
-                btn.Content = tb;
-                btn.Height = 80;
-                btn.Margin = new Thickness(0, 9, 0, 9);
-                Style btnStyle = this.FindResource("TenderButtonStyle" + style.ToString()) as Style;
+                btn.Content = content;
+                btn.Height = 54;
+                btn.Margin = new Thickness(0, 0, 8, 8);
+                Style btnStyle = this.TryFindResource("Pay.Tender") as Style;
                 if (btnStyle != null)
                 {
                     btn.Style = btnStyle;
                 }
-                btn.FontFamily = this.FindResource("OSRegular") as System.Windows.Media.FontFamily;
-                btn.Width = 130;
+                if (primary)
+                {
+                    btn.Background = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#0B1F4D");
+                    btn.Foreground = System.Windows.Media.Brushes.White;
+                }
+                btn.FontFamily = this.TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily;
+                double rowWidth = POSActionScrollViewer.ActualWidth > 0 ? POSActionScrollViewer.ActualWidth : 498;
+                btn.Width = Math.Floor((rowWidth - 24) / 3);
                 btn.Click += new RoutedEventHandler(TenterType_Click);
 
                 if (IsAccountSale)

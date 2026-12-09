@@ -826,23 +826,22 @@
                                         </Grid.RowDefinitions>
 
                                         <!-- Category Label -->
-                                        <!-- New design (reference layout): In-Store pill, category tab + grid/list toggle, breadcrumb -->
+                                        <!-- New design: breadcrumb + grid/list toggle -->
                                         <StackPanel Grid.Row="0" Margin="10,2,10,6">
-                                            <Border HorizontalAlignment="Left" Height="28" CornerRadius="14" Padding="10,0,12,0" Background="#0F3F92" Margin="0,0,0,10">
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <Path Data="{StaticResource ND.Icon.Store}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="1.8" Width="14" Height="14"/>
-                                                    <TextBlock Text="In-Store" Margin="6,0,0,0" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13" Foreground="#FFFFFF" VerticalAlignment="Center"/>
-                                                </StackPanel>
-                                            </Border>
-                                            <Grid Margin="0,0,0,10">
-                                                <Button x:Name="btnNdCategories" Style="{StaticResource NdTabButton}" Tag="On" Click="NdHome_Click" HorizontalAlignment="Left">
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <Path Data="{StaticResource ND.Icon.Grid}" Style="{StaticResource ND.IconPath}" StrokeThickness="1.8" Width="17" Height="17"
-                                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                                        <TextBlock Text="Menu categories" Margin="9,0,0,0" VerticalAlignment="Center"/>
-                                                    </StackPanel>
+                                            <!-- breadcrumb (back | Home > category) with the grid / list toggle on the right -->
+                                            <Grid Margin="0,4,0,8">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Style="{StaticResource NdCrumbBack}" Click="NdBack_Click" ToolTip="Back">
+                                                    <Path Data="{StaticResource ND.Icon.ChevronLeft}" Style="{StaticResource ND.IconPath}" Stroke="#1E6FD9" StrokeThickness="2.2" Width="8" Height="13"/>
                                                 </Button>
-                                                <Border HorizontalAlignment="Right" Background="#FFFFFF" BorderBrush="#DCE3EE" BorderThickness="1" CornerRadius="10" Padding="3">
+                                                <Grid x:Name="pnlCategory" Visibility="Collapsed">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                                        <TextBlock x:Name="lbCategory" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#0B1F4D" VerticalAlignment="Center"
+                                                                   Typography.Capitals="AllSmallCaps"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </StackPanel>
+                                                <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="#FFFFFF" BorderBrush="#DCE3EE" BorderThickness="1" CornerRadius="10" Padding="3">
                                                     <StackPanel Orientation="Horizontal">
                                                         <Button x:Name="btnNdGridView" Style="{StaticResource NdViewButton}" Tag="On" Click="NdGridView_Click" ToolTip="Grid view">
                                                             <Path Data="{StaticResource ND.Icon.Grid}" Style="{StaticResource ND.IconPath}" StrokeThickness="1.8" Width="15" Height="15"
@@ -855,20 +854,6 @@
                                                     </StackPanel>
                                                 </Border>
                                             </Grid>
-                                            <!-- breadcrumb: back | Home > category -->
-                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                                <Button Style="{StaticResource NdCrumbBack}" Click="NdBack_Click" ToolTip="Back">
-                                                    <Path Data="{StaticResource ND.Icon.ChevronLeft}" Style="{StaticResource ND.IconPath}" Stroke="#1E6FD9" StrokeThickness="2.2" Width="8" Height="13"/>
-                                                </Button>
-                                                <Button Style="{StaticResource NdCrumbLink}" Click="NdHome_Click" Content="Home" Margin="12,0,0,0"/>
-                                                <Grid x:Name="pnlCategory" Visibility="Collapsed">
-                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <Path Data="{StaticResource ND.Icon.ChevronRight}" Style="{StaticResource ND.IconPath}" Stroke="#1E88E5" StrokeThickness="2" Width="6" Height="10" Margin="10,0,8,0"/>
-                                                        <TextBlock x:Name="lbCategory" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#0B1F4D" VerticalAlignment="Center"
-                                                                   Typography.Capitals="AllSmallCaps"/>
-                                                    </StackPanel>
-                                                </Grid>
-                                            </StackPanel>
                                             <Rectangle Height="1" Fill="#D8E0EC"/>
                                         </StackPanel>
 

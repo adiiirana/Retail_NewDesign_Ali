@@ -6,375 +6,398 @@
         xmlns:lm="clr-namespace:OfflineRetailV2.LayoutManager"
            xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
          xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
-         xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid" 
+         xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
         xmlns:pcc="clr-namespace:POSControls"
         AllowsTransparency="True"  WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
-        Title="" Foreground="White"  Width="1050" Height="768" Loaded="frmPOSTenderDlg_Load"
+        Title="" Foreground="#0B1F4D"  Width="1000" Height="724" Loaded="frmPOSTenderDlg_Load"
         Closing="frmPOSTenderDlg_FormClosing">
-    <cc:ModalWindow  x:Name="ModalWindow">
-        <Grid Margin="9" >
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/NewDesignStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- number keys: light grey, navy digits (as the login keypad) -->
+            <Style x:Key="Pay.Key" TargetType="{x:Type Button}">
+                <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
+                <Setter Property="Background" Value="#EEF2F7"/>
+                <Setter Property="Foreground" Value="#0B1F4D"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.Medium}"/>
+                <Setter Property="FontSize" Value="22"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10" SnapsToDevicePixels="True">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#E3E9F2"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#D4E3F8"/></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.5"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- quick cash (£5, £10 ...): white, outlined -->
+            <Style x:Key="Pay.Quick" TargetType="{x:Type Button}">
+                <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
+                <Setter Property="Background" Value="#FFFFFF"/>
+                <Setter Property="Foreground" Value="#0B1F4D"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="16"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10" BorderBrush="#CFD8E6" BorderThickness="1" SnapsToDevicePixels="True">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="#F2F7FF"/>
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="#7FAAE8"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#EAF2FD"/></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.5"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- tender type (Cash / Card ...): outlined card; Tag="Primary" = filled navy (the first tender) -->
+            <Style x:Key="Pay.Tender" TargetType="{x:Type Button}">
+                <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
+                <Setter Property="Background" Value="#FFFFFF"/>
+                <Setter Property="Foreground" Value="#0B1F4D"/>
+                <Setter Property="BorderBrush" Value="#0B1F4D"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="15"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.5" SnapsToDevicePixels="True" Padding="8,0">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#F2F7FF"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#EAF2FD"/></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.45"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- small square arrow buttons (page through tender types) -->
+            <Style x:Key="Pay.Arrow" TargetType="{x:Type Button}" BasedOn="{StaticResource Pay.Quick}">
+                <Setter Property="Width" Value="40"/>
+            </Style>
+
+            <!-- DONE: navy, as the login / Pay buttons -->
+            <Style x:Key="Pay.Primary" TargetType="{x:Type Button}">
+                <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
+                <Setter Property="Foreground" Value="#FFFFFF"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="18"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" CornerRadius="12" SnapsToDevicePixels="True">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#0F4AA6" Offset="0"/>
+                                        <GradientStop Color="#082F75" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Opacity" Value="0.92"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#082F75"/></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.45"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Cancel: red outline -->
+            <Style x:Key="Pay.Danger" TargetType="{x:Type Button}">
+                <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
+                <Setter Property="Foreground" Value="#D2453F"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="15"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="#FFFFFF" BorderBrush="#E7A4A0" BorderThickness="1.2" CornerRadius="10" SnapsToDevicePixels="True">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#FDF2F1"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#FBE3E1"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- plain outlined button (Back to order, Remove) -->
+            <Style x:Key="Pay.Outline" TargetType="{x:Type Button}">
+                <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
+                <Setter Property="Foreground" Value="#0B1F4D"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="13.5"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="#FFFFFF" BorderBrush="#CFD8E6" BorderThickness="1" CornerRadius="10" Padding="14,0" SnapsToDevicePixels="True">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="#F2F7FF"/>
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="#7FAAE8"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.5"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- summary text in the invoice card -->
+            <Style x:Key="Pay.Label" TargetType="{x:Type TextBlock}">
+                <Setter Property="Foreground" Value="#6B7389"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.Regular}"/>
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+            <Style x:Key="Pay.Value" TargetType="{x:Type TextBlock}">
+                <Setter Property="Foreground" Value="#0B1F4D"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="HorizontalAlignment" Value="Right"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- New design (Payment). Every name used by the code-behind is kept; only the layout and styling changed. -->
+    <Grid Margin="10">
+        <!-- kept for the code-behind (sets its CloseCommand); the visible chrome is drawn below -->
+        <cc:ModalWindow x:Name="ModalWindow" Visibility="Collapsed"/>
+
+        <Border CornerRadius="20" Background="#F3F6FB" Effect="{StaticResource ND.Shadow}"/>
+        <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="9"/>
+                <RowDefinition Height="68"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="0"/>
                 <RowDefinition Height="0"/>
             </Grid.RowDefinitions>
-            <TextBlock Text="Tender" x:Name="Title" Style="{DynamicResource BlueHeading}" FontFamily="{StaticResource OSRegular}" FontSize="20"/>
-            <Border Grid.Column="2"
-                        x:Name="teyaPayProgressHost"
-                        Visibility="Collapsed"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Center"
-                        Padding="10,4"
-                        CornerRadius="4"
-                        BorderThickness="1"
-                        BorderBrush="#3E5268"
-                        Background="#1B2D43">
-                <StackPanel Orientation="Horizontal">
-                    <ProgressBar Width="90" Height="10" IsIndeterminate="True" Margin="0,0,8,0"/>
-                    <TextBlock x:Name="teyaPayProgressText" VerticalAlignment="Center" Foreground="#BCEAFF" FontSize="13"/>
-                </StackPanel>
+
+            <!-- ===== header: title centred, Back to order on the right ===== -->
+            <Border Grid.Row="0" Background="#FFFFFF" CornerRadius="20,20,0,0" BorderBrush="#E3E9F2" BorderThickness="0,0,0,1">
+                <Grid Margin="22,0">
+                    <Border x:Name="teyaPayProgressHost" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            Padding="10,4" CornerRadius="8" BorderThickness="1" BorderBrush="#B9D3F5" Background="#EAF2FD">
+                        <StackPanel Orientation="Horizontal">
+                            <ProgressBar Width="90" Height="8" IsIndeterminate="True" Margin="0,0,8,0"/>
+                            <TextBlock x:Name="teyaPayProgressText" VerticalAlignment="Center" Foreground="#0F3F92" FontSize="13"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="Payment" x:Name="Title" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               FontFamily="{StaticResource ND.Font.Bold}" FontSize="21" Foreground="#0B1F4D"/>
+                    <Button Style="{StaticResource Pay.Outline}" Height="42" HorizontalAlignment="Right" Click="btnCancel_Click" ToolTip="Cancel the payment and go back to the order">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource ND.Icon.ChevronLeft}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="2.2" Width="7" Height="12" Margin="0,0,10,0"/>
+                            <TextBlock Text="Back to order" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
             </Border>
-            <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}" Height="2" VerticalAlignment="Center"  Margin="-9,0"/>
+
+            <!-- customer / gift certificate values (filled by the code, not shown) -->
             <Grid Visibility="Collapsed">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="2*"/>
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="I" x:Name="lbCustID"/>
-                <TextBlock Grid.Row="0" Grid.Column="1" Text="N" x:Name="lbCustName"/>
-                <TextBlock Grid.Row="0" Grid.Column="2" Text="A" x:Name="lbCustAddress"/>
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="V" x:Name="lbCustBal"/>
-                <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="Notes" x:Name="lbCustNotes"/>
-                <TextBlock Grid.Row="2" Grid.Column="0" Text="T" x:Name="lbCustTax"/>
-                <Grid x:Name="pnlGiftCert" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Gift Cert. #" x:Name="label3"/>
-                    <TextBlock Grid.Row="2" Grid.Column="1" Text="Gift Certificate #" x:Name="lbGC"/>
-                    <TextBlock Grid.Row="2" Grid.Column="2" Text="Balance" x:Name="label2"/>
-                    <TextBlock Grid.Row="2" Grid.Column="3" Text="Gift Certificate #" x:Name="lbGCAmt"/>
+                <TextBlock Text="I" x:Name="lbCustID"/>
+                <TextBlock Text="N" x:Name="lbCustName"/>
+                <TextBlock Text="A" x:Name="lbCustAddress"/>
+                <TextBlock Text="V" x:Name="lbCustBal"/>
+                <TextBlock Text="Notes" x:Name="lbCustNotes"/>
+                <TextBlock Text="T" x:Name="lbCustTax"/>
+                <Grid x:Name="pnlGiftCert">
+                    <TextBlock Text="Gift Cert. #" x:Name="label3"/>
+                    <TextBlock Text="Gift Certificate #" x:Name="lbGC"/>
+                    <TextBlock Text="Balance" x:Name="label2"/>
+                    <TextBlock Text="Gift Certificate #" x:Name="lbGCAmt"/>
                 </Grid>
             </Grid>
-            <Grid Grid.Row="2" Margin="21,21,0,0">
+
+            <Grid Grid.Row="1" Margin="20,18,20,20">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="130"/>
-                    <ColumnDefinition Width="18"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="18"/>
-                    <ColumnDefinition Width="0.6*"/>
+                    <ColumnDefinition Width="370"/>
                 </Grid.ColumnDefinitions>
 
+                <!-- ================= left: tender, amount, keypad ================= -->
                 <Grid Grid.Column="0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="9"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
-                        <RowDefinition Height="9"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!--<Button Grid.Row="0" Style="{DynamicResource NotPaidStyle}" Height="80" Click="btnNP_Click" x:Name="btnNP"></Button>-->
-
-                    <ScrollViewer Grid.Row="2" x:Name="POSActionScrollViewer"
-                                  HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
-                        <WrapPanel Orientation="Vertical" x:Name="pnlTender">
-                            <WrapPanel.Resources>
-                                <Style TargetType="Button">
-                                    <Setter Property="Margin" Value="6"/>
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border x:Name="bd" Background="Transparent" 
-                                                        BorderThickness="3" CornerRadius="5"
-                                                     Height="101">
-                                                    <Border.BorderBrush>
-                                                        <SolidColorBrush Color="#FF40BAEE" Opacity="0.61"/>
-                                                    </Border.BorderBrush>
-                                                    <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" Margin="6,0"/>
-                                                </Border>
-                                                <ControlTemplate.Triggers>
-                                                    <Trigger Property="IsFocused" Value="True">
-                                                        <Setter Property="BorderBrush" TargetName="bd" Value="#0493BE"/>
-                                                    </Trigger>
-                                                </ControlTemplate.Triggers>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                                <Style TargetType="{x:Type TextBlock}">
-                                    <Setter Property="Background" Value="Transparent"/>
-                                    <Setter Property="Foreground" Value="#FFFFFF"/>
-                                    <Setter Property="FontSize" Value="14"></Setter>
-                                    <Setter Property="FontFamily" Value="{StaticResource OSSemiBold}"/>
-                                    <Setter Property="TextWrapping" Value="WrapWithOverflow"/>
-                                    <Setter Property="TextAlignment" Value="Center"/>
-                                </Style>
-                            </WrapPanel.Resources>
-
-                        </WrapPanel>
-                    </ScrollViewer>
-
-                    <Grid Grid.Row="4">
+                    <!-- tender types (6 per page) + page arrows -->
+                    <Grid Grid.Row="0">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"></ColumnDefinition>
-                            <ColumnDefinition Width="13"></ColumnDefinition>
-                            <ColumnDefinition Width="*"></ColumnDefinition>
-                        </Grid.ColumnDefinitions>
-
-                        <Button Grid.Column="0"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center" 
-                                Style="{DynamicResource YellowButtonStyle}"  Height="65.67" 
-                            x:Name="UpScrollButton" Click="UpScrollButton_Click">
-                            <Image Source="{DynamicResource Arrow_U}" Width="18" Height="18"/>
-                        </Button>
-                        <Button Grid.Column="2"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
-                                Style="{DynamicResource YellowButtonStyle}" Height="65.67" 
-                            x:Name="DownScrollButton" Click="DownScrollButton_Click">
-                            <Image Source="{DynamicResource Arrow_D}" Width="18" Height="18"/>
-                        </Button>
-                        
-                    </Grid>
-                    
-                </Grid>
-
-                <Grid Grid.Column="2" Style="{DynamicResource KeypadBackcolor}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="0"/>
-                        <RowDefinition Height="1.8*"/>
-                    </Grid.RowDefinitions>
-                    <dxg:GridControl Grid.Row="0" ShowBorder="False"  x:Name="grdTender"
-                                         MinHeight="200">
-                        <dxg:GridControl.View>
-                            <dxg:TableView x:Name="gridView2" AutoWidth="True" NavigationStyle="Row"  ShowTotalSummary="false" AllowEditing="False" ShowIndicator="False" ShowFilterPanelMode="Never" ShowGroupPanel="False" FadeSelectionOnLostFocus="False" ShowVerticalLines="False" />
-                        </dxg:GridControl.View>
-                        <dxg:GridColumn FieldName="ID" Header="ID" Width="*" x:Name="colTID" Visible="False"/>
-                        <dxg:GridColumn FieldName="TENDER" Header="Tender Type" Width="*" x:Name="colTenderType" Visible="False"/>
-                        <dxg:GridColumn FieldName="DISPLAY" Header="Tender Type" Width="*" x:Name="gridColumn1"/>
-                        <dxg:GridColumn FieldName="AMOUNT" Header="Amount    " Width="*" x:Name="colAmount" HorizontalHeaderContentAlignment="Right">
-                            <dxg:GridColumn.EditSettings>
-                                <dxe:TextEditSettings HorizontalContentAlignment="Right" Mask="f2" MaskType="Numeric" MaskUseAsDisplayFormat="True" />
-                            </dxg:GridColumn.EditSettings>
-                            <dxg:GridColumn.CellTemplate>
-                                <DataTemplate>
-                                    <dxe:TextEdit x:Name="PART_Editor" Mask="f2" MaskType="Numeric" MaskUseAsDisplayFormat="True"  HorizontalContentAlignment="Right" Margin="0,0,15,0" FontSize="13" Style="{DynamicResource RightAligned}"  ></dxe:TextEdit>
-                                </DataTemplate>
-                            </dxg:GridColumn.CellTemplate>
-                        </dxg:GridColumn>
-                        <dxg:GridColumn FieldName="GIFTCERTIFICATE" Header=" " Width="*" x:Name="colGC"  Visible="False"/>
-                        <dxg:GridColumn FieldName="NEWGC" Header="NEWGC" Width="*" x:Name="colGCFlag"  Visible="False"/>
-                        <dxg:GridColumn FieldName="OLDGC" Header="colGCOld" Width="*" x:Name="colGCOld" Visible="False"/>
-                        <dxg:GridColumn FieldName="OLDGCAMT" Header="gridColumn3" Width="*" x:Name="colGCOldAmt" Visible="False"/>
-                        <dxg:GridColumn FieldName="CCTRANNO" Header="gridColumn2" Width="*" x:Name="colCCTranNo" Visible="False"/>
-                        <dxg:GridColumn FieldName="GCSTORE" Header="gridColumn2" Width="*" x:Name="colGCStore" Visible="False"/>
-                        <dxg:GridColumn FieldName="MANUAL" Header="Precidia Manual" Width="*" x:Name="colManual" Visible="False"/>
-                        <dxg:GridColumn FieldName="PROCESSCARD" Header="Process Card" Width="*" x:Name="colProcessCard" Visible="False"/>
-                    </dxg:GridControl>
-
-                    <dxg:GridControl Grid.Row="0" ShowBorder="False" SelectionMode="Row" x:Name="grdTenderType"
-                                         MinHeight="200" Visibility="Collapsed">
-                        <dxg:GridControl.View>
-                            <dxg:TableView x:Name="gridView1"/>
-                        </dxg:GridControl.View>
-                        <dxg:GridColumn FieldName="TAXID" Header="ID" Width="*" x:Name="colID" Visible="False"/>
-                        <dxg:GridColumn FieldName="Tax" Header="Pay Type" Width="*" x:Name="colTender" Visible="False"/>
-                        <dxg:GridColumn FieldName="Amount" Header="Pay Type" Width="*" x:Name="colDisplayAs" Visible="False"/>
-
-                    </dxg:GridControl>
-                    <Grid Grid.Row="2">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="21"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="21"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <Grid Margin="11,9,11,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="21"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="6"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Button Content="Remove Tender" Width="150" Height="38"
-                                    Style="{DynamicResource GeneralButtonStyle1}" x:Name="btnClearTender" Click="simpleButton2_Click"/>
-                            <TextBlock Grid.Column="2" Text="Enter Tender Amount" FontSize="14" FontFamily="{StaticResource OSBold}"/>
-                            <dxe:TextEdit Grid.Column="4" Mask="f2" MaskType="Numeric" MaskUseAsDisplayFormat="True" HorizontalContentAlignment="Right" x:Name="numAmount" FontSize="16" 
-                                          KeyDown="numAmount_KeyDown" GotKeyboardFocus="numAmount_GotKeyboardFocus" GotFocus="NumAmount_GotFocus"></dxe:TextEdit>
-                            <!--<TextBox Grid.Column="4"  Text="0.00" HorizontalContentAlignment="Right" x:Name="numAmount" FontSize="16"
-                                         KeyDown="numAmount_KeyDown" GotKeyboardFocus="numAmount_GotKeyboardFocus" PreviewTextInput="NumAmount_PreviewTextInput" GotFocus="NumAmount_GotFocus"/>-->
-                        </Grid>
-                        <Rectangle Grid.Row="1" VerticalAlignment="Center" Height="2" Style="{DynamicResource DefaultLineStyle}">
-                            
-                        </Rectangle>
-                        <Grid Grid.Row="2" Margin="15,0" x:Name="pnlNumericKeypad">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="7"/>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="7"/>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="7"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="70*"/>
-                                <ColumnDefinition Width="9"/>
-                                <ColumnDefinition Width="70*"/>
-                                <ColumnDefinition Width="9"/>
-                                <ColumnDefinition Width="13*"/>
-                                <ColumnDefinition Width="57*"/>
-                                <ColumnDefinition Width="9"/>
-                                <ColumnDefinition Width="91*"/>
-                                <ColumnDefinition Width="9"/>
-                                <ColumnDefinition Width="91*"/>
-                            </Grid.ColumnDefinitions>
-                            <Button Grid.Row="0" Grid.Column="0" Focusable="False" x:Name="btnKey1"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="1"
-                                Style="{DynamicResource PadButtonStyle1}" Click="btnKey1_Click"/>
-                            <Button Grid.Row="0" Grid.Column="2" Focusable="False" x:Name="btnKey2"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="2" 
-                                Style="{DynamicResource PadButtonStyle1}" Click="btnKey1_Click"/>
-                            <Button Grid.Row="0" Grid.Column="4" Focusable="False" x:Name="btnKey3"   VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="3" 
-                                Style="{DynamicResource PadButtonStyle1}" Click="btnKey1_Click" Grid.ColumnSpan="2"/>
-
-                            <Button Grid.Row="0" Grid.Column="7"    VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="£ 1" 
-                                Style="{DynamicResource PadButtonStyle2}"  x:Name="btnC1" FontSize="14" Click="btn5_Click"/>
-                            <Button Grid.Row="0" Grid.Column="9"    VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="£ 2" 
-                                Style="{DynamicResource PadButtonStyle2}" x:Name="btnC2" FontSize="14" Click="btn5_Click"/>
-
-
-                            <Button Grid.Row="2" Grid.Column="0" x:Name="btnKey4"  Focusable="False"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="4"
-                                Style="{DynamicResource PadButtonStyle1}" Click="btnKey1_Click"/>
-                            <Button Grid.Row="2" Grid.Column="2" x:Name="btnKey5"  Focusable="False"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="5"
-                                Style="{DynamicResource PadButtonStyle1}" Click="btnKey1_Click"/>
-                            <Button Grid.Row="2" Grid.Column="4" x:Name="btnKey6" Focusable="False"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="6"
-                                Style="{DynamicResource PadButtonStyle1}" Click="btnKey1_Click" Grid.ColumnSpan="2"/>
-
-                            <Button Grid.Row="2" Grid.Column="7"    VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="£ 3" 
-                                Style="{DynamicResource PadButtonStyle2}" x:Name="btnC3" FontSize="14" Click="btn5_Click"/>
-                            <Button Grid.Row="2" Grid.Column="9"    VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="£ 20" 
-                                Style="{DynamicResource PadButtonStyle2}" x:Name="btnC4" FontSize="14" Click="btn5_Click"/>
-
-                            <Button Grid.Row="4" Grid.Column="0" x:Name="btnKey7" Focusable="False"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="7" 
-                                Style="{DynamicResource PadButtonStyle1}" Click="btnKey1_Click"/>
-                            <Button Grid.Row="4" Grid.Column="2"  x:Name="btnKey8" Focusable="False"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="8" 
-                                Style="{DynamicResource PadButtonStyle1}" Click="btnKey1_Click"/>
-                            <Button Grid.Row="4" Grid.Column="4" x:Name="btnKey9"  Focusable="False"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="9" 
-                                Style="{DynamicResource PadButtonStyle1}" Click="btnKey1_Click" Grid.ColumnSpan="2"/>
-
-                            <Button Grid.Row="4" Grid.Column="7"    VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="£ 500" 
-                                Style="{DynamicResource PadButtonStyle2}"  x:Name="btnC5" FontSize="14" Click="btn5_Click"/>
-                            <Button Grid.Row="4" Grid.Column="9"    VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="£ 100" 
-                                Style="{DynamicResource PadButtonStyle2}" x:Name="btnC6" FontSize="14" Click="btn5_Click"/>
-
-                            <Button x:Name="btnKeyMinus" Grid.Row="6" Grid.Column="0" Focusable="False"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="-"
-                                 Style="{DynamicResource PadButtonStyle1}" Click="btnKey1_Click"/>
-
-                            <Button x:Name="btnKey0" Grid.Row="6" Grid.Column="2"  Focusable="False" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="0"
-                                 Style="{DynamicResource PadButtonStyle1}" Click="btnKey1_Click"/>
-
-                            <Button x:Name="btnKeyDot" Grid.Row="6" Grid.Column="4" Focusable="False"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="."
-                                 Style="{DynamicResource PadButtonStyle1}" Click="btnKey1_Click" Grid.ColumnSpan="2"/>
-
-                            <Button Grid.Row="6" Grid.Column="7" x:Name="btnKeyDelete" Focusable="False"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center" 
-                                Style="{DynamicResource PadButtonStyleImage}" Tag="Delete" Click="btnKey1_Click">
-                                <Image Source="{DynamicResource Close1}" Width="22.32" Focusable="False"/>
-                            </Button>
-                            <Button Grid.Row="6" Grid.Column="9" x:Name="btnKeyBack" Focusable="False"  VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
-                                Style="{DynamicResource PadButtonStyleImage}" Tag="Back" Click="btnKey1_Click">
-                                <Image Source="{DynamicResource Delete1}" Width="27.13" Focusable="False"/>
-                            </Button>
-
-                        </Grid>
-                        <Button Grid.Row="6" Content="DONE" Height="65.67" FontSize="18" FontFamily="{StaticResource OSBold}" 
-                                Style="{DynamicResource SaveButtonBoldStyle}" FontWeight="Bold"  x:Name="btnOK"
-                                        Click="btnOK_Click"/>
-                    </Grid>
-                </Grid>
-
-                <Grid Grid.Column="4" Style="{DynamicResource GrdBkColor1}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="9"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="3"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <Grid VerticalAlignment="Center" Margin="0,10,0,0">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="6"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="10"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Invoice 11" FontFamily="{StaticResource OSSemiBold}" FontSize="12" x:Name="lbInvoice" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Row="0" Grid.Column="3" Text="5:48 PM" FontFamily="{StaticResource OSBold}" FontSize="12" x:Name="lbTime" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Clerk # ADMIN" FontFamily="{StaticResource OSSemiBold}" FontSize="12" x:Name="lbClerk" VerticalAlignment="Center"/>
+                        <ScrollViewer x:Name="POSActionScrollViewer" MaxHeight="124"
+                                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
+                            <WrapPanel Orientation="Horizontal" x:Name="pnlTender"/>
+                        </ScrollViewer>
+                        <StackPanel Grid.Column="1" Margin="2,0,0,0" VerticalAlignment="Top">
+                            <Button Style="{StaticResource Pay.Arrow}" Height="54" x:Name="UpScrollButton" Click="UpScrollButton_Click" ToolTip="Previous tender types">
+                                <Path Data="{StaticResource ND.Icon.ChevronDown}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="2.2" Width="13" Height="8" RenderTransformOrigin="0.5,0.5">
+                                    <Path.RenderTransform><RotateTransform Angle="180"/></Path.RenderTransform>
+                                </Path>
+                            </Button>
+                            <Button Style="{StaticResource Pay.Arrow}" Height="54" Margin="0,8,0,0" x:Name="DownScrollButton" Click="DownScrollButton_Click" ToolTip="More tender types">
+                                <Path Data="{StaticResource ND.Icon.ChevronDown}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="2.2" Width="13" Height="8"/>
+                            </Button>
+                        </StackPanel>
                     </Grid>
-                    <Grid Grid.Row="2" Style="{DynamicResource KeypadBackcolor}">
 
+                    <!-- balance due (mirrors numBalanceDue) -->
+                    <TextBlock Grid.Row="1" Margin="0,14,0,0" FontFamily="{StaticResource ND.Font.Bold}" FontSize="28" Foreground="#0B1F4D">
+                        <Run Text="Balance Due "/><Run Text="{Binding Text, ElementName=numBalanceDue, Mode=OneWay}"/>
+                    </TextBlock>
+
+                    <!-- amount -->
+                    <StackPanel Grid.Row="2" Margin="0,10,0,12">
+                        <TextBlock Text="Enter tender amount" FontFamily="{StaticResource ND.Font.Medium}" FontSize="12.5" Foreground="#6B7389" Margin="2,0,0,6"/>
+                        <Border Background="#FFFFFF" BorderBrush="#CFD8E6" BorderThickness="1" CornerRadius="12" Height="56" Padding="14,0">
+                            <dxe:TextEdit Mask="f2" MaskType="Numeric" MaskUseAsDisplayFormat="True" HorizontalContentAlignment="Left" x:Name="numAmount"
+                                          FontSize="24" FontFamily="{StaticResource ND.Font.Bold}" Foreground="#0B1F4D" ShowBorder="False" Background="Transparent" VerticalAlignment="Center"
+                                          KeyDown="numAmount_KeyDown" GotKeyboardFocus="numAmount_GotKeyboardFocus" GotFocus="NumAmount_GotFocus"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- keypad: digits left, quick cash right -->
+                    <Grid Grid.Row="3" x:Name="pnlNumericKeypad">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="10"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="10"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="10"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="1.15*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="1.15*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Row="0" Grid.Column="0" Focusable="False" x:Name="btnKey1" Content="1" Style="{StaticResource Pay.Key}" Click="btnKey1_Click"/>
+                        <Button Grid.Row="0" Grid.Column="2" Focusable="False" x:Name="btnKey2" Content="2" Style="{StaticResource Pay.Key}" Click="btnKey1_Click"/>
+                        <Button Grid.Row="0" Grid.Column="4" Focusable="False" x:Name="btnKey3" Content="3" Style="{StaticResource Pay.Key}" Click="btnKey1_Click"/>
+                        <Button Grid.Row="0" Grid.Column="6" Content="£ 1" Style="{StaticResource Pay.Quick}" x:Name="btnC1" Click="btn5_Click"/>
+                        <Button Grid.Row="0" Grid.Column="8" Content="£ 2" Style="{StaticResource Pay.Quick}" x:Name="btnC2" Click="btn5_Click"/>
+
+                        <Button Grid.Row="2" Grid.Column="0" Focusable="False" x:Name="btnKey4" Content="4" Style="{StaticResource Pay.Key}" Click="btnKey1_Click"/>
+                        <Button Grid.Row="2" Grid.Column="2" Focusable="False" x:Name="btnKey5" Content="5" Style="{StaticResource Pay.Key}" Click="btnKey1_Click"/>
+                        <Button Grid.Row="2" Grid.Column="4" Focusable="False" x:Name="btnKey6" Content="6" Style="{StaticResource Pay.Key}" Click="btnKey1_Click"/>
+                        <Button Grid.Row="2" Grid.Column="6" Content="£ 3" Style="{StaticResource Pay.Quick}" x:Name="btnC3" Click="btn5_Click"/>
+                        <Button Grid.Row="2" Grid.Column="8" Content="£ 20" Style="{StaticResource Pay.Quick}" x:Name="btnC4" Click="btn5_Click"/>
+
+                        <Button Grid.Row="4" Grid.Column="0" Focusable="False" x:Name="btnKey7" Content="7" Style="{StaticResource Pay.Key}" Click="btnKey1_Click"/>
+                        <Button Grid.Row="4" Grid.Column="2" Focusable="False" x:Name="btnKey8" Content="8" Style="{StaticResource Pay.Key}" Click="btnKey1_Click"/>
+                        <Button Grid.Row="4" Grid.Column="4" Focusable="False" x:Name="btnKey9" Content="9" Style="{StaticResource Pay.Key}" Click="btnKey1_Click"/>
+                        <Button Grid.Row="4" Grid.Column="6" Content="£ 500" Style="{StaticResource Pay.Quick}" x:Name="btnC5" Click="btn5_Click"/>
+                        <Button Grid.Row="4" Grid.Column="8" Content="£ 100" Style="{StaticResource Pay.Quick}" x:Name="btnC6" Click="btn5_Click"/>
+
+                        <Button Grid.Row="6" Grid.Column="0" Focusable="False" x:Name="btnKeyMinus" Content="-" Style="{StaticResource Pay.Key}" Click="btnKey1_Click"/>
+                        <Button Grid.Row="6" Grid.Column="2" Focusable="False" x:Name="btnKey0" Content="0" Style="{StaticResource Pay.Key}" Click="btnKey1_Click"/>
+                        <Button Grid.Row="6" Grid.Column="4" Focusable="False" x:Name="btnKeyDot" Content="." Style="{StaticResource Pay.Key}" Click="btnKey1_Click"/>
+                        <Button Grid.Row="6" Grid.Column="6" Focusable="False" x:Name="btnKeyDelete" Style="{StaticResource Pay.Key}" Tag="Delete" Click="btnKey1_Click" ToolTip="Clear">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource ND.Icon.Close}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="2" Width="12" Height="12" Margin="0,0,8,0"/>
+                                <TextBlock Text="Clear" FontSize="15" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Row="6" Grid.Column="8" Focusable="False" x:Name="btnKeyBack" Style="{StaticResource Pay.Key}" Tag="Back" Click="btnKey1_Click" ToolTip="Backspace">
+                            <Path Data="{StaticResource ND.Icon.Backspace}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="1.8" Width="26" Height="19"/>
+                        </Button>
+                    </Grid>
+
+                    <Button Grid.Row="4" Margin="0,14,0,0" Height="58" Style="{StaticResource Pay.Primary}" x:Name="btnOK" Click="btnOK_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource ND.Icon.Check}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2.4" Width="17" Height="14" Margin="0,0,10,0"/>
+                            <TextBlock Text="DONE" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <!-- ================= right: invoice card ================= -->
+                <Border Grid.Column="2" Background="#FFFFFF" CornerRadius="16" BorderBrush="#E3E9F2" BorderThickness="1" Padding="18,16,18,16">
+                    <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="0"/>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="0"/>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="0"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <ScrollViewer Height="400" Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                            <Grid Margin="9">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="6"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="6"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="6"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="6"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="6"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="6"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="6"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="6"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="6"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="6"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="6"/>
-                                <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                                <Grid Grid.Row="0" VerticalAlignment="Center" x:Name="pnlAccountSale" Visibility="Collapsed">
+
+                        <!-- invoice / clerk / time -->
+                        <Border Grid.Row="0" Margin="0,0,0,10" Padding="0,0,0,12" BorderBrush="#E3E9F2" BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <TextBlock Text="Invoice 11" x:Name="lbInvoice" FontFamily="{StaticResource ND.Font.Bold}" FontSize="19" Foreground="#0B1F4D"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                <TextBlock Text="Clerk # ADMIN" x:Name="lbClerk" FontFamily="{StaticResource ND.Font.Regular}" FontSize="12.5" Foreground="#6B7389"/>
+                                <TextBlock Text="  ·  " FontSize="12.5" Foreground="#6B7389"/>
+                                <TextBlock Text="5:48 PM" x:Name="lbTime" FontFamily="{StaticResource ND.Font.Regular}" FontSize="12.5" Foreground="#6B7389"/>
+                            </StackPanel>
+                        </StackPanel>
+                        </Border>
+
+                        <!-- sale summary -->
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+                            <StackPanel>
+                                <Grid x:Name="pnlAccountSale" Visibility="Collapsed" Margin="0,0,0,10">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
@@ -382,190 +405,263 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="0"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid Grid.Row="0" Grid.ColumnSpan="3" Height="42.77" Style="{DynamicResource GrdBkColor1}">
-                                        <TextBlock Grid.Row="0" Margin="12,2,12,0"  Grid.Column="0"  Text="Account Sale (Invoice)" FontFamily="{StaticResource OSSemiBold}"  FontSize="18"/>
+                                    <Border Grid.Row="0" Background="#EAF2FD" CornerRadius="8" Padding="10,6" Margin="0,0,0,6">
+                                        <TextBlock Text="Account Sale (Invoice)" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="14" Foreground="#0F3F92"/>
+                                    </Border>
+                                    <TextBlock Grid.Row="1" Margin="2,3,0,0" Style="{StaticResource Pay.Label}">
+                                        <Run Text="Customer:  " Foreground="#0B1F4D"/><Run x:Name="txtCustomerName" />
+                                    </TextBlock>
+                                    <TextBlock Grid.Row="2" Margin="2,3,0,0" Style="{StaticResource Pay.Label}">
+                                        <Run Text="Company:  " Foreground="#0B1F4D"/><Run x:Name="txtCompanyName" />
+                                    </TextBlock>
+                                    <TextBlock Grid.Row="3" Margin="2,3,0,0" Style="{StaticResource Pay.Label}">
+                                        <Run Text="Account Ref:  " Foreground="#0B1F4D"/><Run x:Name="txtAccountRef" />
+                                    </TextBlock>
+                                    <Grid Grid.Row="4" Margin="2,3,0,6">
+                                        <TextBlock Style="{StaticResource Pay.Label}">
+                                            <Run Text="Credit Limit:  " Foreground="#0B1F4D"/><Run x:Name="txtCreditLimit" />
+                                        </TextBlock>
+                                        <TextBlock x:Name="txtRemainingBalance" Text="$0.00" Style="{StaticResource Pay.Value}"/>
                                     </Grid>
- 
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Margin="12,5,0,0" FontFamily="{StaticResource OSRegular}" FontSize="12">
-                                        <Run Text="Customer:     " FontWeight="SemiBold"/><Run x:Name="txtCustomerName" />
-                                    </TextBlock>
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="12,5,0,0" FontFamily="{StaticResource OSRegular}" FontSize="12">
-                                        <Run Text="Company:      " FontWeight="SemiBold"/><Run x:Name="txtCompanyName" />
-                                    </TextBlock>
-                                    <TextBlock Grid.Row="3" Grid.Column="0" Margin="12,5,0,0" FontFamily="{StaticResource OSRegular}" FontSize="12">
-                                        <Run Text="Account Ref:  " FontWeight="SemiBold"/><Run x:Name="txtAccountRef" />
-                                    </TextBlock>
-                                    <TextBlock Grid.Row="4" Grid.Column="0" Margin="12,5,0,6" FontFamily="{StaticResource OSRegular}" FontSize="12">
-                                        <Run Text="Credit Limit:   " FontWeight="SemiBold"/><Run x:Name="txtCreditLimit" />
-                                    </TextBlock>
-                                    <TextBlock Grid.Row="4" Grid.Column="2" x:Name="txtRemainingBalance" Margin="-100,0,0,0" Text="$0.00" FontFamily="{StaticResource OSRegular}" FontSize="12"/>
-
-                                    <Grid Grid.Row="5" x:Name="settlementOptions">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                        </Grid.RowDefinitions>
-                                        <Grid Grid.Row="0" Width="300" Height="32.77" Style="{DynamicResource GrdBkColor1}">
-                                            <TextBlock Grid.Row="0" Margin="12,2,12,0" Text="Settlement Options" FontFamily="{StaticResource OSSemiBold}" FontSize="14"/>
-                                        </Grid>
-                                        <RadioButton Grid.Row="2" Margin="5" Content="Add to Trade Account (Invoice)" GroupName="1" x:Name="rbAddToTradeAccount" Checked="rbAddToTradeAccount_Checked" Unchecked="rbAddToTradeAccount_Unchecked"/>
-                                        <!--<TextBlock Grid.Row="3" Margin="37,-8,0,0"  Text="No Payment Taken" FontFamily="{StaticResource OSRegular}" FontSize="10"/>-->
-                                        <Rectangle Grid.Row="4" Style="{DynamicResource DefaultLineStyle}" Height="2" Margin="5"/>
-                                        <RadioButton Grid.Row="6" Margin="5" Content="Take Deposit" GroupName="1" x:Name="rbTakeDeposit" Checked="rbTakeDeposit_Checked" Unchecked="rbTakeDeposit_Unchecked"/>
-                                        <TextBlock Grid.Row="7" Margin="37,-8,0,0"  Text="Take part payment now" FontFamily="{StaticResource OSRegular}" FontSize="10"/>
-                                        <Rectangle Grid.Row="8" Style="{DynamicResource DefaultLineStyle}" Height="2" Margin="5"/>
-                                        <RadioButton Grid.Row="10" Margin="5" Content="Pay in Full Now" GroupName="1" x:Name="rbFullPayment" Checked="rbFullPayment_Checked" Unchecked="rbFullPayment_Unchecked"/>
-                                        <Rectangle Grid.Row="12" Style="{DynamicResource DefaultLineStyle}" Height="2" Margin="5"/>
-
-                                    </Grid>
+                                    <StackPanel Grid.Row="5" x:Name="settlementOptions">
+                                        <TextBlock Text="Settlement Options" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#0B1F4D" Margin="2,4,0,4"/>
+                                        <RadioButton Margin="4" Content="Add to Trade Account (Invoice)" GroupName="1" x:Name="rbAddToTradeAccount" Checked="rbAddToTradeAccount_Checked" Unchecked="rbAddToTradeAccount_Unchecked"/>
+                                        <RadioButton Margin="4" Content="Take Deposit" GroupName="1" x:Name="rbTakeDeposit" Checked="rbTakeDeposit_Checked" Unchecked="rbTakeDeposit_Unchecked"/>
+                                        <TextBlock Margin="30,-4,0,2" Text="Take part payment now" Style="{StaticResource Pay.Label}" FontSize="11"/>
+                                        <RadioButton Margin="4" Content="Pay in Full Now" GroupName="1" x:Name="rbFullPayment" Checked="rbFullPayment_Checked" Unchecked="rbFullPayment_Unchecked"/>
+                                    </StackPanel>
                                 </Grid>
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Sub total" FontFamily="{StaticResource OSSemiBold}" FontSize="18" x:Name="lbSubTotal"/>
-                            <TextBlock Grid.Row="2" Grid.Column="2" Text="£ 0.00" FontFamily="{StaticResource OSSemiBold}" FontSize="18" HorizontalAlignment="Right" x:Name="numSubtotal"/>
-                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Discount" FontSize="12" x:Name="lbDiscount"/>
-                            <TextBlock Grid.Row="4" Grid.Column="2" Text="£ 0.00" FontSize="12" HorizontalAlignment="Right" x:Name="numDiscount"/>
-                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Tax" FontSize="12" x:Name="lbTaxTitle"/>
-                            <TextBlock Grid.Row="6" Grid.Column="2" Text="£ 0.00" FontSize="12" HorizontalAlignment="Right" x:Name="numTax"/>
 
-                            <dxg:GridControl Grid.Row="8" Grid.ColumnSpan="3" ShowBorder="False"  x:Name="grdTax"
-                                         MinHeight="50" Background="#344458" AutoGenerateColumns="AddNew" EnableSmartColumnsGeneration="False" >
-                                <dxg:GridControl.View>
-                                    <dxg:TableView x:Name="gridView3" NavigationStyle="Row" ShowTotalSummary="false" AllowEditing="False"  ShowIndicator="False" ShowFilterPanelMode="Never" ShowGroupPanel="False" FadeSelectionOnLostFocus="False" ShowVerticalLines="False" ShowColumnHeaders="False" Focusable="False"/>
-                                </dxg:GridControl.View>
-                                <dxg:GridColumn FieldName="TAXID" Header="TaxID" Width="*" x:Name="colTaxID" Visible="False"/>
-                                <dxg:GridColumn FieldName="Tax" Header="Tax" Width="3*" x:Name="colTaxName"></dxg:GridColumn>
-                                <dxg:GridColumn FieldName="Amount" Header="Amout" Width="*" x:Name="colTaxAmount">
-                                    <dxg:GridColumn.EditSettings>
-                                        <dxe:TextEditSettings HorizontalContentAlignment="Right" Mask="N2" MaskType="Numeric" MaskUseAsDisplayFormat="True" />
-                                    </dxg:GridColumn.EditSettings>
-                                    <dxg:GridColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <dxe:TextEdit x:Name="PART_Editor" Mask="f2" MaskType="Numeric" MaskUseAsDisplayFormat="True"  HorizontalContentAlignment="Right" Margin="0,0,15,0" FontSize="13" Style="{DynamicResource RightAligned}" ></dxe:TextEdit>
-                                        </DataTemplate>
-                                    </dxg:GridColumn.CellTemplate>
-                                </dxg:GridColumn>
-                                <dxg:GridColumn FieldName="DTax" Header="DTax" Width="*" x:Name="colDTax" Visible="False"/>
-
-                            </dxg:GridControl>
-
-                            <TextBlock Grid.Row="10" Grid.Column="0" Text="Fees &amp; Charges" FontSize="12" x:Name="lbFee"/>
-                            <TextBlock Grid.Row="10" Grid.Column="2" Margin="-100,0,100,0" Text="£ 0.00" FontSize="12" HorizontalAlignment="Right" x:Name="numFee"/>
-
-                            <TextBlock Grid.Row="12" Grid.Column="0" Text="Fees &amp; Charges Tax" FontSize="12" x:Name="lbFeeTax"/>
-                            <TextBlock Grid.Row="12" Grid.Column="2" Margin="-100,0,100,0" Text="£ 0.00" FontSize="12" HorizontalAlignment="Right" x:Name="numFeeTax"/>
-
-                            <TextBlock Grid.Row="14" Grid.Column="0" Text="Discount on Ticket" FontSize="12" x:Name="lbCoupon"/>
-                            <TextBlock Grid.Row="14" Grid.Column="2" Margin="-100,0,100,0" Text="£ 0.00" FontSize="12" HorizontalAlignment="Right" x:Name="numCoupon"/>
-
-                            <TextBlock Grid.Row="18" Grid.Column="0" Text="Total (Ex. Tax)" FontSize="12" x:Name="lbNewSubtotal"/>
-                            <TextBlock Grid.Row="18" Grid.Column="2" Margin="-100,0,100,0" Text="£ 0.00" FontSize="13" HorizontalAlignment="Right" x:Name="numNewSubtotal"/>
-
-                            <TextBlock Grid.Row="20" Grid.Column="0" Text="Security Deposit" FontSize="12" x:Name="lbRepairAdvance"/>
-                            <TextBlock Grid.Row="20" Grid.Column="2" Margin="-100,0,100,0" Text="£ 0.00" FontSize="13" HorizontalAlignment="Right" x:Name="numRepairAdvance"/>
-
-                            <TextBlock Grid.Row="20" Grid.Column="0" Text="Security Deposit" FontSize="12" x:Name="lbRentDeposit"/>
-                            <TextBlock Grid.Row="20" Grid.Column="2" Margin="-100,0,100,0"  Text="£ 0.00" FontSize="12" HorizontalAlignment="Right" x:Name="numRentDeposit"/>
-
-                        </Grid>
-
+                                <Grid Margin="0,3">
+                                    <Grid.Style>
+                                        <Style TargetType="{x:Type Grid}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbSubTotal}" Value="Hidden"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbSubTotal}" Value="Collapsed"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <TextBlock Text="Subtotal" Style="{StaticResource Pay.Label}" x:Name="lbSubTotal"/>
+                                    <TextBlock Text="£ 0.00" Style="{StaticResource Pay.Value}" x:Name="numSubtotal"/>
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.Style>
+                                        <Style TargetType="{x:Type Grid}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbDiscount}" Value="Hidden"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbDiscount}" Value="Collapsed"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <TextBlock Text="Discount" Style="{StaticResource Pay.Label}" x:Name="lbDiscount"/>
+                                    <TextBlock Text="£ 0.00" Style="{StaticResource Pay.Value}" x:Name="numDiscount"/>
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.Style>
+                                        <Style TargetType="{x:Type Grid}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbTaxTitle}" Value="Hidden"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbTaxTitle}" Value="Collapsed"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <TextBlock Text="Tax" Style="{StaticResource Pay.Label}" x:Name="lbTaxTitle"/>
+                                    <TextBlock Text="£ 0.00" Style="{StaticResource Pay.Value}" x:Name="numTax"/>
+                                </Grid>
+                                    <dxg:GridControl ShowBorder="False" x:Name="grdTax" MinHeight="0" MaxHeight="120"
+                                                     Background="Transparent" Margin="0,0,0,2" AutoGenerateColumns="AddNew" EnableSmartColumnsGeneration="False">
+                                        <dxg:GridControl.View>
+                                            <dxg:TableView x:Name="gridView3" NavigationStyle="Row" ShowTotalSummary="false" AllowEditing="False" ShowIndicator="False" ShowFilterPanelMode="Never"
+                                                           ShowGroupPanel="False" FadeSelectionOnLostFocus="False" ShowVerticalLines="False" ShowHorizontalLines="False" ShowColumnHeaders="False" Focusable="False"/>
+                                        </dxg:GridControl.View>
+                                        <dxg:GridColumn FieldName="TAXID" Header="TaxID" Width="*" x:Name="colTaxID" Visible="False"/>
+                                        <dxg:GridColumn FieldName="Tax" Header="Tax" Width="3*" x:Name="colTaxName"/>
+                                        <dxg:GridColumn FieldName="Amount" Header="Amout" Width="*" x:Name="colTaxAmount">
+                                            <dxg:GridColumn.EditSettings>
+                                                <dxe:TextEditSettings HorizontalContentAlignment="Right" Mask="N2" MaskType="Numeric" MaskUseAsDisplayFormat="True" />
+                                            </dxg:GridColumn.EditSettings>
+                                            <dxg:GridColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <dxe:TextEdit x:Name="PART_Editor" Mask="f2" MaskType="Numeric" MaskUseAsDisplayFormat="True" HorizontalContentAlignment="Right" Margin="0" FontSize="12.5" Style="{DynamicResource RightAligned}"/>
+                                                </DataTemplate>
+                                            </dxg:GridColumn.CellTemplate>
+                                        </dxg:GridColumn>
+                                        <dxg:GridColumn FieldName="DTax" Header="DTax" Width="*" x:Name="colDTax" Visible="False"/>
+                                    </dxg:GridControl>
+                                <Grid Margin="0,3">
+                                    <Grid.Style>
+                                        <Style TargetType="{x:Type Grid}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbFee}" Value="Hidden"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbFee}" Value="Collapsed"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <TextBlock Text="Fees &amp; Charges" Style="{StaticResource Pay.Label}" x:Name="lbFee"/>
+                                    <TextBlock Text="£ 0.00" Style="{StaticResource Pay.Value}" x:Name="numFee"/>
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.Style>
+                                        <Style TargetType="{x:Type Grid}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbFeeTax}" Value="Hidden"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbFeeTax}" Value="Collapsed"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <TextBlock Text="Fees &amp; Charges Tax" Style="{StaticResource Pay.Label}" x:Name="lbFeeTax"/>
+                                    <TextBlock Text="£ 0.00" Style="{StaticResource Pay.Value}" x:Name="numFeeTax"/>
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.Style>
+                                        <Style TargetType="{x:Type Grid}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbCoupon}" Value="Hidden"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbCoupon}" Value="Collapsed"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <TextBlock Text="Discount on Ticket" Style="{StaticResource Pay.Label}" x:Name="lbCoupon"/>
+                                    <TextBlock Text="£ 0.00" Style="{StaticResource Pay.Value}" x:Name="numCoupon"/>
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.Style>
+                                        <Style TargetType="{x:Type Grid}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbNewSubtotal}" Value="Hidden"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbNewSubtotal}" Value="Collapsed"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <TextBlock Text="Total (Ex. Tax)" Style="{StaticResource Pay.Label}" x:Name="lbNewSubtotal"/>
+                                    <TextBlock Text="£ 0.00" Style="{StaticResource Pay.Value}" x:Name="numNewSubtotal"/>
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.Style>
+                                        <Style TargetType="{x:Type Grid}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbRepairAdvance}" Value="Hidden"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbRepairAdvance}" Value="Collapsed"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <TextBlock Text="Security Deposit" Style="{StaticResource Pay.Label}" x:Name="lbRepairAdvance"/>
+                                    <TextBlock Text="£ 0.00" Style="{StaticResource Pay.Value}" x:Name="numRepairAdvance"/>
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.Style>
+                                        <Style TargetType="{x:Type Grid}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbRentDeposit}" Value="Hidden"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=lbRentDeposit}" Value="Collapsed"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <TextBlock Text="Security Deposit" Style="{StaticResource Pay.Label}" x:Name="lbRentDeposit"/>
+                                    <TextBlock Text="£ 0.00" Style="{StaticResource Pay.Value}" x:Name="numRentDeposit"/>
+                                </Grid>
+                            </StackPanel>
                         </ScrollViewer>
-                        <Grid Grid.Row="4" Height="42.77" Style="{DynamicResource GrdBkColor1}" >
-                            
-                        </Grid>
-                        <Grid Grid.Row="4" VerticalAlignment="Center" Margin="9">
-                            <Grid.Background>
-                                <SolidColorBrush/>
-                            </Grid.Background>
+
+                        <!-- total -->
+                        <Border Grid.Row="2" Background="#EAF2FD" CornerRadius="10" Padding="14,10" Margin="0,10,0,12">
+                            <Grid>
+                                <TextBlock Text="Total" FontFamily="{StaticResource ND.Font.Bold}" FontSize="16" Foreground="#0B1F4D" VerticalAlignment="Center"/>
+                                <TextBlock Text="£ 0.00" FontFamily="{StaticResource ND.Font.Bold}" FontSize="16" Foreground="#0B1F4D" HorizontalAlignment="Right" VerticalAlignment="Center" x:Name="numTotalsale"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- payments taken -->
+                        <Grid Grid.Row="3">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Sub Total" FontFamily="{StaticResource OSSemiBold}" FontSize="18"/>
-                            <TextBlock Grid.Row="0" Grid.Column="2" Text="£ 0.00" FontFamily="{StaticResource OSSemiBold}" FontSize="18" HorizontalAlignment="Right" x:Name="numTotalsale"/>
+                            <TextBlock Text="Payments" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="14" Foreground="#0B1F4D" VerticalAlignment="Center"/>
+                            <Button Content="Remove Tender" Height="30" HorizontalAlignment="Right" Style="{StaticResource Pay.Outline}" FontSize="12"
+                                    x:Name="btnClearTender" Click="simpleButton2_Click"/>
+                            <Border Grid.Row="1" Margin="0,8,0,0" Background="#FFFFFF" BorderBrush="#E3E9F2" BorderThickness="1" CornerRadius="10" Padding="6,4" Height="92">
+                                <Grid>
+                                    <TextBlock Text="No payments added" HorizontalAlignment="Center" VerticalAlignment="Center" Panel.ZIndex="2" IsHitTestVisible="False"
+                                               FontFamily="{StaticResource ND.Font.Medium}" FontSize="13" Foreground="#8A93A8">
+                                        <TextBlock.Style>
+                                            <Style TargetType="{x:Type TextBlock}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding VisibleRowCount, ElementName=grdTender}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <dxg:GridControl ShowBorder="False" x:Name="grdTender" Background="Transparent" FontFamily="{StaticResource ND.Font.Medium}" FontSize="13">
+                                        <dxg:GridControl.View>
+                                            <dxg:TableView x:Name="gridView2" AutoWidth="True" NavigationStyle="Row" ShowTotalSummary="false" AllowEditing="False" ShowIndicator="False" ShowFilterPanelMode="Never"
+                                                           ShowGroupPanel="False" FadeSelectionOnLostFocus="False" ShowVerticalLines="False" ShowHorizontalLines="False" ShowColumnHeaders="False" Background="Transparent" RowMinHeight="28"/>
+                                        </dxg:GridControl.View>
+                                        <dxg:GridColumn FieldName="ID" Header="ID" Width="*" x:Name="colTID" Visible="False"/>
+                                        <dxg:GridColumn FieldName="TENDER" Header="Tender Type" Width="*" x:Name="colTenderType" Visible="False"/>
+                                        <dxg:GridColumn FieldName="DISPLAY" Header="Tender Type" Width="*" x:Name="gridColumn1"/>
+                                        <dxg:GridColumn FieldName="AMOUNT" Header="Amount" Width="*" x:Name="colAmount" HorizontalHeaderContentAlignment="Right">
+                                            <dxg:GridColumn.EditSettings>
+                                                <dxe:TextEditSettings HorizontalContentAlignment="Right" Mask="f2" MaskType="Numeric" MaskUseAsDisplayFormat="True" />
+                                            </dxg:GridColumn.EditSettings>
+                                            <dxg:GridColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <dxe:TextEdit x:Name="PART_Editor" Mask="f2" MaskType="Numeric" MaskUseAsDisplayFormat="True" HorizontalContentAlignment="Right" Margin="0,0,8,0" FontSize="13" Style="{DynamicResource RightAligned}"/>
+                                                </DataTemplate>
+                                            </dxg:GridColumn.CellTemplate>
+                                        </dxg:GridColumn>
+                                        <dxg:GridColumn FieldName="GIFTCERTIFICATE" Header=" " Width="*" x:Name="colGC" Visible="False"/>
+                                        <dxg:GridColumn FieldName="NEWGC" Header="NEWGC" Width="*" x:Name="colGCFlag" Visible="False"/>
+                                        <dxg:GridColumn FieldName="OLDGC" Header="colGCOld" Width="*" x:Name="colGCOld" Visible="False"/>
+                                        <dxg:GridColumn FieldName="OLDGCAMT" Header="gridColumn3" Width="*" x:Name="colGCOldAmt" Visible="False"/>
+                                        <dxg:GridColumn FieldName="CCTRANNO" Header="gridColumn2" Width="*" x:Name="colCCTranNo" Visible="False"/>
+                                        <dxg:GridColumn FieldName="GCSTORE" Header="gridColumn2" Width="*" x:Name="colGCStore" Visible="False"/>
+                                        <dxg:GridColumn FieldName="MANUAL" Header="Precidia Manual" Width="*" x:Name="colManual" Visible="False"/>
+                                        <dxg:GridColumn FieldName="PROCESSCARD" Header="Process Card" Width="*" x:Name="colProcessCard" Visible="False"/>
+                                    </dxg:GridControl>
+                                    <dxg:GridControl ShowBorder="False" SelectionMode="Row" x:Name="grdTenderType" Visibility="Collapsed">
+                                        <dxg:GridControl.View>
+                                            <dxg:TableView x:Name="gridView1"/>
+                                        </dxg:GridControl.View>
+                                        <dxg:GridColumn FieldName="TAXID" Header="ID" Width="*" x:Name="colID" Visible="False"/>
+                                        <dxg:GridColumn FieldName="Tax" Header="Pay Type" Width="*" x:Name="colTender" Visible="False"/>
+                                        <dxg:GridColumn FieldName="Amount" Header="Pay Type" Width="*" x:Name="colDisplayAs" Visible="False"/>
+                                    </dxg:GridControl>
+                                </Grid>
+                            </Border>
                         </Grid>
 
-                        <Grid Grid.Row="6" Margin="9">
+                        <!-- paid / remaining / change -->
+                        <Grid Grid.Row="4" Margin="0,12,0,0">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="9"/>
+                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Total Tendered" FontSize="12"/>
-                            <TextBlock Grid.Row="0" Grid.Column="2" Text="£ 0.00" FontSize="12" HorizontalAlignment="Right" x:Name="numTender"/>
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Balance Due" FontSize="12"/>
-                            <TextBlock Grid.Row="2" Grid.Column="2" Text="£ 0.00" FontSize="12" HorizontalAlignment="Right" x:Name="numBalanceDue"/>
+                            <TextBlock Grid.Row="0" Text="Total paid" Style="{StaticResource Pay.Label}" Margin="0,2"/>
+                            <TextBlock Grid.Row="0" Text="£ 0.00" Style="{StaticResource Pay.Value}" x:Name="numTender"/>
+                            <TextBlock Grid.Row="1" Text="Remaining balance" Style="{StaticResource Pay.Label}" Foreground="#0B1F4D" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="14" Margin="0,3"/>
+                            <TextBlock Grid.Row="1" Text="£ 0.00" Style="{StaticResource Pay.Value}" FontFamily="{StaticResource ND.Font.Bold}" FontSize="14" x:Name="numBalanceDue"/>
+                            <Border Grid.Row="2" Background="#E8F6EC" CornerRadius="8" Padding="10,6" Margin="0,6,0,0">
+                                <Grid>
+                                    <TextBlock Text="Change Due" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="14" Foreground="#167A3E" VerticalAlignment="Center"/>
+                                    <TextBlock Text="£ 0.00" FontFamily="{StaticResource ND.Font.Bold}" FontSize="15" Foreground="#167A3E" HorizontalAlignment="Right" VerticalAlignment="Center" x:Name="numChangeDue"/>
+                                </Grid>
+                            </Border>
                         </Grid>
 
-                        <Grid Grid.Row="8" Height="42.77" >
-                            <Grid.Background>
-                                <SolidColorBrush Color="#9A60A5" />
-                            </Grid.Background>
-                        </Grid>
-                        <Grid Grid.Row="8" VerticalAlignment="Center" Margin="9">
-                            <Grid.Background>
-                                <SolidColorBrush/>
-                            </Grid.Background>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Change Due" FontFamily="{StaticResource OSSemiBold}" Foreground="White" FontSize="18"/>
-                            <TextBlock Grid.Row="0" Grid.Column="2" Text="£ 0.00" FontFamily="{StaticResource OSSemiBold}"  Foreground="White" FontSize="18" HorizontalAlignment="Right" x:Name="numChangeDue"/>
-                        </Grid>
+                        <Button Grid.Row="5" Margin="0,14,0,0" Height="50" Style="{StaticResource Pay.Danger}" x:Name="btnCancel" Click="btnCancel_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource ND.Icon.Close}" Style="{StaticResource ND.IconPath}" Stroke="#D2453F" StrokeThickness="2.2" Width="12" Height="12" Margin="0,0,10,0"/>
+                                <TextBlock Text="Cancel" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                     </Grid>
-                    <Grid Grid.Row="4" Margin="9,9,9,0" >
-                        <Grid.ColumnDefinitions>
-                            
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Button Content="CANCEL" Style="{DynamicResource RedButtonStyle1}" Height="65.67"
-                                FontFamily="{StaticResource OSBold}" FontSize="18" x:Name="btnCancel" Click="btnCancel_Click"/>
-                        
-                    </Grid>
-                </Grid>
+                </Border>
             </Grid>
-            <Grid Grid.Row="4" Margin="9">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="9"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="9"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-            </Grid>
-            <Grid Background="#3D000000" Margin="-15" Grid.RowSpan="5" x:Name="blurGrid" Visibility="Collapsed"/>
         </Grid>
-    </cc:ModalWindow>
+        <Grid Background="#3D0A1F4A" x:Name="blurGrid" Visibility="Collapsed"/>
+    </Grid>
 </Window>
