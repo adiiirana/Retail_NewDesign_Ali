@@ -189,22 +189,22 @@
                 <Grid>
                     <!-- Store photo (composed from XeposDesign/assets/retail-store-clean*.png) + navy shade, as in 03-employee-login.html -->
                     <Rectangle Fill="{StaticResource ND.LoginStore}"/>
-                    <!-- blue wash (login design): the store photo reads blue, like the mock-up -->
-                    <Rectangle Fill="#0D3A8C" Opacity="0.55"/>
+                    <!-- soft wash over the store photo (toned down from the strong blue at the client's request) -->
+                    <Rectangle Fill="#1B2640" Opacity="0.45"/>
                     <Rectangle>
                         <Rectangle.Fill>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#B30A1F4A" Offset="0"/>
-                                <GradientStop Color="#660A1F4A" Offset="0.4"/>
-                                <GradientStop Color="#1A0A1F4A" Offset="0.62"/>
+                                <GradientStop Color="#B3111827" Offset="0"/>
+                                <GradientStop Color="#66111827" Offset="0.4"/>
+                                <GradientStop Color="#1A111827" Offset="0.62"/>
                             </LinearGradientBrush>
                         </Rectangle.Fill>
                     </Rectangle>
                     <Rectangle>
                         <Rectangle.Fill>
                             <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
-                                <GradientStop Color="#990A1F4A" Offset="0"/>
-                                <GradientStop Color="#000A1F4A" Offset="0.4"/>
+                                <GradientStop Color="#99111827" Offset="0"/>
+                                <GradientStop Color="#00111827" Offset="0.4"/>
                             </LinearGradientBrush>
                         </Rectangle.Fill>
                     </Rectangle>

@@ -1562,6 +1562,46 @@ namespace OfflineRetailV2.UserControls.POSSection
 
         }
 
+        /// <summary>New design: the tender text the old code read from the button (upper case), now that the button also holds an icon.</summary>
+        private static string NdTenderDisplayText(System.Windows.Controls.Button btn)
+        {
+            if (btn == null) return "";
+            var plain = btn.Content as TextBlock;
+            if (plain != null) return plain.Text;
+            var panel = btn.Content as System.Windows.Controls.Panel;
+            if (panel != null)
+                foreach (var child in panel.Children)
+                {
+                    var tb = child as TextBlock;
+                    if (tb != null) return tb.Tag as string ?? tb.Text.ToUpper();
+                }
+            string tag = btn.Tag == null ? "" : btn.Tag.ToString();
+            return tag.Contains("|") ? tag.Substring(tag.IndexOf("|") + 1).ToUpper() : tag.ToUpper();
+        }
+
+        /// <summary>New design: fill the tapped tender button navy and set the others back to outlined.</summary>
+        private void NdSelectTender(System.Windows.Controls.Button selected)
+        {
+            if (selected == null) return;
+            var navy = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#0B1F4D");
+            foreach (var child in pnlTender.Children)
+            {
+                var b = child as System.Windows.Controls.Button;
+                if (b == null) continue;
+                bool on = ReferenceEquals(b, selected);
+                var fg = on ? System.Windows.Media.Brushes.White : navy;
+                if (on) b.Background = navy; else b.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
+                b.Foreground = fg;
+                var panel = b.Content as System.Windows.Controls.Panel;
+                if (panel == null) continue;
+                foreach (var part in panel.Children)
+                {
+                    if (part is TextBlock) ((TextBlock)part).Foreground = fg;
+                    else if (part is System.Windows.Shapes.Path) ((System.Windows.Shapes.Path)part).Stroke = fg;
+                }
+            }
+        }
+
         /// <summary>New design: line icon for a tender type from its name.</summary>
         private static string NdTenderIcon(string name)
         {
@@ -1619,7 +1659,8 @@ namespace OfflineRetailV2.UserControls.POSSection
                 TextBlock tb = new TextBlock
                 {
                     Text = tenderText, FontSize = 15, Foreground = fg, VerticalAlignment = System.Windows.VerticalAlignment.Center,
-                    TextTrimming = TextTrimming.CharacterEllipsis
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    Tag = tenderText.ToUpper()   // the text the old code used (customer display / receipt lines)
                 };
                 content.Children.Add(tb);
 
@@ -28404,13 +28445,14 @@ namespace OfflineRetailV2.UserControls.POSSection
 
         private void TenterType_Click(object sender, RoutedEventArgs e)
         {
+            NdSelectTender(sender as System.Windows.Controls.Button);   // new design: highlight the tender that was tapped
             blGiftTender = false;
             blIsNotPaid = false;
             int iTenderID = 0;
             string sTenderName = "";
             iTenderID = GeneralFunctions.fnInt32((sender as System.Windows.Controls.Button).Tag.ToString().Substring(0, (sender as System.Windows.Controls.Button).Tag.ToString().IndexOf("|")));
             sTenderName = (sender as System.Windows.Controls.Button).Tag.ToString().Substring((sender as System.Windows.Controls.Button).Tag.ToString().IndexOf("|") + 1);
-            string sDisplay = ((sender as System.Windows.Controls.Button).Content as TextBlock).Text.ToString();
+            string sDisplay = NdTenderDisplayText(sender as System.Windows.Controls.Button);   // new design: the label sits beside an icon
 
             string storedval = numAmount.Text;
 
@@ -29517,7 +29559,8 @@ namespace OfflineRetailV2.UserControls.POSSection
                 mykey = Key.OemMinus;
                 keyval = "-";
             }
-            else if ((sender as System.Windows.Controls.Button).Content.ToString() == "System.Windows.Controls.Image")
+            else if ((sender as System.Windows.Controls.Button).Content.ToString() == "System.Windows.Controls.Image"
+                     || (sender as System.Windows.Controls.Button).Tag is string)   // new design: Clear / backspace carry Tag "Delete" / "Back" (icon content)
             {
                 if ((sender as System.Windows.Controls.Button).Tag.ToString() == "Delete")
                 {
