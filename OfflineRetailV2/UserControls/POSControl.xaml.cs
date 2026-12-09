@@ -26284,6 +26284,39 @@ namespace OfflineRetailV2.UserControls
 
         /// <summary>Product card (reference layout): photo filling the card with the name over it, login-blue price bar underneath.
         /// Without a photo: light-blue card with the name. Stock pill top-right when the item shows stock.</summary>
+        private bool _ndListRefreshQueued;
+
+        /// <summary>
+        /// After a sale the stock of each sold item is re-read and its tile text updated. The old tiles held a Viewbox with a TextBlock;
+        /// the new-design tiles are built by NdStyleProductTile, so rebuild the tile instead (that also updates its stock badge),
+        /// and refresh the 5-column / list copies once.
+        /// </summary>
+        private void NdUpdateTileAfterStockChange(System.Windows.Controls.Button btn, string itemtext)
+        {
+            if (btn == null) return;
+            try
+            {
+                var vb = btn.Content as Viewbox;
+                if (vb != null)
+                {
+                    var tb = vb.Child as TextBlock;
+                    if (tb != null) tb.Text = itemtext;
+                    return;
+                }
+                var item = btn.Tag as POSControls.POSItem;
+                if (item == null) return;
+                double price;
+                double w = !double.IsNaN(btn.Width) && btn.Width > 0 ? btn.Width : btn.ActualWidth;
+                NdStyleProductTile(btn, item, _ndPrices.TryGetValue(item.ItemID, out price) ? (double?)price : null, w);
+                if (!_ndListRefreshQueued)
+                {
+                    _ndListRefreshQueued = true;
+                    Dispatcher.BeginInvoke(new Action(() => { _ndListRefreshQueued = false; NdRefreshList(); }), System.Windows.Threading.DispatcherPriority.Background);
+                }
+            }
+            catch { }
+        }
+
         private void NdStyleProductTile(System.Windows.Controls.Button btn, POSControls.POSItem item, double? price, double tileWidth)
         {
             var photo = NdFindImage(btn.Content);
@@ -31497,7 +31530,7 @@ namespace OfflineRetailV2.UserControls
 
                                                                 if (!blFindImage)
                                                                 {
-                                                                    (((btnctrl as System.Windows.Controls.Button).Content as Viewbox).Child as TextBlock).Text = itemtext;
+                                                                    NdUpdateTileAfterStockChange(btnctrl as System.Windows.Controls.Button, itemtext);   // new design tiles are not a Viewbox any more
                                                                 }
 
 
@@ -31683,7 +31716,7 @@ namespace OfflineRetailV2.UserControls
 
                                                                     if (!blFindImage)
                                                                     {
-                                                                        (((btnctrl as System.Windows.Controls.Button).Content as Viewbox).Child as TextBlock).Text = itemtext;
+                                                                        NdUpdateTileAfterStockChange(btnctrl as System.Windows.Controls.Button, itemtext);   // new design tiles are not a Viewbox any more
                                                                     }
 
                                                                     /*
@@ -31861,7 +31894,7 @@ namespace OfflineRetailV2.UserControls
 
                                                                     if (!blFindImage)
                                                                     {
-                                                                        (((btnctrl as System.Windows.Controls.Button).Content as Viewbox).Child as TextBlock).Text = itemtext;
+                                                                        NdUpdateTileAfterStockChange(btnctrl as System.Windows.Controls.Button, itemtext);   // new design tiles are not a Viewbox any more
                                                                     }
 
                                                                     /*
@@ -32044,7 +32077,7 @@ namespace OfflineRetailV2.UserControls
 
                                                                     if (!blFindImage)
                                                                     {
-                                                                        (((btnctrl as System.Windows.Controls.Button).Content as Viewbox).Child as TextBlock).Text = itemtext;
+                                                                        NdUpdateTileAfterStockChange(btnctrl as System.Windows.Controls.Button, itemtext);   // new design tiles are not a Viewbox any more
                                                                     }
 
                                                                     /*
@@ -32226,7 +32259,7 @@ namespace OfflineRetailV2.UserControls
 
                                                                     if (!blFindImage)
                                                                     {
-                                                                        (((btnctrl as System.Windows.Controls.Button).Content as Viewbox).Child as TextBlock).Text = itemtext;
+                                                                        NdUpdateTileAfterStockChange(btnctrl as System.Windows.Controls.Button, itemtext);   // new design tiles are not a Viewbox any more
                                                                     }
 
                                                                     /*
