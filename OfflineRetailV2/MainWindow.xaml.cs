@@ -2658,6 +2658,7 @@ namespace OfflineRetailV2
             KeyPadPasswordControl.ResetPassCode();
             pnlEmp.Children.Clear();
             _empCards.Clear();
+            _empDirectory.Clear();
             _empCardIndex = 0;
             _empRoles = null;
             UpdateLoggingInAs(null);
@@ -2666,37 +2667,14 @@ namespace OfflineRetailV2
             DataTable dtbl = new DataTable();
             dtbl = employee.FetchAllEmployees();
             if (dtbl == null) return;
-            // Pages of up to 4 across x 2 rows; the ScrollViewer shows one page (888 wide) at a time.
-            // Each page is centred in the employee area: 1-3 people sit in one centred row,
-            // 4 or more use two rows (4 = 2 x 2, 5-6 = 3 x 2, 7-8 = 4 x 2).
-            System.Windows.Controls.Primitives.UniformGrid page = null;
-            int n = 0;
-            int total = dtbl.Rows.Count;
             string firstEmpId = null;
+            var cards = new List<FrameworkElement>();
             foreach (DataRow dr in dtbl.Rows)
             {
-                if (n % EmpPageSize == 0)
-                {
-                    int left = Math.Min(EmpPageSize, total - n);
-                    int rows = left > 3 ? 2 : 1;
-                    int cols = rows == 1 ? left : (int)Math.Ceiling(left / 2.0);
-                    page = new System.Windows.Controls.Primitives.UniformGrid
-                    {
-                        Columns = Math.Max(1, cols),
-                        Rows = rows,
-                        Width = Math.Max(1, cols) * EmpCardStep,
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        VerticalAlignment = VerticalAlignment.Center,
-                        Margin = new Thickness(0, 0, 0, 18)   // balances the cards' 18 top margin
-                    };
-                    var pageHost = new Grid { Width = 4 * EmpCardStep };
-                    pageHost.Children.Add(page);
-                    pnlEmp.Children.Add(pageHost);
-                }
                 if (firstEmpId == null) firstEmpId = dr["EmployeeID"].ToString();
-                page.Children.Add(CreateEmployeeCard(dr));
-                n++;
+                cards.Add(CreateEmployeeCard(dr));
             }
+            LayoutEmpPages(cards);
             ScrollViewerEmp.ScrollToHorizontalOffset(0);
             UpdateEmpArrows();
 
@@ -2711,6 +2689,57 @@ namespace OfflineRetailV2
                     InitializeUserControls();
                 }), DispatcherPriority.Loaded);
             }
+        }
+
+        /// <summary>
+        /// Puts the employee cards into pages of up to _empCols across x 2 rows; the ScrollViewer shows one page at a time.
+        /// Pages start top-left under the header: 1-3 people sit in one row, more use two rows (4 = 2 x 2, 5-6 = 3 x 2, 7-8 = 4 x 2).
+        /// </summary>
+        private void LayoutEmpPages(List<FrameworkElement> cards)
+        {
+            pnlEmp.Children.Clear();
+            ScrollViewerEmp.Width = _empCols * EmpCardStep;
+            System.Windows.Controls.Primitives.UniformGrid page = null;
+            int total = cards.Count;
+            for (int n = 0; n < total; n++)
+            {
+                if (n % EmpPageSize == 0)
+                {
+                    int left = Math.Min(EmpPageSize, total - n);
+                    int rows = left > 3 ? 2 : 1;
+                    int cols = rows == 1 ? left : (int)Math.Ceiling(left / 2.0);
+                    page = new System.Windows.Controls.Primitives.UniformGrid
+                    {
+                        Columns = Math.Max(1, cols),
+                        Rows = rows,
+                        Width = Math.Max(1, cols) * EmpCardStep,
+                        HorizontalAlignment = HorizontalAlignment.Left,
+                        VerticalAlignment = VerticalAlignment.Top
+                    };
+                    var pageHost = new Grid { Width = _empCols * EmpCardStep };
+                    pageHost.Children.Add(page);
+                    pnlEmp.Children.Add(pageHost);
+                }
+                page.Children.Add(cards[n]);
+            }
+        }
+
+        /// <summary>Switch between 4 and 3 cards per row (wide vs 4:3 screens), keeping the cards already built.</summary>
+        private void SetEmpColumns(int cols)
+        {
+            if (cols == _empCols || pnlEmp == null) return;
+            var cards = new List<FrameworkElement>();
+            foreach (var host in pnlEmp.Children.OfType<Grid>())
+                foreach (var pg in host.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>())
+                {
+                    cards.AddRange(pg.Children.OfType<FrameworkElement>());
+                    pg.Children.Clear();
+                }
+            _empCols = cols;
+            LayoutEmpPages(cards);
+            int index = _empDirectory.FindIndex(x => x.Id == strSelectedUserID);
+            ScrollViewerEmp.ScrollToHorizontalOffset(index >= 0 ? (index / EmpPageSize) * EmpPageWidth : 0);
+            Dispatcher.BeginInvoke(new System.Action(UpdateEmpArrows), DispatcherPriority.Loaded);
         }
 
         /// <summary>Visual parts of one employee card, kept so selection can restyle it.</summary>
@@ -2783,6 +2812,7 @@ namespace OfflineRetailV2
             PosDataObject.Login objLogin3 = new PosDataObject.Login();
             objLogin3.Connection = SystemVariables.Conn;
             bool blClockedIn = objLogin3.IsNotClockoutEmployee(empId);
+            _empDirectory.Add(new EmpDirEntry { Id = empId, Name = fullName, Initials = initials, ClockedIn = blClockedIn });   // for View all
 
             bool blNoPasscode = false;
             if (LoginSection == LoginSection.POS)
@@ -3860,10 +3890,13 @@ namespace OfflineRetailV2
         }
 
         private const double EmpCardStep = 222;   // card 206 + 16 gap
-        private const int EmpPageSize = 8;        // 4 across x 2 rows
+        private int _empCols = 4;                 // cards per row: 4 on wide screens, 3 on 4:3
+        private int EmpPageSize { get { return _empCols * 2; } }
+        private double EmpPageWidth { get { return _empCols * EmpCardStep; } }
 
         private const double DesignCanvasHeight = 941;   // XeposDesign login frame is 1672 x 941 (header included)
-        private const double DesignCanvasMinWidth = 1640; // keeps the card row clear of the passcode pad
+        private const double DesignCanvasMinWidth = 1440; // 3 cards per row + passcode pad (4:3 screens)
+        private const double DesignCanvasWideWidth = 1640; // room for 4 cards per row
         private double _loginScale = 1.0;
 
         /// <summary>
@@ -3928,18 +3961,131 @@ namespace OfflineRetailV2
             LoginCanvas.LayoutTransform = new System.Windows.Media.ScaleTransform(s, s);
             LoginCanvas.Width = w / s;
             LoginCanvas.Height = Math.Max(DesignCanvasHeight, h / s);
+            SetEmpColumns(LoginCanvas.Width >= DesignCanvasWideWidth ? 4 : 3);
+            // taller screens (4:3): centre the welcome copy, employees and passcode pad between header and footer
+            var shift = new System.Windows.Media.TranslateTransform(0, Math.Round((LoginCanvas.Height - DesignCanvasHeight) / 2));
+            pnlLoginWelcome.RenderTransform = shift;
+            pnllogininfo.RenderTransform = shift;
+            pnlLoginEmployees.RenderTransform = shift;
+            pnlLoginPad.RenderTransform = shift;
             LoginCanvas.HorizontalAlignment = HorizontalAlignment.Left;
             LoginCanvas.VerticalAlignment = VerticalAlignment.Top;
         }
 
+        // ===================== View all / Find your profile =====================
+        private class EmpDirEntry
+        {
+            public string Id;
+            public string Name;
+            public string Initials;
+            public bool ClockedIn;
+        }
+
+        private readonly List<EmpDirEntry> _empDirectory = new List<EmpDirEntry>();
+
+        private void BtnEmpViewAll_Click(object sender, RoutedEventArgs e)
+        {
+            txtFindProfile.Text = "";
+            FillFindProfileList();
+            pnlFindProfile.Visibility = Visibility.Visible;
+            Dispatcher.BeginInvoke(new System.Action(() => txtFindProfile.Focus()), DispatcherPriority.Input);
+        }
+
+        private void CloseFindProfile()
+        {
+            pnlFindProfile.Visibility = Visibility.Collapsed;
+        }
+
+        private void BtnFindProfileClose_Click(object sender, RoutedEventArgs e) { CloseFindProfile(); }
+
+        // a click on the dimmed background closes the dialog; clicks on the card itself do not
+        private void PnlFindProfile_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) { CloseFindProfile(); }
+        private void FindProfileCard_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) { e.Handled = true; }
+
+        private void TxtFindProfile_TextChanged(object sender, TextChangedEventArgs e) { FillFindProfileList(); }
+        private void BtnFindProfileSearch_Click(object sender, RoutedEventArgs e) { FillFindProfileList(); txtFindProfile.Focus(); }
+
+        /// <summary>Employee cards (initials, name, clocked in / out) matching the search text.</summary>
+        private void FillFindProfileList()
+        {
+            if (pnlFindProfileList == null) return;
+            pnlFindProfileList.Children.Clear();
+            string q = (txtFindProfile.Text ?? "").Trim();
+            var navy = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#0B1F4D");
+            var grey = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#6B7389");
+            var semi = TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily;
+            var bold = TryFindResource("ND.Font.Bold") as System.Windows.Media.FontFamily;
+            var reg = TryFindResource("ND.Font.Regular") as System.Windows.Media.FontFamily;
+            int count = 0;
+            foreach (var emp in _empDirectory)
+            {
+                if (q.Length > 0 && (emp.Name ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                count++;
+                string ini = (emp.Initials ?? "").Trim();
+                if (ini.Length == 0 && !string.IsNullOrEmpty(emp.Name)) ini = emp.Name.Substring(0, Math.Min(2, emp.Name.Length));
+                ini = ini.Length > 2 ? ini.Substring(0, 2).ToUpper() : ini.ToUpper();
+                bool selected = emp.Id == strSelectedUserID;
+
+                var row = new Grid();
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                var avatar = new Border
+                {
+                    Width = 48, Height = 48, CornerRadius = new CornerRadius(24), Margin = new Thickness(0, 0, 14, 0),
+                    Background = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#E6ECF6"),
+                    Child = new TextBlock { Text = ini, FontFamily = bold, FontSize = 15, Foreground = navy, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+                };
+                row.Children.Add(avatar);
+                var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                info.Children.Add(new TextBlock { Text = emp.Name, FontFamily = semi, FontSize = 18, Foreground = navy, TextTrimming = TextTrimming.CharacterEllipsis });
+                var status = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 0) };
+                status.Children.Add(new System.Windows.Shapes.Ellipse
+                {
+                    Width = 8, Height = 8, Margin = new Thickness(0, 0, 7, 0), VerticalAlignment = VerticalAlignment.Center,
+                    Fill = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(emp.ClockedIn ? "#22C55E" : "#9AA3B5")
+                });
+                status.Children.Add(new TextBlock { Text = emp.ClockedIn ? "Clocked in" : "Clocked out", FontFamily = reg, FontSize = 14, Foreground = grey });
+                info.Children.Add(status);
+                Grid.SetColumn(info, 1);
+                row.Children.Add(info);
+
+                var card = new Border
+                {
+                    Margin = new Thickness(6), Padding = new Thickness(16, 14, 16, 14), CornerRadius = new CornerRadius(14), Cursor = Cursors.Hand,
+                    Background = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(selected ? "#EAF2FD" : "#FFFFFF"),
+                    BorderBrush = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(selected ? "#1E6FD9" : "#E3E9F2"),
+                    BorderThickness = new Thickness(selected ? 1.5 : 1), Child = row, Tag = emp.Id, ToolTip = emp.Name
+                };
+                card.MouseEnter += (s, e) => { if (!selected) card.Background = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#F5F8FD"); };
+                card.MouseLeave += (s, e) => { if (!selected) card.Background = System.Windows.Media.Brushes.White; };
+                card.MouseLeftButtonUp += FindProfileEmployee_Click;
+                pnlFindProfileList.Children.Add(card);
+            }
+            txtFindProfileCount.Text = count + (count == 1 ? " result" : " results");
+            txtFindProfileNone.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        /// <summary>Pick an employee in the dialog: select them exactly as a tap on their card would, and bring their page into view.</summary>
+        private void FindProfileEmployee_Click(object sender, MouseButtonEventArgs e)
+        {
+            var fe = sender as FrameworkElement;
+            if (fe == null || fe.Tag == null) return;
+            string id = fe.Tag.ToString();
+            e.Handled = true;
+            CloseFindProfile();
+            int index = _empDirectory.FindIndex(x => x.Id == id);
+            if (index >= 0) ScrollViewerEmp.ScrollToHorizontalOffset((index / EmpPageSize) * EmpPageWidth);
+            ButtonEmpId_Click(new FrameworkElement { Tag = id }, new RoutedEventArgs());
+        }
+
         private void BtnEmpPrev_Click(object sender, RoutedEventArgs e)
         {
-            ScrollViewerEmp.ScrollToHorizontalOffset(Math.Max(0, ScrollViewerEmp.HorizontalOffset - EmpCardStep * 4));
+            ScrollViewerEmp.ScrollToHorizontalOffset(Math.Max(0, ScrollViewerEmp.HorizontalOffset - EmpPageWidth));
         }
 
         private void BtnEmpNext_Click(object sender, RoutedEventArgs e)
         {
-            ScrollViewerEmp.ScrollToHorizontalOffset(Math.Min(ScrollViewerEmp.ScrollableWidth, ScrollViewerEmp.HorizontalOffset + EmpCardStep * 4));
+            ScrollViewerEmp.ScrollToHorizontalOffset(Math.Min(ScrollViewerEmp.ScrollableWidth, ScrollViewerEmp.HorizontalOffset + EmpPageWidth));
         }
 
         private void ScrollViewerEmp_ScrollChanged(object sender, ScrollChangedEventArgs e)
@@ -3952,6 +4098,15 @@ namespace OfflineRetailV2
             if (btnEmpPrev == null || ScrollViewerEmp == null) return;
             btnEmpPrev.IsEnabled = ScrollViewerEmp.HorizontalOffset > 0.5;
             btnEmpNext.IsEnabled = ScrollViewerEmp.HorizontalOffset < ScrollViewerEmp.ScrollableWidth - 0.5;
+            // "Select employee (N)" badge and "Showing a-b of N employees"
+            int total = _empDirectory.Count;
+            if (txtEmpCount != null) txtEmpCount.Text = total.ToString();
+            if (txtEmpShowing != null)
+            {
+                int page = (int)Math.Round(ScrollViewerEmp.HorizontalOffset / EmpPageWidth);
+                int from = Math.Min(total, page * EmpPageSize + 1), to = Math.Min(total, (page + 1) * EmpPageSize);
+                txtEmpShowing.Text = total == 0 ? "" : "Showing " + from + "\u2013" + to + " of " + total + (total == 1 ? " employee" : " employees");
+            }
         }
 
         #endregion

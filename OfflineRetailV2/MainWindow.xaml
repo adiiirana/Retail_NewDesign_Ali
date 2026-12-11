@@ -327,7 +327,7 @@
                         </Border>
 
                         <!-- Welcome copy: first line sits level with "Enter Passcode" in the pad -->
-                        <StackPanel Margin="82,150,0,0" VerticalAlignment="Top" HorizontalAlignment="Left">
+                        <StackPanel x:Name="pnlLoginWelcome" Margin="82,150,0,0" VerticalAlignment="Top" HorizontalAlignment="Left">
                             <TextBlock Text="W&#x2009;&#x200A;E&#x2009;&#x200A;L&#x2009;&#x200A;C&#x2009;&#x200A;O&#x2009;&#x200A;M&#x2009;&#x200A;E&#x2003;T&#x2009;&#x200A;O&#x2003;X&#x2009;&#x200A;E&#x2009;&#x200A;P&#x2009;&#x200A;O&#x2009;&#x200A;S&#x2003;R&#x2009;&#x200A;E&#x2009;&#x200A;T&#x2009;&#x200A;A&#x2009;&#x200A;I&#x2009;&#x200A;L" FontFamily="{StaticResource ND.Font.Bold}" FontSize="15" Foreground="#DCE7FA"/>
                             <Rectangle Width="78" Height="7" Fill="#1E88E5" HorizontalAlignment="Left" Margin="0,16,0,18" RadiusX="3.5" RadiusY="3.5"/>
                             <TextBlock Text="Select Employee" FontFamily="{StaticResource ND.Font.ExtraBold}" FontSize="54" Foreground="#FFFFFF"/>
@@ -341,28 +341,78 @@
                                        Text="Please remember password. It is the password of the Store Owner user. You may change it anytime from the Employee Setup."/>
                         </StackPanel>
 
-                        <!-- Employee area: from under the welcome copy to above the footer; pages (up to 4 x 2) are centred in it -->
-                        <Grid Margin="52,330,0,84" VerticalAlignment="Stretch" HorizontalAlignment="Left">
+                        <!-- Employee area: header (Your team / Select employee / View all), one page of cards, then paging info.
+                             Fixed design height and top-aligned, so taller screens (4:3) keep it together under the welcome copy. -->
+                        <!-- outer box spans 354..857 (bottom = passcode pad bottom); the section sits at its bottom like the pad's foot -->
+                        <!-- right margin = pad width 468 + its 30 margin + 16 gap: the arrow, View all and hint sit right beside the pad -->
+                        <Grid x:Name="pnlLoginEmployees" Margin="84,354,514,0" Height="503" VerticalAlignment="Top" HorizontalAlignment="Stretch">
+                        <Grid VerticalAlignment="Bottom" HorizontalAlignment="Stretch">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="52"/>
                                 <ColumnDefinition Width="8"/>
-                                <ColumnDefinition Width="888"/>
+                                <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="8"/>
                                 <ColumnDefinition Width="52"/>
                             </Grid.ColumnDefinitions>
-                            <Button x:Name="btnEmpPrev" Grid.Column="0" Style="{StaticResource ND.RoundArrowButton}" Width="44" Height="44" Background="#E3E7EF"
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- header -->
+                            <Grid Grid.ColumnSpan="5" Margin="0,0,0,4">
+                                <StackPanel HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                                    <TextBlock Text="YOUR TEAM" FontFamily="{StaticResource ND.Font.Bold}" FontSize="14" Foreground="#B8C4DC"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <TextBlock Text="Select employee" FontFamily="{StaticResource ND.Font.Bold}" FontSize="26" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                                        <Border MinWidth="26" Height="26" CornerRadius="13" Padding="8,0" Margin="12,2,0,0" Background="#33FFFFFF" VerticalAlignment="Center">
+                                            <TextBlock x:Name="txtEmpCount" Text="0" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="14" Foreground="#FFFFFF"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </StackPanel>
+                                </StackPanel>
+                                <Button x:Name="btnEmpViewAll" HorizontalAlignment="Right" VerticalAlignment="Bottom" Height="40" Padding="14,0"
+                                        Cursor="Hand" Click="BtnEmpViewAll_Click" ToolTip="See every employee">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="{x:Type Button}">
+                                            <Border x:Name="bd" CornerRadius="8" Background="#8C2A3346" BorderBrush="#73FFFFFF" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter VerticalAlignment="Center"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#B33A4560"/></Trigger>
+                                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#CC4A5672"/></Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource ND.Icon.Grid}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="1.8" Width="16" Height="16" Margin="0,0,8,0"/>
+                                        <TextBlock Text="View all" FontFamily="{StaticResource ND.Font.Bold}" FontSize="16" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <!-- cards -->
+                            <Button x:Name="btnEmpPrev" Grid.Row="1" Grid.Column="0" Style="{StaticResource ND.RoundArrowButton}" Width="44" Height="44" Background="#E3E7EF"
                                     Click="BtnEmpPrev_Click">
                                 <Path Data="{StaticResource ND.Icon.ChevronLeft}" Style="{StaticResource ND.IconPath}" Stroke="#3A4256" StrokeThickness="2.2" Width="8" Height="14"/>
                             </Button>
-                            <ScrollViewer x:Name="ScrollViewerEmp" Grid.Column="2" Focusable="False" FocusVisualStyle="{x:Null}" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                            <ScrollViewer x:Name="ScrollViewerEmp" Grid.Row="1" Grid.Column="2" Width="888" HorizontalAlignment="Left" Focusable="False" FocusVisualStyle="{x:Null}" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
                                           PanningMode="HorizontalOnly" PanningRatio="1" PanningDeceleration="2"
                                           ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback" ScrollChanged="ScrollViewerEmp_ScrollChanged">
                                 <StackPanel x:Name="pnlEmp" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Stretch"/>
                             </ScrollViewer>
-                            <Button x:Name="btnEmpNext" Grid.Column="4" Style="{StaticResource ND.RoundArrowButton}" Width="44" Height="44" Background="#E3E7EF"
+                            <Button x:Name="btnEmpNext" Grid.Row="1" Grid.Column="4" HorizontalAlignment="Right" Style="{StaticResource ND.RoundArrowButton}" Width="44" Height="44" Background="#E3E7EF"
                                     Click="BtnEmpNext_Click">
                                 <Path Data="{StaticResource ND.Icon.ChevronRight}" Style="{StaticResource ND.IconPath}" Stroke="#3A4256" StrokeThickness="2.2" Width="8" Height="14"/>
                             </Button>
+
+                            <!-- paging info -->
+                            <Grid Grid.Row="2" Grid.ColumnSpan="5" Margin="0,16,0,0">
+                                <TextBlock x:Name="txtEmpShowing" Text="" HorizontalAlignment="Left" FontFamily="{StaticResource ND.Font.Regular}" FontSize="15" Foreground="#DCE7FA"/>
+                                <TextBlock x:Name="txtEmpBrowseHint" Text="Use arrows or swipe to browse" HorizontalAlignment="Right" FontFamily="{StaticResource ND.Font.Regular}" FontSize="15" Foreground="#B8C4DC"/>
+                            </Grid>
+                        </Grid>
                         </Grid>
 
                         <!-- Footer bar (60 tall): brand + copyright left; Sales Snapshot, version and support right -->
@@ -392,7 +442,7 @@
                         </Border>
 
                         <!-- Passcode pad: full height on the right (top 116, bottom 48); the keys grow into the extra height -->
-                        <Border Width="546" VerticalAlignment="Stretch" HorizontalAlignment="Right" Margin="0,112,30,84" Background="#FFFFFF" CornerRadius="26" Padding="36,28,36,26"
+                        <Border x:Name="pnlLoginPad" Width="468" Height="745" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,112,30,0" Background="#FFFFFF" CornerRadius="26" Padding="30,26,30,24"
                                 Effect="{StaticResource ND.ShadowLarge}">
                             <DockPanel LastChildFill="True">
                                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Center">
@@ -446,6 +496,91 @@
                                 <cc:KeyPadPasswordControl x:Name="KeyPadPasswordControl" KeyRowMaxHeight="Infinity" PasswordChanged="KeyPadPasswordControl_PasswordChanged"/>
                             </DockPanel>
                         </Border>
+
+                        <!-- ===================== Find your profile (View all) ===================== -->
+                        <Grid x:Name="pnlFindProfile" Visibility="Collapsed" Background="#990A1F4A" MouseLeftButtonDown="PnlFindProfile_MouseLeftButtonDown">
+                            <Border Width="820" MaxHeight="700" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#FFFFFF" CornerRadius="20" Padding="34,28,34,30"
+                                    Effect="{StaticResource ND.ShadowLarge}" MouseLeftButtonDown="FindProfileCard_MouseLeftButtonDown">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <StackPanel Grid.Row="0">
+                                        <TextBlock Text="YOUR TEAM" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13" Foreground="#8A93A8"/>
+                                        <TextBlock Text="Find your profile" Margin="0,8,0,0" FontFamily="{StaticResource ND.Font.ExtraBold}" FontSize="32" Foreground="#0B1F4D"/>
+                                        <TextBlock Text="Choose your name to continue." Margin="0,6,0,0" FontFamily="{StaticResource ND.Font.Regular}" FontSize="16" Foreground="#4B4F6B"/>
+                                    </StackPanel>
+                                    <Button Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Top" Width="40" Height="40" Cursor="Hand" Click="BtnFindProfileClose_Click" ToolTip="Close">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="{x:Type Button}">
+                                                <Border x:Name="bd" CornerRadius="20" Background="Transparent">
+                                                    <Path Data="{StaticResource ND.Icon.Close}" Style="{StaticResource ND.IconPath}" Stroke="#4B4F6B" StrokeThickness="2" Width="14" Height="14"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#EEF2F7"/></Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                    <!-- search -->
+                                    <Border Grid.Row="1" Margin="0,22,0,0" Height="56" CornerRadius="12" BorderBrush="#0B1F4D" BorderThickness="1.5" Background="#FFFFFF" Padding="16,0,8,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Path Data="{StaticResource ND.Icon.Search}" Style="{StaticResource ND.IconPath}" Stroke="#8A93A8" StrokeThickness="1.8" Width="18" Height="18" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="Search by name" Margin="14,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                                       FontFamily="{StaticResource ND.Font.Regular}" FontSize="17" Foreground="#A0A7B8">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="{x:Type TextBlock}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Text, ElementName=txtFindProfile}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBox Grid.Column="1" x:Name="txtFindProfile" Margin="12,0,0,0" VerticalAlignment="Center" BorderThickness="0" Background="Transparent"
+                                                     FontFamily="{StaticResource ND.Font.Regular}" FontSize="17" Foreground="#0B1F4D" TextChanged="TxtFindProfile_TextChanged">
+                                                <TextBox.Template>
+                                                    <ControlTemplate TargetType="{x:Type TextBox}">
+                                                        <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+                                                    </ControlTemplate>
+                                                </TextBox.Template>
+                                            </TextBox>
+                                            <Button Grid.Column="2" Content="Search" Padding="14,0" Height="40" Cursor="Hand" Click="BtnFindProfileSearch_Click"
+                                                    FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="16" Foreground="#0B1F4D">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="{x:Type Button}">
+                                                        <Border x:Name="bd" CornerRadius="8" Background="Transparent" Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#EEF2F7"/></Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                    <Grid Grid.Row="2" Margin="0,22,0,10">
+                                        <TextBlock Text="EMPLOYEES" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13" Foreground="#8A93A8"/>
+                                        <TextBlock x:Name="txtFindProfileCount" Text="0 results" HorizontalAlignment="Right" FontFamily="{StaticResource ND.Font.Regular}" FontSize="14" Foreground="#8A93A8"/>
+                                    </Grid>
+                                    <TextBlock Grid.Row="3" x:Name="txtFindProfileNone" Text="No one matches that name." Visibility="Collapsed" Margin="0,10,0,0"
+                                               FontFamily="{StaticResource ND.Font.Regular}" FontSize="15" Foreground="#8A93A8"/>
+                                    <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" MaxHeight="420">
+                                        <UniformGrid x:Name="pnlFindProfileList" Columns="2" VerticalAlignment="Top" Margin="-6,0,-6,0"/>
+                                    </ScrollViewer>
+                                </Grid>
+                            </Border>
+                        </Grid>
                     </Grid>
 
                     <!-- Legacy side menu (Show/Hide + Exit). Kept for code-behind references; the header X replaces it. -->

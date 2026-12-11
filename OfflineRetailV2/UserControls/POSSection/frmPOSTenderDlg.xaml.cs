@@ -19,6 +19,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Linq;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Forms;
@@ -1267,6 +1268,7 @@ namespace OfflineRetailV2.UserControls.POSSection
 
             PopulateTenderType();
             DisplayTenderType();
+            NdFillItems();   // new design: items on the invoice card
             if (rbAddToTradeAccount.IsChecked == true && !IsTradeInvoicePayment)
             {
                 btnOK.IsEnabled = true;
@@ -1584,11 +1586,18 @@ namespace OfflineRetailV2.UserControls.POSSection
         {
             if (selected == null) return;
             var navy = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#0B1F4D");
+            bool hidden = selected.Visibility == Visibility.Collapsed && _ndMoreButton != null;
+            if (_ndMoreButton != null)
+            {
+                var moreText = (_ndMoreButton.Content as System.Windows.Controls.Panel)?.Children.OfType<TextBlock>().FirstOrDefault();
+                if (moreText != null)
+                    moreText.Text = hidden ? System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(NdTenderDisplayText(selected).ToLower()) : "More";
+            }
             foreach (var child in pnlTender.Children)
             {
                 var b = child as System.Windows.Controls.Button;
                 if (b == null) continue;
-                bool on = ReferenceEquals(b, selected);
+                bool on = ReferenceEquals(b, selected) || (hidden && ReferenceEquals(b, _ndMoreButton));
                 var fg = on ? System.Windows.Media.Brushes.White : navy;
                 if (on) b.Background = navy; else b.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
                 b.Foreground = fg;
@@ -1599,6 +1608,248 @@ namespace OfflineRetailV2.UserControls.POSSection
                     if (part is TextBlock) ((TextBlock)part).Foreground = fg;
                     else if (part is System.Windows.Shapes.Path) ((System.Windows.Shapes.Path)part).Stroke = fg;
                 }
+            }
+        }
+
+        // ---------------- new design: select a tender, then "Add ... payment" ----------------
+        private System.Windows.Controls.Button _ndSelectedTender;
+        private System.Windows.Controls.Button _ndMoreButton;
+        private System.Windows.Controls.Primitives.Popup _ndMorePopup;
+
+        /// <summary>Show up to 3 tenders; with more, show the first 2 and a "More" button that lists the rest.</summary>
+        private void NdArrangeTenders()
+        {
+            var tenders = pnlTender.Children.OfType<System.Windows.Controls.Button>().ToList();
+            string keepTag = _ndSelectedTender != null && _ndSelectedTender.Tag != null ? _ndSelectedTender.Tag.ToString() : null;
+            _ndSelectedTender = null;
+            _ndMoreButton = null;
+            bool more = tenders.Count > 3;
+            for (int k = 0; k < tenders.Count; k++)
+                tenders[k].Visibility = (!more || k < 2) ? Visibility.Visible : Visibility.Collapsed;
+            if (more)
+            {
+                var navy = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#0B1F4D");
+                var content = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
+                var chevron = this.TryFindResource("ND.Icon.ChevronDown") as System.Windows.Media.Geometry;
+                if (chevron != null)
+                    content.Children.Add(new System.Windows.Shapes.Path
+                    {
+                        Data = chevron, Style = this.TryFindResource("ND.IconPath") as Style, Stroke = navy, StrokeThickness = 2,
+                        Width = 12, Height = 7, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = System.Windows.VerticalAlignment.Center
+                    });
+                content.Children.Add(new TextBlock { Text = "More", FontSize = 15, Foreground = navy, VerticalAlignment = System.Windows.VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+                _ndMoreButton = new System.Windows.Controls.Button
+                {
+                    Tag = "NdMore", Content = content, Height = 54, Margin = new Thickness(0, 0, 10, 0),
+                    Style = this.TryFindResource("Pay.Tender") as Style, FontFamily = this.TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily,
+                    ToolTip = "More payment types"
+                };
+                _ndMoreButton.Click += NdMoreButton_Click;
+                pnlTender.Children.Add(_ndMoreButton);
+            }
+            var pick = tenders.FirstOrDefault(b => keepTag != null && b.Tag != null && b.Tag.ToString() == keepTag && b.IsEnabled)
+                       ?? tenders.FirstOrDefault(b => b.IsEnabled) ?? tenders.FirstOrDefault();
+            if (pick != null) NdChooseTender(pick);
+        }
+
+        private void NdTenderButton_Click(object sender, RoutedEventArgs e)
+        {
+            NdChooseTender(sender as System.Windows.Controls.Button);
+        }
+
+        /// <summary>Remember the tender, highlight it and word the amount label and the action button for it.</summary>
+        private void NdChooseTender(System.Windows.Controls.Button btn)
+        {
+            if (btn == null) return;
+            _ndSelectedTender = btn;
+            NdSelectTender(btn);
+            string name = NdTenderDisplayText(btn);
+            string pretty = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase((name ?? "").ToLower());
+            bool cash = (btn.Tag ?? "").ToString().ToLowerInvariant().Contains("cash");
+            if (txtNdAmountLabel != null) txtNdAmountLabel.Text = cash ? "Cash received" : pretty + " amount";
+            if (txtNdAddPayment != null) txtNdAddPayment.Text = "Add " + (cash ? "cash" : pretty) + " payment";
+        }
+
+        private void NdMoreButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_ndMoreButton == null) return;
+            if (_ndMorePopup != null && _ndMorePopup.IsOpen) { _ndMorePopup.IsOpen = false; return; }
+            var list = new System.Windows.Controls.StackPanel();
+            foreach (var real in pnlTender.Children.OfType<System.Windows.Controls.Button>().Where(b => b.Visibility == Visibility.Collapsed).ToList())
+            {
+                var target = real;
+                var proxy = new System.Windows.Controls.Button
+                {
+                    Content = NdTenderDisplayText(real) == "" ? "" : System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(NdTenderDisplayText(real).ToLower()),
+                    Height = 46, Margin = new Thickness(0, 0, 0, 6), IsEnabled = real.IsEnabled,
+                    Style = this.TryFindResource("Pay.Quick") as Style, FontFamily = this.TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily
+                };
+                if (ReferenceEquals(target, _ndSelectedTender))
+                {
+                    proxy.Background = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#EAF2FD");
+                }
+                proxy.Click += (s2, e2) => { _ndMorePopup.IsOpen = false; NdChooseTender(target); };
+                list.Children.Add(proxy);
+            }
+            var border = new Border
+            {
+                Background = System.Windows.Media.Brushes.White, CornerRadius = new CornerRadius(12), Padding = new Thickness(8, 8, 8, 2),
+                BorderBrush = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#E3E9F2"), BorderThickness = new Thickness(1),
+                Width = _ndMoreButton.ActualWidth > 0 ? _ndMoreButton.ActualWidth : 180, Margin = new Thickness(0, 0, 10, 10),
+                Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 14, ShadowDepth = 3, Opacity = 0.18 },
+                Child = new ScrollViewer { Content = list, MaxHeight = 330, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }
+            };
+            _ndMorePopup = new System.Windows.Controls.Primitives.Popup
+            {
+                PlacementTarget = _ndMoreButton, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom, VerticalOffset = -2,
+                StaysOpen = false, AllowsTransparency = true, Child = border
+            };
+            _ndMorePopup.IsOpen = true;
+        }
+
+        private void btnNdAddPayment_Click(object sender, RoutedEventArgs e)
+        {
+            if (_ndSelectedTender == null || !_ndSelectedTender.IsEnabled) return;
+            TenterType_Click(_ndSelectedTender, new RoutedEventArgs());
+            NdAfterPayment();
+        }
+
+        private void btnNdExact_Click(object sender, RoutedEventArgs e)
+        {
+            numAmount.Text = GeneralFunctions.FormatDouble1(dblBalance);
+        }
+
+        // ---------------- new design: split bill (equal payments) ----------------
+        private int _ndSplitWays = 0;          // 0 = not split
+        private int _ndSplitStartRows = 0;     // payments already taken when the split started
+        private double _ndSplitTotal = 0;      // balance that was split
+
+        private int NdTenderRowCount()
+        {
+            var dt = grdTender.ItemsSource as DataTable;
+            if (dt == null) return 0;
+            int n = 0;
+            foreach (DataRow r in dt.Rows) if (r.RowState != DataRowState.Deleted && r.RowState != DataRowState.Detached) n++;
+            return n;
+        }
+
+        /// <summary>Amount to put in the box: the next equal share while splitting, else the balance due.</summary>
+        private double NdSplitShare()
+        {
+            double bal = GeneralFunctions.FormatDouble(dblBalance);
+            if (_ndSplitWays <= 1) return bal;
+            int done = NdTenderRowCount() - _ndSplitStartRows;
+            if (done >= _ndSplitWays - 1 || bal <= 0) return bal;   // last share takes whatever is left (rounding)
+            double share = GeneralFunctions.FormatDouble(_ndSplitTotal / _ndSplitWays);
+            return Math.Min(share, bal);
+        }
+
+        private void NdRefreshSplitUi()
+        {
+            if (txtNdSplit == null) return;
+            if (_ndSplitWays > 1 && GeneralFunctions.FormatDouble(dblBalance) > 0)
+            {
+                int part = Math.Min(NdTenderRowCount() - _ndSplitStartRows + 1, _ndSplitWays);
+                txtNdSplit.Text = "Split " + part + " of " + _ndSplitWays;
+            }
+            else
+            {
+                if (_ndSplitWays > 1) _ndSplitWays = 0;
+                txtNdSplit.Text = "Split bill";
+            }
+        }
+
+        private void NdAfterPayment()
+        {
+            if (_ndSplitWays > 1 && GeneralFunctions.FormatDouble(dblBalance) > 0)
+                numAmount.Text = GeneralFunctions.FormatDouble1(NdSplitShare());
+            NdRefreshSplitUi();
+        }
+
+        private void btnNdSplit_Click(object sender, RoutedEventArgs e)
+        {
+            var anchor = sender as System.Windows.Controls.Button;
+            var grey = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#6B7389");
+            var list = new System.Windows.Controls.StackPanel();
+            var popup = new System.Windows.Controls.Primitives.Popup
+            {
+                PlacementTarget = anchor, Placement = System.Windows.Controls.Primitives.PlacementMode.Top,
+                StaysOpen = false, AllowsTransparency = true, VerticalOffset = -4
+            };
+            list.Children.Add(new TextBlock
+            {
+                Text = "Split " + SystemVariables.CurrencySymbol + " " + GeneralFunctions.FormatDouble1(GeneralFunctions.FormatDouble(dblBalance)) + " equally between",
+                FontFamily = this.TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily, FontSize = 13, Foreground = grey,
+                Margin = new Thickness(4, 0, 0, 8), TextWrapping = TextWrapping.Wrap
+            });
+            var ways = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1, Columns = 5 };
+            for (int n = 2; n <= 6; n++)
+            {
+                int nn = n;
+                var b = new System.Windows.Controls.Button { Content = n.ToString(), Height = 46, Margin = new Thickness(3), Style = this.TryFindResource("Pay.Quick") as Style, ToolTip = n + " people" };
+                b.Click += (s, e2) =>
+                {
+                    popup.IsOpen = false;
+                    _ndSplitWays = nn;
+                    _ndSplitStartRows = NdTenderRowCount();
+                    _ndSplitTotal = GeneralFunctions.FormatDouble(dblBalance);
+                    numAmount.Text = GeneralFunctions.FormatDouble1(NdSplitShare());
+                    NdRefreshSplitUi();
+                };
+                ways.Children.Add(b);
+            }
+            list.Children.Add(ways);
+            if (_ndSplitWays > 1)
+            {
+                var stop = new System.Windows.Controls.Button { Content = "Stop splitting", Height = 40, Margin = new Thickness(3, 8, 3, 0), Style = this.TryFindResource("Pay.Outline") as Style };
+                stop.Click += (s, e2) =>
+                {
+                    popup.IsOpen = false;
+                    _ndSplitWays = 0;
+                    numAmount.Text = GeneralFunctions.FormatDouble1(dblBalance);
+                    NdRefreshSplitUi();
+                };
+                list.Children.Add(stop);
+            }
+            popup.Child = new Border
+            {
+                Background = System.Windows.Media.Brushes.White, CornerRadius = new CornerRadius(14), Padding = new Thickness(12), Margin = new Thickness(12), Width = 300,
+                BorderBrush = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#E3E9F2"), BorderThickness = new Thickness(1),
+                Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 16, ShadowDepth = 3, Opacity = 0.2 }, Child = list
+            };
+            popup.IsOpen = true;
+        }
+
+        /// <summary>List the sale's items on the invoice card: name, "qty x price", line total.</summary>
+        private void NdFillItems()
+        {
+            if (pnlNdItems == null) return;
+            pnlNdItems.Children.Clear();
+            if (dtblPOSDatatbl == null) return;
+            string cur = SystemVariables.CurrencySymbol ?? "";
+            var navy = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#0B1F4D");
+            var grey = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#8A93A8");
+            var semi = this.TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily;
+            var reg = this.TryFindResource("ND.Font.Regular") as System.Windows.Media.FontFamily;
+            foreach (DataRow dr in dtblPOSDatatbl.Rows)
+            {
+                if (dr.RowState == DataRowState.Deleted) continue;
+                string product = dtblPOSDatatbl.Columns.Contains("PRODUCT") ? dr["PRODUCT"].ToString() : "";
+                if (string.IsNullOrWhiteSpace(product)) continue;
+                double qty = dtblPOSDatatbl.Columns.Contains("QTY") ? GeneralFunctions.fnDouble(dr["QTY"]) : 0;
+                double rate = dtblPOSDatatbl.Columns.Contains("RATE") ? GeneralFunctions.fnDouble(dr["RATE"]) : 0;
+                double line = dtblPOSDatatbl.Columns.Contains("PRICE") ? GeneralFunctions.fnDouble(dr["PRICE"]) : qty * rate;
+                var g = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                var left = new System.Windows.Controls.StackPanel();
+                left.Children.Add(new TextBlock { Text = product, FontFamily = semi, FontSize = 13.5, Foreground = navy, TextTrimming = TextTrimming.CharacterEllipsis });
+                left.Children.Add(new TextBlock { Text = qty.ToString("0.##") + " x " + cur + " " + GeneralFunctions.FormatDouble1(rate), FontFamily = reg, FontSize = 12, Foreground = grey, Margin = new Thickness(0, 1, 0, 0) });
+                var total = new TextBlock { Text = cur + " " + GeneralFunctions.FormatDouble1(line), FontFamily = semi, FontSize = 13.5, Foreground = navy, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = System.Windows.VerticalAlignment.Top };
+                Grid.SetColumn(total, 1);
+                g.Children.Add(left);
+                g.Children.Add(total);
+                pnlNdItems.Children.Add(g);
             }
         }
 
@@ -1644,8 +1895,8 @@ namespace OfflineRetailV2.UserControls.POSSection
                 btn.Tag = dr["ID"].ToString() + "|" + dr["Name"].ToString();
                 // New design: outlined tender card with an icon (the first one filled navy), 3 per row
                 string tenderText = dr["DisplayAs"].ToString();
-                bool primary = pnlTender.Children.Count == 0;
-                var fg = primary ? System.Windows.Media.Brushes.White : (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#0B1F4D");
+                bool primary = false;   // selection colour is applied by NdChooseTender
+                var fg = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#0B1F4D");
                 var content = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
                 var iconData = this.TryFindResource(NdTenderIcon(dr["Name"].ToString() + " " + tenderText)) as System.Windows.Media.Geometry;
                 if (iconData != null)
@@ -1666,7 +1917,7 @@ namespace OfflineRetailV2.UserControls.POSSection
 
                 btn.Content = content;
                 btn.Height = 54;
-                btn.Margin = new Thickness(0, 0, 8, 8);
+                btn.Margin = new Thickness(0, 0, 10, 0);
                 Style btnStyle = this.TryFindResource("Pay.Tender") as Style;
                 if (btnStyle != null)
                 {
@@ -1678,9 +1929,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                     btn.Foreground = System.Windows.Media.Brushes.White;
                 }
                 btn.FontFamily = this.TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily;
-                double rowWidth = POSActionScrollViewer.ActualWidth > 0 ? POSActionScrollViewer.ActualWidth : 498;
-                btn.Width = Math.Floor((rowWidth - 24) / 3);
-                btn.Click += new RoutedEventHandler(TenterType_Click);
+                btn.Click += new RoutedEventHandler(NdTenderButton_Click);   // new design: tap selects, "Add ... payment" takes it
 
                 if (IsAccountSale)
                 {
@@ -1697,6 +1946,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 pnlTender.Children.Add(btn);
             }
 
+            NdArrangeTenders();
         }
 
         System.Windows.Controls.Button btnPreview = new System.Windows.Controls.Button();
