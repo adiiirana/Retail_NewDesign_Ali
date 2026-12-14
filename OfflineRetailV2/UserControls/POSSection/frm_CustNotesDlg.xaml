@@ -10,37 +10,49 @@
              xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
         Title="" Foreground="White"   
-        Width="700" Height="450" Loaded="Window_Loaded" Closing="Window_Closing">
-    <cc:ModalWindow  x:Name="ModalWindow">
-        <Grid Margin="9">
+        Width="700" Height="490" Loaded="Window_Loaded" Closing="Window_Closing">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/NewDesignDialogOverrides.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <!-- New design: rounded card with a navy header (title + Cancel / Save), as Edit Customer; the form below is unchanged -->
+    <Grid Margin="10">
+        <!-- kept for the code-behind (sets its CloseCommand); the visible chrome is drawn here -->
+        <cc:ModalWindow x:Name="ModalWindow" Visibility="Collapsed"/>
+        <Border CornerRadius="18" Background="#F4F6FB" Effect="{StaticResource ND.ShadowLarge}"/>
+        <Grid Margin="0">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="9"/>
                 <RowDefinition Height="*"/>
 
             </Grid.RowDefinitions>
-            <Grid Grid.Row="0">
+            <Border Grid.Row="0" Background="#0B1F4D" CornerRadius="18,18,0,0"/>
+            <Grid Grid.Row="0" Height="68" Margin="22,0,16,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"></ColumnDefinition>
                     <ColumnDefinition Width="Auto"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Title"  x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
-                <Grid Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,20,0">
+                <TextBlock Text="Title" x:Name="Title" VerticalAlignment="Center" FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                <Grid Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"></ColumnDefinition>
                         <ColumnDefinition Width="9"></ColumnDefinition>
                         <ColumnDefinition Width="Auto"></ColumnDefinition>
                     </Grid.ColumnDefinitions>
 
-                    <Button Grid.Column="0" Content="CANCEL" Height="40" Width="120" FontFamily="{StaticResource OSSemiBold}" 
+                    <Button Grid.Column="0" Content="Cancel" Height="42" Width="116" FontFamily="{StaticResource ND.Font.SemiBold}" 
                         Style="{DynamicResource CancelButtonStyle}" x:Name="btnCancel" Click="BtnCancel_Click" />
-                    <Button Grid.Column="2" Content="SAVE" Height="40" Width="120" FontFamily="{StaticResource OSSemiBold}" 
+                    <Button Grid.Column="2" Content="Save" Height="42" Width="126" FontSize="16" FontFamily="{StaticResource ND.Font.SemiBold}" 
                         Style="{DynamicResource SaveButtonStyle}" x:Name="btnOK" Click="BtnOK_Click"/>
                 </Grid>
             </Grid>
-            <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}"  VerticalAlignment="Center"  Margin="-9,0"/>
+            <!-- header divider not needed under the navy bar -->
 
-            <Grid Grid.Row="2">
+            <Grid Grid.Row="2" Margin="18,6,18,16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"></ColumnDefinition>
                     <ColumnDefinition Width="21"></ColumnDefinition>
@@ -160,7 +172,7 @@
                         <Border Height="128" Width="140" Style="{DynamicResource GroupBorder}" BorderThickness="1" >
                             <Image x:Name="pictPhoto" Stretch="Uniform"/>
                         </Border>
-                        <Grid Grid.Column="2" Width="120" HorizontalAlignment="Right">
+                        <Grid Grid.Column="2" Width="140" HorizontalAlignment="Right">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="9"/>
@@ -168,15 +180,15 @@
                                 <RowDefinition Height="9"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <Button Grid.Row="0" Width="100" 
+                            <Button Grid.Row="0" Width="140" 
                                             Style="{DynamicResource DeletePhotoButton}" x:Name="btnClearImage" Click="BtnClearImage_Click" >
 
                             </Button>
-                            <Button Grid.Row="2" Width="100"  
+                            <Button Grid.Row="2" Width="140"  
                                 Style="{DynamicResource ScanPhotoButton}" x:Name="btnScanImage">
 
                             </Button>
-                            <Button Grid.Row="4" Width="100" MinHeight="30" 
+                            <Button Grid.Row="4" Width="140" MinHeight="30" 
                                 Style="{DynamicResource SelectPhotoButton}" x:Name="btnOpen" Click="BtnOpen_Click" >
 
                             </Button>
@@ -188,5 +200,5 @@
 
             <Grid Background="#3D000000" Grid.RowSpan="5" x:Name="blurGrid" Visibility="Collapsed"/>
         </Grid>
-    </cc:ModalWindow>
+    </Grid>
 </Window>

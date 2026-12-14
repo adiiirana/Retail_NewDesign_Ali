@@ -74,7 +74,7 @@
             <!-- line actions (Discount / Edit / Note): soft blue chips -->
             <Style x:Key="NdChipButton" TargetType="{x:Type Button}">
                 <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
-                <Setter Property="Foreground" Value="#0F3F92"/>
+                <Setter Property="Foreground" Value="#0F4AA6"/>
                 <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
                 <Setter Property="FontSize" Value="12.5"/>
                 <Setter Property="Cursor" Value="Hand"/>
@@ -82,14 +82,17 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type Button}">
-                            <Border x:Name="bd" Background="#EFF4FC" CornerRadius="9">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
-                                </ContentPresenter>
-                            </Border>
+                            <Grid>
+                                <Border Background="#DFE3EF" CornerRadius="10" Margin="0,2,0,0"/>
+                                <Border x:Name="bd" Background="#F3F5FB" BorderBrush="#E3E6F1" BorderThickness="1" CornerRadius="10" Margin="0,0,0,2">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                                    </ContentPresenter>
+                                </Border>
+                            </Grid>
                             <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#E1EBFA"/></Trigger>
-                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#D2E2F8"/></Trigger>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#EAEEF7"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#E1E6F2"/></Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
@@ -143,8 +146,8 @@
                 </Setter>
                 <Style.Triggers>
                     <Trigger Property="Tag" Value="On">
-                        <Setter Property="Background" Value="#0F3F92"/>
-                        <Setter Property="BorderBrush" Value="#0F3F92"/>
+                        <Setter Property="Background" Value="{StaticResource ND.LoginBlue}"/>
+                        <Setter Property="BorderBrush" Value="#0F4AA6"/>
                         <Setter Property="Foreground" Value="#FFFFFF"/>
                     </Trigger>
                 </Style.Triggers>
@@ -168,7 +171,7 @@
                 </Setter>
                 <Style.Triggers>
                     <Trigger Property="Tag" Value="On">
-                        <Setter Property="Background" Value="#0F3F92"/>
+                        <Setter Property="Background" Value="{StaticResource ND.LoginBlue}"/>
                         <Setter Property="Foreground" Value="#FFFFFF"/>
                     </Trigger>
                 </Style.Triggers>
@@ -684,7 +687,7 @@
                                         <DrawingImage>
                                             <DrawingImage.Drawing>
                                                 <DrawingGroup>
-                                                    <GeometryDrawing Brush="#0F3F92" Geometry="M0,19 A19,19 0 1 0 38,19 A19,19 0 1 0 0,19 Z"/>
+                                                    <GeometryDrawing Brush="#0F4AA6" Geometry="M0,19 A19,19 0 1 0 38,19 A19,19 0 1 0 0,19 Z"/>
                                                     <GeometryDrawing Geometry="M27,19 H11 M17,13 L11,19 L17,25">
                                                         <GeometryDrawing.Pen><Pen Brush="#FFFFFF" Thickness="2.2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
                                                     </GeometryDrawing>
@@ -708,7 +711,7 @@
                                         <DrawingImage>
                                             <DrawingImage.Drawing>
                                                 <DrawingGroup>
-                                                    <GeometryDrawing Brush="#0F3F92" Geometry="M0,19 A19,19 0 1 0 38,19 A19,19 0 1 0 0,19 Z"/>
+                                                    <GeometryDrawing Brush="#0F4AA6" Geometry="M0,19 A19,19 0 1 0 38,19 A19,19 0 1 0 0,19 Z"/>
                                                     <GeometryDrawing Geometry="M11,18 L19,11 L27,18 M13,16.5 V26 H17 V21 H21 V26 H25 V16.5">
                                                         <GeometryDrawing.Pen><Pen Brush="#FFFFFF" Thickness="2.2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
                                                     </GeometryDrawing>
@@ -1046,14 +1049,14 @@
                                             </Button>
                                             <Button Grid.Column="2" Style="{StaticResource ND.PosSoftButton}" Height="44" MinWidth="120" HorizontalContentAlignment="Center" Padding="16,0" x:Name="btnAddCustNew" Click="btnAddCustNew_Click">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <Path Data="{StaticResource ND.Icon.Plus}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" StrokeThickness="2" Width="15" Height="15" Margin="0,0,9,0"/>
-                                                    <TextBlock Text="Add Customer" VerticalAlignment="Center" FontSize="14.5"/>
+                                                    <Path Data="{StaticResource ND.Icon.Plus}" Style="{StaticResource ND.IconPath}" Stroke="#0F4AA6" StrokeThickness="2" Width="15" Height="15" Margin="0,0,9,0"/>
+                                                    <TextBlock Text="Add Customer" VerticalAlignment="Center" FontSize="14.5" Foreground="#0B1F4D"/>
                                                 </StackPanel>
                                             </Button>
                                             <Button Grid.Column="4" Style="{StaticResource ND.PosSoftButton}" Height="44" MinWidth="120" HorizontalContentAlignment="Center" Padding="16,0" x:Name="btnEditCustNew" Click="btnEditCustNew_Click">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <Path Data="{StaticResource ND.Icon.Edit}" Style="{StaticResource ND.IconPath}" Stroke="#1B1D33" StrokeThickness="2" Width="15" Height="15" Margin="0,0,9,0"/>
-                                                    <TextBlock Text="Edit Customer" VerticalAlignment="Center" FontSize="14.5"/>
+                                                    <Path Data="{StaticResource ND.Icon.Edit}" Style="{StaticResource ND.IconPath}" Stroke="#0F4AA6" StrokeThickness="2" Width="15" Height="15" Margin="0,0,9,0"/>
+                                                    <TextBlock Text="Edit Customer" VerticalAlignment="Center" FontSize="14.5" Foreground="#0B1F4D"/>
                                                 </StackPanel>
                                             </Button>
 
@@ -1075,19 +1078,46 @@
                                             <dxe:ComboBoxEdit Grid.Column="6" Width="172" Height="30"  BorderThickness="2" Visibility="Collapsed"/>
                                         </Grid>
                                     </Grid>
-                                    <Grid Grid.Row="2" x:Name="pnlCustMain">
-                                        <!--<ScrollViewer>-->
-                                        <dxg:GridControl Grid.Row="4" Margin="0,0" x:Name="grdCustomer">
+                                    <Grid Grid.Row="2" x:Name="pnlCustMain" Margin="0,6,0,0">
+                                        <!-- customer table: navy header like the login header, roomy rows, light blue selection -->
+                                        <Border Background="#FFFFFF" CornerRadius="14" BorderBrush="#E3E6F1" BorderThickness="1" Padding="1" Margin="0,0,0,10">
+                                        <dxg:GridControl Grid.Row="4" Margin="0,0" x:Name="grdCustomer" Background="#FFFFFF" BorderThickness="0">
                                             <dxg:GridControl.Resources>
                                                 <Style TargetType="{x:Type dxg:GridColumnHeader}">
-                                                    <Setter Property="Background" Value="#26324F"/>
+                                                    <Setter Property="Background" Value="#0B1F4D"/>
                                                     <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                    <Setter Property="BorderBrush" Value="#0B1F4D"/>
                                                     <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
-                                                    <Setter Property="FontSize" Value="13.5"/>
+                                                    <Setter Property="FontSize" Value="14"/>
+                                                    <Setter Property="Padding" Value="14,0,6,0"/>
                                                 </Style>
                                             </dxg:GridControl.Resources>
                                             <dxg:GridControl.View>
-                                                <dxg:TableView x:Name="CgridView1" NavigationStyle="Cell" IncrementalSearchMode="Enabled" UseOnlyCurrentColumnInIncrementalSearch="True" IncrementalSearchClearDelay="3000" AllowPerPixelScrolling="True" ShowTotalSummary="False" ShowFilterPanelMode="Never" AllowColumnFiltering="False" MouseDoubleClick="CgridView1_MouseDoubleClick" />
+                                                <dxg:TableView x:Name="CgridView1" NavigationStyle="Cell" IncrementalSearchMode="Enabled" UseOnlyCurrentColumnInIncrementalSearch="True" IncrementalSearchClearDelay="3000" AllowPerPixelScrolling="True" ShowTotalSummary="False" ShowFilterPanelMode="Never" AllowColumnFiltering="False" MouseDoubleClick="CgridView1_MouseDoubleClick"  ShowIndicator="False" ShowVerticalLines="False" ShowHorizontalLines="True" RowMinHeight="48" HeaderPanelMinHeight="46" ShowGroupPanel="False"
+                                                               UseEvenRowBackground="True" EvenRowBackground="#F8FAFD">
+                                                    <dxg:TableView.RowStyle>
+                                                        <Style TargetType="{x:Type dxg:RowControl}">
+                                                            <Setter Property="FontFamily" Value="{StaticResource ND.Font.Medium}"/>
+                                                            <Setter Property="FontSize" Value="14.5"/>
+                                                            <Setter Property="Foreground" Value="#1B1D33"/>
+                                                            <Style.Triggers>
+                                                                <Trigger Property="SelectionState" Value="Focused"><Setter Property="Background" Value="#EAF2FD"/><Setter Property="Foreground" Value="#0B1F4D"/></Trigger>
+                                                                <Trigger Property="SelectionState" Value="Selected"><Setter Property="Background" Value="#EAF2FD"/><Setter Property="Foreground" Value="#0B1F4D"/></Trigger>
+                                                                <Trigger Property="SelectionState" Value="FocusedAndSelected"><Setter Property="Background" Value="#EAF2FD"/><Setter Property="Foreground" Value="#0B1F4D"/></Trigger>
+                                                                </Style.Triggers>
+                                                        </Style>
+                                                    </dxg:TableView.RowStyle>
+                                                    <dxg:TableView.CellStyle>
+                                                        <Style TargetType="{x:Type dxg:LightweightCellEditor}" BasedOn="{StaticResource {dxgt:GridRowThemeKey ResourceKey=LightweightCellStyle}}">
+                                                            <Setter Property="Padding" Value="12,0,6,0"/>
+                                                            <Style.Triggers>
+                                                                <Trigger Property="SelectionState" Value="Focused"><Setter Property="Background" Value="#EAF2FD"/><Setter Property="Foreground" Value="#0B1F4D"/></Trigger>
+                                                                <Trigger Property="SelectionState" Value="Selected"><Setter Property="Background" Value="#EAF2FD"/><Setter Property="Foreground" Value="#0B1F4D"/></Trigger>
+                                                                <Trigger Property="SelectionState" Value="FocusedAndSelected"><Setter Property="Background" Value="#EAF2FD"/><Setter Property="Foreground" Value="#0B1F4D"/></Trigger>
+                                                                </Style.Triggers>
+                                                        </Style>
+                                                    </dxg:TableView.CellStyle>
+                                                </dxg:TableView>
                                                 <!--<dxg:TableView x:Name="CgridView1" NavigationStyle="Cell" IncrementalSearchMode="Enabled" UseOnlyCurrentColumnInIncrementalSearch="True" IncrementalSearchClearDelay="3000" AllowPerPixelScrolling="True" ShowTotalSummary="False" ShowFilterPanelMode="Never" AllowColumnFiltering="False" MouseDoubleClick="CgridView1_MouseDoubleClick"  PreviewMouseLeftButtonDown="CgridView1_PreviewMouseLeftButtonDown"/>-->
 
 
@@ -1155,6 +1185,7 @@
                                                 </dxg:GridColumn.EditSettings>
                                             </dxg:GridColumn>
                                         </dxg:GridControl>
+                                        </Border>
 
                                         <!--</ScrollViewer>-->
                                     </Grid>
@@ -1256,11 +1287,12 @@
                                         <dxg:GridControl Grid.Row="4" ShowBorder="False" x:Name="grdProduct"  >
                                             <dxg:GridControl.Resources>
                                                 <Style TargetType="{x:Type dxg:GridColumnHeader}">
-                                                    <Setter Property="Background" Value="#26324F"/>
+                                                    <Setter Property="Background" Value="#0B1F4D"/>
                                                     <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                    <Setter Property="BorderBrush" Value="#1A2F63"/>
                                                     <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
                                                     <Setter Property="FontSize" Value="13.5"/>
-                                                    <Setter Property="MinHeight" Value="36"/>
+                                                    <Setter Property="MinHeight" Value="42"/>
                                                 </Style>
                                             </dxg:GridControl.Resources>
                                             <dxg:GridControl.View>
@@ -1593,7 +1625,7 @@
                         <StackPanel Grid.Row="0">
                         <!-- Current Sale header (reference layout): cart badge + title -->
                         <StackPanel Orientation="Horizontal" Margin="2,2,0,12">
-                            <Border Width="36" Height="36" CornerRadius="18" Background="#0F3F92">
+                            <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource ND.LoginBlue}">
                                 <Path Data="{StaticResource ND.Icon.Cart}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="1.8" Width="17" Height="17"/>
                             </Border>
                             <TextBlock Text="Current Sale" Margin="12,0,0,0" FontFamily="{StaticResource ND.Font.Bold}" FontSize="21" Foreground="#0B1F4D" VerticalAlignment="Center"/>
@@ -1607,13 +1639,13 @@
                             </Grid.ColumnDefinitions>
                             <Button Style="{StaticResource NdCardOutlineButton}" Height="44" Click="BtnPosOptions_Click" ToolTip="POS options">
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource ND.Icon.Sliders}" Style="{StaticResource ND.IconPath}" Stroke="#0F3F92" StrokeThickness="1.8" Width="16" Height="16" Margin="0,0,8,0"/>
+                                    <Path Data="{StaticResource ND.Icon.Sliders}" Style="{StaticResource ND.IconPath}" Stroke="#0F4AA6" StrokeThickness="1.8" Width="16" Height="16" Margin="0,0,8,0"/>
                                     <TextBlock Text="Pos options" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
                             <Button Grid.Column="2" Style="{StaticResource NdCardOutlineButton}" Height="44" Click="BtnPosCustomer_Click" ToolTip="Customer">
                                 <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource ND.Icon.Person}" Style="{StaticResource ND.IconPath}" Stroke="#0F3F92" StrokeThickness="1.8" Width="15" Height="16" Margin="0,0,8,0"/>
+                                <Path Data="{StaticResource ND.Icon.Person}" Style="{StaticResource ND.IconPath}" Stroke="#0F4AA6" StrokeThickness="1.8" Width="15" Height="16" Margin="0,0,8,0"/>
                                 <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
                                     <TextBlock.Style>
                                         <Style TargetType="{x:Type TextBlock}">
@@ -2532,19 +2564,19 @@
                                         </Grid.ColumnDefinitions>
                                         <Button Style="{StaticResource NdChipButton}" Height="36" Click="BtnDiscount1_Click" ToolTip="Add a discount">
                                             <StackPanel Orientation="Horizontal">
-                                                <Path Data="{StaticResource ND.Icon.Tag}" Style="{StaticResource ND.IconPath}" Stroke="#0F3F92" Width="13" Height="13" Margin="0,0,6,0"/>
+                                                <Path Data="{StaticResource ND.Icon.Tag}" Style="{StaticResource ND.IconPath}" Stroke="#0F4AA6" Width="13" Height="13" Margin="0,0,6,0"/>
                                                 <TextBlock Text="Discount" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Button>
                                         <Button Grid.Column="2" Style="{StaticResource NdChipButton}" Height="36" Click="simpleButton6_Click" ToolTip="Edit the selected line">
                                             <StackPanel Orientation="Horizontal">
-                                                <Path Data="{StaticResource ND.Icon.Edit}" Style="{StaticResource ND.IconPath}" Stroke="#0F3F92" Width="12" Height="12" Margin="0,0,6,0"/>
+                                                <Path Data="{StaticResource ND.Icon.Edit}" Style="{StaticResource ND.IconPath}" Stroke="#0F4AA6" Width="12" Height="12" Margin="0,0,6,0"/>
                                                 <TextBlock Text="Edit" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Button>
                                         <Button Grid.Column="4" Style="{StaticResource NdChipButton}" Height="36" Click="btnINVNotes_Click" ToolTip="Order note">
                                             <StackPanel Orientation="Horizontal">
-                                                <Path Data="{StaticResource ND.Icon.NoteEdit}" Style="{StaticResource ND.IconPath}" Stroke="#0F3F92" Width="12" Height="13" Margin="0,0,6,0"/>
+                                                <Path Data="{StaticResource ND.Icon.NoteEdit}" Style="{StaticResource ND.IconPath}" Stroke="#0F4AA6" Width="12" Height="13" Margin="0,0,6,0"/>
                                                 <TextBlock Text="Note" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Button>
@@ -2625,7 +2657,7 @@
                                     <Button Grid.Column="2" Height="52" Style="{StaticResource NdCardOutlineButton}" FontSize="16" Click="btnResumeSuspend_Click"
                                             ToolTip="Suspend this sale (or resume one when the cart is empty)">
                                         <StackPanel Orientation="Horizontal">
-                                            <Path Data="{StaticResource ND.Icon.Send}" Style="{StaticResource ND.IconPath}" Stroke="#0F3F92" Width="15" Height="15" Margin="0,0,8,0"/>
+                                            <Path Data="{StaticResource ND.Icon.Send}" Style="{StaticResource ND.IconPath}" Stroke="#0F4AA6" Width="15" Height="15" Margin="0,0,8,0"/>
                                             <TextBlock Text="Order" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>

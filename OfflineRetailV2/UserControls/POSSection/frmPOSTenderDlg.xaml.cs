@@ -1599,7 +1599,9 @@ namespace OfflineRetailV2.UserControls.POSSection
                 if (b == null) continue;
                 bool on = ReferenceEquals(b, selected) || (hidden && ReferenceEquals(b, _ndMoreButton));
                 var fg = on ? System.Windows.Media.Brushes.White : navy;
-                if (on) b.Background = navy; else b.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
+                // selected tender = LOGIN button gradient
+                if (on) { b.Background = (this.TryFindResource("ND.LoginBlue") as System.Windows.Media.Brush) ?? navy; b.BorderBrush = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#0F4AA6"); }
+                else { b.ClearValue(System.Windows.Controls.Control.BackgroundProperty); b.ClearValue(System.Windows.Controls.Control.BorderBrushProperty); }
                 b.Foreground = fg;
                 var panel = b.Content as System.Windows.Controls.Panel;
                 if (panel == null) continue;
@@ -1925,7 +1927,8 @@ namespace OfflineRetailV2.UserControls.POSSection
                 }
                 if (primary)
                 {
-                    btn.Background = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#0B1F4D");
+                    btn.Background = (this.TryFindResource("ND.LoginBlue") as System.Windows.Media.Brush)
+                                     ?? (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#0F4AA6");
                     btn.Foreground = System.Windows.Media.Brushes.White;
                 }
                 btn.FontFamily = this.TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily;

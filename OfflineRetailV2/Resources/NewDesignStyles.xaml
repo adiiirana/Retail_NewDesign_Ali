@@ -1416,6 +1416,12 @@
     </Style>
 
     <!-- Solid login-blue square button on the POS page (scan) -->
+    <!-- login palette, shared by POS and payment: LOGIN-button gradient and keypad key colours -->
+    <LinearGradientBrush x:Key="ND.LoginBlue" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#0F4AA6" Offset="0"/>
+        <GradientStop Color="#082F75" Offset="1"/>
+    </LinearGradientBrush>
+
     <Style x:Key="ND.PosDarkButton" TargetType="{x:Type Button}">
         <Setter Property="Width" Value="46"/>
         <Setter Property="Height" Value="46"/>
@@ -1424,11 +1430,12 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Border x:Name="bd" Background="#0F3F92" BorderBrush="#0F3F92" BorderThickness="1.2" CornerRadius="12">
+                    <Border x:Name="bd" Background="{StaticResource ND.LoginBlue}" CornerRadius="12">
+                        <Border.Effect><DropShadowEffect BlurRadius="12" ShadowDepth="4" Direction="270" Opacity="0.25" Color="#082F75"/></Border.Effect>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#1450B8"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Opacity" Value="0.88"/></Trigger>
                         <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#082F75"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

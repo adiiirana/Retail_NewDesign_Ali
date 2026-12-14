@@ -10,37 +10,49 @@
              xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
         Title="" Foreground="White"   
-        Width="600" Height="200" Closing="Window_Closing" Loaded="Window_Loaded">
-    <cc:ModalWindow  x:Name="ModalWindow">
-        <Grid Margin="9">
+        Width="600" Height="260" Closing="Window_Closing" Loaded="Window_Loaded">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/NewDesignDialogOverrides.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <!-- New design: rounded card with a navy header (title + Cancel / Save), as Edit Customer; the form below is unchanged -->
+    <Grid Margin="10">
+        <!-- kept for the code-behind (sets its CloseCommand); the visible chrome is drawn here -->
+        <cc:ModalWindow x:Name="ModalWindow" Visibility="Collapsed"/>
+        <Border CornerRadius="18" Background="#F4F6FB" Effect="{StaticResource ND.ShadowLarge}"/>
+        <Grid Margin="0">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="9"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             
-            <Grid Grid.Row="0">
+            <Border Grid.Row="0" Background="#0B1F4D" CornerRadius="18,18,0,0"/>
+            <Grid Grid.Row="0" Height="68" Margin="22,0,16,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"></ColumnDefinition>
                     <ColumnDefinition Width="Auto"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Add Credit"  x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
-                <Grid Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,20,0">
+                <TextBlock Text="Add Credit" x:Name="Title" VerticalAlignment="Center" FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                <Grid Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"></ColumnDefinition>
                         <ColumnDefinition Width="9"></ColumnDefinition>
                         <ColumnDefinition Width="Auto"></ColumnDefinition>
                     </Grid.ColumnDefinitions>
 
-                    <Button Grid.Column="0" Content="CANCEL" Height="35" Width="120" FontFamily="{StaticResource OSSemiBold}" 
+                    <Button Grid.Column="0" Content="Cancel" Height="42" Width="116" FontFamily="{StaticResource ND.Font.SemiBold}" 
                         Style="{DynamicResource CancelButtonStyle}" x:Name="btnCancel" Click="BtnCancel_Click" />
-                    <Button Grid.Column="2" Content="SAVE" Height="35" Width="120" FontFamily="{StaticResource OSSemiBold}" 
+                    <Button Grid.Column="2" Content="Save" Height="42" Width="126" FontSize="16" FontFamily="{StaticResource ND.Font.SemiBold}" 
                         Style="{DynamicResource SaveButtonStyle}" x:Name="btnLogin" Click="BtnLogin_Click"/>
                 </Grid>
             </Grid>
-            <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}"  VerticalAlignment="Center"  Margin="-9,0"/>
+            <!-- header divider not needed under the navy bar -->
 
-            <Grid Grid.Row="2" Margin="0,9,0,0">
+            <Grid Grid.Row="2" Margin="18,6,18,16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="9"/>
@@ -52,12 +64,12 @@
                 </Grid.RowDefinitions>
                
 
-                <TextBlock Text="CUSTOMER" x:Name="lbCustomerName"/>
+                <TextBlock Text="CUSTOMER" x:Name="lbCustomerName" FontFamily="{StaticResource ND.Font.Bold}" FontSize="17" Foreground="#0B1F4D"/>
 
                 <TextBlock Grid.Row="2" Text="Add Amount"/>
                 <dxe:TextEdit Grid.Row="4" Grid.Column="2" x:Name="numAmount" Mask="f2" MaskType="Numeric" EditValueChanged="NumAmount_EditValueChanged" Text="0.00" MaskUseAsDisplayFormat="True"  PreviewTextInput="NumAmount_PreviewTextInput" GotFocus="Num_GotFocus" LostFocus="Num_LostFocus" />
             </Grid>
             
         </Grid>
-    </cc:ModalWindow>
+    </Grid>
 </Window>

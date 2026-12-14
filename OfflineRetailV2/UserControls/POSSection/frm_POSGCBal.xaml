@@ -9,22 +9,34 @@
          xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid" 
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
         Title="" Foreground="White"    
-        Height="280" Width="650">
-    <cc:ModalWindow  x:Name="ModalWindow">
-        <Grid Margin="9">
+        Height="300" Width="650">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/NewDesignDialogOverrides.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <!-- New design: rounded card with a navy header (title + Cancel / Show), as Edit Customer -->
+    <Grid Margin="10">
+        <!-- kept for the code-behind; the visible chrome is drawn here -->
+        <cc:ModalWindow x:Name="ModalWindow" Visibility="Collapsed"/>
+        <Border CornerRadius="18" Background="#F4F6FB" Effect="{StaticResource ND.ShadowLarge}"/>
+        <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="9"/>
                 <RowDefinition Height="*"/>
                 
             </Grid.RowDefinitions>
-            <Grid Grid.Row="0">
+            <Border Grid.Row="0" Background="#0B1F4D" CornerRadius="18,18,0,0"/>
+            <Grid Grid.Row="0" Height="68" Margin="22,0,16,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"></ColumnDefinition>
                     <ColumnDefinition Width="Auto"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Gift Certificate Balance"  x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
-                <Grid Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,20,0">
+                <TextBlock Text="Gift Certificate Balance" x:Name="Title" VerticalAlignment="Center" FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                <Grid Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"></ColumnDefinition>
                         <ColumnDefinition Width="9"></ColumnDefinition>
@@ -41,17 +53,17 @@
                     <Button Grid.Column="2" IsTabStop="False" Focusable="False" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="Help" Visibility="Collapsed"
                                  FontFamily="{StaticResource OSSemiBold}" Style="{DynamicResource GeneralButtonStyle}"  Height="35" Width="120" x:Name="btnHelp" Click="btnHelp_Click"/>
 
-                    <Button Grid.Column="6" IsTabStop="False" Focusable="False" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="SHOW"
-                                 FontFamily="{StaticResource OSSemiBold}" Style="{DynamicResource SaveButtonStyle}"  Height="35" Width="120" x:Name="btnOK" Click="btnOK_Click"/>
+                    <Button Grid.Column="6" IsTabStop="False" Focusable="False" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="Show"
+                                 FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="16" Style="{DynamicResource SaveButtonStyle}" Height="42" Width="126" x:Name="btnOK" Click="btnOK_Click"/>
 
-                    <Button Grid.Column="4" IsTabStop="False" Focusable="False" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="CANCEL"
-                                 FontFamily="{StaticResource OSSemiBold}" Style="{DynamicResource CancelButtonStyle}"  Height="35" Width="120" x:Name="btnCancel" Click="btnCancel_Click"/>
+                    <Button Grid.Column="4" IsTabStop="False" Focusable="False" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="Cancel"
+                                 FontFamily="{StaticResource ND.Font.SemiBold}" Style="{DynamicResource CancelButtonStyle}" Height="42" Width="116" x:Name="btnCancel" Click="btnCancel_Click"/>
 
 
                 </Grid>
             </Grid>
-            <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}"  VerticalAlignment="Center"  Margin="-9,0"/>
-            <Grid Grid.Row="2" Margin="0,9,0,0">
+            <!-- no divider under the navy bar -->
+            <Grid Grid.Row="2" Margin="22,10,22,16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="21"/>
@@ -70,13 +82,13 @@
                         <RowDefinition Height="15"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Strore Code" x:Name="lb1"/>
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Store Code" x:Name="lb1" FontFamily="{StaticResource ND.Font.Medium}" FontSize="13" Foreground="#6B7089"/>
                     <dxe:TextEdit Grid.Row="2" Grid.Column="2" Text="" 
                                   x:Name="txtStoreCode" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
-                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Gift Certificate #"/>
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Gift Certificate #" FontFamily="{StaticResource ND.Font.Medium}" FontSize="13" Foreground="#6B7089"/>
                     <dxe:TextEdit Grid.Row="6" Grid.Column="2" Text="" x:Name="txtGiftCertNo" Mask="d0" MaskType="Numeric" InputScope="Number" SelectAllOnGotFocus="True" GotFocus="Num_GotFocus" LostFocus="Num_LostFocus"/>
 
-                    <TextBlock Grid.Row="8" Grid.Column="0"  TextAlignment="Center" Style="{DynamicResource LoginUser}" Text="Balance"
+                    <TextBlock Grid.Row="8" Grid.Column="0"  TextAlignment="Center" FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#0B1F4D" Text="Balance"
                                x:Name="lbBal"/>
                 </Grid>
                 
@@ -84,5 +96,5 @@
             </Grid>
             
         </Grid>
-    </cc:ModalWindow>
+    </Grid>
 </Window>

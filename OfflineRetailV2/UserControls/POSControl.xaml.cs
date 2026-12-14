@@ -26413,7 +26413,7 @@ namespace OfflineRetailV2.UserControls
             }
             var bar = new Border
             {
-                Background = new System.Windows.Media.LinearGradientBrush(System.Windows.Media.Color.FromRgb(0x0F, 0x4A, 0xA6), System.Windows.Media.Color.FromRgb(0x0B, 0x1F, 0x4D), 0),
+                Background = new System.Windows.Media.LinearGradientBrush(System.Windows.Media.Color.FromRgb(0x0F, 0x4A, 0xA6), System.Windows.Media.Color.FromRgb(0x08, 0x2F, 0x75), 90),   // login button gradient
                 Padding = new Thickness(compact ? 8 : 10, compact ? 4 : 6, compact ? 6 : 8, compact ? 4 : 6),
                 Child = barGrid
             };

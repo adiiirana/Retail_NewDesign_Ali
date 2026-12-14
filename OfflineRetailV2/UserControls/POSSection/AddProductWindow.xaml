@@ -37,14 +37,14 @@ xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
                     <ColumnDefinition Width="*"></ColumnDefinition>
                     <ColumnDefinition Width="Auto"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
-                <Border Grid.ColumnSpan="2" Background="#FFFFFF" BorderBrush="#E3E6EF" BorderThickness="0,0,0,1"/>
+                <Border Grid.ColumnSpan="2" Background="#0B1F4D" CornerRadius="20,20,0,0"/>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="22,0,0,0">
-                    <Border Width="44" Height="44" CornerRadius="12" Background="#EFE7FB" Margin="0,0,14,0">
-                        <Path Data="{StaticResource ND.Icon.Layers}" Style="{StaticResource ND.IconPath}" Stroke="#5B3CC4" StrokeThickness="1.9" Width="21" Height="21"/>
+                    <Border Width="44" Height="44" CornerRadius="12" Background="#26FFFFFF" Margin="0,0,14,0">
+                        <Path Data="{StaticResource ND.Icon.Layers}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="1.9" Width="21" Height="21"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Title" x:Name="Title" FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#1B1D33" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="Item details, pricing, stock and options" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13" Foreground="#6B7089" Margin="0,1,0,0"/>
+                        <TextBlock Text="Title" x:Name="Title" FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="Item details, pricing, stock and options" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13" Foreground="#DCE7FA" Margin="0,1,0,0"/>
                     </StackPanel>
                 </StackPanel>
                 <Grid Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,18,0">

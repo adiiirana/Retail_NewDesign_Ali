@@ -248,17 +248,17 @@
                 <Setter Property="RowStyle">
                     <Setter.Value>
                         <Style TargetType="dxg:RowControl">
-                            <Setter Property="Background" Value="#EFF4F4"/>
-                            <Setter Property="Foreground" Value="#686868"></Setter>
-                            <Setter Property="BorderBrush" Value="#C9BDE0" />
+                            <Setter Property="Background" Value="#FFFFFF"/>
+                            <Setter Property="Foreground" Value="#1B1D33"></Setter>
+                            <Setter Property="BorderBrush" Value="#EEF1F6" />
                             <Setter Property="Height" Value="45"/>
-                            <Setter Property="FontSize" Value="12"/>
+                            <Setter Property="FontSize" Value="13.5"/>
                             <Setter Property="FontFamily" Value="{StaticResource OSSemiBold}"/>
                             <Setter Property="HorizontalContentAlignment" Value="Center"/>
                             <Style.Triggers>
                                 <Trigger Property="dxg:GridViewBase.IsFocusedRow" Value="True">
-                                    <Setter Property="Background" Value="#406EC1DA" />
-                                    <Setter Property="Foreground" Value="#686868"></Setter>
+                                    <Setter Property="Background" Value="#EAF2FD" />
+                                    <Setter Property="Foreground" Value="#0B1F4D"></Setter>
                                 </Trigger>
                             </Style.Triggers>
                         </Style>
@@ -677,15 +677,15 @@ VerticalAlignment="Center" />
 
     <Style TargetType="{x:Type dxg:GridColumnHeader}">
 
-        <Setter Property="Background" Value="#4F9DAD" />
+        <Setter Property="Background" Value="#0B1F4D" />
         <Setter Property="Foreground" Value="White" />
-        <Setter Property="BorderBrush" Value="#4F9DAD"/>
+        <Setter Property="BorderBrush" Value="#0B1F4D"/>
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Height" Value="25"/>
+        <Setter Property="Height" Value="42"/>
         <Setter Property="ShowFilterButtonOnHover" Value="False"/>
 
         <Setter Property="FontFamily" Value="{StaticResource OSSemiBold}"/>
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="13"/>
 
 
     </Style>
@@ -701,7 +701,7 @@ VerticalAlignment="Center" />
         <Setter Property="ShowSearchPanelMode" Value="Never"/>
         <Setter Property="ShowGroupPanel" Value="False"/>
         <Setter Property="ShowHorizontalLines" Value="True"></Setter>
-        <Setter Property="ShowVerticalLines" Value="True"></Setter>
+        <Setter Property="ShowVerticalLines" Value="False"></Setter>
         <Setter Property="AllowFilterEditor" Value="False"/>
         <Setter Property="SearchPanelAllowFilter" Value="False"/>
         <Setter Property="ShowBandsInCustomizationForm" Value="False"/>
@@ -715,30 +715,35 @@ VerticalAlignment="Center" />
             <Setter.Value>
 
                 <Style TargetType="{x:Type dxg:LightweightCellEditor}">
-                    <Setter Property="BorderBrush" Value="#C9BDE0"/>
-                </Style>
+                    <Setter Property="BorderBrush" Value="#EEF1F6"/>
+                <Style.Triggers>
+                        <Trigger Property="SelectionState" Value="Focused"><Setter Property="Background" Value="#EAF2FD"/><Setter Property="Foreground" Value="#0B1F4D"/></Trigger>
+                        <Trigger Property="SelectionState" Value="FocusedAndSelected"><Setter Property="Background" Value="#EAF2FD"/><Setter Property="Foreground" Value="#0B1F4D"/></Trigger>
+                        <Trigger Property="SelectionState" Value="Selected"><Setter Property="Background" Value="#EAF2FD"/><Setter Property="Foreground" Value="#0B1F4D"/></Trigger>
+                    </Style.Triggers>
+            </Style>
             </Setter.Value>
         </Setter>
 
         <Setter Property="RowStyle">
             <Setter.Value>
                 <Style TargetType="dxg:RowControl">
-                    <Setter Property="Background" Value="#EFF4F4"/>
-                    <Setter Property="Foreground" Value="#686868"></Setter>
+                    <Setter Property="Background" Value="#FFFFFF"/>
+                    <Setter Property="Foreground" Value="#1B1D33"></Setter>
 
                     <!--<Setter Property="Background" Value="#406EC1DA" />
-                    <Setter Property="Foreground" Value="#686868"></Setter>-->
+                    <Setter Property="Foreground" Value="#1B1D33"></Setter>-->
                     
-                    <Setter Property="BorderBrush" Value="#C9BDE0" />
-                    <Setter Property="Height" Value="33"/>
+                    <Setter Property="BorderBrush" Value="#EEF1F6" />
+                    <Setter Property="Height" Value="44"/>
                     <!--<Setter Property="Margin" Value="0,0,0,7"/>-->
-                    <Setter Property="FontSize" Value="12"/>
+                    <Setter Property="FontSize" Value="13.5"/>
                     <Setter Property="FontFamily" Value="{StaticResource OSSemiBold}"/>
                     <Setter Property="HorizontalContentAlignment" Value="Center"/>
                     <Style.Triggers>
                         <Trigger Property="dxg:GridViewBase.IsFocusedRow" Value="True">
-                            <Setter Property="Background" Value="#406EC1DA" />
-                            <Setter Property="Foreground" Value="#686868"></Setter>
+                            <Setter Property="Background" Value="#EAF2FD" />
+                            <Setter Property="Foreground" Value="#0B1F4D"></Setter>
                         </Trigger>
                     </Style.Triggers>
 
@@ -754,7 +759,7 @@ VerticalAlignment="Center" />
         <Setter Property="ColumnHeaderContentStyle">
             <Setter.Value>
                 <Style TargetType="{x:Type ContentControl}">
-                    <Setter Property="FontSize" Value="11" />
+                    <Setter Property="FontSize" Value="13" />
                     <Setter Property="Foreground" Value="White" />
                     <Setter Property="FontFamily" Value="{StaticResource OSSemiBold}"></Setter>
 
@@ -773,15 +778,15 @@ VerticalAlignment="Center" />
 
             <Style TargetType="{x:Type dxg:GridColumnHeader}">
 
-                <Setter Property="Background" Value="#4F9DAD" />
+                <Setter Property="Background" Value="#0B1F4D" />
                 <Setter Property="Foreground" Value="White" />
-                <Setter Property="BorderBrush" Value="#4F9DAD"/>
+                <Setter Property="BorderBrush" Value="#0B1F4D"/>
                 <Setter Property="BorderThickness" Value="0" />
-                <Setter Property="Height" Value="25"/>
+                <Setter Property="Height" Value="42"/>
                 <Setter Property="ShowFilterButtonOnHover" Value="False"/>
 
                 <Setter Property="FontFamily" Value="{StaticResource OSSemiBold}"/>
-                <Setter Property="FontSize" Value="11"/>
+                <Setter Property="FontSize" Value="13"/>
 
 
             </Style>
@@ -799,7 +804,7 @@ VerticalAlignment="Center" />
                 <Setter Property="ShowSearchPanelMode" Value="Never"/>
                 <Setter Property="ShowGroupPanel" Value="False"/>
                 <Setter Property="ShowHorizontalLines" Value="True"></Setter>
-                <Setter Property="ShowVerticalLines" Value="True"></Setter>
+                <Setter Property="ShowVerticalLines" Value="False"></Setter>
                 <Setter Property="AllowFilterEditor" Value="False"/>
                 <Setter Property="SearchPanelAllowFilter" Value="False"/>
                 <Setter Property="ShowBandsInCustomizationForm" Value="False"/>
@@ -813,30 +818,35 @@ VerticalAlignment="Center" />
                     <Setter.Value>
 
                         <Style TargetType="{x:Type dxg:LightweightCellEditor}">
-                            <Setter Property="BorderBrush" Value="#C9BDE0"/>
-                        </Style>
+                            <Setter Property="BorderBrush" Value="#EEF1F6"/>
+                        <Style.Triggers>
+                        <Trigger Property="SelectionState" Value="Focused"><Setter Property="Background" Value="#EAF2FD"/><Setter Property="Foreground" Value="#0B1F4D"/></Trigger>
+                        <Trigger Property="SelectionState" Value="FocusedAndSelected"><Setter Property="Background" Value="#EAF2FD"/><Setter Property="Foreground" Value="#0B1F4D"/></Trigger>
+                        <Trigger Property="SelectionState" Value="Selected"><Setter Property="Background" Value="#EAF2FD"/><Setter Property="Foreground" Value="#0B1F4D"/></Trigger>
+                    </Style.Triggers>
+                    </Style>
                     </Setter.Value>
                 </Setter>
 
                 <Setter Property="RowStyle">
                     <Setter.Value>
                         <Style TargetType="dxg:RowControl">
-                            <Setter Property="Background" Value="#EFF4F4"/>
-                            <Setter Property="Foreground" Value="#686868"></Setter>
+                            <Setter Property="Background" Value="#FFFFFF"/>
+                            <Setter Property="Foreground" Value="#1B1D33"></Setter>
 
                             <!--<Setter Property="Background" Value="#406EC1DA" />
-                    <Setter Property="Foreground" Value="#686868"></Setter>-->
+                    <Setter Property="Foreground" Value="#1B1D33"></Setter>-->
 
-                            <Setter Property="BorderBrush" Value="#C9BDE0" />
+                            <Setter Property="BorderBrush" Value="#EEF1F6" />
                             <Setter Property="Height" Value="50"/>
                             <!--<Setter Property="Margin" Value="0,0,0,7"/>-->
-                            <Setter Property="FontSize" Value="12"/>
+                            <Setter Property="FontSize" Value="13.5"/>
                             <Setter Property="FontFamily" Value="{StaticResource OSSemiBold}"/>
                             <Setter Property="HorizontalContentAlignment" Value="Center"/>
                             <Style.Triggers>
                                 <Trigger Property="dxg:GridViewBase.IsFocusedRow" Value="True">
-                                    <Setter Property="Background" Value="#406EC1DA" />
-                                    <Setter Property="Foreground" Value="#686868"></Setter>
+                                    <Setter Property="Background" Value="#EAF2FD" />
+                                    <Setter Property="Foreground" Value="#0B1F4D"></Setter>
                                 </Trigger>
                             </Style.Triggers>
 
@@ -852,7 +862,7 @@ VerticalAlignment="Center" />
                 <Setter Property="ColumnHeaderContentStyle">
                     <Setter.Value>
                         <Style TargetType="{x:Type ContentControl}">
-                            <Setter Property="FontSize" Value="11" />
+                            <Setter Property="FontSize" Value="13" />
                             <Setter Property="Foreground" Value="White" />
                             <Setter Property="FontFamily" Value="{StaticResource OSSemiBold}"></Setter>
 
@@ -925,18 +935,18 @@ VerticalAlignment="Center" />
         <Setter Property="RowStyle">
             <Setter.Value>
                 <Style TargetType="dxg:RowControl">
-                    <Setter Property="Background" Value="#EFF4F4"/>
-                    <Setter Property="BorderBrush" Value="#C9BDE0" />
+                    <Setter Property="Background" Value="#FFFFFF"/>
+                    <Setter Property="BorderBrush" Value="#EEF1F6" />
                     <!--<Setter Property="Height" Value="24"/>-->
                     <Setter Property="Margin" Value="0,0,0,3"/>
-                    <Setter Property="FontSize" Value="12"/>
+                    <Setter Property="FontSize" Value="13.5"/>
                     <Setter Property="FontFamily" Value="{StaticResource OSBold}"/>
                     <Setter Property="HorizontalContentAlignment" Value="Center"/>
                     
                     <Style.Triggers>
                         <Trigger Property="dxg:GridViewBase.IsFocusedRow" Value="True">
-                            <Setter Property="Background" Value="#406EC1DA" />
-                                <Setter Property="Foreground" Value="#686868"></Setter>
+                            <Setter Property="Background" Value="#EAF2FD" />
+                                <Setter Property="Foreground" Value="#0B1F4D"></Setter>
                         </Trigger>
 
                     </Style.Triggers>
@@ -1112,7 +1122,7 @@ VerticalAlignment="Center" />
         <Setter Property="ShowSearchPanelMode" Value="Never"/>
         <Setter Property="ShowGroupPanel" Value="False"/>
         <Setter Property="ShowHorizontalLines" Value="True"></Setter>
-        <Setter Property="ShowVerticalLines" Value="True"></Setter>
+        <Setter Property="ShowVerticalLines" Value="False"></Setter>
         <Setter Property="AllowFilterEditor" Value="False"/>
         <Setter Property="SearchPanelAllowFilter" Value="False"/>
         <Setter Property="ShowBandsInCustomizationForm" Value="False"/>
@@ -1126,25 +1136,30 @@ VerticalAlignment="Center" />
             <Setter.Value>
 
                 <Style TargetType="{x:Type dxg:LightweightCellEditor}">
-                    <Setter Property="BorderBrush" Value="#C9BDE0"/>
-                </Style>
+                    <Setter Property="BorderBrush" Value="#EEF1F6"/>
+                <Style.Triggers>
+                        <Trigger Property="SelectionState" Value="Focused"><Setter Property="Background" Value="#EAF2FD"/><Setter Property="Foreground" Value="#0B1F4D"/></Trigger>
+                        <Trigger Property="SelectionState" Value="FocusedAndSelected"><Setter Property="Background" Value="#EAF2FD"/><Setter Property="Foreground" Value="#0B1F4D"/></Trigger>
+                        <Trigger Property="SelectionState" Value="Selected"><Setter Property="Background" Value="#EAF2FD"/><Setter Property="Foreground" Value="#0B1F4D"/></Trigger>
+                    </Style.Triggers>
+            </Style>
             </Setter.Value>
         </Setter>
         <Setter Property="RowStyle">
             <Setter.Value>
                 <Style TargetType="dxg:RowControl">
-                    <Setter Property="Background" Value="#EFF4F4"/>
-                    <Setter Property="BorderBrush" Value="#C9BDE0" />
-                    <Setter Property="Foreground" Value="#686868"></Setter>
-                    <Setter Property="Height" Value="33"/>
+                    <Setter Property="Background" Value="#FFFFFF"/>
+                    <Setter Property="BorderBrush" Value="#EEF1F6" />
+                    <Setter Property="Foreground" Value="#1B1D33"></Setter>
+                    <Setter Property="Height" Value="44"/>
                     <!--<Setter Property="Margin" Value="0,0,0,7"/>-->
-                    <Setter Property="FontSize" Value="12"/>
+                    <Setter Property="FontSize" Value="13.5"/>
                     <Setter Property="FontFamily" Value="{StaticResource OSSemiBold}"/>
                     <Setter Property="HorizontalContentAlignment" Value="Center"/>
                     <Style.Triggers>
                         <Trigger Property="dxg:GridViewBase.IsFocusedRow" Value="True">
-                            <Setter Property="Background" Value="#406EC1DA" />
-                            <Setter Property="Foreground" Value="#686868"></Setter>
+                            <Setter Property="Background" Value="#EAF2FD" />
+                            <Setter Property="Foreground" Value="#0B1F4D"></Setter>
                         </Trigger>
                     </Style.Triggers>
 
