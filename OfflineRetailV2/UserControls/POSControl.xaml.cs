@@ -297,7 +297,12 @@ namespace OfflineRetailV2.UserControls
                 gridView1.AutoWidth = false;
                 gridControl1.Padding = new Thickness(0);
                 gridControl1.Background = Brushes.White;
-                gridView1.ClearValue(TableView.RowStyleProperty);
+                // new design: the two-line cart row sizes itself (the theme row style fixes rows at 54px)
+                var ndAutoRow = new Style(typeof(RowControl));
+                ndAutoRow.Setters.Add(new Setter(FrameworkElement.HeightProperty, double.NaN));
+                ndAutoRow.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(0)));
+                ndAutoRow.Setters.Add(new Setter(System.Windows.Controls.Control.BackgroundProperty, Brushes.Transparent));
+                gridView1.RowStyle = ndAutoRow;
 
                 // new design: one clean row (badge, name + note, - qty +, each, total, x) instead of the cell columns
                 var ndRow = TryFindResource("NdCartRowTemplate") as DataTemplate;

@@ -22,19 +22,19 @@
             <!-- teal keypad key -->
             <Style x:Key="RtKey" TargetType="{x:Type Button}">
                 <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
-                <Setter Property="Foreground" Value="#FFFFFF"/>
-                <Setter Property="FontFamily" Value="{StaticResource ND.Font.Medium}"/>
+                <Setter Property="Foreground" Value="#1B1D33"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
                 <Setter Property="FontSize" Value="24"/>
                 <Setter Property="Margin" Value="4"/>
-                <Setter Property="Background" Value="#2E8298"/>
+                <Setter Property="Background" Value="#F3F5FB"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="Focusable" Value="False"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type Button}">
                             <Grid>
-                                <Border CornerRadius="8" Background="#1E6274" Margin="0,2,0,0"/>
-                                <Border x:Name="bd" CornerRadius="8" Background="{TemplateBinding Background}" Margin="0,0,0,2">
+                                <Border CornerRadius="12" Background="#DFE3EF" Margin="0,2,0,0"/>
+                                <Border x:Name="bd" CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="#E3E6F1" BorderThickness="1" Margin="0,0,0,2">
                                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
                                         <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
                                     </ContentPresenter>
@@ -49,7 +49,8 @@
                 </Setter>
             </Style>
             <Style x:Key="RtKeyLight" TargetType="{x:Type Button}" BasedOn="{StaticResource RtKey}">
-                <Setter Property="Background" Value="#4CB2CC"/>
+                <Setter Property="Foreground" Value="#FFFFFF"/>
+                <Setter Property="Background" Value="{StaticResource ND.LoginBlue}"/>
             </Style>
 
             <!-- light lavender (Print) and light red (Cancel) header buttons -->

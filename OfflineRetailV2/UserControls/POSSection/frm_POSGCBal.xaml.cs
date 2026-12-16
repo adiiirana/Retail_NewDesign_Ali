@@ -28,6 +28,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         {
             InitializeComponent();
             ModalWindow.CloseCommand = new CommandBase(OnClose);
+            dlgBody.SizeChanged += (s, e) => dlgBody.Clip = new System.Windows.Media.RectangleGeometry(new Rect(dlgBody.RenderSize), 20, 20);   // new design: rounded corners
 
             Loaded += Frm_POSGCBal_Loaded;
         }

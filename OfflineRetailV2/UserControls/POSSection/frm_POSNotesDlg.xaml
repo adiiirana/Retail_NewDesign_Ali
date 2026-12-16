@@ -11,44 +11,100 @@
         xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid" 
         xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
-        Title="" Foreground="White"   Width="600" Height="380">
-    <cc:ModalWindow  x:Name="ModalWindow">
-        <Grid Margin="9">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="9"/>
-                <RowDefinition Height="*"/>
+        Title="" Foreground="White"   SizeToContent="Height" Width="620">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/NewDesignStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
 
-            </Grid.RowDefinitions>
-            <Grid Grid.Row="0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"></ColumnDefinition>
-                    <ColumnDefinition Width="Auto"></ColumnDefinition>
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="Notes"  x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
-                <Grid Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,20,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"></ColumnDefinition>
-                        <ColumnDefinition Width="9"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto"></ColumnDefinition>
-                        <ColumnDefinition Width="9"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
+    <!-- New design (Notes): navy banner header, roomy note box with a character count, Cancel / Done footer.
+         Names used by the code-behind are unchanged (Title, txtNotes, btnOK, btnCancel, FullKbd, ModalWindow). -->
+    <Grid Margin="10">
+        <!-- kept for the code-behind (sets its CloseCommand); the visible chrome is drawn below -->
+        <cc:ModalWindow x:Name="ModalWindow" Visibility="Collapsed"/>
 
-                    <Button Grid.Column="0" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="KEYBOARD"
-                                 FontFamily="{StaticResource OSSemiBold}" Style="{DynamicResource GeneralButtonStyle}" Height="35" Width="120" Visibility="Collapsed" x:Name="FullKbd" Click="FullKbd_Click"/>
-                    <Button Grid.Column="4" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="DONE"
-                                 FontFamily="{StaticResource OSSemiBold}" Style="{DynamicResource SaveButtonStyle}" x:Name="btnOK"  Height="35" Width="120" Click="btnOK_Click"/>
+        <Border CornerRadius="20" Background="#FFFFFF" Effect="{StaticResource ND.ShadowLarge}"/>
+        <Border CornerRadius="20" x:Name="dlgBody">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="96"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-                    <Button Grid.Column="2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="CANCEL"
-                                 FontFamily="{StaticResource OSSemiBold}" Style="{DynamicResource CancelButtonStyle}" x:Name="btnCancel" Height="35" Width="120" Click="BtnCancel_Click" />
+                <!-- ===== header ===== -->
+                <Grid Grid.Row="0">
+                    <Rectangle>
+                        <Rectangle.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1E2246" Offset="0"/>
+                                <GradientStop Color="#2A2F5C" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <Rectangle HorizontalAlignment="Right" Width="340" Opacity="0.85">
+                        <Rectangle.Fill>
+                            <ImageBrush ImageSource="pack://application:,,,/OfflineRetailV2;component/Resources/Images/LoginStore.jpg"
+                                        Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Bottom" Viewbox="0.42,0.78,0.5,0.22"/>
+                        </Rectangle.Fill>
+                        <Rectangle.OpacityMask>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#00000000" Offset="0"/>
+                                <GradientStop Color="#FF000000" Offset="0.6"/>
+                            </LinearGradientBrush>
+                        </Rectangle.OpacityMask>
+                    </Rectangle>
+                    <Grid Margin="24,0,22,0" VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="46" Height="46" CornerRadius="12" Background="#FFFFFF" Margin="0,0,16,0" VerticalAlignment="Center">
+                            <Path Data="{StaticResource ND.Icon.NoteEdit}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="1.9" Width="22" Height="22"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="Title" Text="Notes" FontFamily="{StaticResource ND.Font.Bold}" FontSize="24" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="Add a note to this sale" FontFamily="{StaticResource ND.Font.Regular}" FontSize="14" Foreground="#D8DBF0" Margin="0,1,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Style="{StaticResource ND.DialogCloseButton}" Click="BtnCancel_Click" ToolTip="Close"/>
+                    </Grid>
+                </Grid>
+
+                <!-- ===== body ===== -->
+                <StackPanel Grid.Row="1" Margin="24,20,24,0">
+                    <TextBlock Text="Note" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="15" Foreground="#1B1D33" Margin="0,0,0,8"/>
+                    <Border Background="#FFFFFF" BorderBrush="#D3D8E6" BorderThickness="1.2" CornerRadius="12" Padding="6,4">
+                        <dxe:TextEdit Height="170" x:Name="txtNotes" MaxLength="200" VerticalContentAlignment="Top" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" AcceptsReturn="True"
+                                      TextWrapping="Wrap" ShowBorder="False" Background="Transparent" FontFamily="{StaticResource ND.Font.Regular}" FontSize="16" Foreground="#1B1D33"
+                                      NullText="Type the note to print on the receipt..." GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                    </Border>
+                    <TextBlock HorizontalAlignment="Right" Margin="0,6,2,0" FontFamily="{StaticResource ND.Font.Regular}" FontSize="12.5" Foreground="#6B7089">
+                        <Run Text="{Binding ElementName=txtNotes, Path=Text.Length, Mode=OneWay}"/><Run Text=" / 200 characters"/>
+                    </TextBlock>
+                </StackPanel>
+
+                <!-- ===== footer ===== -->
+                <Grid Grid.Row="2" Margin="18,22,18,22">
+                    <Rectangle Height="1" Fill="#E3E6EF" VerticalAlignment="Top" Margin="0,-12,0,0"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,6,0">
+                        <Button VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="KEYBOARD" Style="{StaticResource ND.PosSoftButton}"
+                                Height="50" Width="130" Margin="0,0,14,0" Visibility="Collapsed" x:Name="FullKbd" Click="FullKbd_Click"/>
+                        <Button x:Name="btnCancel" Style="{StaticResource ND.PosSoftButton}" HorizontalContentAlignment="Center" Height="50" Width="122" Margin="0,0,14,0" Click="BtnCancel_Click">
+                            <TextBlock Text="Cancel" FontSize="18" FontFamily="{StaticResource ND.Font.SemiBold}"/>
+                        </Button>
+                        <Button x:Name="btnOK" Style="{StaticResource ND.SuccessButton}" Height="50" Width="164" Click="btnOK_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource ND.Icon.CheckCircle}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2" Width="22" Height="22" Margin="0,0,12,0"/>
+                                <TextBlock Text="Done" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
                 </Grid>
             </Grid>
-            <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}"  VerticalAlignment="Center"  Margin="-9,0"/>
-            <Grid Grid.Row="2" Margin="0,9,0,0">
-                <dxe:TextEdit Height="Auto" x:Name="txtNotes" MaxLength="200" VerticalContentAlignment="Top" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" AcceptsReturn="True" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
-            </Grid>
-            
-        </Grid>
-    </cc:ModalWindow>
+        </Border>
+    </Grid>
 </Window>

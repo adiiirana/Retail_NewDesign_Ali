@@ -6,60 +6,122 @@
         xmlns:lm="clr-namespace:OfflineRetailV2.LayoutManager"
          xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
-        Title="" Foreground="White"  Width="600" Height="400"   Loaded="Window_Loaded">
-    <cc:ModalWindow  x:Name="ModalWindow">
-        <Grid Margin="9">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="9"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="9"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-            <Grid Grid.Row="0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"></ColumnDefinition>
-                    <ColumnDefinition Width="Auto"></ColumnDefinition>
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="Title"  x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
-                <Grid Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,20,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"></ColumnDefinition>
-                        
-                    </Grid.ColumnDefinitions>
+        Title="" Foreground="White" Width="680" Height="520" Loaded="Window_Loaded">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/NewDesignStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <!-- arrow button for paging the tile list -->
+            <Style x:Key="CpPageButton" TargetType="{x:Type Button}">
+                <Setter Property="Width" Value="56"/>
+                <Setter Property="Height" Value="44"/>
+                <Setter Property="Margin" Value="0,0,10,0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="#F3F5FB" BorderBrush="#E3E6F1" BorderThickness="1" CornerRadius="12">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="#1E6FD9"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#DFE3EF"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
 
-                    <Button Content="DONE"  Width="120" Height="35" Grid.Column="10"
-                        Style="{DynamicResource SaveButtonStyle}" x:Name="btnClose" Click="btnClose_Click"/>
-                </Grid>
-            </Grid>
-            <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}"  VerticalAlignment="Center"  Margin="-9,0"/>
-            <Grid Grid.Row="2" Margin="0,9,0,0">
+    <!-- New design (Discount / Fees): navy banner header, card tiles for each discount, paging + Close footer.
+         Names used by the code-behind are unchanged (ModalWindow, Title, pnlBody, POSActionScrollViewer, btnUp, btnDown, btnClose). -->
+    <Grid Margin="10">
+        <!-- kept for the code-behind (sets its CloseCommand); the visible chrome is drawn below -->
+        <cc:ModalWindow x:Name="ModalWindow" Visibility="Collapsed"/>
+
+        <Border CornerRadius="20" Background="#FFFFFF" Effect="{StaticResource ND.ShadowLarge}"/>
+        <Border CornerRadius="20" x:Name="dlgBody">
+            <Grid>
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="96"/>
                     <RowDefinition Height="*"/>
-                    <RowDefinition Height="21"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <ScrollViewer Grid.Row="0" x:Name="POSActionScrollViewer"
-                                  HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Visible" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
+                <!-- ===== header ===== -->
+                <Grid Grid.Row="0">
+                    <Rectangle>
+                        <Rectangle.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1E2246" Offset="0"/>
+                                <GradientStop Color="#2A2F5C" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <Rectangle HorizontalAlignment="Right" Width="360" Opacity="0.85">
+                        <Rectangle.Fill>
+                            <ImageBrush ImageSource="pack://application:,,,/OfflineRetailV2;component/Resources/Images/LoginStore.jpg"
+                                        Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Bottom" Viewbox="0.42,0.78,0.5,0.22"/>
+                        </Rectangle.Fill>
+                        <Rectangle.OpacityMask>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#00000000" Offset="0"/>
+                                <GradientStop Color="#FF000000" Offset="0.6"/>
+                            </LinearGradientBrush>
+                        </Rectangle.OpacityMask>
+                    </Rectangle>
+                    <Grid Margin="24,0,22,0" VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="46" Height="46" CornerRadius="12" Background="#FFFFFF" Margin="0,0,16,0" VerticalAlignment="Center">
+                            <Path Data="{StaticResource ND.Icon.Percent}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="1.9" Width="22" Height="22"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="Title" Text="Discount" FontFamily="{StaticResource ND.Font.Bold}" FontSize="24" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="Tap a discount to apply it" FontFamily="{StaticResource ND.Font.Regular}" FontSize="14" Foreground="#D8DBF0" Margin="0,1,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Style="{StaticResource ND.DialogCloseButton}" Click="btnClose_Click" ToolTip="Close"/>
+                    </Grid>
+                </Grid>
+
+                <!-- ===== tiles ===== -->
+                <ScrollViewer Grid.Row="1" x:Name="POSActionScrollViewer" Margin="18,16,12,0"
+                              HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" PanningMode="Both" PanningRatio="1" PanningDeceleration="2"
+                              ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
                     <WrapPanel Orientation="Horizontal" x:Name="pnlBody">
                         <WrapPanel.Resources>
                             <Style TargetType="Button">
                                 <Setter Property="Margin" Value="6"/>
+                                <Setter Property="Cursor" Value="Hand"/>
                                 <Setter Property="Template">
                                     <Setter.Value>
                                         <ControlTemplate TargetType="Button">
-                                            <Border x:Name="bd" Background="Transparent" 
-                                                        BorderThickness="3" CornerRadius="5"
-                                                    Width="150" Height="100">
-                                                <Border.BorderBrush>
-                                                    <SolidColorBrush Color="#FF6EC1DA" Opacity="0.9"/>
-                                                </Border.BorderBrush>
-                                                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" Margin="6,0"/>
-                                            </Border>
+                                            <Grid Width="190" Height="96">
+                                                <Border CornerRadius="14" Background="#DFE3EF" Margin="0,2,0,0"/>
+                                                <Border x:Name="bd" CornerRadius="14" Background="#F3F5FB" BorderBrush="#E3E6F1" BorderThickness="1" Margin="0,0,0,2">
+                                                    <Grid>
+                                                        <Border Width="4" CornerRadius="2" Background="#1E6FD9" HorizontalAlignment="Left" Margin="0,16"/>
+                                                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" Margin="14,0,10,0"/>
+                                                    </Grid>
+                                                </Border>
+                                            </Grid>
                                             <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="bd" Property="BorderBrush" Value="#1E6FD9"/>
+                                                    <Setter TargetName="bd" Property="Background" Value="#F2F7FF"/>
+                                                </Trigger>
                                                 <Trigger Property="IsFocused" Value="True">
-                                                    <Setter Property="BorderBrush" TargetName="bd" Value="#0493BE"/>
+                                                    <Setter TargetName="bd" Property="BorderBrush" Value="#0F4AA6"/>
+                                                    <Setter TargetName="bd" Property="BorderThickness" Value="2"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="bd" Property="Margin" Value="0,2,0,0"/>
                                                 </Trigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
@@ -68,38 +130,34 @@
                             </Style>
                             <Style TargetType="{x:Type TextBlock}">
                                 <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="Foreground" Value="#64C2DB"/>
-                                <Setter Property="FontSize" Value="12"/>
-                                <Setter Property="FontFamily" Value="{StaticResource OSSemiBold}"/>
+                                <Setter Property="Foreground" Value="#0B1F4D"/>
+                                <Setter Property="FontSize" Value="15"/>
+                                <Setter Property="LineHeight" Value="20"/>
+                                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
                                 <Setter Property="TextWrapping" Value="WrapWithOverflow"/>
                                 <Setter Property="TextAlignment" Value="Center"/>
                             </Style>
                         </WrapPanel.Resources>
-                        <Button></Button>
-                        
                     </WrapPanel>
                 </ScrollViewer>
 
+                <!-- ===== footer ===== -->
+                <Grid Grid.Row="2" Margin="24,22,24,22">
+                    <Rectangle Height="1" Fill="#E3E6EF" VerticalAlignment="Top" Margin="-6,-12,-6,0"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,10,0,0">
+                        <Button x:Name="btnUp" Style="{StaticResource CpPageButton}" Click="btnUp_Click" ToolTip="Scroll up">
+                            <Path Data="M6,15 L12,9 L18,15" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="2.2" Width="20" Height="20"/>
+                        </Button>
+                        <Button x:Name="btnDown" Style="{StaticResource CpPageButton}" Click="btnDown_Click" ToolTip="Scroll down">
+                            <Path Data="M6,9 L12,15 L18,9" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="2.2" Width="20" Height="20"/>
+                        </Button>
+                    </StackPanel>
+                    <Button x:Name="btnClose" Style="{StaticResource ND.PosSoftButton}" HorizontalAlignment="Right" HorizontalContentAlignment="Center"
+                            Height="50" Width="140" Margin="0,10,0,0" Click="btnClose_Click">
+                        <TextBlock Text="Close" FontSize="18" FontFamily="{StaticResource ND.Font.SemiBold}"/>
+                    </Button>
+                </Grid>
             </Grid>
-            <Grid Grid.Row="4" HorizontalAlignment="Right">
-                <Grid.ColumnDefinitions>
-          
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="9"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <Button Grid.Column="0" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
-                                Style="{DynamicResource YellowButtonStyle}" Width="120" Height="35" x:Name="btnUp" Click="btnUp_Click">
-                    <Image Source="{DynamicResource Arrow_U}" Width="21" Height="21"/>
-                </Button>
-                <Button Grid.Column="2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
-                                Style="{DynamicResource YellowButtonStyle}"  Width="120" Height="35" x:Name="btnDown" Click="btnDown_Click">
-                    <Image Source="{DynamicResource Arrow_D}" Width="21" Height="21"/>
-                </Button>
-
-
-            </Grid>
-        </Grid>
-    </cc:ModalWindow>
+        </Border>
+    </Grid>
 </Window>

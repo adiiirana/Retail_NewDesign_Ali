@@ -31,6 +31,7 @@ namespace OfflineRetailV2.UserControls.POSSection
 
             Loaded += Frm_POSPaidInDlg_Loaded;
             ModalWindow.CloseCommand = new CommandBase(OnCloseCommandExecute);
+            dlgBody.SizeChanged += (s, e) => dlgBody.Clip = new System.Windows.Media.RectangleGeometry(new Rect(dlgBody.RenderSize), 20, 20);   // new design: rounded corners
         }
 
         private void OnCloseCommandExecute(object obj)
@@ -43,6 +44,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         private void Frm_POSPaidInDlg_Loaded(object sender, RoutedEventArgs e)
         {
             Title.Text =Properties.Resources.Paid_In ;
+            if (!string.IsNullOrWhiteSpace(Settings.CurrencySymbol)) lbCurrency.Text = Settings.CurrencySymbol.Trim();   // new design: currency prefix
             SetDecimalPlace();
             nkybrd = new NumKeyboard();
             fkybrd = new FullKeyboard();

@@ -9,92 +9,137 @@
          xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid" 
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
         Title="" Foreground="White"    
-        Height="300" Width="650">
+        SizeToContent="Height" Width="620">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Resources/NewDesignDialogOverrides.xaml"/>
+                <ResourceDictionary Source="/Resources/NewDesignStyles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="NdLabel" TargetType="{x:Type TextBlock}">
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="15"/>
+                <Setter Property="Foreground" Value="#1B1D33"/>
+                <Setter Property="Margin" Value="0,0,0,8"/>
+            </Style>
+            <Style x:Key="NdPageButton" TargetType="{x:Type Button}">
+                <Setter Property="Width" Value="56"/>
+                <Setter Property="Height" Value="44"/>
+                <Setter Property="Margin" Value="0,0,10,0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="#F3F5FB" BorderBrush="#E3E6F1" BorderThickness="1" CornerRadius="12">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="#1E6FD9"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#DFE3EF"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </Window.Resources>
-    <!-- New design: rounded card with a navy header (title + Cancel / Show), as Edit Customer -->
+
+    <!-- New design (Gift Certificate Balance): navy banner as Sell a Gift Certificate, store code + number fields, balance result card, Cancel / Check Balance. Code-behind names unchanged. -->
     <Grid Margin="10">
-        <!-- kept for the code-behind; the visible chrome is drawn here -->
+        <!-- kept for the code-behind (sets its CloseCommand); the visible chrome is drawn below -->
         <cc:ModalWindow x:Name="ModalWindow" Visibility="Collapsed"/>
-        <Border CornerRadius="18" Background="#F4F6FB" Effect="{StaticResource ND.ShadowLarge}"/>
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="9"/>
-                <RowDefinition Height="*"/>
-                
-            </Grid.RowDefinitions>
-            <Border Grid.Row="0" Background="#0B1F4D" CornerRadius="18,18,0,0"/>
-            <Grid Grid.Row="0" Height="68" Margin="22,0,16,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"></ColumnDefinition>
-                    <ColumnDefinition Width="Auto"></ColumnDefinition>
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="Gift Certificate Balance" x:Name="Title" VerticalAlignment="Center" FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
-                <Grid Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"></ColumnDefinition>
-                        <ColumnDefinition Width="9"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto"></ColumnDefinition>
-                        <ColumnDefinition Width="9"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto"></ColumnDefinition>
-                        <ColumnDefinition Width="9"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
 
-                    <Button Grid.Column="0" IsTabStop="False" Focusable="False" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="KEYBOARD" Visibility="Collapsed"
-                                 FontFamily="{StaticResource OSSemiBold}" Style="{DynamicResource GeneralButtonStyle}"  Height="35" Width="120" x:Name="FullKbd" Click="FullKbd_Click"/>
-
-                    <Button Grid.Column="2" IsTabStop="False" Focusable="False" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="Help" Visibility="Collapsed"
-                                 FontFamily="{StaticResource OSSemiBold}" Style="{DynamicResource GeneralButtonStyle}"  Height="35" Width="120" x:Name="btnHelp" Click="btnHelp_Click"/>
-
-                    <Button Grid.Column="6" IsTabStop="False" Focusable="False" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="Show"
-                                 FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="16" Style="{DynamicResource SaveButtonStyle}" Height="42" Width="126" x:Name="btnOK" Click="btnOK_Click"/>
-
-                    <Button Grid.Column="4" IsTabStop="False" Focusable="False" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="Cancel"
-                                 FontFamily="{StaticResource ND.Font.SemiBold}" Style="{DynamicResource CancelButtonStyle}" Height="42" Width="116" x:Name="btnCancel" Click="btnCancel_Click"/>
-
-
-                </Grid>
-            </Grid>
-            <!-- no divider under the navy bar -->
-            <Grid Grid.Row="2" Margin="22,10,22,16">
+        <Border CornerRadius="20" Background="#FFFFFF" Effect="{StaticResource ND.ShadowLarge}"/>
+        <Border CornerRadius="20" x:Name="dlgBody">
+            <Grid>
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="96"/>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="21"/>
-                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <Grid>
-                    
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="6"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="6"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="6"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="15"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Store Code" x:Name="lb1" FontFamily="{StaticResource ND.Font.Medium}" FontSize="13" Foreground="#6B7089"/>
-                    <dxe:TextEdit Grid.Row="2" Grid.Column="2" Text="" 
-                                  x:Name="txtStoreCode" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
-                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Gift Certificate #" FontFamily="{StaticResource ND.Font.Medium}" FontSize="13" Foreground="#6B7089"/>
-                    <dxe:TextEdit Grid.Row="6" Grid.Column="2" Text="" x:Name="txtGiftCertNo" Mask="d0" MaskType="Numeric" InputScope="Number" SelectAllOnGotFocus="True" GotFocus="Num_GotFocus" LostFocus="Num_LostFocus"/>
 
-                    <TextBlock Grid.Row="8" Grid.Column="0"  TextAlignment="Center" FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#0B1F4D" Text="Balance"
-                               x:Name="lbBal"/>
+                <!-- ===== header ===== -->
+                <Grid Grid.Row="0">
+                    <Rectangle>
+                        <Rectangle.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#1E2246" Offset="0"/>
+                                <GradientStop Color="#2A2F5C" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <Rectangle HorizontalAlignment="Right" Width="340" Opacity="0.85">
+                        <Rectangle.Fill>
+                            <ImageBrush ImageSource="pack://application:,,,/OfflineRetailV2;component/Resources/Images/LoginStore.jpg"
+                                        Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Bottom" Viewbox="0.42,0.78,0.5,0.22"/>
+                        </Rectangle.Fill>
+                        <Rectangle.OpacityMask>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#00000000" Offset="0"/>
+                                <GradientStop Color="#FF000000" Offset="0.6"/>
+                            </LinearGradientBrush>
+                        </Rectangle.OpacityMask>
+                    </Rectangle>
+                    <Grid Margin="24,0,22,0" VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="46" Height="46" CornerRadius="12" Background="#FFFFFF" Margin="0,0,16,0" VerticalAlignment="Center">
+                            <Path Data="{StaticResource ND.Icon.Card}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="1.9" Width="22" Height="22"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="Title" Text="Gift Certificate Balance" FontFamily="{StaticResource ND.Font.Bold}" FontSize="24" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="Check the remaining value on a gift certificate" FontFamily="{StaticResource ND.Font.Regular}" FontSize="14" Foreground="#D8DBF0" Margin="0,1,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Style="{StaticResource ND.DialogCloseButton}" Click="btnCancel_Click" ToolTip="Close"/>
+                    </Grid>
                 </Grid>
-                
-                
+
+                <!-- ===== body ===== -->
+                <StackPanel Grid.Row="1" Margin="24,22,24,0">
+                    <TextBlock Text="Store Code" x:Name="lb1" Style="{StaticResource NdLabel}"/>
+                    <Border Height="50" CornerRadius="10" BorderBrush="#C9CEDC" BorderThickness="1.3" Background="#FFFFFF" Padding="12,0" Margin="0,0,0,18"
+                            Visibility="{Binding Visibility, ElementName=txtStoreCode}">
+                        <dxe:TextEdit Text="" x:Name="txtStoreCode" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus" ShowBorder="False" Background="Transparent" VerticalContentAlignment="Center" FontFamily="{StaticResource ND.Font.Regular}" FontSize="18" Foreground="#1B1D33"/>
+                    </Border>
+                    <TextBlock Text="Gift Certificate #" Style="{StaticResource NdLabel}"/>
+                    <Border Height="50" CornerRadius="10" BorderBrush="#C9CEDC" BorderThickness="1.3" Background="#FFFFFF" Padding="12,0">
+                        <dxe:TextEdit Text="" x:Name="txtGiftCertNo" Mask="d0" MaskType="Numeric" InputScope="Number" SelectAllOnGotFocus="True" GotFocus="Num_GotFocus" LostFocus="Num_LostFocus" NullText="Scan or type the certificate number" ShowBorder="False" Background="Transparent" VerticalContentAlignment="Center" FontFamily="{StaticResource ND.Font.Regular}" FontSize="18" Foreground="#1B1D33"/>
+                    </Border>
+                    <Border CornerRadius="14" Background="#EAF2FD" BorderBrush="#C9DDF7" BorderThickness="1" Padding="16,14" Margin="0,18,0,0">
+                        <Border.Style>
+                            <Style TargetType="{x:Type Border}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=lbBal}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock x:Name="lbBal" Text="" TextAlignment="Center" TextWrapping="Wrap" FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#0B1F4D"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- ===== footer ===== -->
+                <Grid Grid.Row="2" Margin="24,22,24,22">
+                    <Rectangle Height="1" Fill="#E3E6EF" VerticalAlignment="Top" Margin="-6,-12,-6,0"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                        <Button IsTabStop="False" Focusable="False" Content="KEYBOARD" Style="{StaticResource ND.PosSoftButton}" HorizontalContentAlignment="Center"
+                                Height="50" Width="130" Margin="0,0,14,0" x:Name="FullKbd" Click="FullKbd_Click" Visibility="Collapsed"/>
+                        <Button IsTabStop="False" Focusable="False" Content="Help" Style="{StaticResource ND.PosSoftButton}" HorizontalContentAlignment="Center"
+                                Height="50" Width="110" Margin="0,0,14,0" x:Name="btnHelp" Click="btnHelp_Click" Visibility="Collapsed"/>
+                        <Button x:Name="btnCancel" Style="{StaticResource ND.PosSoftButton}" HorizontalContentAlignment="Center" Height="50" Width="122" Margin="0,0,14,0" Click="btnCancel_Click" IsTabStop="False" Focusable="False">
+                            <TextBlock Text="Cancel" FontSize="18" FontFamily="{StaticResource ND.Font.SemiBold}"/>
+                        </Button>
+                        <Button x:Name="btnOK" Style="{StaticResource ND.SuccessButton}" Height="50" Width="190" Click="btnOK_Click" IsTabStop="False" Focusable="False">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource ND.Icon.Search}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2" Width="20" Height="20" Margin="0,0,12,0"/>
+                                <TextBlock Text="Check Balance" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
             </Grid>
-            
-        </Grid>
+        </Border>
     </Grid>
 </Window>

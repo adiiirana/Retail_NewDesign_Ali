@@ -25,6 +25,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         {
             InitializeComponent();
             ModalWindow.CloseCommand = new CommandBase(OnClose);
+            dlgBody.SizeChanged += (s, e) => dlgBody.Clip = new System.Windows.Media.RectangleGeometry(new Rect(dlgBody.RenderSize), 20, 20);   // new design: rounded corners
         }
 
         private void OnClose(object obj)
@@ -157,6 +158,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         {
             nkybrd = new NumKeyboard();
             Title.Text = Properties.Resources.Account_Payment;
+            if (!string.IsNullOrWhiteSpace(Settings.CurrencySymbol)) lbCurrency.Text = Settings.CurrencySymbol.Trim();   // new design: currency prefix
 
             lbDate.Text = "";
             

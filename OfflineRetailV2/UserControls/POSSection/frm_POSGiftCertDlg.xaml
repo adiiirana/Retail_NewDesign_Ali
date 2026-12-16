@@ -36,7 +36,7 @@
                             <StackPanel Orientation="Horizontal" Background="Transparent">
                                 <Grid Width="26" Height="26" VerticalAlignment="Center">
                                     <Ellipse x:Name="ring" Stroke="#C9CEDC" StrokeThickness="1.5" Fill="#FFFFFF"/>
-                                    <Ellipse x:Name="dot" Width="11" Height="11" Fill="#3DB6D9" Visibility="Collapsed"/>
+                                    <Ellipse x:Name="dot" Width="11" Height="11" Fill="#1E6FD9" Visibility="Collapsed"/>
                                 </Grid>
                                 <ContentPresenter Margin="12,0,0,0" VerticalAlignment="Center">
                                     <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
@@ -45,9 +45,9 @@
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsChecked" Value="True">
                                     <Setter TargetName="dot" Property="Visibility" Value="Visible"/>
-                                    <Setter TargetName="ring" Property="Stroke" Value="#3DB6D9"/>
+                                    <Setter TargetName="ring" Property="Stroke" Value="#1E6FD9"/>
                                     <Setter TargetName="ring" Property="StrokeThickness" Value="2.5"/>
-                                    <Setter TargetName="ring" Property="Fill" Value="#E8F7FC"/>
+                                    <Setter TargetName="ring" Property="Fill" Value="#EAF2FD"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -113,7 +113,7 @@
                 </Grid>
 
                 <!-- ===== body ===== -->
-                <StackPanel Grid.Row="1" Margin="24,20,24,0">
+                <StackPanel Grid.Row="1" Margin="24,20,24,16">
                     <!-- note banner (hidden by code for card-gateway gift cards) -->
                     <Border x:Name="lbNote" Background="#EEF1F8" CornerRadius="10" Padding="14,11" Margin="0,0,0,20">
                         <StackPanel Orientation="Horizontal">
@@ -158,7 +158,7 @@
                                 </Border>
                                 <!-- shown instead of the number box when numbers are generated automatically -->
                                 <Border x:Name="lbAuto" Height="48" CornerRadius="10" Background="#EEF1F8" Padding="14,0" Visibility="Hidden">
-                                    <TextBlock Text="Auto" VerticalAlignment="Center" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="16" Foreground="#3DB6D9"/>
+                                    <TextBlock Text="Auto" VerticalAlignment="Center" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="16" Foreground="#1E6FD9"/>
                                 </Border>
                             </Grid>
 

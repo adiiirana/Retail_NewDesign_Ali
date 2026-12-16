@@ -217,19 +217,22 @@
                 </Style.Triggers>
             </Style>
             <DataTemplate x:Key="NdCartRowTemplate">
-                <Border x:Name="rowBd" Background="#FFFFFF" BorderBrush="#ECEEF4" BorderThickness="0,0,0,1" Padding="8,9,4,9" MinHeight="58" Margin="0,0,0,4" CornerRadius="0">
+                <!-- two-line cart row: name (full width) + line total on top; − qty + and unit price underneath -->
+                <Border x:Name="rowBd" Background="#FFFFFF" BorderBrush="#ECEEF4" BorderThickness="0,0,0,1" Padding="8,8,4,8" MinHeight="62" Margin="0,0,0,4" CornerRadius="0">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="40"/>
+                            <ColumnDefinition Width="38"/>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="96"/>
-                            <ColumnDefinition Width="64"/>
-                            <ColumnDefinition Width="74"/>
-                            <ColumnDefinition Width="30"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="28"/>
                         </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
                         <!-- initials badge -->
-                        <Border Width="30" Height="30" CornerRadius="8" HorizontalAlignment="Left" VerticalAlignment="Center"
+                        <Border Grid.RowSpan="2" Width="30" Height="30" CornerRadius="8" HorizontalAlignment="Left" VerticalAlignment="Center"
                                 Background="{Binding Path=Row.PRODUCT, Converter={x:Static local:NdBadgeConverter.Background}}">
                             <TextBlock Text="{Binding Path=Row.PRODUCT, Converter={x:Static local:NdBadgeConverter.Initials}}"
                                        Foreground="{Binding Path=Row.PRODUCT, Converter={x:Static local:NdBadgeConverter.Foreground}}"
@@ -237,40 +240,44 @@
                         </Border>
 
                         <!-- name + promotion / discount / fee note -->
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0">
-                            <TextBlock Text="{Binding Path=Row.PRODUCT}" FontFamily="{StaticResource ND.Font.Medium}" FontSize="13" Foreground="#1B1D33"
-                                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="36" LineHeight="17"/>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Text="{Binding Path=Row.PRODUCT}" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#1B1D33"
+                                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="38" LineHeight="18"/>
                             <TextBlock Text="{Binding Path=Row.DISPLAY_ITEM, Converter={x:Static local:NdBadgeConverter.Extra}}"
                                        Visibility="{Binding Path=Row.DISPLAY_ITEM, Converter={x:Static local:NdBadgeConverter.ExtraVisibility}}"
                                        FontFamily="{StaticResource ND.Font.Regular}" FontStyle="Italic" FontSize="11" Foreground="#2B6CB0"
                                        TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="30" Margin="0,1,0,0"/>
                         </StackPanel>
 
-                        <!-- − qty + -->
-                        <Border Grid.Column="2" Height="34" CornerRadius="17" Background="#F1F3F8" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="4,0">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button x:Name="btnNdMinus" Style="{StaticResource NdCartRoundButton}" Click="NdCartMinus_Click" ToolTip="Less" Visibility="Hidden">
-                                    <Path Data="M4,12 H20" Stroke="#1B1D33" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="9" Height="2"/>
-                                </Button>
-                                <TextBlock Text="{Binding Path=Row.DISPLAY_QTY, Converter={x:Static local:NdBadgeConverter.Plain}}" MinWidth="26" TextAlignment="Center"
-                                           FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13" Foreground="#1B1D33" VerticalAlignment="Center" Margin="2,0"/>
-                                <Button x:Name="btnNdPlus" Style="{StaticResource NdCartRoundButton}" Click="NdCartPlus_Click" ToolTip="More" Visibility="Hidden">
-                                    <Path Data="M12,4 V20 M4,12 H20" Stroke="#1B1D33" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="9" Height="9"/>
-                                </Button>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- each / total -->
-                        <TextBlock Grid.Column="3" Text="{Binding Path=Row.RATE, Converter={x:Static local:NdBadgeConverter.Money}}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   FontFamily="{StaticResource ND.Font.Regular}" FontSize="12.5" Foreground="#4B4F6B"/>
-                        <TextBlock Grid.Column="4" Text="{Binding Path=Row.DISPLAY_TOTAL, Converter={x:Static local:NdBadgeConverter.Plain}}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                   FontFamily="{StaticResource ND.Font.Bold}" FontSize="14" Foreground="#1B1D33" Margin="0,0,4,0"/>
+                        <!-- line total -->
+                        <TextBlock Grid.Column="2" Text="{Binding Path=Row.DISPLAY_TOTAL, Converter={x:Static local:NdBadgeConverter.Plain}}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   FontFamily="{StaticResource ND.Font.Bold}" FontSize="14.5" Foreground="#1B1D33" Margin="0,0,4,0"/>
 
                         <!-- remove line -->
-                        <Button Grid.Column="5" Style="{StaticResource NdCartRoundButton}" Background="Transparent" BorderBrush="Transparent" Click="NdCartRemove_Click" ToolTip="Remove"
+                        <Button Grid.Column="3" Style="{StaticResource NdCartRoundButton}" Background="Transparent" BorderBrush="Transparent" Click="NdCartRemove_Click" ToolTip="Remove"
                                 HorizontalAlignment="Center" VerticalAlignment="Center">
                             <Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="#6B7089" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="9" Height="9"/>
                         </Button>
+
+                        <!-- − qty +   ×  unit price -->
+                        <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,6,0,0">
+                            <Border Height="30" CornerRadius="15" Background="#F1F3F8" VerticalAlignment="Center" Padding="3,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button x:Name="btnNdMinus" Style="{StaticResource NdCartRoundButton}" Click="NdCartMinus_Click" ToolTip="Less" Visibility="Collapsed">
+                                        <Path Data="M4,12 H20" Stroke="#1B1D33" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="9" Height="2"/>
+                                    </Button>
+                                    <TextBlock Text="{Binding Path=Row.DISPLAY_QTY, Converter={x:Static local:NdBadgeConverter.Plain}}" MinWidth="28" TextAlignment="Center"
+                                               FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13" Foreground="#1B1D33" VerticalAlignment="Center" Margin="4,0"/>
+                                    <Button x:Name="btnNdPlus" Style="{StaticResource NdCartRoundButton}" Click="NdCartPlus_Click" ToolTip="More" Visibility="Collapsed">
+                                        <Path Data="M12,4 V20 M4,12 H20" Stroke="#1B1D33" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="9" Height="9"/>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="×" VerticalAlignment="Center" Margin="8,0,6,0" FontFamily="{StaticResource ND.Font.Regular}" FontSize="12.5" Foreground="#8A8FA8"/>
+                            <TextBlock Text="{Binding Path=Row.RATE, Converter={x:Static local:NdBadgeConverter.Money}}" VerticalAlignment="Center"
+                                       FontFamily="{StaticResource ND.Font.Regular}" FontSize="12.5" Foreground="#4B4F6B"/>
+                            <TextBlock Text=" each" VerticalAlignment="Center" FontFamily="{StaticResource ND.Font.Regular}" FontSize="12.5" Foreground="#8A8FA8"/>
+                        </StackPanel>
                     </Grid>
                 </Border>
                 <DataTemplate.Triggers>
@@ -1691,15 +1698,15 @@
                                     <Grid Margin="12,0,10,0">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="96"/>
-                                            <ColumnDefinition Width="64"/>
-                                            <ColumnDefinition Width="74"/>
-                                            <ColumnDefinition Width="30"/>
+                                            <ColumnDefinition Width="0"/>
+                                            <ColumnDefinition Width="0"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="34"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="Product" VerticalAlignment="Center" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="12.5" Foreground="#4B4F6B"/>
-                                        <TextBlock Grid.Column="1" Text="Qty" VerticalAlignment="Center" HorizontalAlignment="Center" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="12.5" Foreground="#4B4F6B"/>
-                                        <TextBlock Grid.Column="2" Text="Each" VerticalAlignment="Center" HorizontalAlignment="Center" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="12.5" Foreground="#4B4F6B"/>
-                                        <TextBlock Grid.Column="3" Text="Total" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="6,0,0,0" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="12.5" Foreground="#4B4F6B"/>
+                                        <TextBlock Grid.Column="1" Text="Qty" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="12.5" Foreground="#4B4F6B"/>
+                                        <TextBlock Grid.Column="2" Text="Each" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="12.5" Foreground="#4B4F6B"/>
+                                        <TextBlock Grid.Column="3" Text="Total" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="12.5" Foreground="#4B4F6B"/>
                                     </Grid>
                                 </Border>
                                 <Grid x:Name="pnlConvenienceCartHeader" Grid.Row="0" Height="28" Margin="4,2,4,0" Visibility="Collapsed">
