@@ -908,19 +908,21 @@
         <Style.Resources>
             <Style TargetType="{x:Type TextBlock}"/>
         </Style.Resources>
-        <Setter Property="Background" Value="#EEF2F7"/>
-        <Setter Property="Foreground" Value="{StaticResource ND.TextDark}"/>
-        <Setter Property="FontFamily" Value="{StaticResource ND.Font.Medium}"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Background" Value="#EEF3FA"/>
+        <Setter Property="BorderBrush" Value="#DFE6F1"/>
+        <Setter Property="Foreground" Value="#0B1F4D"/>
+        <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+        <Setter Property="FontSize" Value="16"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Focusable" Value="False"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="8" SnapsToDevicePixels="True" Padding="6,8,6,6">
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                            CornerRadius="10" SnapsToDevicePixels="True" Padding="6,10,6,8">
                         <StackPanel VerticalAlignment="Center">
                             <Path Data="{DynamicResource ND.TileIcon}" Style="{StaticResource ND.IconPath}"
-                                  Stroke="{TemplateBinding Foreground}" Width="21" Height="21" Margin="0,0,0,7"/>
+                                  Stroke="{TemplateBinding Foreground}" StrokeThickness="2" Width="30" Height="30" Margin="0,0,0,9"/>
                             <ContentPresenter HorizontalAlignment="Center">
                                 <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
                             </ContentPresenter>
@@ -928,13 +930,13 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="bd" Property="Background" Value="#E3E9F2"/>
+                            <Setter TargetName="bd" Property="Background" Value="#E3EBF6"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{StaticResource ND.KeyPressed}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="bd" Property="Opacity" Value="0.5"/>
+                            <Setter TargetName="bd" Property="Opacity" Value="0.45"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1532,6 +1534,27 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#38FFFFFF"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Square outlined navy close (X) button on a white dialog header -->
+    <Style x:Key="ND.DialogCloseLightButton" TargetType="{x:Type Button}">
+        <Setter Property="Width" Value="46"/>
+        <Setter Property="Height" Value="46"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="bd" Background="#FFFFFF" BorderBrush="#0B1F4D" BorderThickness="1.4" CornerRadius="10">
+                        <Path Data="{StaticResource ND.Icon.Close}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="2.2" Width="15" Height="15"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#F1F5FC"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#E4EBF7"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

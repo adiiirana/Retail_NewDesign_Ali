@@ -31,7 +31,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         private Brush brushPlaceholderIcon;
         private readonly SolidColorBrush brushConnected = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2EAD4F"));
         private readonly SolidColorBrush brushDisconnected = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E53935"));
-        private readonly SolidColorBrush brushAccent = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#6B46E0"));   // new design: purple accent
+        private readonly SolidColorBrush brushAccent = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0B3A8C"));   // new design: navy accent
         private const int VisibleProductRows = 4;
         private const double CardGutter = 8;
         private const double CardPadTop = 8;
@@ -165,7 +165,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             {
                 grdCardsHost.Background = IsDarkTheme()
                     ? themeSurface
-                    : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F4F6FB"));
+                    : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F1F4F9"));
             }
             ApplySearchBoxStyle();
         }
@@ -176,7 +176,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             txtSearch.IconOnRight = true;
             txtSearch.CornerRadius = new CornerRadius(18);
             txtSearch.BorderThickness = new Thickness(1);
-            txtSearch.BorderBrush = brushAccent;
+            txtSearch.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#C9D2E3"));
             txtSearch.CaretBrush = brushName;
             txtSearch.Foreground = brushName;
             txtSearch.Background = IsDarkTheme()
@@ -278,7 +278,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             TextBlock tb = new TextBlock();
             tb.Text = name;
             tb.FontFamily = FindResource("OSSemiBold") as FontFamily;
-            tb.FontSize = 13;
+            tb.FontSize = 15;
             tb.HorizontalAlignment = HorizontalAlignment.Center;
             tb.VerticalAlignment = VerticalAlignment.Center;
 
@@ -287,7 +287,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             pill.Padding = new Thickness(20, 0, 20, 0);
             pill.Margin = new Thickness(0, 0, 8, 0);
             pill.MinWidth = 96;
-            pill.Height = 36;
+            pill.Height = 40;
             pill.Cursor = Cursors.Hand;
             pill.Tag = categoryId;
             pill.Child = tb;
@@ -415,7 +415,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 pnlProducts.Children.Clear();
                 if (dtblProducts == null || dtblProducts.Rows.Count == 0)
                 {
-                    tbEmpty.Visibility = Visibility.Visible;
+                    pnlEmptyState.Visibility = Visibility.Visible;
                     cardsReady = true;
                     if (surfaceReady) pnlProducts.Opacity = 1;
                     return;
@@ -442,7 +442,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 tbEmpty.Text = !string.IsNullOrEmpty(query)
                     ? "No matching products found"
                     : "No weighted products found";
-                tbEmpty.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
+                pnlEmptyState.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
                 ApplyProductCardLayout();
                 cardsReady = true;
             }

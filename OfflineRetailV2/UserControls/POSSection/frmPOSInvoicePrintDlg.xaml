@@ -31,75 +31,53 @@
         <Border CornerRadius="20" x:Name="dlgBody">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="80"/>
+                    <RowDefinition Height="92"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!-- ===== header ===== -->
                 <Grid Grid.Row="0">
-                    <Rectangle>
-                        <Rectangle.Fill>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#1E2246" Offset="0"/>
-                                <GradientStop Color="#2A2F5C" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Rectangle.Fill>
-                    </Rectangle>
-                    <Rectangle HorizontalAlignment="Right" Width="340" Opacity="0.85">
-                        <Rectangle.Fill>
-                            <ImageBrush ImageSource="pack://application:,,,/OfflineRetailV2;component/Resources/Images/LoginStore.jpg"
-                                        Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Bottom" Viewbox="0.42,0.78,0.5,0.22"/>
-                        </Rectangle.Fill>
-                        <Rectangle.OpacityMask>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#00000000" Offset="0"/>
-                                <GradientStop Color="#FF000000" Offset="0.6"/>
-                            </LinearGradientBrush>
-                        </Rectangle.OpacityMask>
-                    </Rectangle>
-                    <Grid Margin="22,0,18,0" VerticalAlignment="Center">
+                    <Rectangle Height="1" Fill="#E3E6EF" VerticalAlignment="Bottom" Margin="18,0"/>
+                    <Grid Margin="24,0,24,0" VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="46" Height="46" CornerRadius="12" Background="#FFFFFF" Margin="0,0,14,0">
-                            <Path Data="{StaticResource ND.Icon.Printer}" Style="{StaticResource ND.IconPath}" Stroke="#1E2246" StrokeThickness="1.8" Width="22" Height="22"/>
+                        <Border Width="52" Height="52" CornerRadius="12" Background="#E6EEF9" Margin="0,0,14,0">
+                            <Path Data="{StaticResource ND.Icon.Printer}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="1.9" Width="27" Height="27"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="??" x:Name="Title" FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="Preview before printing" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13" Foreground="#D8DBF0" Margin="0,1,0,0"/>
+                            <TextBlock Text="??" x:Name="Title" FontFamily="{StaticResource ND.Font.Bold}" FontSize="26" Foreground="#0B1F4D" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="Preview before printing" FontFamily="{StaticResource ND.Font.Medium}" FontSize="15" Foreground="#6B7899" Margin="0,1,0,0"/>
                         </StackPanel>
-                        <Button Grid.Column="2" Style="{StaticResource ND.DialogCloseButton}" Click="btnCancel_Click" ToolTip="Close"/>
+                        <Button Grid.Column="2" Style="{StaticResource ND.DialogCloseLightButton}" Click="btnCancel_Click" ToolTip="Close"/>
                     </Grid>
                 </Grid>
 
                 <!-- ===== preview ===== -->
-                <Grid Grid.Row="1" Background="#F4F6FB">
+                <Grid Grid.Row="1" Background="#FFFFFF">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
                     <!-- printer warning (shown by the code when no printer is set up) -->
-                    <Border Grid.Row="0" Margin="18,16,18,0" CornerRadius="10" Background="#FFF6E5" BorderBrush="#F3C77A" BorderThickness="1" Padding="12,9"
+                    <Border Grid.Row="0" Margin="24,16,24,0" CornerRadius="8" Background="#FFF4DC" BorderBrush="#F2C76E" BorderThickness="1.2" Padding="14,10"
                             x:Name="noPrinterBanner" Visibility="Collapsed">
                         <StackPanel Orientation="Horizontal">
-                            <Grid Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center">
-                                <Ellipse Fill="#E8912A"/>
-                                <TextBlock Text="!" FontFamily="{StaticResource ND.Font.Bold}" FontSize="13" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Grid Width="22" Height="22" Margin="0,0,12,0" VerticalAlignment="Center">
+                                <Ellipse Fill="#E8861A"/>
+                                <TextBlock Text="!" FontFamily="{StaticResource ND.Font.Bold}" FontSize="14" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Grid>
                             <TextBlock Text="Printer not Present" x:Name="lbNoPrinter" Visibility="Collapsed" VerticalAlignment="Center" TextWrapping="Wrap"
-                                       FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="13.5" Foreground="#8A5300"/>
+                                       FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="15" Foreground="#8A5300"/>
                         </StackPanel>
                     </Border>
 
                     <!-- the receipt sits on a white paper slip -->
-                    <Border Grid.Row="1" Margin="18,14,18,14" CornerRadius="12" Background="#FFFFFF" BorderBrush="#E1E5EE" BorderThickness="1" Padding="6,8">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="0.08" Color="#1B1D33"/>
-                        </Border.Effect>
+                    <Border Grid.Row="1" Margin="24,14,24,6" CornerRadius="10" Background="#FFFFFF" BorderBrush="#D6DCE8" BorderThickness="1.2" Padding="8,10">
                         <Grid>
                             <FlowDocumentScrollViewer x:Name="printPCtrl" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Zoom="100"/>
                             <FlowDocumentScrollViewer x:Name="printPCtrl1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Zoom="100" Visibility="Collapsed"/>
@@ -108,24 +86,23 @@
                 </Grid>
 
                 <!-- ===== footer ===== -->
-                <Grid Grid.Row="2" Margin="18,14,18,18">
-                    <Rectangle Height="1" Fill="#E3E6EF" VerticalAlignment="Top" Margin="-18,-14,-18,0"/>
+                <Grid Grid.Row="2" Margin="24,14,24,22">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="14"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Button Grid.Column="0" x:Name="btnCancel" Height="50" Style="{StaticResource ND.PosSoftButton}" HorizontalContentAlignment="Center" Focusable="False" Click="btnCancel_Click">
+                        <Button Grid.Column="0" x:Name="btnCancel" Height="50" Style="{StaticResource ND.OutlineNavyButton}" HorizontalContentAlignment="Center" Focusable="False" Click="btnCancel_Click">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource ND.Icon.Close}" Style="{StaticResource ND.IconPath}" Stroke="#D9534F" StrokeThickness="2.4" Width="12" Height="12" Margin="0,0,11,0"/>
-                                <TextBlock Text="Cancel Print" VerticalAlignment="Center" FontSize="16.5" Foreground="#D9534F"/>
+                                <Path Data="{StaticResource ND.Icon.Close}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="2.4" Width="13" Height="13" Margin="0,0,12,0"/>
+                                <TextBlock Text="Cancel Print" VerticalAlignment="Center" FontSize="18" FontFamily="{StaticResource ND.Font.Bold}" Foreground="#0B1F4D"/>
                             </StackPanel>
                         </Button>
                         <Button Grid.Column="2" x:Name="btnPrint" Height="50" Style="{StaticResource ND.SuccessButton}" Focusable="False" Click="btnPrint_Click">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource ND.Icon.Printer}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2" Width="18" Height="18" Margin="0,0,11,0"/>
-                                <TextBlock Text="Print" VerticalAlignment="Center" FontSize="16.5"/>
+                                <Path Data="{StaticResource ND.Icon.Printer}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2" Width="21" Height="21" Margin="0,0,12,0"/>
+                                <TextBlock Text="Print" VerticalAlignment="Center" FontSize="18"/>
                             </StackPanel>
                         </Button>
 

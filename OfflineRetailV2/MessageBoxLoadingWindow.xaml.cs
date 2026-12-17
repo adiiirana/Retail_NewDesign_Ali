@@ -53,9 +53,11 @@ namespace OfflineRetailV2
         // rounded card corners + sliding progress bar (started in code so it never depends on a Loaded trigger)
         private void InitCard()
         {
-            cardBody.SizeChanged += (s, e) => cardBody.Clip = new RectangleGeometry(new Rect(cardBody.RenderSize), 18, 18);
-            var slide = new DoubleAnimation(-76, 200, TimeSpan.FromSeconds(1.5))
+            cardBody.SizeChanged += (s, e) => cardBody.Clip = new RectangleGeometry(new Rect(cardBody.RenderSize), 22, 22);
+            // the navy segment slides from the left end of the track to the right end (150 + 250 = 400) and back
+            var slide = new DoubleAnimation(0, 250, TimeSpan.FromSeconds(1.2))
             {
+                AutoReverse = true,
                 RepeatBehavior = RepeatBehavior.Forever,
                 EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
             };
@@ -145,12 +147,12 @@ namespace OfflineRetailV2
         {
             int len = (ContentTextBlock.Text ?? "").Length;
             double size;
-            if (len <= 69) size = 15.0;
-            else if (len <= 90) size = 14.5;
-            else if (len <= 110) size = 14.0;
-            else if (len <= 130) size = 13.5;
-            else if (len <= 150) size = 13.0;
-            else size = 12.5;
+            // new design: large message for short texts, smaller as the text gets longer
+            if (len <= 32) size = 22.0;
+            else if (len <= 69) size = 18.0;
+            else if (len <= 110) size = 16.0;
+            else if (len <= 150) size = 14.5;
+            else size = 13.5;
             ContentTextBlock.SetValue(FontSizeProperty, size);
         }
     }

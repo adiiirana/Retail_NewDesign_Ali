@@ -28,16 +28,17 @@ namespace OfflineRetailV2
         // new design: header icon + tint follow the message type
         private void ApplyIcon(MessageBoxImage image, MessageBoxButton button)
         {
-            string key = "MbIconInfo", color = "#3B6FE0";
+            string key = "MbIconInfo", color = "#0B1F4D", tile = "#EEF2F8";
             switch (image)
             {
-                case MessageBoxImage.Error: key = "MbIconError"; color = "#D9534F"; break;          // also Hand / Stop
-                case MessageBoxImage.Warning: key = "MbIconWarning"; color = "#E0901C"; break;      // also Exclamation
-                case MessageBoxImage.Question: key = "MbIconQuestion"; color = "#5B3CC4"; break;
+                case MessageBoxImage.Error: key = "MbIconError"; color = "#D32F2F"; tile = "#FDECEC"; break;          // also Hand / Stop
+                case MessageBoxImage.Warning: key = "MbIconWarning"; color = "#D9822B"; tile = "#FFF4E0"; break;      // also Exclamation
+                case MessageBoxImage.Question: key = "MbIconQuestion"; break;
                 case MessageBoxImage.None:
-                    if (button == MessageBoxButton.YesNo || button == MessageBoxButton.YesNoCancel) { key = "MbIconQuestion"; color = "#5B3CC4"; }
+                    if (button == MessageBoxButton.YesNo || button == MessageBoxButton.YesNoCancel) key = "MbIconQuestion";
                     break;
             }
+            iconBadge.Background = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(tile));
             iconPath.Data = (System.Windows.Media.Geometry)FindResource(key);
             iconPath.Stroke = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(color));
         }
@@ -110,7 +111,7 @@ namespace OfflineRetailV2
                     RightButton.IsDefault = true;
                     Grid.SetColumn(RightButton, 2);
                     Grid.SetColumnSpan(RightButton, 7);
-                    RightButton.Width = 170;
+                    RightButton.Width = 176;
                     break;
 
                 case MessageBoxButton.OKCancel:
@@ -232,7 +233,7 @@ namespace OfflineRetailV2
                     RightButton.IsDefault = true;
                     Grid.SetColumn(RightButton, 2);
                     Grid.SetColumnSpan(RightButton, 7);
-                    RightButton.Width = 170;
+                    RightButton.Width = 176;
                     break;
 
                 case MessageBoxButton.OKCancel:

@@ -1884,6 +1884,25 @@ namespace OfflineRetailV2.UserControls.POSSection
                     _keypadValue = _discountValue;
                     break;
             }
+            HighlightKeypadTarget();
+        }
+
+        // new design: the field the keypad is typing into gets a navy border
+        private void HighlightKeypadTarget()
+        {
+            var active = new SolidColorBrush(Color.FromRgb(0x0B, 0x1F, 0x4D));
+            var idle = new SolidColorBrush(Color.FromRgb(0xD6, 0xDC, 0xE8));
+            void Set(Border b, bool on)
+            {
+                if (b == null) return;
+                b.BorderBrush = on ? active : idle;
+                b.BorderThickness = new Thickness(on ? 1.8 : 1.2);
+            }
+            Set(bdWeightHero, _keypadTarget == ModernKeypadTarget.Weight);
+            Set(bdPriceHero, _keypadTarget == ModernKeypadTarget.Price && !blWeighted);
+            Set(bdWeightPrice, _keypadTarget == ModernKeypadTarget.Price && blWeighted);
+            Set(bdCost, _keypadTarget == ModernKeypadTarget.Cost);
+            Set(bdDiscount, _keypadTarget == ModernKeypadTarget.Discount);
         }
 
         private void CommitKeypadValue()

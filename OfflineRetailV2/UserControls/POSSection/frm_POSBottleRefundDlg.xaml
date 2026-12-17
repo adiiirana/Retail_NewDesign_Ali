@@ -2,71 +2,162 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:OfflineRetailV2.UserControls.POSSection"
-          xmlns:cc="clr-namespace:OfflineRetailV2.Controls"
-        xmlns:lm="clr-namespace:OfflineRetailV2.LayoutManager"
-         xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+        xmlns:cc="clr-namespace:OfflineRetailV2.Controls"
+        xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
         xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
-        xmlns:pcc="clr-namespace:POSControls"
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
-        Title="" Foreground="White"  Width="600" Height="240"   
+        Title="" Foreground="White" Width="560" SizeToContent="Height"
         Loaded="Window_Loaded">
-    <cc:ModalWindow  x:Name="ModalWindow">
-        <Grid Margin="9">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/NewDesignStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="DlgLabel" TargetType="{x:Type TextBlock}">
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="17"/>
+                <Setter Property="Foreground" Value="#0B1F4D"/>
+                <Setter Property="Margin" Value="0,0,0,8"/>
+            </Style>
+            <Geometry x:Key="BrIconBottle">M9.5,2.5 H13.5 M10,2.5 V6.5 C8,7.4 7,9 7,11.5 V19.5 A2,2 0 0 0 9,21.5 H11 M13,2.5 V6.5 C14.6,7.2 15.6,8.4 15.9,10 M13.4,15.5 A3.6,3.6 0 1 0 15.9,12.2 M15.9,12.2 L15.2,10.4 M15.9,12.2 L14,12.8</Geometry>
+            <Style x:Key="BrStepButton" TargetType="{x:Type Button}">
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="IsTabStop" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#F1F5FC"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#E4ECF8"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- New design (Bottle Refund): white header (icon tile, title, close), fields, Cancel / Done.
+         Names used by the code-behind are unchanged (Title, txtQty, numAmount, btnOK, btnCancel, FullKbd, ModalWindow). -->
+    <Grid Margin="10">
+        <!-- kept for the code-behind (sets its CloseCommand); the visible chrome is drawn below -->
+        <cc:ModalWindow x:Name="ModalWindow" Visibility="Collapsed"/>
+
+        <Border CornerRadius="18" Background="#FFFFFF" Effect="{StaticResource ND.ShadowLarge}"/>
+        <Grid Margin="24,0,24,22">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="9"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="9"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <Grid Grid.Row="0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"></ColumnDefinition>
-                    <ColumnDefinition Width="Auto"></ColumnDefinition>
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="Bottle Refund"  x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
-                <Grid Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,20,0">
+
+            <!-- ===== header ===== -->
+            <Grid Grid.Row="0" Height="98">
+                <Rectangle Height="1" Fill="#E3E6EF" VerticalAlignment="Bottom"/>
+                <Grid VerticalAlignment="Center">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"></ColumnDefinition>
-                        <ColumnDefinition Width="9"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto"></ColumnDefinition>
-                        <ColumnDefinition Width="9"></ColumnDefinition>
-                        <ColumnDefinition Width="Auto"></ColumnDefinition>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-
-                    <Button IsTabStop="False" Focusable="False" Grid.Column="0" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="KEYBOARD"
-                                FontFamily="{StaticResource OSSemiBold}" Style="{DynamicResource GeneralButtonStyle}"  Height="35" Width="120" Visibility="Collapsed" x:Name="FullKbd" Click="FullKbd_Click"/>
-
-                    <Button IsTabStop="False" Focusable="False" Grid.Column="4" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="DONE"
-                               FontFamily="{StaticResource OSSemiBold}" Style="{DynamicResource SaveButtonStyle}"  Height="35" Width="120" x:Name="btnOK" Click="btnOK_Click"/>
-
-                    <Button IsTabStop="False" Focusable="False" Grid.Column="2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Content="CANCAL"
-                                FontFamily="{StaticResource OSSemiBold}" Style="{DynamicResource CancelButtonStyle}"  Height="35" Width="120" x:Name="btnCancel" Click="btnCancel_Click"/>
-
+                    <Border Width="68" Height="68" CornerRadius="12" Background="#E6EEF9" Margin="0,0,20,0">
+                        <Path Data="{StaticResource BrIconBottle}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="1.7" Width="38" Height="40"/>
+                    </Border>
+                    <TextBlock Grid.Column="1" x:Name="Title" Text="Bottle Refund" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                               FontFamily="{StaticResource ND.Font.Bold}" FontSize="30" Foreground="#0B1F4D"/>
+                    <Button Grid.Column="2" Style="{StaticResource ND.DialogCloseLightButton}" Click="btnCancel_Click" ToolTip="Close"/>
                 </Grid>
             </Grid>
-            <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}"  VerticalAlignment="Center"  Margin="-9,0"/>
-            <Grid Grid.Row="2" Margin="0,9,0,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="6"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="6"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="6"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="6"/>
-                </Grid.RowDefinitions>
-                <TextBlock Grid.Column="0" Grid.Row="0" Text="Quantity"/>
-                <!--<TextBox Grid.Column="2" Grid.Row="0" Text="0.00" TextAlignment="Right" x:Name="txtQty"/>-->
-                <dxe:TextEdit Grid.Column="2" Grid.Row="2" Text="0.00" Visibility="Hidden"/>
-                <dxe:TextEdit Grid.Column="2" Grid.Row="2" Text="0.00" Mask="f2" MaskType="Numeric" x:Name="txtQty"  InputScope="Number" SelectAllOnGotFocus="True" GotFocus="Num_GotFocus" LostFocus="Num_LostFocus"/>
 
-                <TextBlock Grid.Column="0" Grid.Row="4" Text="Amount"/>
-                <!--<TextBox Grid.Column="2" Grid.Row="2" Text="0.00" TextAlignment="Right" x:Name="numAmount"/>-->
-                <dxe:TextEdit Grid.Column="2" Grid.Row="6" Text="0.00" Mask="f2" MaskType="Numeric" MaskUseAsDisplayFormat="True" x:Name="numAmount"  InputScope="Number" SelectAllOnGotFocus="True" GotFocus="Num_GotFocus" LostFocus="Num_LostFocus"/>
+            <!-- ===== body ===== -->
+            <StackPanel Grid.Row="1" Margin="0,22,0,20">
+                <TextBlock Text="Quantity" Style="{StaticResource DlgLabel}"/>
+                <Border Height="52" CornerRadius="8" Background="#FFFFFF" Padding="0" ClipToBounds="True">
+                    <Border.Style>
+                        <Style TargetType="{x:Type Border}">
+                            <Setter Property="BorderBrush" Value="#C9D2E3"/>
+                            <Setter Property="BorderThickness" Value="1.4"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="#0B3A8C"/><Setter Property="BorderThickness" Value="2"/></Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="74"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="74"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Style="{StaticResource BrStepButton}" x:Name="btnQtyMinus" Click="BtnQtyMinus_Click" ToolTip="Less">
+                            <Path Data="{StaticResource ND.Icon.Minus}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="2.6" Width="18" Height="2"/>
+                        </Button>
+                        <Rectangle Grid.Column="0" Width="1.4" Fill="#C9D2E3" HorizontalAlignment="Right"/>
+                        <dxe:TextEdit Grid.Column="1" Text="0.00" Mask="f2" MaskType="Numeric" x:Name="txtQty" InputScope="Number" SelectAllOnGotFocus="True"
+                                      ShowBorder="False" Background="Transparent" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                      FontFamily="{StaticResource ND.Font.Medium}" FontSize="23" Foreground="#0B1F4D"
+                                      GotFocus="Num_GotFocus" LostFocus="Num_LostFocus"/>
+                        <Rectangle Grid.Column="2" Width="1.4" Fill="#C9D2E3" HorizontalAlignment="Left"/>
+                        <Button Grid.Column="2" Style="{StaticResource BrStepButton}" x:Name="btnQtyPlus" Click="BtnQtyPlus_Click" ToolTip="More">
+                            <Path Data="{StaticResource ND.Icon.Plus}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="2.6" Width="18" Height="18"/>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="Amount" Style="{StaticResource DlgLabel}" Margin="0,20,0,8"/>
+                <Border Height="52" CornerRadius="8" Background="#FFFFFF" Padding="0" ClipToBounds="True">
+                    <Border.Style>
+                        <Style TargetType="{x:Type Border}">
+                            <Setter Property="BorderBrush" Value="#C9D2E3"/>
+                            <Setter Property="BorderThickness" Value="1.4"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="#0B3A8C"/><Setter Property="BorderThickness" Value="2"/></Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid Margin="18,0,14,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="lbCurrency" Text="£" VerticalAlignment="Center" Margin="0,0,6,0" FontFamily="{StaticResource ND.Font.Medium}" FontSize="23" Foreground="#0B1F4D"/>
+                        <dxe:TextEdit Grid.Column="1" Text="0.00" Mask="f2" MaskType="Numeric" MaskUseAsDisplayFormat="True" x:Name="numAmount" InputScope="Number" SelectAllOnGotFocus="True"
+                                      ShowBorder="False" Background="Transparent" VerticalContentAlignment="Center"
+                                      FontFamily="{StaticResource ND.Font.Medium}" FontSize="23" Foreground="#0B1F4D"
+                                      GotFocus="Num_GotFocus" LostFocus="Num_LostFocus"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- ===== footer ===== -->
+            <Grid Grid.Row="2" Margin="0,4,0,0">
+                <Rectangle Height="1" Fill="#E3E6EF" VerticalAlignment="Top"/>
+                <Grid Margin="0,18,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button IsTabStop="False" Focusable="False" Content="KEYBOARD" Style="{StaticResource ND.OutlineNavyButton}" Height="50"
+                            Visibility="Collapsed" x:Name="FullKbd" Click="FullKbd_Click"/>
+                    <Button Grid.Column="0" IsTabStop="False" Focusable="False" x:Name="btnCancel" Height="52" Style="{StaticResource ND.OutlineNavyButton}"
+                            HorizontalContentAlignment="Center" Click="btnCancel_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource ND.Icon.Close}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="2.4" Width="15" Height="15" Margin="0,0,14,0"/>
+                            <TextBlock Text="Cancel" VerticalAlignment="Center" FontSize="20" FontFamily="{StaticResource ND.Font.SemiBold}" Foreground="#0B1F4D"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="2" IsTabStop="False" Focusable="False" x:Name="btnOK" Height="52" Style="{StaticResource ND.SuccessButton}" Click="btnOK_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource ND.Icon.Check}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2.6" Width="20" Height="17" Margin="0,0,14,0"/>
+                            <TextBlock Text="Done" VerticalAlignment="Center" FontSize="20"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
             </Grid>
-            
         </Grid>
-    </cc:ModalWindow>
+    </Grid>
 </Window>

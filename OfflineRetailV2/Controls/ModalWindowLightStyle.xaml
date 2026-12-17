@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:OfflineRetailV2.Controls">
 
-    <Style x:Key="CloseButtonStyle" TargetType="{x:Type Button}">
+    <Style x:Key="CloseButtonStyleOld" TargetType="{x:Type Button}">
         <Setter Property="Opacity" Value="0.8"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -75,12 +75,105 @@
         </Setter>
     </Style>
 
+    <!-- ===== New design popup frame (all old popups built on cc:ModalWindow) =====
+         White rounded card, navy title, soft close button. The popup's own content keeps its layout and code;
+         the shared style keys it uses (Cancel / Save / General / pad buttons, section strips, divider, title,
+         inputs, tables, tabs) are re-defined in Style.Resources, so this only reaches content inside a ModalWindow. -->
+    <Style x:Key="CloseButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Grid>
+                        <Ellipse x:Name="bg" Fill="#FFFFFF" Stroke="#DCE0EC" StrokeThickness="1.2"/>
+                        <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="#0B1F4D" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Fill" Value="#F2F7FF"/><Setter TargetName="bg" Property="Stroke" Value="#1E6FD9"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="bg" Property="Fill" Value="#E9ECF5"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="{x:Type local:ModalWindow}">
-        <Setter Property="Background" Value="#EFF4F4"/>
+        <Style.Resources>
+            <ResourceDictionary>
+                <ResourceDictionary.MergedDictionaries>
+                    <ResourceDictionary Source="/Resources/NewDesignDialogOverrides.xaml"/>
+                </ResourceDictionary.MergedDictionaries>
+                <!-- popup title -->
+                <Style x:Key="BlueHeading" TargetType="{x:Type TextBlock}">
+                    <Setter Property="FontFamily" Value="{StaticResource ND.Font.Bold}"/>
+                    <Setter Property="FontSize" Value="22"/>
+                    <Setter Property="Foreground" Value="#0B1F4D"/>
+                    <Setter Property="Margin" Value="10,0,0,0"/>
+                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                </Style>
+                <!-- header divider -->
+                <Style x:Key="DefaultLineStyle" TargetType="{x:Type Rectangle}">
+                    <Setter Property="Fill" Value="#E3E6F1"/>
+                    <Setter Property="Height" Value="1"/>
+                </Style>
+                <!-- labels used as values -->
+                <Style x:Key="LoginUser" TargetType="{x:Type TextBlock}">
+                    <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                    <Setter Property="FontSize" Value="14"/>
+                    <Setter Property="Foreground" Value="#0B1F4D"/>
+                </Style>
+                <!-- keypad keys: same as the login keypad -->
+                <Style x:Key="PadButtonStyle" TargetType="{x:Type Button}">
+                    <Setter Property="Foreground" Value="#1B1D33"/>
+                    <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                    <Setter Property="Cursor" Value="Hand"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type Button}">
+                                <Grid>
+                                    <Border CornerRadius="12" Background="#DFE3EF" Margin="0,2,0,0"/>
+                                    <Border x:Name="bd" CornerRadius="12" Background="#F3F5FB" BorderBrush="#E3E6F1" BorderThickness="1" Margin="0,0,0,2">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="#1B1D33">
+                                            <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"><Setter Property="Foreground" Value="#1B1D33"/></Style></ContentPresenter.Resources>
+                                        </ContentPresenter>
+                                    </Border>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#EAF2FD"/></Trigger>
+                                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#DCE7FA"/></Trigger>
+                                    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.5"/></Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+                <!-- arrows / secondary action keys: login blue -->
+                <Style x:Key="YellowButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource SaveButtonStyle}"/>
+                <Style x:Key="PrintButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource SaveButtonStyle}"/>
+                <Style x:Key="GeneralButtonStyle1" TargetType="{x:Type Button}" BasedOn="{StaticResource GeneralButtonStyle}"/>
+                <!-- green spin arrows (time pickers): navy chevrons -->
+                <DrawingImage x:Key="GreenDropdownU">
+                    <DrawingImage.Drawing>
+                        <GeometryDrawing Geometry="M2,10 L8,4 L14,10">
+                            <GeometryDrawing.Pen><Pen Brush="#0F4AA6" Thickness="2.2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
+                        </GeometryDrawing>
+                    </DrawingImage.Drawing>
+                </DrawingImage>
+                <DrawingImage x:Key="GreenDropdownD">
+                    <DrawingImage.Drawing>
+                        <GeometryDrawing Geometry="M2,4 L8,10 L14,4">
+                            <GeometryDrawing.Pen><Pen Brush="#0F4AA6" Thickness="2.2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
+                        </GeometryDrawing>
+                    </DrawingImage.Drawing>
+                </DrawingImage>
+            </ResourceDictionary>
+        </Style.Resources>
+        <Setter Property="Background" Value="#FFFFFF"/>
+        <Setter Property="Foreground" Value="#1B1D33"/>
         <Setter Property="VerticalContentAlignment" Value="Stretch"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Padding" Value="0"/>
-
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:ModalWindow}">
@@ -89,17 +182,16 @@
                         VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Margin="{TemplateBinding Padding}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="7"/>
+                            <ColumnDefinition Width="8"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-
-                        <Border Grid.Column="0" Background="{TemplateBinding Background}" CornerRadius="9"
-                                    MinWidth="150" MinHeight="100">
+                        <Border Grid.Column="0" Background="{TemplateBinding Background}" CornerRadius="18" BorderBrush="#E3E6F1" BorderThickness="1"
+                                    MinWidth="150" MinHeight="100" Padding="8,6,8,6">
                             <ContentPresenter
                                     Margin="{TemplateBinding Padding}" 
                                     SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
                         </Border>
-                        <Button Grid.Column="2" VerticalAlignment="Top" Width="36" Height="36" x:Name="CloseButton" Margin="0,6,0,0"
+                        <Button Grid.Column="2" VerticalAlignment="Top" Width="38" Height="38" x:Name="CloseButton" Margin="0,4,0,0"
                                     Style="{DynamicResource CloseButtonStyle}"/>
                     </Grid>
                 </ControlTemplate>

@@ -147,12 +147,25 @@ namespace OfflineRetailV2.UserControls.POSSection
             Title.Text = Properties.Resources.Bottle_Refund;
             txtQty.Text = "1";
             numAmount.Text = Data.Settings.BottleDeposit.ToString();
+            if (!string.IsNullOrWhiteSpace(Data.Settings.CurrencySymbol)) lbCurrency.Text = Data.Settings.CurrencySymbol.Trim();   // new design: currency prefix
 
             txtQty.Focus();
             txtQty.SelectAll();
 
             //ResMan.SetDecimal(numAmount, 3);
             //ResMan.SetDecimal(txtQty, 3);
+        }
+
+        // new design: quantity stepper (whole units, never below 1)
+        private void BtnQtyMinus_Click(object sender, RoutedEventArgs e) { StepQty(-1); }
+        private void BtnQtyPlus_Click(object sender, RoutedEventArgs e) { StepQty(1); }
+        private void StepQty(int delta)
+        {
+            double q;
+            if (!double.TryParse(txtQty.Text, out q)) q = 1;
+            q = q + delta;
+            if (q < 1) q = 1;
+            txtQty.Text = q.ToString("0.00");
         }
 
         private void btnCancel_Click(object sender, RoutedEventArgs e)

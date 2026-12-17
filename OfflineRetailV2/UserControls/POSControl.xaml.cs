@@ -149,6 +149,7 @@ namespace OfflineRetailV2.UserControls
         {
             InitializeComponent();
             posScroll.LayoutUpdated += NdPosScroll_LayoutUpdated;   // new design tile skin
+            NdInitCustomerList();
             AppEvents.RunMiscFunctionRequested += OnRunMiscFunctionRequested;
             timerdisplay = new DispatcherTimer();
             timerdisplay.Tick += Timerdisplay_Tick;
@@ -26002,6 +26003,51 @@ namespace OfflineRetailV2.UserControls
             GeneralFunctions.SetFocus(txtSKU);
         }
 
+        // ---- customer list (new design): Back, "—" for empty cells, "Showing x of y customers" ----
+        private void NdInitCustomerList()
+        {
+            grdCustomer.CustomColumnDisplayText += (s, e) =>
+            {
+                if (e.Column != null && e.Column.FieldName != "CustomC" && string.IsNullOrWhiteSpace(e.DisplayText)) e.DisplayText = "\u2014";
+            };
+            grdCustomer.ItemsSourceChanged += (s, e) => NdUpdateCustomerCount();
+            grdProduct.ItemsSourceChanged += (s, e) => NdUpdateItemCount();
+            grdProduct.FilterChanged += (s, e) => NdUpdateItemCount();
+            grdCustomer.FilterChanged += (s, e) => NdUpdateCustomerCount();
+            NdUpdateCustomerCount();
+        }
+
+        private void NdUpdateCustomerCount()
+        {
+            if (lbNdCustCount == null) return;
+            int total = 0;
+            var src = grdCustomer.ItemsSource;
+            if (src is DataTable) total = ((DataTable)src).Rows.Count;
+            else if (src is DataView) total = ((DataView)src).Count;
+            else if (src is System.Collections.ICollection) total = ((System.Collections.ICollection)src).Count;
+            int shown = grdCustomer.VisibleRowCount;
+            if (shown < 0 || shown > total) shown = total;
+            lbNdCustCount.Text = "Showing " + shown + " of " + total + (total == 1 ? " customer" : " customers");
+        }
+
+        private void NdUpdateItemCount()
+        {
+            if (lbNdItemCount == null) return;
+            int total = 0;
+            var src = grdProduct.ItemsSource;
+            if (src is DataTable) total = ((DataTable)src).Rows.Count;
+            else if (src is DataView) total = ((DataView)src).Count;
+            else if (src is System.Collections.ICollection) total = ((System.Collections.ICollection)src).Count;
+            int shown = grdProduct.VisibleRowCount;
+            if (shown < 0 || shown > total) shown = total;
+            lbNdItemCount.Text = "Showing " + shown + " of " + total + (total == 1 ? " item" : " items");
+        }
+
+        private void NdCustBack_Click(object sender, RoutedEventArgs e)
+        {
+            BtnHome_PreviewMouseLeftButtonDown(sender, null);
+        }
+
         private void BtnPosCustomer_Click(object sender, RoutedEventArgs e)
         {
             BtnFrontOffice_PreviewMouseLeftButtonDown(sender, null);
@@ -26163,25 +26209,29 @@ namespace OfflineRetailV2.UserControls
         private static bool NdIsCompact(double tileWidth) { return double.IsNaN(tileWidth) || tileWidth < NdCompactTileWidth; }
 
         /// <summary>"+" (add a block) tile: dashed light card with a blue plus.</summary>
-        private void NdStyleAddTile(System.Windows.Controls.Button btn)
+        private void NdStyleAddTile(System.Windows.Controls.Button btn) { NdStyleAddTile(btn, "Add"); }
+
+        private void NdStyleAddTile(System.Windows.Controls.Button btn, string label)
         {
             var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             row.Children.Add(new Border
             {
-                Width = 30, Height = 30, CornerRadius = new CornerRadius(15), Background = NdBrush("#0F3F92"),
+                Width = 32, Height = 32, CornerRadius = new CornerRadius(16), Background = NdBrush("#0B1F4D"),
                 Child = new System.Windows.Shapes.Path
                 {
                     Data = TryFindResource("ND.Icon.Plus") as System.Windows.Media.Geometry, Style = TryFindResource("ND.IconPath") as Style,
-                    Stroke = System.Windows.Media.Brushes.White, StrokeThickness = 2.4, Width = 12, Height = 12
+                    Stroke = System.Windows.Media.Brushes.White, StrokeThickness = 2.4, Width = 13, Height = 13
                 }
             });
             row.Children.Add(new TextBlock
             {
-                Text = "Add", Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Foreground = NdBrush("#0F3F92"),
-                FontFamily = TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily, FontSize = 14
+                Text = label, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Foreground = NdBrush("#0B1F4D"),
+                FontFamily = TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily, FontSize = 17
             });
             if (!double.IsNaN(btn.Width) && btn.Width < 130)
             {
+                ((TextBlock)row.Children[1]).Text = "Add";
+                ((TextBlock)row.Children[1]).FontSize = 14;
                 row.Orientation = System.Windows.Controls.Orientation.Vertical;
                 ((FrameworkElement)row.Children[1]).Margin = new Thickness(0, 6, 0, 0);
                 ((TextBlock)row.Children[1]).HorizontalAlignment = System.Windows.HorizontalAlignment.Center;
@@ -26189,7 +26239,7 @@ namespace OfflineRetailV2.UserControls
             btn.Content = row;
             btn.Background = System.Windows.Media.Brushes.Transparent;
             btn.BorderThickness = new Thickness(0);
-            btn.ToolTip = "Add";
+            btn.ToolTip = label;
             btn.Template = TryFindResource("ND.PosAddTileTemplate") as ControlTemplate;
         }
 
@@ -26234,7 +26284,7 @@ namespace OfflineRetailV2.UserControls
         private void NdStyleCategoryTile(System.Windows.Controls.Button btn, POSControls.POSCategory cat, double tileWidth)
         {
             string name = (cat.CategoryName ?? "").Trim();
-            if (cat.CategoryID == 0 || name == "+") { NdStyleAddTile(btn); return; }
+            if (cat.CategoryID == 0 || name == "+") { NdStyleAddTile(btn, "Add Category"); return; }
             var photo = NdFindImage(btn.Content);
             bool compact = NdIsCompact(tileWidth);
             if (!double.IsNaN(tileWidth) && tileWidth < 130) { NdStyleCategoryTileNarrow(btn, name, photo); return; }
@@ -26254,7 +26304,7 @@ namespace OfflineRetailV2.UserControls
             {
                 pic.Child = new TextBlock
                 {
-                    Text = NdInitials(name), Foreground = NdBrush("#0F3F92"), FontSize = compact ? 12 : 14,
+                    Text = NdInitials(name), Foreground = NdBrush("#0F3F92"), FontSize = compact ? 12 : 16,
                     FontFamily = TryFindResource("ND.Font.Bold") as System.Windows.Media.FontFamily,
                     HorizontalAlignment = System.Windows.HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
                 };
@@ -26262,9 +26312,9 @@ namespace OfflineRetailV2.UserControls
             grid.Children.Add(pic);
             var text = new TextBlock
             {
-                Text = name, Foreground = NdBrush("#0B1F4D"), FontSize = compact ? 12.5 : 14.5, Margin = new Thickness(compact ? 8 : 12, 0, 6, 0),
-                FontFamily = TryFindResource("ND.Font.SemiBold") as System.Windows.Media.FontFamily, VerticalAlignment = VerticalAlignment.Center,
-                TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 40, LineHeight = 18
+                Text = name, Foreground = NdBrush("#0B1F4D"), FontSize = compact ? 12.5 : 18, Margin = new Thickness(compact ? 8 : 14, 0, 6, 0),
+                FontFamily = TryFindResource(compact ? "ND.Font.SemiBold" : "ND.Font.Bold") as System.Windows.Media.FontFamily, VerticalAlignment = VerticalAlignment.Center,
+                TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = compact ? 40 : 46, LineHeight = compact ? 18 : 22
             };
             Grid.SetColumn(text, 1);
             grid.Children.Add(text);
@@ -26273,7 +26323,7 @@ namespace OfflineRetailV2.UserControls
                 var chev = new System.Windows.Shapes.Path
                 {
                     Data = TryFindResource("ND.Icon.ChevronRight") as System.Windows.Media.Geometry, Style = TryFindResource("ND.IconPath") as Style,
-                    Stroke = NdBrush("#6B7389"), StrokeThickness = 2, Width = 7, Height = 12, VerticalAlignment = VerticalAlignment.Center
+                    Stroke = NdBrush("#0B1F4D"), StrokeThickness = 2.2, Width = 8, Height = 14, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0)
                 };
                 Grid.SetColumn(chev, 2);
                 grid.Children.Add(chev);
@@ -26339,9 +26389,9 @@ namespace OfflineRetailV2.UserControls
             var top = new Grid { Background = System.Windows.Media.Brushes.White };
             var nameText = new TextBlock
             {
-                Text = name, Foreground = NdBrush("#0B1F4D"), FontFamily = semi,
-                FontSize = compact ? 12 : 13, LineHeight = compact ? 15 : 16, LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
-                TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = compact ? 30 : 32,
+                Text = name, Foreground = NdBrush("#0B1F4D"), FontFamily = compact ? semi : bold,
+                FontSize = compact ? 12 : 18, LineHeight = compact ? 15 : 22, LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
+                TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = compact ? 30 : 44,
                 VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Left, ToolTip = name
             };
             if (photo != null && tall)
@@ -26381,7 +26431,7 @@ namespace OfflineRetailV2.UserControls
                     };
                     top.Children.Add(thumb);
                 }
-                nameText.Margin = new Thickness(compact ? 8 : 10, 4, compact ? 6 : 10, 4);
+                nameText.Margin = new Thickness(compact ? 8 : 14, 4, compact ? 6 : 12, 4);
                 Grid.SetColumn(nameText, 1);
                 top.Children.Add(nameText);
             }
@@ -26394,7 +26444,7 @@ namespace OfflineRetailV2.UserControls
             var priceText = new TextBlock
             {
                 Text = price.HasValue ? Settings.CurrencySymbol + price.Value.ToString("0.00") + (IsWeightedPosItem(item) ? " /kg" : "") : " ",
-                Foreground = System.Windows.Media.Brushes.White, FontFamily = bold, FontSize = compact ? 13 : 14.5,
+                Foreground = System.Windows.Media.Brushes.White, FontFamily = bold, FontSize = compact ? 13 : 19,
                 VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
                 HorizontalAlignment = item.DisplayStockinPOS ? System.Windows.HorizontalAlignment.Left : System.Windows.HorizontalAlignment.Center
             };
@@ -26408,10 +26458,10 @@ namespace OfflineRetailV2.UserControls
                 string fg = stock <= 0 ? "#B42318" : (stock <= 5 ? "#7A4B00" : "#FFFFFF");
                 var badge = new Border
                 {
-                    Background = NdBrush(bg), CornerRadius = new CornerRadius(8), Padding = new Thickness(6, 1, 6, 1),
+                    Background = NdBrush(bg), CornerRadius = new CornerRadius(compact ? 8 : 11), Padding = compact ? new Thickness(6, 1, 6, 1) : new Thickness(10, 2, 10, 2),
                     VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0),
                     ToolTip = stock <= 0 ? "Out of stock" : stock + " in stock",
-                    Child = new TextBlock { Text = pill, Foreground = NdBrush(fg), FontFamily = semi, FontSize = compact ? 9.5 : 10.5 }
+                    Child = new TextBlock { Text = pill, Foreground = NdBrush(fg), FontFamily = semi, FontSize = compact ? 9.5 : 13.5 }
                 };
                 Grid.SetColumn(badge, 1);
                 barGrid.Children.Add(badge);
@@ -26419,7 +26469,7 @@ namespace OfflineRetailV2.UserControls
             var bar = new Border
             {
                 Background = new System.Windows.Media.LinearGradientBrush(System.Windows.Media.Color.FromRgb(0x0F, 0x4A, 0xA6), System.Windows.Media.Color.FromRgb(0x08, 0x2F, 0x75), 90),   // login button gradient
-                Padding = new Thickness(compact ? 8 : 10, compact ? 4 : 6, compact ? 6 : 8, compact ? 4 : 6),
+                Padding = new Thickness(compact ? 8 : 14, compact ? 4 : 8, compact ? 6 : 8, compact ? 4 : 8),
                 Child = barGrid
             };
             Grid.SetRow(bar, 1);
@@ -27065,9 +27115,9 @@ namespace OfflineRetailV2.UserControls
                 System.Windows.Controls.Button btn = new System.Windows.Controls.Button();
 
                 // New design: POS options tile (icon above label), shown in the POS options modal
-                btn.Height = 88;
-                btn.Width = 99;
-                btn.Margin = new Thickness(4);
+                btn.Height = 108;
+                btn.Width = 132;
+                btn.Margin = new Thickness(6);
                 btn.Style = this.FindResource("ND.PosOptionTile") as Style;
                 System.Windows.Media.Geometry tileIcon = GetPosOptionIcon(dr["NAME"].ToString());
                 if (tileIcon != null) btn.Resources["ND.TileIcon"] = tileIcon;
@@ -41090,7 +41140,7 @@ namespace OfflineRetailV2.UserControls
 
             if (intCustID == 0)
             {
-                new MessageBoxWindow().Show("Customer required for Layaway", Properties.Resources.Layaway, MessageBoxButton.OK, MessageBoxImage.Information);
+                new MessageBoxWindow().Show("Please select a customer to continue with Layaway.", Properties.Resources.Layaway, MessageBoxButton.OK, MessageBoxImage.Information);
                 GeneralFunctions.SetFocus(txtSKU);
                 CloseMoreFunctions();
                 return;

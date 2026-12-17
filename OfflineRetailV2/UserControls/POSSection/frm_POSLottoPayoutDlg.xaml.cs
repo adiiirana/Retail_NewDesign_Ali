@@ -37,6 +37,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             Title.Text = Properties.Resources.Lotto_Payout;
             SetDecimalPlace();
             SetupQuickTendering();
+            if (!string.IsNullOrWhiteSpace(Settings.CurrencySymbol)) lbCurrency.Text = Settings.CurrencySymbol.Trim();   // new design: currency prefix
         }
 
         private void CloseKeyboards()
@@ -174,6 +175,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             if (dInfo.Rows.Count == 0)
             {
                 //pnlcurrency.Height = 0; --Sam
+                lbQuick.Visibility = Visibility.Collapsed;   // new design: no quick amounts set up
             }
             else
             {
@@ -197,10 +199,8 @@ namespace OfflineRetailV2.UserControls.POSSection
                 foreach (DataRow dv in dInfo.Rows)
                 {
                     System.Windows.Controls.Button qtbtn = new System.Windows.Controls.Button();
-                    qtbtn.Width = 100;
-                    qtbtn.Height = 50;
-                    qtbtn.Margin = new Thickness(10, 5,5,5);
-                    qtbtn.Style = this.FindResource("GeneralButtonStyle") as Style;
+                    // new design: light quick-amount key, three per row (size comes from the style / grid)
+                    qtbtn.Style = this.FindResource("LpQuickButton") as Style;
                    
                     qtbtn.Content = dv["CurrencyName"].ToString();
                     qtbtn.Tag = dv["CurrencyValue"].ToString();

@@ -6,67 +6,41 @@
         xmlns:cc="clr-namespace:OfflineRetailV2.Controls"
         xmlns:local="clr-namespace:OfflineRetailV2"
         mc:Ignorable="d"
-        Title="" Height="290"  Width="480"  WindowStyle="None" Topmost="True" ResizeMode="NoResize"  WindowStartupLocation="CenterScreen"
+        Title="" Height="330"  Width="540"  WindowStyle="None" Topmost="True" ResizeMode="NoResize"  WindowStartupLocation="CenterScreen"
         AllowsTransparency="True"  Background="Transparent">
 
-    <!-- New design loading card (same look as the start-up screen): store photo under a blue wash, logo,
-         message (ContentTextBlock, set by the code-behind) and a sliding amber bar. -->
-    <Grid Margin="12">
-        <Border CornerRadius="18" Background="#244E96">
+    <!-- New design loading card: white card, navy XE mark, message (ContentTextBlock, set by the code-behind)
+         and a navy bar sliding along a light track (animation started in code, see InitCard). -->
+    <Grid Margin="20">
+        <Border CornerRadius="22" Background="#FFFFFF">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="30" ShadowDepth="8" Direction="270" Opacity="0.35" Color="#0B1A3A"/>
+                <DropShadowEffect BlurRadius="30" ShadowDepth="8" Direction="270" Opacity="0.28" Color="#0B1F4D"/>
             </Border.Effect>
         </Border>
-        <Border CornerRadius="18" x:Name="cardBody">
-            <Grid>
-                <Rectangle>
-                    <Rectangle.Fill>
-                        <ImageBrush ImageSource="pack://application:,,,/OfflineRetailV2;component/Resources/Images/LoginStore.jpg"
-                                    Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Center"/>
-                    </Rectangle.Fill>
-                    <Rectangle.Effect>
-                        <BlurEffect Radius="6" KernelType="Gaussian"/>
-                    </Rectangle.Effect>
-                </Rectangle>
-                <Rectangle>
-                    <Rectangle.Fill>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#D92B5AA8" Offset="0"/>
-                            <GradientStop Color="#C7244E96" Offset="0.55"/>
-                            <GradientStop Color="#E61B3C78" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Rectangle.Fill>
-                </Rectangle>
+        <Border CornerRadius="22" x:Name="cardBody" Background="#FFFFFF">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="36,0">
+                <!-- XE mark (vector, so it stays sharp at any size) -->
+                <Viewbox Height="70" HorizontalAlignment="Center">
+                    <Canvas Width="124" Height="100">
+                        <Path Data="M4,4 L60,96 L120,96" Stroke="#0B3A8C" StrokeThickness="12" StrokeLineJoin="Miter" StrokeStartLineCap="Flat" StrokeEndLineCap="Flat"/>
+                        <Path Data="M4,96 L60,4 L120,4" Stroke="#0B3A8C" StrokeThickness="12" StrokeLineJoin="Miter" StrokeStartLineCap="Flat" StrokeEndLineCap="Flat"/>
+                        <Rectangle Canvas.Left="82" Canvas.Top="44" Width="38" Height="12" RadiusX="6" RadiusY="6" Fill="#1FA8E0"/>
+                    </Canvas>
+                </Viewbox>
+                <TextBlock x:Name="ContentTextBlock" Text="Loading, please wait..." TextAlignment="Center" TextWrapping="Wrap" MaxWidth="440"
+                           FontFamily="pack://application:,,,/OfflineRetailV2;component/Resources/Fonts/#Poppins SemiBold" FontSize="25"
+                           Foreground="#0B1F4D" HorizontalAlignment="Center" Margin="0,24,0,0"/>
 
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24,0">
-                    <Image Source="pack://application:,,,/OfflineRetailV2;component/Resources/Icons/Logo.png" Stretch="Uniform" Height="50"
-                           HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality">
-                        <Image.Effect>
-                            <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.35" Color="#0B1A3A"/>
-                        </Image.Effect>
-                    </Image>
-                    <Border Width="42" Height="4" CornerRadius="2" Background="#F2A93B" HorizontalAlignment="Center" Margin="0,14,0,0"/>
-                    <TextBlock x:Name="ContentTextBlock" Text="Loading, please wait..." TextAlignment="Center" TextWrapping="Wrap" MaxWidth="400"
-                               FontFamily="pack://application:,,,/OfflineRetailV2;component/Resources/Fonts/#Poppins Medium" FontSize="15"
-                               Foreground="#FFFFFF" HorizontalAlignment="Center" Margin="0,14,0,0"/>
-
-                    <!-- progress track with a sliding amber segment -->
-                    <Border Width="200" Height="7" CornerRadius="3.5" Background="#4DFFFFFF" Margin="0,16,0,0" ClipToBounds="True">
-                        <Rectangle Width="76" HorizontalAlignment="Left" RadiusX="3.5" RadiusY="3.5">
-                            <Rectangle.Fill>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#FFF7B84B" Offset="0"/>
-                                    <GradientStop Color="#FFF29A1F" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Rectangle.Fill>
-                            <Rectangle.RenderTransform>
-                                <TranslateTransform x:Name="barMove" X="-76"/>
-                            </Rectangle.RenderTransform>
-                            <!-- slide animation is started in code (InitCard) -->
-                        </Rectangle>
+                <!-- progress track with a sliding white segment -->
+                <Grid Width="400" Height="10" Margin="0,30,0,0" x:Name="barTrack">
+                    <Border CornerRadius="5" Background="#E6ECF6" Padding="0" BorderThickness="0"/>
+                    <Border Width="150" HorizontalAlignment="Left" CornerRadius="5" Background="#0B3A8C" Padding="0" BorderThickness="0">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="barMove" X="0"/>
+                        </Border.RenderTransform>
                     </Border>
-                </StackPanel>
-            </Grid>
+                </Grid>
+            </StackPanel>
         </Border>
     </Grid>
 </Window>

@@ -418,9 +418,9 @@ namespace OfflineRetailV2.UserControls.POSSection
             schdctrl.ActiveViewType = DevExpress.Xpf.Scheduling.ViewType.DayView;
             schdctrl.GroupType = DevExpress.XtraScheduler.SchedulerGroupType.None;
 
-            if (aptcnt == 0) lbcnt.Text = "No Appointment";
-            else if (aptcnt == 1) lbcnt.Text = "1 Appointment";
-            else lbcnt.Text = aptcnt.ToString() + " " + " Appointments";
+            if (aptcnt == 0) lbcnt.Text = "No appointments scheduled";
+            else if (aptcnt == 1) lbcnt.Text = "1 appointment scheduled";
+            else lbcnt.Text = aptcnt.ToString() + " appointments scheduled";
 
             //schdstrg.EndUpdate();
         }
@@ -720,6 +720,8 @@ namespace OfflineRetailV2.UserControls.POSSection
                 Title.Text = "Recall Appointment";
                 txtSubtitle.Text = "Select an appointment to recall";
                 txtCloseLabel.Text = "Cancel";
+                // new design: recall look (filled day arrows, light scroll arrows, X on Cancel)
+                prev.Tag = next.Tag = UpScrollButton.Tag = DownScrollButton.Tag = btnOK.Tag = "recall";
             }
 
 

@@ -4,7 +4,7 @@
         xmlns:local="clr-namespace:OfflineRetailV2"
         xmlns:cc="clr-namespace:OfflineRetailV2.Controls"
         xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
-        Title="" Width="480" SizeToContent="Height" MinHeight="230" WindowStyle="None"  ResizeMode="NoResize"  WindowStartupLocation="CenterScreen"
+        Title="" Width="440" SizeToContent="Height" MinHeight="210" WindowStyle="None"  ResizeMode="NoResize"  WindowStartupLocation="CenterScreen"
         AllowsTransparency="True"  Background="Transparent">
     <Window.Resources>
         <ResourceDictionary>
@@ -29,55 +29,35 @@
         <Border CornerRadius="18" x:Name="dlgBody">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="68"/>
+                    <RowDefinition Height="76"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!-- ===== header ===== -->
                 <Grid Grid.Row="0">
-                    <Rectangle>
-                        <Rectangle.Fill>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#1E2246" Offset="0"/>
-                                <GradientStop Color="#2A2F5C" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Rectangle.Fill>
-                    </Rectangle>
-                    <Rectangle HorizontalAlignment="Right" Width="280" Opacity="0.85">
-                        <Rectangle.Fill>
-                            <ImageBrush ImageSource="pack://application:,,,/OfflineRetailV2;component/Resources/Images/LoginStore.jpg"
-                                        Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Bottom" Viewbox="0.42,0.78,0.5,0.22"/>
-                        </Rectangle.Fill>
-                        <Rectangle.OpacityMask>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#00000000" Offset="0"/>
-                                <GradientStop Color="#FF000000" Offset="0.6"/>
-                            </LinearGradientBrush>
-                        </Rectangle.OpacityMask>
-                    </Rectangle>
-                    <Grid Margin="20,0,14,0" VerticalAlignment="Center">
+                    <Grid Margin="16,14,16,0" VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border x:Name="iconBadge" Width="36" Height="36" CornerRadius="18" Background="#FFFFFF" Margin="0,0,14,0">
-                            <Path x:Name="iconPath" Data="{StaticResource MbIconInfo}" Style="{StaticResource ND.IconPath}" Stroke="#3B6FE0" StrokeThickness="2" Width="20" Height="20"/>
+                        <Border x:Name="iconBadge" Width="52" Height="52" CornerRadius="10" Background="#EEF2F8" Margin="0,0,14,0">
+                            <Path x:Name="iconPath" Data="{StaticResource MbIconInfo}" Style="{StaticResource ND.IconPath}" Stroke="#0B1F4D" StrokeThickness="1.9" Width="28" Height="28"/>
                         </Border>
                         <TextBlock Grid.Column="1" x:Name="TitleTextBlock" Text="Confirm" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                   FontFamily="{StaticResource ND.Font.Bold}" FontSize="18" Foreground="#FFFFFF"/>
-                        <Button Grid.Column="2" Style="{StaticResource ND.DialogCloseButton}" Width="36" Height="36" Click="CloseButton_Click" ToolTip="Close"/>
+                                   FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#0B1F4D"/>
+                        <Button Grid.Column="2" Style="{StaticResource ND.DialogCloseLightButton}" Width="38" Height="38" VerticalAlignment="Center" Click="CloseButton_Click" ToolTip="Close"/>
                     </Grid>
                 </Grid>
 
                 <!-- ===== message ===== -->
                 <TextBlock Grid.Row="1" x:Name="ContentTextBlock" Text="Can not Connect to Database." TextAlignment="Center" TextWrapping="Wrap"
-                           FontFamily="{StaticResource ND.Font.Regular}" FontSize="16" Foreground="#1B1D33" LineHeight="23"
-                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="28,22,28,18"/>
+                           FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="17" Foreground="#0B1F4D" LineHeight="24"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="28,18,28,20"/>
 
                 <!-- ===== buttons (columns / spans are set by the code-behind for each button set) ===== -->
-                <Grid Grid.Row="2" Margin="20,4,20,20" Height="48">
+                <Grid Grid.Row="2" Margin="20,0,20,16" Height="46">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="12"/>
@@ -91,11 +71,11 @@
                         <ColumnDefinition Width="12"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Button Grid.Column="0" Grid.ColumnSpan="3" x:Name="LeftButton" Content="No" FontSize="16" HorizontalContentAlignment="Center"
-                            Click="LeftButton_Click" Style="{StaticResource ND.PosSoftButton}"/>
-                    <Button Grid.Column="4" Grid.ColumnSpan="3" x:Name="CenterButton" Content="No" FontSize="16" HorizontalContentAlignment="Center"
-                            Click="CenterButton_Click" Style="{StaticResource ND.PosSoftButton}"/>
-                    <Button Grid.Column="8" Grid.ColumnSpan="3" x:Name="RightButton" Content="Yes" FontSize="16"
+                    <Button Grid.Column="0" Grid.ColumnSpan="3" x:Name="LeftButton" Content="No" FontSize="17" HorizontalContentAlignment="Center"
+                            FontFamily="{StaticResource ND.Font.Bold}" Foreground="#0B1F4D" Click="LeftButton_Click" Style="{StaticResource ND.OutlineNavyButton}"/>
+                    <Button Grid.Column="4" Grid.ColumnSpan="3" x:Name="CenterButton" Content="No" FontSize="17" HorizontalContentAlignment="Center"
+                            FontFamily="{StaticResource ND.Font.Bold}" Foreground="#0B1F4D" Click="CenterButton_Click" Style="{StaticResource ND.OutlineNavyButton}"/>
+                    <Button Grid.Column="8" Grid.ColumnSpan="3" x:Name="RightButton" Content="Yes" FontSize="17" FontFamily="{StaticResource ND.Font.Bold}"
                             Click="RightButton_Click" Style="{StaticResource ND.SuccessButton}"/>
                 </Grid>
             </Grid>

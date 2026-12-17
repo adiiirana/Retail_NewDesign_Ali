@@ -11036,12 +11036,12 @@ namespace OfflineRetailV2.UserControls.Administrator
 
             mnuNav2013.Background = this.FindResource("NavGroup") as Brush;
 
-            mnuShopify.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64C0D9"));
+            mnuShopify.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EAF2FD"));
 
-            mnuWooQuickBooks.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuXero.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuWooCommerce.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuNav2013.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
+            mnuWooQuickBooks.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuXero.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuWooCommerce.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuNav2013.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
             pnlShopify.Visibility = Visibility.Visible;
 
             pnlQuickBooks.Visibility = Visibility.Collapsed;
@@ -11052,11 +11052,11 @@ namespace OfflineRetailV2.UserControls.Administrator
 
         private void MnuWooQuickBooks_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            mnuShopify.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuNav2013.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuWooQuickBooks.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64C0D9"));
-            mnuXero.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuWooCommerce.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
+            mnuShopify.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuNav2013.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuWooQuickBooks.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EAF2FD"));
+            mnuXero.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuWooCommerce.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
             pnlShopify.Visibility = Visibility.Collapsed;
 
             pnlQuickBooks.Visibility = Visibility.Visible;
@@ -11625,11 +11625,11 @@ namespace OfflineRetailV2.UserControls.Administrator
 
         private void MnuWooCommerce_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            mnuNav2013.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuShopify.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuWooCommerce.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64C0D9"));
-            mnuWooQuickBooks.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuXero.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
+            mnuNav2013.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuShopify.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuWooCommerce.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EAF2FD"));
+            mnuWooQuickBooks.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuXero.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
             pnlShopify.Visibility = Visibility.Collapsed;
             pnlWooCommerce.Visibility = Visibility.Visible;
             pnlQuickBooks.Visibility = Visibility.Collapsed;
@@ -11639,11 +11639,11 @@ namespace OfflineRetailV2.UserControls.Administrator
 
         private void MnuXero_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            mnuNav2013.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuShopify.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuWooCommerce.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuWooQuickBooks.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuXero.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64C0D9"));
+            mnuNav2013.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuShopify.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuWooCommerce.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuWooQuickBooks.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuXero.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EAF2FD"));
             pnlShopify.Visibility = Visibility.Collapsed;
             pnlWooCommerce.Visibility = Visibility.Collapsed;
             pnlQuickBooks.Visibility = Visibility.Collapsed;
@@ -12495,12 +12495,12 @@ namespace OfflineRetailV2.UserControls.Administrator
 
             mnuShopify.Background = this.FindResource("NavGroup") as Brush;
 
-            mnuNav2013.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64C0D9"));
+            mnuNav2013.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EAF2FD"));
 
-            mnuWooQuickBooks.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuXero.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuWooCommerce.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-            mnuShopify.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
+            mnuWooQuickBooks.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuXero.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuWooCommerce.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            mnuShopify.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
             pnlShopify.Visibility = Visibility.Collapsed;
 
             pnlQuickBooks.Visibility = Visibility.Collapsed;
