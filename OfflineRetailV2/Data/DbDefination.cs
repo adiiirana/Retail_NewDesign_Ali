@@ -10,7 +10,7 @@ namespace OfflineRetailV2.Data
     {
         public static ArrayList arlLanguageTables = new ArrayList();
         public static ArrayList arlTables = new ArrayList();
-        public static string strDbVersion = "111.000"; // DB Version
+        public static string strDbVersion = "140.000"; // DB Version
 
         // add script files
 
@@ -424,6 +424,7 @@ namespace OfflineRetailV2.Data
 
             // Employee.EmployeeType - cloud vs till
             if (currver <= 103) arlTables.Add("103.0sql1.sql");
+            if (currver <= 103) arlTables.Add("103.0sql2.sql");
             // Add photo columns for Departments and Categories.
             if (currver <= 104) arlTables.Add("104.0sql1.sql");
 
@@ -444,26 +445,90 @@ namespace OfflineRetailV2.Data
             // Setup.SubTotalWithQty - show cart quantity beside Sub total
             if (currver <= 111) arlTables.Add("111.0sql1.sql");
 
-            // SumUpInfo table - SumUp card reader settings
             if (currver <= 112) arlTables.Add("112.0sql1.sql");
 
-            // SumUpInfo.UserID - SumUp settings per user
             if (currver <= 113) arlTables.Add("113.0sql1.sql");
 
-            // SumUpPayment table - log of amounts posted to SumUp
+            // ProductVariant, ItemVariant, and suspended-sale variant columns
             if (currver <= 114) arlTables.Add("114.0sql1.sql");
 
-            // SumUpPayment.PayUrl - hosted payment page link
+            // Employee.EmployeeType - cloud vs till
             if (currver <= 115) arlTables.Add("115.0sql1.sql");
 
-            // SumUpPayment.Method / ClientTransactionId - card reader payments
+            // Consignor module: Consignor master / consignment schema
             if (currver <= 116) arlTables.Add("116.0sql1.sql");
 
-            // SumUpInfo.UseCardForm / UseSoloReader - SumUp payment method selection
+            // Consignor module: consignment item/product linkage
             if (currver <= 117) arlTables.Add("117.0sql1.sql");
 
-            // SumUpInfo.PairingCode - last SumUp reader pairing code
+            // Consignor module: consignor sales / payout tracking
             if (currver <= 118) arlTables.Add("118.0sql1.sql");
+
+            // Consignor module: Setup.IsConsignmentActive feature toggle
+            if (currver <= 119) arlTables.Add("119.0sql1.sql");
+
+            // Consignor module: consignor security permissions
+            if (currver <= 120) arlTables.Add("120.0sql1.sql");
+
+            // Consignor module: report security (payout / sales summary)
+            if (currver <= 121) arlTables.Add("121.0sql1.sql");
+
+            // Consignor module: additional report / payout updates
+            if (currver <= 122) arlTables.Add("122.0sql1.sql");
+
+            // Consignor module: final Phase 1 schema updates
+            if (currver <= 123) arlTables.Add("123.0sql1.sql");
+
+            // Consignor module: fixed space / shelf rental (RetailSpace, ConsignorSpaceRental, ledger 'R' entries)
+            if (currver <= 124) arlTables.Add("124.0sql1.sql");
+
+            // Consignor module: provider-scoped stock tagging (StockJournal.ConsignorID)
+            if (currver <= 125) arlTables.Add("125.0sql1.sql");
+
+            // Consignor module: Z/X report cash payout (Q) and rent cash (N) header lines
+            if (currver <= 126) arlTables.Add("126.0sql1.sql");
+
+            // Closeout: include consignor cash rent (N) in Other Sales
+            if (currver <= 127) arlTables.Add("127.0sql1.sql");
+
+            // SumUp card reader integration settings (SumUpInfo table)
+            if (currver <= 128) arlTables.Add("128.0sql1.sql");
+
+            // SumUpInfo.UserID - per-user SumUp settings
+            if (currver <= 129) arlTables.Add("129.0sql1.sql");
+
+            // SumUpPayment: log of sales amounts posted to SumUp
+            if (currver <= 130) arlTables.Add("130.0sql1.sql");
+
+            // SumUpPayment.PayUrl - hosted payment page URL
+            if (currver <= 131) arlTables.Add("131.0sql1.sql");
+
+            // SumUpPayment.Method / ClientTransactionId
+            if (currver <= 132) arlTables.Add("132.0sql1.sql");
+
+            // SumUpInfo.UseCardForm / UseSoloReader
+            if (currver <= 133) arlTables.Add("133.0sql1.sql");
+
+            // SumUpInfo.PairingCode - Solo reader pairing
+            if (currver <= 134) arlTables.Add("134.0sql1.sql");
+
+            // ProductVariant / ItemVariant / Consignor sync columns + CloseOutReportMain.ID
+            if (currver <= 135) arlTables.Add("135.0sql1.sql");
+
+            // SumUpInfo: cloud sync columns (isPost, CloudId, isUpdated, LastSyncDate, PostDate, UpdatedDate)
+            if (currver <= 136) arlTables.Add("136.0sql1.sql");
+
+            // RetailSpace / ConsignorLedger / ConsignorSpaceRental: cloud sync columns
+            if (currver <= 137) arlTables.Add("137.0sql1.sql");
+
+            // SumUp integration: SumUpInfo / SumUpPayment tables and columns in one script (same as 128-134 and 136)
+            if (currver <= 138) arlTables.Add("138.0sql1.sql");
+
+            // Setup.CustomInvoiceNo - custom invoice number on/off (General Settings > POS)
+            if (currver <= 139) arlTables.Add("139.0sql1.sql");
+
+            // Invoice.CustomeInvoiceNo - shown invoice number (ID stays the primary key)
+            if (currver <= 140) arlTables.Add("140.0sql1.sql");
 
         }
 

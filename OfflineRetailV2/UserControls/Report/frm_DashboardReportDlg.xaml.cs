@@ -44,6 +44,7 @@ namespace OfflineRetailV2.UserControls.Report
             int exe = objSales.ExecDashboardReport_Date(Settings.TerminalName, dtFrom.DateTime.Date, dtTo.DateTime.Date, Settings.TaxInclusive);
 
             DataTable dtbl = objSales.FetchDashboardReportData(Settings.TerminalName);
+            objSales.AlignDashboardSalesAmounts(dtbl, dtFrom.DateTime.Date, dtTo.DateTime.Date, Settings.TaxInclusive);
 
             DataTable dtblSH = new DataTable();
 
@@ -225,9 +226,12 @@ namespace OfflineRetailV2.UserControls.Report
             rep_SHS.rTInv.DataBindings.Add("Text", dtblSH, "Invoice");
 
 
-            foreach (DataRow dr in dtblSD.Rows)
+            if (TotalDeptAmount != 0)
             {
-                dr["Percent"] = GeneralFunctions.FormatDoubleForPrint(GeneralFunctions.FormatDouble(GeneralFunctions.fnDouble(dr["Amount"].ToString()) * 100 / TotalCatAmount).ToString());
+                foreach (DataRow dr in dtblSD.Rows)
+                {
+                    dr["Percent"] = GeneralFunctions.FormatDoubleForPrint(GeneralFunctions.FormatDouble(GeneralFunctions.fnDouble(dr["Amount"].ToString()) * 100 / TotalDeptAmount).ToString());
+                }
             }
 
             Double TPercent1 = 0;
@@ -237,13 +241,21 @@ namespace OfflineRetailV2.UserControls.Report
             }
 
             double var1 = 100 - TPercent1;
-            if (var1 != 0)
+            if (var1 != 0 && TotalDeptAmount != 0)
             {
+                DataRow largestDepartment = null;
+                double largestDepartmentAmount = double.MinValue;
                 foreach (DataRow dr in dtblSD.Rows)
                 {
-                    dr["Percent"] = GeneralFunctions.FormatDouble(GeneralFunctions.fnDouble(dr["Percent"].ToString()) + var1);
-                    break;
+                    double amount = GeneralFunctions.fnDouble(dr["Amount"].ToString());
+                    if (amount > largestDepartmentAmount)
+                    {
+                        largestDepartmentAmount = amount;
+                        largestDepartment = dr;
+                    }
                 }
+                if (largestDepartment != null)
+                    largestDepartment["Percent"] = GeneralFunctions.FormatDouble(GeneralFunctions.fnDouble(largestDepartment["Percent"].ToString()) + var1);
             }
 
 
@@ -292,9 +304,10 @@ namespace OfflineRetailV2.UserControls.Report
             foreach (DataRow dr in dtblSC.Rows)
             {
                 string category = dr["Category"].ToString();
-                if (!String.IsNullOrWhiteSpace(category))
+                double categoryAmount = GeneralFunctions.fnDouble(dr["Amount"].ToString());
+                if (!String.IsNullOrWhiteSpace(category) && categoryAmount > 0)
                 {
-                    rep_SCS.xrChart2.Series[0].Points.Add(new DevExpress.XtraCharts.SeriesPoint(category, new double[] { GeneralFunctions.fnDouble(dr["Amount"].ToString()) }));
+                    rep_SCS.xrChart2.Series[0].Points.Add(new DevExpress.XtraCharts.SeriesPoint(category, new double[] { categoryAmount }));
                 }
             }
 
@@ -315,9 +328,12 @@ namespace OfflineRetailV2.UserControls.Report
                 i++;
             }
 
-            foreach (DataRow dr in dtblSC.Rows)
+            if (TotalCatAmount != 0)
             {
-                dr["Percent"] = GeneralFunctions.FormatDoubleForPrint(GeneralFunctions.FormatDouble(GeneralFunctions.fnDouble(dr["Amount"].ToString()) * 100 / TotalCatAmount).ToString());
+                foreach (DataRow dr in dtblSC.Rows)
+                {
+                    dr["Percent"] = GeneralFunctions.FormatDoubleForPrint(GeneralFunctions.FormatDouble(GeneralFunctions.fnDouble(dr["Amount"].ToString()) * 100 / TotalCatAmount).ToString());
+                }
             }
 
             Double TPercent = 0;
@@ -327,13 +343,21 @@ namespace OfflineRetailV2.UserControls.Report
             }
 
             double var = 100 - TPercent;
-            if (var != 0)
+            if (var != 0 && TotalCatAmount != 0)
             {
+                DataRow largestCategory = null;
+                double largestCategoryAmount = double.MinValue;
                 foreach (DataRow dr in dtblSC.Rows)
                 {
-                    dr["Percent"] = GeneralFunctions.FormatDouble(GeneralFunctions.fnDouble(dr["Percent"].ToString()) + var);
-                    break;
+                    double amount = GeneralFunctions.fnDouble(dr["Amount"].ToString());
+                    if (amount > largestCategoryAmount)
+                    {
+                        largestCategoryAmount = amount;
+                        largestCategory = dr;
+                    }
                 }
+                if (largestCategory != null)
+                    largestCategory["Percent"] = GeneralFunctions.FormatDouble(GeneralFunctions.fnDouble(largestCategory["Percent"].ToString()) + var);
             }
             rep_SCS.Report.DataSource = dtblSC;
             rep_SCS.xrLabel1.DataBindings.Add("Text", dtblSC, "Color");

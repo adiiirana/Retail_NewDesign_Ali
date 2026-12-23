@@ -186,4 +186,4 @@ namespace OfflineRetailV2.UserControls.POSSection
             ResMan.ShowFullKeyboard();
         }
     }
-}
+}

@@ -503,6 +503,13 @@ namespace OfflineRetailV2.UserControls.POSSection
                     PosItem.Click += btnPointToStoreCreditclick;
                 }
 
+                if (dr["FunctionName"].ToString() == "Loyalty Check")
+                {
+                    PosItem.Content = "Loyalty Check";
+                    PosItem.ToolTip = "Loyalty Check";
+                    PosItem.Click += btnLoyaltyCheckclick;
+                }
+
                 if (dr["FunctionName"].ToString() == "Lotto Payout")
                 {
                     PosItem.Content =Properties.Resources.Lotto_Payout;
@@ -738,6 +745,12 @@ namespace OfflineRetailV2.UserControls.POSSection
         private void btnPointToStoreCreditclick(object sender, RoutedEventArgs e)
         {
             btnPointToStoreCreditClickCommnand?.Execute(null);
+        }
+
+        private void btnLoyaltyCheckclick(object sender, RoutedEventArgs e)
+        {
+            if (POSFormN != null)
+                POSFormN.btnLoyaltyCheckClick(sender, e);
         }
 
         private void btnLottoPayoutClick(object sender, RoutedEventArgs e)

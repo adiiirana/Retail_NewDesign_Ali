@@ -506,9 +506,9 @@ namespace OfflineRetailV2.UserControls.POSSection
                 else chkRepairPromptTag.IsChecked = false;
 
                 if (dr["NonDiscountable"].ToString() == "Y") chkNoDiscount.IsChecked = true; else chkNoDiscount.IsChecked = false;
+                chkOnlyPhotoFullSize.IsChecked = dr["ShowOnlyPhoto"] != DBNull.Value && Convert.ToBoolean(dr["ShowOnlyPhoto"]);
             }
             GeneralFunctions.LoadPhotofromDB("Category", intID, pictPhoto);
-            chkOnlyPhotoFullSize.IsChecked = CategoryDisplaySettings.IsOnlyPhotoFullSize(intID);
         }
 
         private int GetParentCategoryLevel()
@@ -681,6 +681,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             {
                 objCategory.CategoryPhoto = null;
             }
+            objCategory.ShowOnlyPhoto = chkOnlyPhotoFullSize.IsChecked == true;
 
             if (chkNoDiscount.IsChecked == true)
             {
@@ -714,8 +715,6 @@ namespace OfflineRetailV2.UserControls.POSSection
                     }*/
 
                 }
-                int targetID = (intID == 0) ? intNewID : intID;
-                CategoryDisplaySettings.SetOnlyPhotoFullSize(targetID, chkOnlyPhotoFullSize.IsChecked == true);
                 blDataSaved = true;
                 return true;
             }
@@ -895,6 +894,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             if (intID == 0)
             {
                 Title.Text = Properties.Resources.Add_Category;
+                chkOnlyPhotoFullSize.IsChecked = false;
                 txtID.IsEnabled = true;
                 intPosDisplayOrder = FetchMaxPosDisPlayOrder();
                 txtDisplayOrder.Text = intPosDisplayOrder.ToString();

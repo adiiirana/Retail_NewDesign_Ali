@@ -1,9 +1,17 @@
--- Setup.SubTotalWithQty: 0 = hide qty beside Sub total, 1 = show X and total qty
 
-IF COL_LENGTH('dbo.Setup', 'SubTotalWithQty') IS NULL
+/* Setup.SubTotalWithQty
+   0 = Hide quantity beside Sub Total
+   1 = Show X and total quantity
+*/
+
+IF OBJECT_ID(N'dbo.Setup', N'U') IS NOT NULL
 BEGIN
-    ALTER TABLE [dbo].[Setup]
-    ADD [SubTotalWithQty] INT NOT NULL
-        CONSTRAINT [DF_Setup_SubTotalWithQty] DEFAULT (0);
+    IF COL_LENGTH(N'dbo.Setup', N'SubTotalWithQty') IS NULL
+    BEGIN
+        ALTER TABLE [dbo].[Setup]
+        ADD [SubTotalWithQty] INT NOT NULL
+            CONSTRAINT [DF_Setup_SubTotalWithQty]
+            DEFAULT (0);
+    END
 END
 GO

@@ -382,7 +382,9 @@ namespace PosDataObject
 
         private int intShowPlusButton;
         private int intSubTotalWithQty;
+        private int intCustomInvoiceNo;
         private int intIsWholesaleActive;
+        private int intIsConsignmentActive;
         private int intIsBoardingPassEnabled;
         private int intIsConvenienceViewEnabled;
         private int intIsNewLiveWeightScaleEnabled;
@@ -1642,10 +1644,20 @@ namespace PosDataObject
             get { return intSubTotalWithQty; }
             set { intSubTotalWithQty = value; }
         }
+        public int CustomInvoiceNo
+        {
+            get { return intCustomInvoiceNo; }
+            set { intCustomInvoiceNo = value; }
+        }
         public int IsWholesaleActive
         {
             get { return intIsWholesaleActive; }
             set { intIsWholesaleActive = value; }
+        }
+        public int IsConsignmentActive
+        {
+            get { return intIsConsignmentActive; }
+            set { intIsConsignmentActive = value; }
         }
 
         public int IsBoardingPassEnabled
@@ -3747,7 +3759,7 @@ namespace PosDataObject
                                + " AutoCustomer,IsDuplicateInvoice,ReceiptPrintOnReturn,DisplayLogoOrWeb,DisplayURL,"
                                + " POSRemotePrint,PurgeCutOffDay,BarTenderLabelPrint,"
                                + " UseCustomerNameInLabelPrint,PreprintedReceipt,"
-                               + " POSPrintInvoice,POSShowBalanceDialog,CatSale,ShowPlusButton,SubTotalWithQty,IsWholesaleActive,IsBoardingPassEnabled,IsConvenienceViewEnabled,IsNewLiveWeightScaleEnabled,EditableInvoicePrintSize,AcceptTips,ShowTipsInReceipt,ShowFoodStampTotal,EasyTendering,ShowFeesInReceipt,ReportEmail,"
+                               + " POSPrintInvoice,POSShowBalanceDialog,CatSale,ShowPlusButton,SubTotalWithQty,CustomInvoiceNo,IsWholesaleActive,IsConsignmentActive,IsBoardingPassEnabled,IsConvenienceViewEnabled,IsNewLiveWeightScaleEnabled,EditableInvoicePrintSize,AcceptTips,ShowTipsInReceipt,ShowFoodStampTotal,EasyTendering,ShowFeesInReceipt,ReportEmail,"
                                + " REHost,REPort,REUser,REPassword,RESSL,REFromAddress,REFromName,REReplyTo,ShowSaleSaveInReceipt,"
                                + " BottleDeposit,AllowTerminalCloseout,AddGallon,Print2TicketsForRepair,CalculatorStyleKeyboard,LayawayPaymentOption,"
                                + " LinkGL1,LinkGL2,LinkGL3,LinkGL4,LinkGL5,LinkGL6,NoSaleReceipt,HouseAccountBalanceInReceipt,FocusOnEditProduct,MaxScaleWeight, "
@@ -3784,7 +3796,7 @@ namespace PosDataObject
                                + " @AutoCustomer,@IsDuplicateInvoice,@ReceiptPrintOnReturn,@DisplayLogoOrWeb,@DisplayURL,"
                                + " @POSRemotePrint,@PurgeCutOffDay,@BarTenderLabelPrint,"
                                + " @UseCustomerNameInLabelPrint,@PreprintedReceipt,"
-                               + " @POSPrintInvoice,@POSShowBalanceDialog,@CatSale,@ShowPlusButton,@SubTotalWithQty,@IsWholesaleActive,@IsBoardingPassEnabled,@IsConvenienceViewEnabled,@IsNewLiveWeightScaleEnabled,@EditableInvoicePrintSize,@AcceptTips,@ShowTipsInReceipt,@ShowFoodStampTotal,"
+                               + " @POSPrintInvoice,@POSShowBalanceDialog,@CatSale,@ShowPlusButton,@SubTotalWithQty,@CustomInvoiceNo,@IsWholesaleActive,@IsConsignmentActive,@IsBoardingPassEnabled,@IsConvenienceViewEnabled,@IsNewLiveWeightScaleEnabled,@EditableInvoicePrintSize,@AcceptTips,@ShowTipsInReceipt,@ShowFoodStampTotal,"
                                + " @EasyTendering,@ShowFeesInReceipt,@ReportEmail,@REHost,@REPort,@REUser,@REPassword,"
                                + " @RESSL,@REFromAddress,@REFromName,@REReplyTo, @ShowSaleSaveInReceipt,@BottleRefund,@AllowTerminalCloseout,"
                                + " @AddGallon,@Print2TicketsForRepair,@CalculatorStyleKeyboard,@LayawayPaymentOption,"
@@ -3893,11 +3905,13 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@CatSale", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@ShowPlusButton", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@SubTotalWithQty", System.Data.SqlDbType.Int));
+                objSQlComm.Parameters.Add(new SqlParameter("@CustomInvoiceNo", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@IsWholesaleActive", System.Data.SqlDbType.Int));
+                objSQlComm.Parameters.Add(new SqlParameter("@IsConsignmentActive", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@IsBoardingPassEnabled", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@IsConvenienceViewEnabled", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@IsNewLiveWeightScaleEnabled", System.Data.SqlDbType.Int));
-                objSQlComm.Parameters.Add(new SqlParameter("@EditableInvoicePrintSize", System.Data.SqlDbType.Int)); 
+                objSQlComm.Parameters.Add(new SqlParameter("@EditableInvoicePrintSize", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@AcceptTips", System.Data.SqlDbType.Char));
 
                 objSQlComm.Parameters.Add(new SqlParameter("@ShowTipsInReceipt", System.Data.SqlDbType.Char));
@@ -4058,14 +4072,16 @@ namespace PosDataObject
                 objSQlComm.Parameters["@CatSale"].Value = intCatSale;
                 objSQlComm.Parameters["@ShowPlusButton"].Value = intShowPlusButton;
                 objSQlComm.Parameters["@SubTotalWithQty"].Value = intSubTotalWithQty;
+                objSQlComm.Parameters["@CustomInvoiceNo"].Value = intCustomInvoiceNo;
                 objSQlComm.Parameters["@IsWholesaleActive"].Value = intIsWholesaleActive;
+                objSQlComm.Parameters["@IsConsignmentActive"].Value = intIsConsignmentActive;
                 objSQlComm.Parameters["@IsBoardingPassEnabled"].Value = intIsBoardingPassEnabled;
                 objSQlComm.Parameters["@IsConvenienceViewEnabled"].Value = intIsConvenienceViewEnabled;
                 objSQlComm.Parameters["@IsNewLiveWeightScaleEnabled"].Value = intIsNewLiveWeightScaleEnabled;
 
                 objSQlComm.Parameters["@EditableInvoicePrintSize"].Value = intEditableInovicePrintSize;
 
-                
+
                 objSQlComm.Parameters["@CalculatorStyleKeyboard"].Value = strCalculatorStyleKeyboard;
 
                 objSQlComm.Parameters["@NoSaleReceipt"].Value = strNoSaleReceipt;
@@ -4401,7 +4417,7 @@ namespace PosDataObject
                               + " DisplayLogoOrWeb=@DisplayLogoOrWeb,DisplayURL=@DisplayURL,PreprintedReceipt=@PreprintedReceipt,"
                               + " POSRemotePrint = @POSRemotePrint,PurgeCutOffDay = @PurgeCutOffDay,BarTenderLabelPrint=@BarTenderLabelPrint, "
                               + " UseCustomerNameInLabelPrint=@UseCustomerNameInLabelPrint,"
-                              + " POSPrintInvoice=@POSPrintInvoice,POSShowBalanceDialog=@POSShowBalanceDialog,CatSale=@CatSale,ShowPlusButton=@ShowPlusButton,SubTotalWithQty=@SubTotalWithQty,IsWholesaleActive=@IsWholesaleActive,IsBoardingPassEnabled=@IsBoardingPassEnabled,IsConvenienceViewEnabled=@IsConvenienceViewEnabled,IsNewLiveWeightScaleEnabled=@IsNewLiveWeightScaleEnabled,EditableInvoicePrintSize=@EditableInvoicePrintSize,AcceptTips=@AcceptTips,ShowTipsInReceipt=@ShowTipsInReceipt,"
+                              + " POSPrintInvoice=@POSPrintInvoice,POSShowBalanceDialog=@POSShowBalanceDialog,CatSale=@CatSale,ShowPlusButton=@ShowPlusButton,SubTotalWithQty=@SubTotalWithQty,CustomInvoiceNo=@CustomInvoiceNo,IsWholesaleActive=@IsWholesaleActive,IsConsignmentActive=@IsConsignmentActive,IsBoardingPassEnabled=@IsBoardingPassEnabled,IsConvenienceViewEnabled=@IsConvenienceViewEnabled,IsNewLiveWeightScaleEnabled=@IsNewLiveWeightScaleEnabled,EditableInvoicePrintSize=@EditableInvoicePrintSize,AcceptTips=@AcceptTips,ShowTipsInReceipt=@ShowTipsInReceipt,"
                               + " ShowFoodStampTotal=@ShowFoodStampTotal,EasyTendering=@EasyTendering,ShowFeesInReceipt=@ShowFeesInReceipt, "
                               + " ReportEmail=@ReportEmail,REHost=@REHost,REPort=@REPort,REUser=@REUser,REPassword=@REPassword,RESSL=@RESSL,"
                               + " REFromAddress=@REFromAddress,REFromName=@REFromName,REReplyTo=@REReplyTo,"
@@ -4543,13 +4559,15 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@CatSale", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@ShowPlusButton", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@SubTotalWithQty", System.Data.SqlDbType.Int));
+                objSQlComm.Parameters.Add(new SqlParameter("@CustomInvoiceNo", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@IsWholesaleActive", System.Data.SqlDbType.Int));
+                objSQlComm.Parameters.Add(new SqlParameter("@IsConsignmentActive", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@IsBoardingPassEnabled", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@IsConvenienceViewEnabled", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@IsNewLiveWeightScaleEnabled", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@EditableInvoicePrintSize", System.Data.SqlDbType.Int));
 
-                
+
 
                 objSQlComm.Parameters.Add(new SqlParameter("@AcceptTips", System.Data.SqlDbType.Char));
 
@@ -4705,13 +4723,15 @@ namespace PosDataObject
                 objSQlComm.Parameters["@CatSale"].Value = intCatSale;
                 objSQlComm.Parameters["@ShowPlusButton"].Value = intShowPlusButton;
                 objSQlComm.Parameters["@SubTotalWithQty"].Value = intSubTotalWithQty;
+                objSQlComm.Parameters["@CustomInvoiceNo"].Value = intCustomInvoiceNo;
                 objSQlComm.Parameters["@IsWholesaleActive"].Value = intIsWholesaleActive;
+                objSQlComm.Parameters["@IsConsignmentActive"].Value = intIsConsignmentActive;
                 objSQlComm.Parameters["@IsBoardingPassEnabled"].Value = intIsBoardingPassEnabled;
                 objSQlComm.Parameters["@IsConvenienceViewEnabled"].Value = intIsConvenienceViewEnabled;
                 objSQlComm.Parameters["@IsNewLiveWeightScaleEnabled"].Value = intIsNewLiveWeightScaleEnabled;
                 objSQlComm.Parameters["@EditableInvoicePrintSize"].Value = intEditableInovicePrintSize;
 
-                
+
 
                 objSQlComm.Parameters.Add(new SqlParameter("@MaxScaleWeight", System.Data.SqlDbType.Float));
                 objSQlComm.Parameters["@MaxScaleWeight"].Value = dblMaxScaleWeight;
@@ -10693,6 +10713,9 @@ namespace PosDataObject
         private string strSumUpCurrency = "GBP";
         private string strSumUpReaderId = "";
         private string strSumUpReaderName = "";
+        private string strSumUpUseCardForm = "Y";
+        private string strSumUpUseSoloReader = "Y";
+        private string strSumUpPairingCode = "";
 
         public string SumUpIsActive { get { return strSumUpIsActive; } set { strSumUpIsActive = value; } }
         public string SumUpApiKey { get { return strSumUpApiKey; } set { strSumUpApiKey = value; } }
@@ -10702,11 +10725,8 @@ namespace PosDataObject
         public string SumUpCurrency { get { return strSumUpCurrency; } set { strSumUpCurrency = value; } }
         public string SumUpReaderId { get { return strSumUpReaderId; } set { strSumUpReaderId = value; } }
         public string SumUpReaderName { get { return strSumUpReaderName; } set { strSumUpReaderName = value; } }
-        private string strSumUpUseCardForm = "Y";
-        private string strSumUpUseSoloReader = "Y";
         public string SumUpUseCardForm { get { return strSumUpUseCardForm; } set { strSumUpUseCardForm = value; } }
         public string SumUpUseSoloReader { get { return strSumUpUseSoloReader; } set { strSumUpUseSoloReader = value; } }
-        private string strSumUpPairingCode = "";
         public string SumUpPairingCode { get { return strSumUpPairingCode; } set { strSumUpPairingCode = value; } }
 
         // Saved on its own connection so a failure elsewhere in PostSetupData cannot roll the SumUp settings back silently.
@@ -10747,8 +10767,10 @@ namespace PosDataObject
                 }
                 else
                 {
+                    // isUpdated / UpdatedDate are the cloud sync columns added by DB script 136.
                     objSQlComm.CommandText = " update SumUpInfo set IsActive=@IsActive, ApiKey=@ApiKey, MerchantCode=@MerchantCode, AffiliateKey=@AffiliateKey, "
-                        + " AppId=@AppId, Currency=@Currency, ReaderId=@ReaderId, ReaderName=@ReaderName, UseCardForm=@UseCardForm, UseSoloReader=@UseSoloReader, PairingCode=@PairingCode where UserID=@UserID ";
+                        + " AppId=@AppId, Currency=@Currency, ReaderId=@ReaderId, ReaderName=@ReaderName, UseCardForm=@UseCardForm, UseSoloReader=@UseSoloReader, PairingCode=@PairingCode, "
+                        + " isUpdated = 1, UpdatedDate = GETDATE() where UserID=@UserID ";
                 }
 
                 objSQlComm.Parameters.Add(new SqlParameter("@UserID", System.Data.SqlDbType.Int)).Value = SystemVariables.CurrentUserID;
@@ -11561,5 +11583,93 @@ order by inv.ID";
         }
 
         #endregion
+
+        public DataTable FetchCloudApiInfo()
+        {
+            DataTable dtbl = new DataTable();
+
+            string strSQLComm = "SELECT ID, IsEnable, RepeatInterval, StoreCode, StoreName, UserId, CustomerName, LoginStatus, LoginPassword, Role, Email, XAPIKEY, XSTOREAUTH, LastSyncDateTime, cloudId FROM dbo.CloudApiInfo";
+
+            SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
+            SqlDataReader objSQLReader = null;
+
+            try
+            {
+                if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
+                objSQLReader = objSQlComm.ExecuteReader();
+
+                dtbl.Columns.Add("ID", System.Type.GetType("System.Int32"));
+                dtbl.Columns.Add("IsEnable", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("RepeatInterval", System.Type.GetType("System.Int32"));
+                dtbl.Columns.Add("StoreCode", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("StoreName", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("UserId", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("CustomerName", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("LoginStatus", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("LoginPassword", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("Role", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("Email", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("XAPIKEY", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("XSTOREAUTH", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("LastSyncDateTime", System.Type.GetType("System.DateTime"));
+                dtbl.Columns.Add("cloudId", System.Type.GetType("System.Int32"));
+                dtbl.Columns.Add("CloudId", System.Type.GetType("System.Int32"));
+                dtbl.Columns.Add("Businessname", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("Password", System.Type.GetType("System.String"));
+
+                while (objSQLReader.Read())
+                {
+                    int cloudIdValue = objSQLReader["cloudId"] != DBNull.Value ? Convert.ToInt32(objSQLReader["cloudId"]) : 0;
+                    string customerName = objSQLReader["CustomerName"] != DBNull.Value ? objSQLReader["CustomerName"].ToString() : string.Empty;
+                    string loginPassword = objSQLReader["LoginPassword"] != DBNull.Value ? objSQLReader["LoginPassword"].ToString() : string.Empty;
+
+                    dtbl.Rows.Add(new object[] {
+                 Convert.ToInt32(objSQLReader["ID"]),
+                 objSQLReader["IsEnable"] != DBNull.Value ? objSQLReader["IsEnable"].ToString() : string.Empty,
+                 objSQLReader["RepeatInterval"] != DBNull.Value ? Convert.ToInt32(objSQLReader["RepeatInterval"]) : 0,
+                 objSQLReader["StoreCode"] != DBNull.Value ? objSQLReader["StoreCode"].ToString() : string.Empty,
+                 objSQLReader["StoreName"] != DBNull.Value ? objSQLReader["StoreName"].ToString() : string.Empty,
+                 objSQLReader["UserId"] != DBNull.Value ? objSQLReader["UserId"].ToString() : string.Empty,
+                 customerName,
+                 objSQLReader["LoginStatus"] != DBNull.Value ? objSQLReader["LoginStatus"].ToString() : string.Empty,
+                 loginPassword,
+                 objSQLReader["Role"] != DBNull.Value ? objSQLReader["Role"].ToString() : string.Empty,
+                 objSQLReader["Email"] != DBNull.Value ? objSQLReader["Email"].ToString() : string.Empty,
+                 objSQLReader["XAPIKEY"] != DBNull.Value ? objSQLReader["XAPIKEY"].ToString() : string.Empty,
+                 objSQLReader["XSTOREAUTH"] != DBNull.Value ? objSQLReader["XSTOREAUTH"].ToString() : string.Empty,
+                 objSQLReader["LastSyncDateTime"] != DBNull.Value ? Convert.ToDateTime(objSQLReader["LastSyncDateTime"]) : (object)DBNull.Value,
+                 cloudIdValue,
+                 cloudIdValue,
+                 customerName,
+                 loginPassword
+             });
+                }
+                objSQLReader.Close();
+                objSQLReader.Dispose();
+                objSQlComm.Dispose();
+                sqlConn.Close();
+                return dtbl;
+            }
+            catch (SqlException SQLDBException)
+            {
+                string strErrMsg = "";
+                strErrMsg = SQLDBException.Message;
+                if (objSQLReader != null)
+                {
+                    objSQLReader.Close();
+                    objSQLReader.Dispose();
+                }
+                if (objSQlComm != null)
+                {
+                    objSQlComm.Dispose();
+                }
+                if (sqlConn.State != System.Data.ConnectionState.Closed)
+                {
+                    sqlConn.Close();
+                }
+                return null;
+            }
+        }
+
     }
 }

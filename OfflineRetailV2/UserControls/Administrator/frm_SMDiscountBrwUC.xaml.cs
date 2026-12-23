@@ -41,30 +41,13 @@ namespace OfflineRetailV2.UserControls.Administrator
         
         public void LoadSubmenu()
         {
-            pnlBody.Children.Clear();
-            foreach (DataRow dr in SystemVariables.Menu.Rows)
-            {
-                if (dr["MainMenu"].ToString() != "Discounts") continue;
-                if (dr["Visible"].ToString() == "N") continue;
+            // New design: section page of white cards (see NdAdminUI)
+            NdAdminUI.FillSection(this, pnlBody, lbNdTitle, lbNdSub, "Discounts", Btn_PreviewMouseLeftButtonDown);
+        }
 
-                System.Windows.Controls.Button btn = new System.Windows.Controls.Button();
-                btn.Tag = dr["SubMenu"].ToString();
-                TextBlock tb = new TextBlock();
-                tb.Text = dr["SubMenu"].ToString();
-                tb.TextWrapping = TextWrapping.WrapWithOverflow;
-                tb.TextAlignment = TextAlignment.Center;
-                tb.FontFamily = this.FindResource("OSSemiBold") as FontFamily;
-                tb.Foreground = Brushes.White;
-                btn.Width = 130;
-                btn.Height = 75;
-                btn.Margin = new Thickness(5);
-                btn.BorderThickness = new Thickness(3);
-                btn.Style = this.FindResource("SubmenuButton") as Style;
-
-                btn.Content = tb;
-                btn.PreviewMouseLeftButtonDown += Btn_PreviewMouseLeftButtonDown;
-                pnlBody.Children.Add(btn);
-            }
+        private void NdBackToOverview_Click(object sender, RoutedEventArgs e)
+        {
+            if (fParent != null) fParent.NdShowOverviewPage();
         }
 
         private void Btn_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)

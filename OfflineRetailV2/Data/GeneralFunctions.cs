@@ -1394,6 +1394,36 @@ namespace OfflineRetailV2.Data
                 return GeneralFunctions.fnDouble(dbl.ToString("f"));
         }
 
+        public static void SubtractProportional(double[] amounts, double discount)
+        {
+            decimal deduction = Math.Round((decimal)discount, 2, MidpointRounding.AwayFromZero);
+            if (deduction == 0 || amounts == null || amounts.Length == 0) return;
+
+            decimal[] values = new decimal[amounts.Length];
+            decimal baseAmount = 0;
+            int last = -1;
+            for (int i = 0; i < amounts.Length; i++)
+            {
+                values[i] = (decimal)amounts[i];
+                baseAmount += values[i];
+                if (values[i] != 0) last = i;
+            }
+            if (baseAmount == 0 || last < 0) return;
+
+            decimal allocated = 0;
+            for (int i = 0; i < values.Length; i++)
+            {
+                if (i == last || values[i] == 0) continue;
+                decimal share = Math.Round(deduction * values[i] / baseAmount, 2, MidpointRounding.AwayFromZero);
+                values[i] -= share;
+                allocated += share;
+            }
+            values[last] -= deduction - allocated;
+
+            for (int i = 0; i < amounts.Length; i++)
+                amounts[i] = (double)values[i];
+        }
+
         public static string FormatDouble1(double dbl)
         {
             if (Settings.DecimalPlace == 3)

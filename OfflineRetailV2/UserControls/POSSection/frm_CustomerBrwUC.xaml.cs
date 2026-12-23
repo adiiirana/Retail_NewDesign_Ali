@@ -29,6 +29,10 @@ namespace OfflineRetailV2.UserControls.POSSection
         public frm_CustomerBrwUC()
         {
             InitializeComponent();
+            // New design: per-row Edit / Delete only where the toolbar is shown (hidden in the front-desk picker)
+            System.ComponentModel.DependencyPropertyDescriptor.FromProperty(UIElement.VisibilityProperty, typeof(Grid))
+                .AddValueChanged(bar1, (s, e) => colNdActions.Visible = bar1.Visibility == Visibility.Visible);
+            colNdActions.Visible = bar1.Visibility == Visibility.Visible;
             AppEvents.WholesaleModeChanged += ApplyWholesaleVisibility;
             ApplyWholesaleVisibility();
 
@@ -1002,5 +1006,25 @@ namespace OfflineRetailV2.UserControls.POSSection
             dbtbl.Dispose();
         }
 
+        // ---------------- New design: per-row actions ----------------
+        // The row's own button first makes that row the focused one, then runs the existing toolbar logic
+        // (same permission checks and confirmations as before).
+        private void NdFocusRowOf(object sender)
+        {
+            int h = gridView1.GetRowHandleByTreeElement(sender as DependencyObject);
+            if (h != DevExpress.Xpf.Grid.DataControlBase.InvalidRowHandle) gridView1.FocusedRowHandle = h;
+        }
+
+        private void NdRowEdit_Click(object sender, RoutedEventArgs e)
+        {
+            NdFocusRowOf(sender);
+            barButtonItem2_Click(sender, e);
+        }
+
+        private void NdRowDelete_Click(object sender, RoutedEventArgs e)
+        {
+            NdFocusRowOf(sender);
+            barButtonItem3_Click(sender, e);
+        }
     }
 }

@@ -128,7 +128,21 @@ namespace PosDataObject
             {
                 SaveTran.Commit();
                 SaveTran.Dispose();
+                SaveTran = null;
                 SaveCon.Close();
+            }
+        }
+
+        public void RollbackTransaction()
+        {
+            if (SaveTran != null)
+            {
+                try { SaveTran.Rollback(); }
+                catch { }
+                SaveTran.Dispose();
+                SaveTran = null;
+                if (SaveCon != null && SaveCon.State == System.Data.ConnectionState.Open)
+                    SaveCon.Close();
             }
         }
 
@@ -139,14 +153,24 @@ namespace PosDataObject
                 SaveComm = new SqlCommand(" ", this.Connection);
                 SaveComm.Transaction = this.SaveTran;
                 
-                DeletePermissionDetails(SaveComm, intGroupID);
+                if (!DeletePermissionDetails(SaveComm, intGroupID))
+                {
+                    SaveComm.Dispose();
+                    return false;
+                }
                 AdjustSplitGridRecords(SaveComm);
+                if (!string.IsNullOrEmpty(strErrorMsg))
+                {
+                    SaveComm.Dispose();
+                    return false;
+                }
 
                 SaveComm.Dispose();
                 return true;
             }
             catch (SqlException SQLDBException)
             {
+                strErrorMsg = SQLDBException.Message;
                 SaveComm.Dispose();
                 return false;
             }
@@ -170,21 +194,29 @@ namespace PosDataObject
                         colSecurityCode = dr["SecurityCode"].ToString();
                     }
 
-                    if ( Convert.ToBoolean(dr["SecurityCheck"].ToString())== true)
+                    object checkVal = dr["SecurityCheck"];
+                    bool isChecked = false;
+                    if (checkVal != null && checkVal != DBNull.Value)
                     {
-                        colSecurityCheck = "Y";
+                        if (checkVal is bool)
+                            isChecked = (bool)checkVal;
+                        else
+                            isChecked = Convert.ToBoolean(checkVal.ToString());
                     }
-                    else
-                    {
-                        colSecurityCheck = "N";
-                    }
+
+                    colSecurityCheck = isChecked ? "Y" : "N";
                     detCode = colSecurityCode;
                     detCheck = colSecurityCheck;
 
-                    InsertPermissionDetails(objSQlComm);
+                    if (!InsertPermissionDetails(objSQlComm))
+                    {
+                        if (string.IsNullOrEmpty(strErrorMsg))
+                            strErrorMsg = "Failed to save permission " + colSecurityCode;
+                        return;
+                    }
 
                 }
-                dblSplitDataTable.Dispose();
+                // Do not Dispose SplitDataTable — it is the grid ItemsSource
             }
             catch (Exception e)
             {
@@ -626,7 +658,16 @@ namespace PosDataObject
         {
             DataTable dtbl = new DataTable();
 
-            string strSQLComm = " select SecurityCode,PermissionFlag from GroupPermission where GroupID = @GRID order by SecurityCode ";
+            // Prefer the newest row per SecurityCode so stale duplicates cannot resurrect a checked box
+            string strSQLComm = " select gp.SecurityCode, gp.PermissionFlag "
+                              + " from GroupPermission gp "
+                              + " inner join ( "
+                              + "   select SecurityCode, MAX(ID) as MaxID "
+                              + "   from GroupPermission "
+                              + "   where GroupID = @GRID "
+                              + "   group by SecurityCode "
+                              + " ) latest on gp.ID = latest.MaxID "
+                              + " order by gp.SecurityCode ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
 
@@ -645,15 +686,8 @@ namespace PosDataObject
 
                 while (objSQLReader.Read())
                 {
-                    bool chk = false;
-                    if (objSQLReader["PermissionFlag"].ToString() == "Y")
-                    {
-                        chk = true;
-                    }
-                    else
-                    {
-                        chk = false;
-                    }
+                    string flag = objSQLReader["PermissionFlag"].ToString().Trim().ToUpperInvariant();
+                    bool chk = (flag == "Y");
                     dtbl.Rows.Add(new object[] {   objSQLReader["SecurityCode"].ToString(),
                                                    chk});
                 }

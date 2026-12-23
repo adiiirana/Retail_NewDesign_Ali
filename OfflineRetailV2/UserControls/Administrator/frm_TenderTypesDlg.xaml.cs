@@ -96,6 +96,7 @@ namespace OfflineRetailV2.UserControls.Administrator
             dtbl.Rows.Add(new object[] { "Credit Card (STAND-IN)" });
             dtbl.Rows.Add(new object[] { "Credit Card - Voice Auth (STAND-IN)" });
             dtbl.Rows.Add(new object[] { "Debit Card" });
+            dtbl.Rows.Add(new object[] { "Loyalty" });
             dtbl.Rows.Add(new object[] { "Mercury Gift Card" });
             dtbl.Rows.Add(new object[] { "Precidia Gift Card" });
             dtbl.Rows.Add(new object[] { "Gift Certificate" });
@@ -163,7 +164,10 @@ namespace OfflineRetailV2.UserControls.Administrator
             objTenderTypes.LoginUserID = SystemVariables.CurrentUserID;
             objTenderTypes.TypeName = txtName.Text.Trim();
             objTenderTypes.DisplayAs = txtDisplayAs.Text.Trim();
-            objTenderTypes.PaymentOrder = GetMaxPaymentOrder() + 1;
+            int defaultPaymentOrder = GetMaxPaymentOrder() + 1;
+            objTenderTypes.PaymentOrder = (intID == 0)
+                ? ResolveNewTenderPaymentOrder(objTenderTypes.TypeName, defaultPaymentOrder)
+                : defaultPaymentOrder;
             objTenderTypes.ID = intID;
             if (txtName.Text.Trim() == "Cash")
             {
@@ -223,6 +227,66 @@ namespace OfflineRetailV2.UserControls.Administrator
             PosDataObject.TenderTypes objTenderTypes = new PosDataObject.TenderTypes();
             objTenderTypes.Connection = SystemVariables.Conn;
             return objTenderTypes.MaxPaymentOrder();
+        }
+
+        private int ResolveNewTenderPaymentOrder(string tenderName, int defaultOrder)
+        {
+            if (!string.Equals(tenderName, "Loyalty", StringComparison.OrdinalIgnoreCase))
+                return defaultOrder;
+
+            int debitCardOrder = GetTenderPaymentOrderByName("Debit Card");
+            if (debitCardOrder <= 0)
+                return defaultOrder;
+
+            int targetOrder = debitCardOrder + 1;
+            ShiftTenderPaymentOrders(targetOrder);
+            return targetOrder;
+        }
+
+        private int GetTenderPaymentOrderByName(string tenderName)
+        {
+            string sql = "SELECT TOP 1 PaymentOrder FROM TenderTypes WHERE Name = @Name ORDER BY ID";
+            using (SqlCommand command = new SqlCommand(sql, SystemVariables.Conn))
+            {
+                command.Parameters.Add(new SqlParameter("@Name", SqlDbType.VarChar));
+                command.Parameters["@Name"].Value = tenderName;
+
+                bool shouldClose = SystemVariables.Conn.State == ConnectionState.Closed;
+                try
+                {
+                    if (shouldClose) SystemVariables.Conn.Open();
+                    object result = command.ExecuteScalar();
+                    if (result == null || result == DBNull.Value) return 0;
+                    return GeneralFunctions.fnInt32(result.ToString());
+                }
+                finally
+                {
+                    if (shouldClose && SystemVariables.Conn.State == ConnectionState.Open)
+                        SystemVariables.Conn.Close();
+                }
+            }
+        }
+
+        private void ShiftTenderPaymentOrders(int fromOrder)
+        {
+            string sql = "UPDATE TenderTypes SET PaymentOrder = PaymentOrder + 1 WHERE PaymentOrder >= @FromOrder";
+            using (SqlCommand command = new SqlCommand(sql, SystemVariables.Conn))
+            {
+                command.Parameters.Add(new SqlParameter("@FromOrder", SqlDbType.Int));
+                command.Parameters["@FromOrder"].Value = fromOrder;
+
+                bool shouldClose = SystemVariables.Conn.State == ConnectionState.Closed;
+                try
+                {
+                    if (shouldClose) SystemVariables.Conn.Open();
+                    command.ExecuteNonQuery();
+                }
+                finally
+                {
+                    if (shouldClose && SystemVariables.Conn.State == ConnectionState.Open)
+                        SystemVariables.Conn.Close();
+                }
+            }
         }
 
         public void ShowData()

@@ -1,21 +1,35 @@
 IF NOT EXISTS (
-	SELECT * 
-	FROM syscolumns 
-	WHERE ID = OBJECT_ID('[dbo].[CloseOutReportMain]') 
-	  AND NAME = 'ID'
+	SELECT *
+	FROM syscolumns
+	WHERE ID = OBJECT_ID('[dbo].[Product]')
+	  AND NAME = 'ShowOnlyPhoto'
 )
 BEGIN
-ALTER TABLE CloseOutReportMain
-ADD ID INT IDENTITY(1,1) NOT NULL;
+	ALTER TABLE [dbo].[Product]
+	ADD ShowOnlyPhoto BIT DEFAULT(0) NOT NULL;
 END
+GO
+
 IF NOT EXISTS (
-    SELECT 1
-    FROM sys.key_constraints
-    WHERE type = 'PK'
-      AND parent_object_id = OBJECT_ID('dbo.CloseOutReportMain')
-      AND name = 'PK_CloseOutReportMain_ID'
+	SELECT *
+	FROM syscolumns
+	WHERE ID = OBJECT_ID('[dbo].[Category]')
+	  AND NAME = 'ShowOnlyPhoto'
 )
 BEGIN
-    ALTER TABLE CloseOutReportMain
-    ADD CONSTRAINT PK_CloseOutReportMain_ID PRIMARY KEY (ID);
+	ALTER TABLE [dbo].[Category]
+	ADD ShowOnlyPhoto BIT DEFAULT(0) NOT NULL;
 END
+GO
+
+IF NOT EXISTS (
+	SELECT *
+	FROM syscolumns
+	WHERE ID = OBJECT_ID('[dbo].[Dept]')
+	  AND NAME = 'ShowOnlyPhoto'
+)
+BEGIN
+	ALTER TABLE [dbo].[Dept]
+	ADD ShowOnlyPhoto BIT DEFAULT(0) NOT NULL;
+END
+GO

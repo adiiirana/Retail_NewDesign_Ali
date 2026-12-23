@@ -12,7 +12,4 @@ BEGIN
 END
 GO
 
-UPDATE [dbo].[Employee]
-SET [EmployeeType] = 'till'
-WHERE [EmployeeType] IS NULL OR LTRIM(RTRIM([EmployeeType])) = ''
-GO
+

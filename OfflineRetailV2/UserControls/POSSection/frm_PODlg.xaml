@@ -23,7 +23,13 @@
                     <ColumnDefinition Width="*"></ColumnDefinition>
                     <ColumnDefinition Width="Auto"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Title"  x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- NdTitleTile: approved back-office header icon -->
+                    <Border Width="42" Height="42" CornerRadius="10" Background="#2E3A5C" Margin="6,0,0,0" VerticalAlignment="Center">
+                        <Path Data="M4,20 H8 L19,9 L15,5 L4,16 Z M13,7 L17,11" Stroke="#FFFFFF" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="17" Height="17"/>
+                    </Border>
+                    <TextBlock Text="Title"  x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
+                </StackPanel>
                 <Grid Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,20,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"></ColumnDefinition>
@@ -285,7 +291,7 @@
 
                     <dxg:GridControl Grid.Row="2" ShowBorder="False" AutoGenerateColumns="AddNew" EnableSmartColumnsGeneration="False" x:Name="grdDept" PreviewKeyDown="GrdDept_PreviewKeyDown" PreviewMouseLeftButtonDown="GrdDept_PreviewMouseLeftButtonDown" >
                         <dxg:GridControl.View>
-                            <dxg:TableView ShowTotalSummary="False" x:Name="gridView1" EnterMoveNextColumn="True"  NavigationStyle="Cell" ShowFilterPanelMode="Never" AllowColumnFiltering="False" ShowingEditor="GridView1_ShowingEditor" FocusedColumnChanged="GridView1_FocusedColumnChanged" CellValueChanging="GridView1_CellValueChanging" ShownEditor="GridView1_ShownEditor"/>
+                            <dxg:TableView ShowTotalSummary="False" x:Name="gridView1" EnterMoveNextColumn="True"  NavigationStyle="Cell" ShowFilterPanelMode="Never" AllowColumnFiltering="False" ShowingEditor="GridView1_ShowingEditor" FocusedColumnChanged="GridView1_FocusedColumnChanged" CellValueChanging="GridView1_CellValueChanging" CellValueChanged="GridView1_CellValueChanged" ShownEditor="GridView1_ShownEditor"/>
                         </dxg:GridControl.View>
                         <dxg:GridControl.TotalSummary>
                             <dxg:GridSummaryItem ShowInColumn="Qty" FieldName="Qty" SummaryType="Sum" CalculationMode="AllRows" DisplayFormat="{}{0:f}"/>

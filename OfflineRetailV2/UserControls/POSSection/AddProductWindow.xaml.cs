@@ -43,6 +43,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         private int intImageHeight;
         private string csStorePath = "";
         private bool boolControlChanged;
+        private int intLoadedConsignorID; // consignor on the product when the dialog loaded (0 = none)
 
         private frm_ProductBrw frmBrowse;
 
@@ -219,6 +220,85 @@ namespace OfflineRetailV2.UserControls.POSSection
                 dr["Image"] = strip;
             }
             cmbBrand.ItemsSource = dtblTemp;
+        }
+
+        // Consignor assignment panel is only available when consignment mode is enabled.
+        public void ConsignorLookup()
+        {
+            if (Settings.IsConsignmentActive != 1)
+            {
+                pnlConsignor.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            try
+            {
+                PosDataObject.Consignor objConsignor = new PosDataObject.Consignor();
+                objConsignor.Connection = SystemVariables.Conn;
+                objConsignor.DataObjectCulture_None = Settings.DataObjectCulture_None;
+                DataTable dbtbl = objConsignor.FetchLookupData();
+                if (dbtbl == null)
+                {
+                    pnlConsignor.Visibility = Visibility.Collapsed;
+                    return;
+                }
+
+                // Same Image strip pattern as Brand/Dept lookups so LookUpEdit popup binds correctly.
+                // Keep the "(None)" row (ID 0) so a consignor can be unassigned from the product.
+                byte[] strip = GeneralFunctions.GetImageAsByteArray();
+                DataTable dtblTemp = dbtbl.DefaultView.ToTable();
+                if (!dtblTemp.Columns.Contains("Image"))
+                {
+                    DataColumn column = new DataColumn("Image");
+                    column.DataType = System.Type.GetType("System.Byte[]");
+                    column.AllowDBNull = true;
+                    column.Caption = "Image";
+                    dtblTemp.Columns.Add(column);
+                }
+                foreach (DataRow dr in dtblTemp.Rows)
+                    dr["Image"] = strip;
+
+                cmbConsignor.ItemsSource = dtblTemp;
+                pnlConsignor.Visibility = Visibility.Visible;
+                if (cmbConsignor.EditValue == null || cmbConsignor.EditValue == DBNull.Value)
+                    cmbConsignor.EditValue = "0";
+                ApplyConsignorZeroStockUi();
+            }
+            catch
+            {
+                pnlConsignor.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private int SelectedConsignorId()
+        {
+            if (pnlConsignor.Visibility != Visibility.Visible) return 0;
+            if (cmbConsignor.EditValue == null || cmbConsignor.EditValue == DBNull.Value) return 0;
+            string s = cmbConsignor.EditValue.ToString();
+            if (string.IsNullOrWhiteSpace(s)) return 0;
+            return GeneralFunctions.fnInt32(s);
+        }
+
+        /// <summary>
+        /// Consigned products cannot sell beyond zero stock — force the toggle off and disable it.
+        /// </summary>
+        private void ApplyConsignorZeroStockUi()
+        {
+            if (SelectedConsignorId() > 0)
+            {
+                chkZeroStock.IsChecked = false;
+                chkZeroStock.IsEnabled = false;
+            }
+            else
+            {
+                chkZeroStock.IsEnabled = true;
+            }
+        }
+
+        private void CmbConsignor_EditValueChanged(object sender, EditValueChangedEventArgs e)
+        {
+            boolControlChanged = true;
+            ApplyConsignorZeroStockUi();
         }
 
         public void PopulateCategory()
@@ -820,11 +900,12 @@ namespace OfflineRetailV2.UserControls.POSSection
 
             RegisterModule = GeneralFunctions.RegisteredModules();
 
-            btnProductType.Visibility = Visibility.Hidden;
+            btnProductType.Visibility = Visibility.Collapsed;
             PopulateVendor();
             PopulateCategory();
             DeptLookup();
             BrandLookup();
+            ConsignorLookup();
 
 
             PopulateTax();
@@ -853,6 +934,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             if (intID == 0)
             {
                 Title.Text = Properties.Resources.Add_Product;
+                chkOnlyPhotoFullSize.IsChecked = false;
 
                 txtSKU.IsEnabled = true;
 
@@ -1002,6 +1084,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 lbdelaultcolorS.Text = Translation.SetMultilingualTextInCodes("Leave blank for default color.", "frmProductDlg_Leaveblankfordefaultcolor");
             }*/
 
+            ApplyConsignorZeroStockUi();
             boolControlChanged = false;
             boolPhotoChanged = false;
         }
@@ -1462,6 +1545,7 @@ namespace OfflineRetailV2.UserControls.POSSection
 
 
                 PopulateTaxGrid();
+                ApplyConsignorZeroStockUi();
             }
         }
 
@@ -1510,6 +1594,14 @@ namespace OfflineRetailV2.UserControls.POSSection
                 chkTagInInvoice.IsChecked = false;
                 chkTagInInvoice.Visibility = Visibility.Hidden;
             }
+            else if (cmbProductType.SelectedIndex == 9)
+            {
+                btnProductType.Content = "Variants";
+                numOnHand.IsEnabled = false;
+                btnProductType.Visibility = Visibility.Visible;
+                chkTagInInvoice.IsChecked = false;
+                chkTagInInvoice.Visibility = Visibility.Hidden;
+            }
             else if (cmbProductType.SelectedIndex == 3)
             {
                 btnProductType.Content = Properties.Resources.Serialization;
@@ -1532,7 +1624,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             }*/
             else
             {
-                btnProductType.Visibility = Visibility.Hidden;
+                btnProductType.Visibility = Visibility.Collapsed;
                 chkTagInInvoice.IsChecked = false;
                 chkTagInInvoice.Visibility = Visibility.Hidden;
             }
@@ -1864,9 +1956,23 @@ namespace OfflineRetailV2.UserControls.POSSection
                 }
             }
 
-
-
-
+            // First-time consignor assign (new product or edit with no prior consignor) requires OHQ > 0.
+            // Already-consigned products may be saved with OHQ 0 after sales.
+            if (SelectedConsignorId() > 0 && intLoadedConsignorID == 0
+                && GeneralFunctions.fnDouble(numOnHand.Text.Trim()) <= 0)
+            {
+                DocMessage.MsgInformation("You must add some qty to assign the product to the consignor. The product qty cannot be 0 when assigning a consignor.");
+                tcProduct.SelectedIndex = 0;
+                if (OldTabIndex == 0)
+                {
+                    GeneralFunctions.SetFocus(numOnHand);
+                }
+                else
+                {
+                    Dispatcher.BeginInvoke(new Action(() => { GeneralFunctions.SetFocus(numOnHand); }), System.Windows.Threading.DispatcherPriority.Render);
+                }
+                return false;
+            }
 
             return true;
         }
@@ -2034,9 +2140,13 @@ namespace OfflineRetailV2.UserControls.POSSection
                 {
                     cmbProductType.SelectedIndex = 8;
                 }
-                else
+                else if (dr["ProductType"].ToString() == "V")
                 {
                     cmbProductType.SelectedIndex = 9;
+                }
+                else
+                {
+                    cmbProductType.SelectedIndex = -1;
                 }
 
                 if (cmbProductType.SelectedIndex == 5)
@@ -2124,6 +2234,22 @@ namespace OfflineRetailV2.UserControls.POSSection
                 }
 
                 cmbBrand.EditValue = dr["BrandID"].ToString();
+                if (pnlConsignor.Visibility == Visibility.Visible)
+                {
+                    int intProdConsignorID = dbtbl.Columns.Contains("ConsignorID") ? GeneralFunctions.fnInt32(dr["ConsignorID"].ToString()) : 0;
+                    intLoadedConsignorID = intProdConsignorID;
+                    // ValueMember ID is string in FetchLookupData — match Brand/Dept EditValue type
+                    cmbConsignor.EditValue = intProdConsignorID.ToString(); // "0" = None / unassigned
+                    if (dbtbl.Columns.Contains("ConsignorCommissionPercent") && dr["ConsignorCommissionPercent"] != DBNull.Value && dr["ConsignorCommissionPercent"].ToString() != "")
+                    {
+                        numConsignorComm.Text = GeneralFunctions.fnDouble(dr["ConsignorCommissionPercent"].ToString()).ToString("f2");
+                    }
+                    else
+                    {
+                        numConsignorComm.Text = "0.00";
+                    }
+                    ApplyConsignorZeroStockUi();
+                }
                 cmbDept.EditValue = dr["DepartmentID"].ToString();
                 cmbCategory.EditValue = dr["CategoryID"].ToString();
                 prevcategory = GeneralFunctions.fnInt32(dr["CategoryID"].ToString());
@@ -2262,7 +2388,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 numRentalMinHour.Text = GeneralFunctions.fnDouble(dr["RentalMinHour"].ToString()).ToString();
                 numRentalMinAmt.Text = GeneralFunctions.fnDouble(dr["RentalMinAmount"].ToString()).ToString();
 
-                if (dr["RentalPrompt"].ToString() == "Y") chkRentPrompt.IsChecked = true; else chkRentPrompt.IsChecked = false;
+                    if (dr["RentalPrompt"].ToString() == "Y") chkRentPrompt.IsChecked = true; else chkRentPrompt.IsChecked = false;
 
                 if (dr["RepairPromptForCharge"].ToString() == "Y") chkRepairPromptPrice.IsChecked = true;
                 else chkRepairPromptPrice.IsChecked = false;
@@ -2279,7 +2405,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                     prevImageExportFlag = dr["ShopifyImageExportFlag"].ToString();
 
                     GeneralFunctions.LoadPhotofromDB("Product", intID, pictPhoto);
-                    chkOnlyPhotoFullSize.IsChecked = ProductDisplaySettings.IsOnlyPhotoFullSize(intID);
+                    chkOnlyPhotoFullSize.IsChecked = dr["ShowOnlyPhoto"] != DBNull.Value && Convert.ToBoolean(dr["ShowOnlyPhoto"]);
                 }
 
                 // display style
@@ -2421,6 +2547,26 @@ namespace OfflineRetailV2.UserControls.POSSection
                 objProduct.BrandID = 0;
             }
 
+            // Consignor assignment (only saved when the Consignor panel is active).
+            // ID 0 / None clears ConsignorID and commission override in the product row.
+            if (pnlConsignor.Visibility == Visibility.Visible)
+            {
+                objProduct.UpdateConsignorFields = true;
+                objProduct.ConsignorID = SelectedConsignorId();
+                // 0 / blank = use consignor Store Commission % (NULL override); only non-zero values override
+                if (objProduct.ConsignorID > 0 && numConsignorComm.EditValue != null && numConsignorComm.Text.Trim() != "")
+                {
+                    double dblComm = GeneralFunctions.fnDouble(numConsignorComm.Text);
+                    if (dblComm < 0) dblComm = 0;
+                    if (dblComm > 100) dblComm = 100;
+                    objProduct.ConsignorCommissionPercent = dblComm > 0 ? (double?)dblComm : null;
+                }
+                else
+                {
+                    objProduct.ConsignorCommissionPercent = null;
+                }
+            }
+
 
             //int forcedDeptID = 0;
             //string targetDeptName = "Main Department by Default";
@@ -2552,6 +2698,12 @@ namespace OfflineRetailV2.UserControls.POSSection
                 objProduct.AllowZeroStock = "N";
             }
 
+            // Consigned products must not oversell provider stock
+            if (ConsignmentHelper.IsActive && objProduct.UpdateConsignorFields && objProduct.ConsignorID > 0)
+            {
+                objProduct.AllowZeroStock = "N";
+            }
+
             if (chkDisplayStock.IsChecked == true)
             {
                 objProduct.DisplayStockinPOS = "Y";
@@ -2642,6 +2794,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             else if (cmbProductType.SelectedIndex == 6) objProduct.ProductType = "W";
             else if (cmbProductType.SelectedIndex == 7) objProduct.ProductType = "D";
             else if (cmbProductType.SelectedIndex == 8) objProduct.ProductType = "Q";
+            else if (cmbProductType.SelectedIndex == 9) objProduct.ProductType = "V";
             else objProduct.ProductType = "T";
 
             if (intID > 0)
@@ -2912,13 +3065,12 @@ namespace OfflineRetailV2.UserControls.POSSection
 
             
 
+            objProduct.ShowOnlyPhoto = chkOnlyPhotoFullSize.IsChecked == true;
             strError = objProduct.PostData_WPF();
             intNewID = objProduct.ID;
 
             if (strError == "")
             {
-                int targetID = (intID == 0) ? intNewID : intID;
-                ProductDisplaySettings.SetOnlyPhotoFullSize(targetID, chkOnlyPhotoFullSize.IsChecked == true);
                 return true;
             }
             else
@@ -2941,7 +3093,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             PosDataObject.StockJournal objsj1 = new PosDataObject.StockJournal();
             objsj1.Connection = new SqlConnection(SystemVariables.ConnectionString);
             string strreturn = objsj1.GetProductType(intID);
-            if (strreturn == "M")
+            if (strreturn == "M" || strreturn == "V")
                 numOnHand.IsReadOnly = true;
             else
                 numOnHand.IsReadOnly = false;
@@ -2980,6 +3132,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                         else if (cmbProductType.SelectedIndex == 4) prevProductType = "K";
                         else if (cmbProductType.SelectedIndex == 5) prevProductType = "F";
                         else if (cmbProductType.SelectedIndex == 6) prevProductType = "W";
+                        else if (cmbProductType.SelectedIndex == 9) prevProductType = "V";
                         else prevProductType = "T";
 
                     }
@@ -3040,6 +3193,27 @@ namespace OfflineRetailV2.UserControls.POSSection
                     finally
                     {
                         frmMatrixProduct.Close();
+                        blurGrid.Visibility = Visibility.Collapsed;
+                    }
+                }
+
+                if (cmbProductType.SelectedIndex == 9)
+                {
+                    blurGrid.Visibility = Visibility.Visible;
+                    frm_VariantProduct frmVariant = new frm_VariantProduct();
+                    try
+                    {
+                        frmVariant.PID = intGetID;
+                        frmVariant.lblTitle.Text = "Variants: " + txtDesc.Text;
+                        frmVariant.ShowDialog();
+                        if (frmVariant.OK)
+                        {
+                            numOnHand.Text = frmVariant.GetStockTotal().ToString();
+                        }
+                    }
+                    finally
+                    {
+                        frmVariant.Close();
                         blurGrid.Visibility = Visibility.Collapsed;
                     }
                 }
@@ -3421,6 +3595,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                             else if (cmbProductType.SelectedIndex == 4) prevProductType = "K";
                             else if (cmbProductType.SelectedIndex == 5) prevProductType = "F";
                             else if (cmbProductType.SelectedIndex == 6) prevProductType = "W";
+                        else if (cmbProductType.SelectedIndex == 9) prevProductType = "V";
                             else prevProductType = "T";
                         }
                     }
@@ -3471,6 +3646,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                             else if (cmbProductType.SelectedIndex == 4) prevProductType = "K";
                             else if (cmbProductType.SelectedIndex == 5) prevProductType = "F";
                             else if (cmbProductType.SelectedIndex == 6) prevProductType = "W";
+                        else if (cmbProductType.SelectedIndex == 9) prevProductType = "V";
                             else prevProductType = "T";
                         }
                     }
@@ -4816,9 +4992,12 @@ namespace OfflineRetailV2.UserControls.POSSection
 
         private void gen_PopupOpened(object sender, RoutedEventArgs e)
         {
-            var editor = (LookUpEdit)sender;
+            var editor = sender as LookUpEdit;
+            if (editor == null) return;
             var grid = editor.GetGridControl();
-            var view = (TableView)grid.View;
+            if (grid == null) return;
+            var view = grid.View as TableView;
+            if (view == null) return;
             view.BestFitColumns();
         }
 
@@ -4841,4 +5020,4 @@ namespace OfflineRetailV2.UserControls.POSSection
             }
         }
     }
-}
+}

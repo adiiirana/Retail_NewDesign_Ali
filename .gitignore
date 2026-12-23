@@ -3,5 +3,13 @@
 ################################################################################
 
 /.vs/SuperSalonProject
+/docs
+/OfflineRetailV2/docs
+/OfflineRetailV2/obj/Debug
+/OfflineRetailV2/scripts
 /packages
 /Scripts/Scripts
+/Tables_Used_When_Adding_Master_Data.docx
+/Tables_Used_When_Adding_Master_Data_REVISED.docx
+/Tables_Used_When_Making_Sale.docx
+/OfflineRetailV2/obj/Release

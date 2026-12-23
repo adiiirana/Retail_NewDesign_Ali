@@ -12,7 +12,7 @@
         xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
         Title="" Foreground="White"
-        Width="1080" Height="760">
+        Width="1024" Height="760">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -529,6 +529,7 @@
                                         </dxg:GridColumn.EditSettings>
                                     </dxg:GridColumn>
                                     <dxg:GridColumn FieldName="InvoiceNo" Header="Inv No." Width="*" x:Name="colInv"/>
+                                    <dxg:GridColumn FieldName="InvoiceID" Visible="False" x:Name="colInvoiceId"/>
                                     <dxg:GridColumn FieldName="CustomerID" Header="Cust ID" Width="*" x:Name="colCustID"/>
                                     <dxg:GridColumn FieldName="Customer" Header="Customer" Width="1.4*" x:Name="colCust"/>
                                     <dxg:GridColumn FieldName="Amount" Header="Amount" Width="*" x:Name="colAmount" HorizontalHeaderContentAlignment="Right">

@@ -248,6 +248,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             {
                 objDepartment.DeptPhoto = null;
             }
+            objDepartment.ShowOnlyPhoto = chkOnlyPhotoFullSize.IsChecked == true;
 
             // --- Scale Display Order Logic ---
             if (intID == 0)
@@ -346,8 +347,6 @@ namespace OfflineRetailV2.UserControls.POSSection
 
             if (strError == "")
             {
-                int targetID = (intID == 0) ? NewID : intID;
-                DepartmentDisplaySettings.SetOnlyPhotoFullSize(targetID, chkOnlyPhotoFullSize.IsChecked == true);
                 blDataSaved = true;
                 return true;
             }
@@ -443,6 +442,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 }
 
                 txtDisplayOrder.Text = dr["ScaleDisplayOrder"].ToString();
+                chkOnlyPhotoFullSize.IsChecked = dr["ShowOnlyPhoto"] != DBNull.Value && Convert.ToBoolean(dr["ShowOnlyPhoto"]);
 
                 if (Settings.CloseoutExport == "Y")
                 {
@@ -471,7 +471,6 @@ namespace OfflineRetailV2.UserControls.POSSection
             dbtbl.Dispose();
             LoadDepartmentTaxMapping();
             GeneralFunctions.LoadPhotofromDB("Department", intID, pictPhoto);
-            chkOnlyPhotoFullSize.IsChecked = DepartmentDisplaySettings.IsOnlyPhotoFullSize(intID);
         }
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
@@ -520,6 +519,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             if (intID == 0)
             {
                 Title.Text = Properties.Resources.Add_Department;
+                chkOnlyPhotoFullSize.IsChecked = false;
                 txtID.IsEnabled = true;
                 GeneralFunctions.SetFocus(txtID);
             }

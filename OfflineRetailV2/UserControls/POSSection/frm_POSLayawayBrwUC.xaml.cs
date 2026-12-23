@@ -255,6 +255,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             dtblLayaway.Columns.Add("OptionValue2", System.Type.GetType("System.String"));
             dtblLayaway.Columns.Add("OptionValue3", System.Type.GetType("System.String"));
             dtblLayaway.Columns.Add("Image", System.Type.GetType("System.Byte[]"));
+            dtblLayaway.Columns.Add("InvoiceID", System.Type.GetType("System.String"));
         }
 
         // Loading Screen
@@ -338,12 +339,12 @@ namespace OfflineRetailV2.UserControls.POSSection
 
                 if (Settings.DecimalPlace == 3)
                 {
-                    dblPayment = FetchTotalPayment(GeneralFunctions.fnInt32(dr["InvoiceNo"].ToString()));
+                    dblPayment = FetchTotalPayment(GeneralFunctions.fnInt32(dr["InvoiceID"].ToString()));
                     dblBalance = GeneralFunctions.fnDouble((GeneralFunctions.fnDouble(dr["TotalSale"].ToString()) - dblPayment).ToString("f3"));
                 }
                 else
                 {
-                    dblPayment = FetchTotalPayment(GeneralFunctions.fnInt32(dr["InvoiceNo"].ToString()));
+                    dblPayment = FetchTotalPayment(GeneralFunctions.fnInt32(dr["InvoiceID"].ToString()));
                     dblBalance = GeneralFunctions.fnDouble((GeneralFunctions.fnDouble(dr["TotalSale"].ToString()) - dblPayment).ToString("f"));
                 }
 
@@ -366,7 +367,8 @@ namespace OfflineRetailV2.UserControls.POSSection
                                                 dr["OptionValue1"].ToString(),
                                                 dr["OptionValue2"].ToString(),
                                                 dr["OptionValue3"].ToString(),
-                                                strip});
+                                                strip,
+                                                dr["InvoiceID"].ToString()});
             }
             dtbl.Dispose();
         }
@@ -448,7 +450,8 @@ namespace OfflineRetailV2.UserControls.POSSection
                         dv["Description"].ToString(), dv["Qty"].ToString(), dv["Cost"].ToString(), dv["DateDue"].ToString(),
                         dv["TotalSale"].ToString(), dv["ItemID"].ToString(), dv["ProductID"].ToString(), dv["ProductType"].ToString(),
                         dv["Payment"].ToString(), dv["Balance"].ToString(), dv["Deposit"].ToString(), dv["MatrixOptionID"].ToString(),
-                        dv["OptionValue1"].ToString(), dv["OptionValue2"].ToString(), dv["OptionValue3"].ToString()});
+                        dv["OptionValue1"].ToString(), dv["OptionValue2"].ToString(), dv["OptionValue3"].ToString(), dv["Image"],
+                        dv["InvoiceID"].ToString()});
             }
             return dtbl;
         }
@@ -803,7 +806,7 @@ namespace OfflineRetailV2.UserControls.POSSection
 
                 if (GeneralFunctions.fnDouble(dr["Deposit"].ToString()) == 0) blfindzerodeposit = true;
 
-                tempinv = GeneralFunctions.fnInt32(dr["InvoiceNo"].ToString());
+                tempinv = GeneralFunctions.fnInt32(dr["InvoiceID"].ToString());
                 if (tempinv > intMaxInvNo) intMaxInvNo = tempinv;
             }
             if (dtbl.Rows.Count == 0)
@@ -840,7 +843,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             foreach (DataRow dr in dtbl.Rows)
             {
                 totDeposit = totDeposit + GeneralFunctions.fnDouble(dr["Deposit"].ToString());
-                tempinv = GeneralFunctions.fnInt32(dr["InvoiceNo"].ToString());
+                tempinv = GeneralFunctions.fnInt32(dr["InvoiceID"].ToString());
                 if (tempinv > intMaxInvNo) intMaxInvNo = tempinv;
             }
             if (dtbl.Rows.Count == 0)

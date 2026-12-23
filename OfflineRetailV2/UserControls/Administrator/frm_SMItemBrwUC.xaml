@@ -16,13 +16,26 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <WrapPanel Orientation="Horizontal" x:Name="pnlBody">
-            <WrapPanel.Resources>
-
-
-            </WrapPanel.Resources>
-
-
-        </WrapPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel Margin="0,0,10,10">
+                <!-- breadcrumb back to the overview -->
+                <Button HorizontalAlignment="Left" Cursor="Hand" Focusable="False" Click="NdBackToOverview_Click" Margin="0,0,0,8">
+                    <Button.Template>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <StackPanel Orientation="Horizontal" Background="Transparent">
+                                <Path Data="{DynamicResource ND.Icon.ChevronLeft}" Style="{DynamicResource ND.IconPath}" Stroke="#5B6478" Width="10" Height="10" Margin="0,0,6,0"/>
+                                <TextBlock x:Name="tx" Text="Admin Overview" FontFamily="{DynamicResource ND.Font.Medium}" FontSize="13" Foreground="#5B6478"/>
+                            </StackPanel>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="tx" Property="Foreground" Value="#0B1F4D"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                <TextBlock x:Name="lbNdTitle" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="27" Foreground="#111827"/>
+                <TextBlock x:Name="lbNdSub" FontFamily="Segoe UI" FontSize="15" Foreground="#4B5563" Margin="0,2,0,18"/>
+                <UniformGrid x:Name="pnlBody" Columns="2" Margin="0,0,-12,0"/>
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
 </UserControl>

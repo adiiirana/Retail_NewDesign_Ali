@@ -1975,110 +1975,63 @@
 
     
 
+    <!-- Approved back-office form buttons (Back_Office_Design_Rating.docx): navy Save, red outline Cancel x.
+         The redesigned front-desk dialogs override both keys locally (NewDesignDialogOverrides.xaml). -->
     <Style x:Key="SaveButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#47A929" />
-        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Background" Value="#2E3A5C" />
         <Setter Property="Foreground" Value="#FFFFFF" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="FontSize" Value="14" />
-
+        <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Border
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="4.8"
-                        SnapsToDevicePixels="True"
-                         >
-                        <Grid>
-                            <ContentPresenter
-                                x:Name="contentPresenter"
-                                Margin="1"
-                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                Focusable="False"
-                                RecognizesAccessKey="True"
-                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
-                                TextElement.Foreground="#FFFFFF"
-                                OverridesDefaultStyle="True"
-                                 />
-                            
-                        </Grid>
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="8" SnapsToDevicePixels="True">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                            <Path Data="M5,12.5 L10,17.5 L19.5,7" Stroke="#FFFFFF" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="11" Height="11" Margin="8,0,0,0"/>
+                        </StackPanel>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#47A929"/>
-                            <Setter Property="Opacity" Value="0.7" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="false">
-                            <Setter Property="Opacity" Value="0.7" />
-                            <Setter Property="Foreground" Value="WhiteSmoke" />
-                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#3B4A72"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#232D49"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.45"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-
         <Setter Property="ContentTemplate">
             <Setter.Value>
                 <DataTemplate>
-                    <TextBlock Text="{Binding}"  Foreground="#FFFFFF" FontFamily="{DynamicResource OSSemiBold}" FontSize="13"/>
+                    <TextBlock Text="{Binding}" Foreground="#FFFFFF" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13.5"/>
                 </DataTemplate>
             </Setter.Value>
         </Setter>
     </Style>
 
     <Style x:Key="CancelButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#C63E3B" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Foreground" Value="#FFFFFF" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="FontSize" Value="14" />
-
+        <Setter Property="Background" Value="#FFFFFF" />
+        <Setter Property="Foreground" Value="#D93A30" />
+        <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Border
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="4.8"
-                        SnapsToDevicePixels="True">
-                        <Grid>
-                            <ContentPresenter
-                                x:Name="contentPresenter"
-                                Margin="1"
-                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                Focusable="False"
-                                RecognizesAccessKey="True"
-                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                        </Grid>
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="#E0645C" BorderThickness="1.4" CornerRadius="8" SnapsToDevicePixels="True">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                            <Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="#D93A30" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="9" Height="9" Margin="8,0,0,0"/>
+                        </StackPanel>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#C63E3B"/>
-                            <Setter Property="Opacity" Value="0.7" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="false">
-                            <Setter Property="Opacity" Value="0.7" />
-                            <Setter Property="Foreground" Value="WhiteSmoke" />
-                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#FDF1F0"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#FBE2E0"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.45"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-
         <Setter Property="ContentTemplate">
             <Setter.Value>
                 <DataTemplate>
-                    <TextBlock Text="{Binding}"  Foreground="#FFFFFF" FontFamily="{DynamicResource OSSemiBold}" FontSize="13"/>
+                    <TextBlock Text="{Binding}" Foreground="#D93A30" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13.5"/>
                 </DataTemplate>
             </Setter.Value>
         </Setter>

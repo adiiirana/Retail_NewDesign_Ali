@@ -1,0 +1,443 @@
+<Window x:Class="OfflineRetailV2.UserControls.POSSection.frm_LoyaltyCheckDlg"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cc="clr-namespace:OfflineRetailV2.Controls"
+        AllowsTransparency="True" WindowStyle="None" Background="Transparent"         
+       WindowStartupLocation="CenterOwner"
+      WindowState="Maximized" 
+      FocusVisualStyle="{x:Null}"
+        Loaded="Window_Loaded">
+    <Window.Resources>
+        <Style x:Key="DlgPrimaryButtonStyle" TargetType="Button">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="{DynamicResource scPrimaryGreenBrush}"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <!-- String content + theme TextBlock styles can still render gray; template forces white label. -->
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}"
+                                   Foreground="White"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   TextAlignment="Center"/>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border CornerRadius="6" Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource scPrimaryGreenHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource scPrimaryGreenPressedBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DlgSecondaryButtonStyle" TargetType="Button">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{DynamicResource scTextPrimaryBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource scSecondaryButtonBrush}"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border CornerRadius="6" Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DlgKeypadButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource scKeypadBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource scBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource scTextPrimaryBrush}"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                CornerRadius="8"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource scKeypadHoverBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SectionLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource scTextSecondaryBrush}"/>
+        </Style>
+
+        <Style x:Key="SurfaceCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource scControlBackgroundBrush}"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="14"/>
+        </Style>
+
+        <Style x:Key="TransparentLookupComboStyle" TargetType="ComboBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource scTextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource scBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="ToggleButton"
+                                          Focusable="False"
+                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                          BorderThickness="{TemplateBinding BorderThickness}"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          ClickMode="Press">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="Transparent"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="28"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.ColumnSpan="2" Background="Transparent"/>
+                                                <Path Grid.Column="1"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      Data="M 0 0 L 4 4 L 8 0 Z"
+                                                      Fill="{DynamicResource scTextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter Margin="8,0,28,0"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left"
+                                              IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
+                            <Popup x:Name="Popup"
+                                   Placement="Bottom"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Slide">
+                                <Grid MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                    <Border Background="{DynamicResource scWindowBackgroundBrush}"
+                                            BorderBrush="{DynamicResource scBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="4">
+                                        <ScrollViewer Margin="2" SnapsToDevicePixels="True">
+                                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                        </ScrollViewer>
+                                    </Border>
+                                </Grid>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Border Background="#44000000" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+
+        <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Width="560">
+            <Border CornerRadius="15" Margin="20">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="40" ShadowDepth="10" Opacity="0.2" Color="Black"/>
+                </Border.Effect>
+            </Border>
+
+            <cc:ModalWindow x:Name="ModalWindow" Margin="5">
+                <Border Background="{DynamicResource scWindowBackgroundBrush}" CornerRadius="15" Padding="20">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="1"/>
+                            <RowDefinition Height="10"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,12">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock x:Name="txtHeaderTitle" Text="Loyalty Check" FontSize="22" FontWeight="Bold"
+                                           FontFamily="{StaticResource PoppinsBold}" Foreground="{DynamicResource scTextSecondaryBrush}"
+                                           HorizontalAlignment="Center" TextAlignment="Center"/>
+                                <TextBlock Text="Check member points and value" Margin="0,4,0,0" FontSize="12"
+                                           Foreground="{DynamicResource scTextSecondaryBrush}"
+                                           HorizontalAlignment="Center" TextAlignment="Center"/>
+                            </StackPanel>
+                            
+                        </Grid>
+
+                        <Rectangle Grid.Row="1" Fill="{DynamicResource scBorderBrush}" Opacity="0.45"/>
+
+                        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="12"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="12"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel x:Name="pnlLookupPanel" Grid.Row="0">
+                                        <Border Style="{StaticResource SurfaceCardStyle}">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <RadioButton x:Name="rbLoyaltyId"
+                                                                 Content="Loyalty ID"
+                                                                 GroupName="LoyaltyLookupMode"
+                                                                 IsChecked="True"
+                                                                 FontSize="13"
+                                                                 VerticalAlignment="Center"
+                                                                 Checked="LookupModeRadio_Checked"/>
+                                                    <RadioButton x:Name="rbPhoneNumber"
+                                                                 Content="Phone Number"
+                                                                 GroupName="LoyaltyLookupMode"
+                                                                 Margin="18,0,0,0"
+                                                                 FontSize="13"
+                                                                 VerticalAlignment="Center"
+                                                                 Checked="LookupModeRadio_Checked"/>
+                                                </StackPanel>
+                                                <TextBlock x:Name="txtLookupFieldLabel" Text="Loyalty ID" Style="{StaticResource SectionLabelStyle}"/>
+                                                <Grid Margin="0,8,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition x:Name="colPhoneCountry" Width="0"/>
+                                                        <ColumnDefinition x:Name="colPhoneCountryGap" Width="0"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <ComboBox x:Name="cmbPhoneCountryCode"
+                                                              Grid.Column="0"
+                                                              Height="44"
+                                                              FontSize="13"
+                                                              VerticalContentAlignment="Center"
+                                                              IsEditable="False"
+                                                              Visibility="Collapsed"
+                                                              Style="{StaticResource TransparentLookupComboStyle}"
+                                                              DisplayMemberPath="ComboDisplayText"
+                                                              SelectedValuePath="ComboKey"
+                                                              SelectionChanged="CmbPhoneCountryCode_SelectionChanged"/>
+                                                    <cc:CustomTextBox x:Name="txtLoyaltyNumber"
+                                                                      Grid.Column="2"
+                                                                      Height="44"
+                                                                      Background="Transparent"
+                                                                      Foreground="{DynamicResource scTextPrimaryBrush}"
+                                                                      BorderBrush="{DynamicResource scBorderBrush}"
+                                                                      CaretBrush="{DynamicResource scTextPrimaryBrush}"
+                                                                      InfoText="Scan QR or enter loyalty ID"
+                                                                      Icon="{DynamicResource Search}"
+                                                                      FontSize="15"
+                                                                      FontFamily="{DynamicResource OSSemiBold}"
+                                                                      KeyDown="TxtLoyaltyNumber_KeyDown"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Margin="0,12,0,0" Style="{StaticResource SurfaceCardStyle}" Padding="10">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <Button Grid.Row="0" Grid.Column="0" Content="1" Tag="1" Style="{StaticResource DlgKeypadButtonStyle}" Click="KeyPadButton_Click"/>
+                                                <Button Grid.Row="0" Grid.Column="1" Content="2" Tag="2" Style="{StaticResource DlgKeypadButtonStyle}" Click="KeyPadButton_Click"/>
+                                                <Button Grid.Row="0" Grid.Column="2" Content="3" Tag="3" Style="{StaticResource DlgKeypadButtonStyle}" Click="KeyPadButton_Click"/>
+                                                <Button Grid.Row="1" Grid.Column="0" Content="4" Tag="4" Style="{StaticResource DlgKeypadButtonStyle}" Click="KeyPadButton_Click"/>
+                                                <Button Grid.Row="1" Grid.Column="1" Content="5" Tag="5" Style="{StaticResource DlgKeypadButtonStyle}" Click="KeyPadButton_Click"/>
+                                                <Button Grid.Row="1" Grid.Column="2" Content="6" Tag="6" Style="{StaticResource DlgKeypadButtonStyle}" Click="KeyPadButton_Click"/>
+                                                <Button Grid.Row="2" Grid.Column="0" Content="7" Tag="7" Style="{StaticResource DlgKeypadButtonStyle}" Click="KeyPadButton_Click"/>
+                                                <Button Grid.Row="2" Grid.Column="1" Content="8" Tag="8" Style="{StaticResource DlgKeypadButtonStyle}" Click="KeyPadButton_Click"/>
+                                                <Button Grid.Row="2" Grid.Column="2" Content="9" Tag="9" Style="{StaticResource DlgKeypadButtonStyle}" Click="KeyPadButton_Click"/>
+                                                <Button Grid.Row="3" Grid.Column="0" Content="C" Tag="C" Style="{StaticResource DlgKeypadButtonStyle}" Click="KeyPadButton_Click"/>
+                                                <Button Grid.Row="3" Grid.Column="1" Content="0" Tag="0" Style="{StaticResource DlgKeypadButtonStyle}" Click="KeyPadButton_Click"/>
+                                                <Button Grid.Row="3" Grid.Column="2" Tag="Back" Style="{StaticResource DlgKeypadButtonStyle}" Click="KeyPadButton_Click">
+                                                    <Path Data="M19,15.59L17.59,17L14,13.41L10.41,17L9,15.59L12.59,12L9,8.41L10.41,7L14,10.59L17.59,7L19,8.41L15.41,12L19,15.59M22,3A2,2 0 0,1 24,5V19A2,2 0 0,1 22,21H7C6.31,21 5.77,20.64 5.41,20.11L0,12L5.41,3.88C5.77,3.35 6.31,3 7,3H22Z"
+                                                          Fill="{DynamicResource scTextPrimaryBrush}" Height="16" Stretch="Uniform"/>
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                        <Grid Margin="0,12,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="10"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Button x:Name="btnCheckPoints" Grid.Column="0" Content="Check Balance" Style="{StaticResource DlgPrimaryButtonStyle}" Click="BtnCheckPoints_Click"/>
+                                            <Button x:Name="btnSelectCustomer" Grid.Column="2" Content="Select Customer"
+                                                    Style="{StaticResource DlgSecondaryButtonStyle}" Click="BtnSelectCustomer_Click"/>
+                                        </Grid>
+                                        <Border x:Name="brdSelectedCustomer" Margin="0,10,0,0" Style="{StaticResource SurfaceCardStyle}" Padding="12" Visibility="Collapsed">
+                                            <StackPanel>
+                                                <TextBlock Text="Selected Customer" Style="{StaticResource SectionLabelStyle}" Opacity="0.75"/>
+                                                <TextBlock x:Name="txtSelectedCustomer" Text="No customer selected." Opacity="0.82" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                </StackPanel>
+
+                                <Border x:Name="brdMemberDetails" Grid.Row="0" Style="{StaticResource SurfaceCardStyle}" Visibility="Collapsed">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="12"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="12"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <StackPanel Grid.Row="0">
+                                            <TextBlock Text="Member Details" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,8"/>
+                                            <TextBlock x:Name="txtMemberName" FontFamily="{StaticResource OSSemiBold}" FontSize="22" Text="-" TextWrapping="Wrap"/>
+                                            <TextBlock x:Name="txtTier" Opacity="0.8" FontSize="14" Text="-" Margin="0,4,0,0"/>
+                                            <TextBlock x:Name="txtStatus" Opacity="0.8" FontSize="13" Text="-" Margin="0,4,0,0"/>
+                                            <TextBlock x:Name="txtPhone" Opacity="0.8" FontSize="13" Text="-" Margin="0,4,0,0"/>
+                                            <TextBlock x:Name="txtEmail" Opacity="0.8" FontSize="13" Text="-" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                <TextBlock Text="Loyalty #" Opacity="0.65" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                <TextBlock x:Name="txtLoyaltyNoOut" FontFamily="{StaticResource OSSemiBold}" FontSize="15" Text="-" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <Grid Grid.Row="2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="12"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}" Padding="12">
+                                                <StackPanel>
+                                                    <TextBlock Text="Points" Opacity="0.65" FontSize="12"/>
+                                                    <TextBlock x:Name="txtPoints" FontFamily="{StaticResource OSSemiBold}" FontSize="28" Text="-" Margin="0,4,0,0"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Grid.Column="2" Style="{StaticResource SurfaceCardStyle}" Padding="12">
+                                                <StackPanel>
+                                                    <TextBlock Text="Value" Opacity="0.65" FontSize="12"/>
+                                                    <TextBlock x:Name="txtCurrencyValue" FontFamily="{StaticResource OSSemiBold}" FontSize="28" Text="-" Margin="0,4,0,0"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+
+                                        <StackPanel Grid.Row="4">
+                                            <Border x:Name="brdLocalAction" Style="{StaticResource SurfaceCardStyle}" Padding="12" Visibility="Collapsed">
+                                                <StackPanel>
+                                                    <TextBlock x:Name="txtLocalActionMessage"
+                                                               Text=""
+                                                               TextWrapping="Wrap"
+                                                               FontSize="13"
+                                                               Opacity="0.9"/>
+                                                    <TextBlock x:Name="txtLocalCustomerSummary"
+                                                               Text=""
+                                                               TextWrapping="Wrap"
+                                                               FontSize="12"
+                                                               Opacity="0.75"
+                                                               Margin="0,6,0,0"
+                                                               Visibility="Collapsed"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <Grid Margin="0,20,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="12"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Button x:Name="btnAddLoyaltyCustomer"
+                                                        Grid.Column="0"
+                                                        Content="Add Customer"
+                                                        Style="{StaticResource DlgPrimaryButtonStyle}"
+                                                        Visibility="Collapsed"
+                                                        Click="BtnAddLoyaltyCustomer_Click"/>
+                                                <Button x:Name="btnSelectForCart"
+                                                        Grid.Column="0"
+                                                        Content="Select Customer"
+                                                        Style="{StaticResource DlgPrimaryButtonStyle}"
+                                                        Visibility="Collapsed"
+                                                        Click="BtnSelectForCart_Click"/>
+                                                <Button x:Name="btnBackToLookup"
+                                                        Grid.Column="2"
+                                                        Content="Back"
+                                                        Style="{StaticResource DlgSecondaryButtonStyle}"
+                                                        Click="BtnBackToLookup_Click"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <StackPanel x:Name="pnlResponse" Grid.Row="4" Visibility="Collapsed">
+                                    <Border x:Name="brdResponseHeader" Style="{DynamicResource OrangeBorder}" Padding="10,8" Visibility="Collapsed">
+                                        <TextBlock x:Name="txtResponseHeader" Style="{DynamicResource OrangeBorderInfo}" Text="Member not found"/>
+                                    </Border>
+                                    <Border x:Name="brdResponseBody" Style="{StaticResource SurfaceCardStyle}" Padding="12" Visibility="Collapsed" Margin="0,10,0,0">
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="200">
+                                            <TextBlock x:Name="txtResponse" Text="" TextWrapping="Wrap"/>
+                                        </ScrollViewer>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
+
+                        <Grid x:Name="gridLoadingOverlay" Grid.Row="0" Grid.RowSpan="4" Visibility="Collapsed" Background="#66000000" Panel.ZIndex="99">
+                            <Border CornerRadius="10" Background="#2A2A2A" Padding="22" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ProgressBar IsIndeterminate="True" Width="240" Height="14"/>
+                                    <TextBlock Text="Loading member..." Foreground="White" FontFamily="{StaticResource OSSemiBold}" FontSize="13" Margin="0,14,0,0" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </cc:ModalWindow>
+        </Grid>
+   </Grid>
+</Window>

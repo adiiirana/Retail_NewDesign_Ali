@@ -11,6 +11,142 @@
              xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid" 
              mc:Ignorable="d"    
              d:DesignHeight="450" d:DesignWidth="800">
+    <!-- New design list screen (approved back-office listing pattern): title + subtitle with actions,
+         search + navy status filter, clean table with per-row Edit / Delete. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/NewDesignStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <FontFamily x:Key="NdA.Font">Segoe UI</FontFamily>
+            <Style x:Key="NdListToolButton" TargetType="{x:Type Button}">
+                <Style.Resources><Style TargetType="{x:Type TextBlock}"/></Style.Resources>
+                <Setter Property="Background" Value="#FFFFFF"/>
+                <Setter Property="BorderBrush" Value="#C9D3E3"/>
+                <Setter Property="Foreground" Value="#374151"/>
+                <Setter Property="FontFamily" Value="{StaticResource NdA.Font}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="FontSize" Value="12.5"/>
+                <Setter Property="Height" Value="40"/>
+                <Setter Property="MinWidth" Value="84"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,0">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#F5F7FB"/><Setter TargetName="bd" Property="BorderBrush" Value="#AEB9CF"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#EAEFF6"/></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.45"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="NdListPrimaryButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NdListToolButton}">
+                <Setter Property="Foreground" Value="#FFFFFF"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="#2E3A5C" CornerRadius="8" Padding="18,0">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#3B4A72"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#232D49"/></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.45"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="NdListDangerButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NdListToolButton}">
+                <Setter Property="Foreground" Value="#C0392B"/>
+                <Setter Property="BorderBrush" Value="#EBC2BD"/>
+            </Style>
+            <Style x:Key="NdListIcon" TargetType="{x:Type Path}" BasedOn="{StaticResource ND.IconPath}">
+                <Setter Property="Width" Value="13"/>
+                <Setter Property="Height" Value="13"/>
+                <Setter Property="Margin" Value="0,0,8,0"/>
+                <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+            </Style>
+            <!-- per-row actions -->
+            <Style x:Key="NdRowEditButton" TargetType="{x:Type Button}">
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="ToolTip" Value="Edit"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Width="34" Height="30" CornerRadius="7" Background="#E8EDF5" BorderBrush="#D5DDEA" BorderThickness="1">
+                                <Path Data="{StaticResource ND.Icon.Edit}" Style="{StaticResource ND.IconPath}" Stroke="#2E3A5C" StrokeThickness="2" Width="13" Height="13" HorizontalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#DCE4F0"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="NdRowDeleteButton" TargetType="{x:Type Button}">
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="ToolTip" Value="Delete"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Width="34" Height="30" CornerRadius="7" Background="#FDF1F0" BorderBrush="#F3C9C5" BorderThickness="1">
+                                <Path Data="{StaticResource ND.Icon.Trash}" Style="{StaticResource ND.IconPath}" Stroke="#E0453A" StrokeThickness="2" Width="13" Height="13" HorizontalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#FBE2E0"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- table: grey-blue header band, roomy rows, light-blue selection -->
+            <Style TargetType="{x:Type dxg:GridColumn}">
+                <Setter Property="ColumnHeaderContentStyle">
+                    <Setter.Value>
+                        <Style TargetType="{x:Type ContentControl}">
+                            <Setter Property="Margin" Value="14,0,0,1"/>
+                            <Setter Property="FontSize" Value="13"/>
+                            <Setter Property="Foreground" Value="#374151"/>
+                            <Setter Property="FontFamily" Value="{StaticResource NdA.Font}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Style>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="{x:Type dxg:GridColumnHeader}">
+                <Setter Property="Background" Value="#E8EEF7"/>
+                <Setter Property="Foreground" Value="#374151"/>
+                <Setter Property="BorderBrush" Value="#E8EEF7"/>
+                <Setter Property="MinHeight" Value="44"/>
+            </Style>
+            <Style x:Key="NdListRowStyle" TargetType="{x:Type dxg:RowControl}">
+                <Setter Property="FontFamily" Value="{StaticResource NdA.Font}"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="Foreground" Value="#1F2937"/>
+                <Setter Property="MinHeight" Value="48"/>
+                <Style.Triggers>
+                    <Trigger Property="SelectionState" Value="Focused"><Setter Property="Background" Value="#E3EBF7"/><Setter Property="Foreground" Value="#111827"/></Trigger>
+                    <Trigger Property="SelectionState" Value="Selected"><Setter Property="Background" Value="#E3EBF7"/><Setter Property="Foreground" Value="#111827"/></Trigger>
+                    <Trigger Property="SelectionState" Value="FocusedAndSelected"><Setter Property="Background" Value="#E3EBF7"/><Setter Property="Foreground" Value="#111827"/></Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+
     <Grid Grid.Row="2" Margin="3">
         <Grid x:Name="pnlMain">
             <Grid.RowDefinitions>
@@ -21,69 +157,64 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <Grid x:Name="bar1" Margin="0,9,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="7"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="7"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="7"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="7"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="7"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="7"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <Image Source="{DynamicResource Back}" Height="35" Width="35" x:Name="btnBack" PreviewMouseLeftButtonDown="Image_PreviewMouseLeftButtonDown"/>
-                <Button Height="35" Width="90" Grid.Column="2" x:Name="barButtonItem1" Style="{DynamicResource AddButton}" Click="barButtonItem1_Click"/>
-                <Button Height="35" Width="90" Grid.Column="4" x:Name="barButtonItem2" Style="{DynamicResource EditButton}" Click="barButtonItem2_Click"/>
-                <Button Height="35" Width="90" Grid.Column="6" x:Name="btnPrint" Style="{DynamicResource PrintButton}" Click="btnPrint_Click"/>
-                <Button Height="35" Width="100" Grid.Column="8" x:Name="barButtonItem7" Style="{DynamicResource DuplicateButton}" Click="barButtonItem7_Click"/>
-                <Button Height="35" Width="100" Grid.Column="10" x:Name="btnReplace" Style="{DynamicResource CombineButton}" Click="btnReplace_Click"/>
-                <Button Height="35" Width="90" Grid.Column="14" x:Name="barButtonItem3" Style="{DynamicResource DeleteButton}" Click="barButtonItem3_Click"/>
-
-                <dxe:ComboBoxEdit Style="{DynamicResource DropDownGold}" Grid.Column="12" HorizontalAlignment="Right" Width="150" Height="35" x:Name="cmbFilter" 
-                                  ItemsSource="{Binding}" DisplayMember="DisplayText" ValueMember="FilterText" AllowDefaultButton="False" 
-                                  BorderTemplate="{DynamicResource CustomBorderTemplateGold}" EditValueChanged="cmbFilter_EditValueChanged" 
-                                  PreviewMouseLeftButtonDown="CmbFilter_PreviewMouseLeftButtonDown"/>
+            <!-- title row -->
+            <Grid x:Name="bar1" Margin="0,0,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Top">
+                <TextBlock Text="Customers" FontFamily="{StaticResource NdA.Font}" FontWeight="SemiBold" FontSize="26" Foreground="#111827"/>
+                <TextBlock Text="Manage and organize all your customers." FontFamily="{StaticResource NdA.Font}" FontSize="14" Foreground="#4B5563" Margin="0,1,0,0"/>
+            </StackPanel>
+                <Border x:Name="btnBack" Visibility="Collapsed" PreviewMouseLeftButtonDown="Image_PreviewMouseLeftButtonDown"/>
+                <WrapPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="16,2,0,0">
+                <Button x:Name="btnReplace" Style="{StaticResource NdListToolButton}" Margin="0,0,8,0" Click="btnReplace_Click">
+                    <StackPanel Orientation="Horizontal"><Path Data="{StaticResource ND.Icon.Person}" Style="{StaticResource NdListIcon}"/><TextBlock Text="COMBINE" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="btnPrint" Style="{StaticResource NdListToolButton}" Margin="0,0,8,0" Click="btnPrint_Click">
+                    <StackPanel Orientation="Horizontal"><Path Data="{StaticResource ND.Icon.Printer}" Style="{StaticResource NdListIcon}"/><TextBlock Text="PRINT" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="barButtonItem7" Style="{StaticResource NdListToolButton}" Margin="0,0,8,0" Click="barButtonItem7_Click">
+                    <StackPanel Orientation="Horizontal"><Path Data="{StaticResource ND.Icon.Layers}" Style="{StaticResource NdListIcon}"/><TextBlock Text="DUPLICATE" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="barButtonItem2" Style="{StaticResource NdListToolButton}" Margin="0,0,8,0" Click="barButtonItem2_Click" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal"><Path Data="{StaticResource ND.Icon.Edit}" Style="{StaticResource NdListIcon}"/><TextBlock Text="EDIT" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="barButtonItem3" Style="{StaticResource NdListDangerButton}" Margin="0,0,8,0" Click="barButtonItem3_Click" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal"><Path Data="{StaticResource ND.Icon.Trash}" Style="{StaticResource NdListIcon}"/><TextBlock Text="DELETE" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="barButtonItem1" Style="{StaticResource NdListPrimaryButton}" Margin="0" Click="barButtonItem1_Click">
+                    <StackPanel Orientation="Horizontal"><Path Data="{StaticResource ND.Icon.Plus}" Style="{StaticResource NdListIcon}"/><TextBlock Text="ADD" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                </WrapPanel>
             </Grid>
 
-            <Rectangle Grid.Row="1" VerticalAlignment="Center" Height="1" Style="{DynamicResource DefaultLineStyle}" Margin="0,5" x:Name="line1" />
+            <Rectangle Grid.Row="1" Height="0" Margin="0,8" x:Name="line1" />
 
-            <Grid Grid.Row="2" Margin="3,0,3,5" x:Name="line2">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="7"/>
-                    <ColumnDefinition Width="150" x:Name="cmbSaleTypeWidth"/>
-                </Grid.ColumnDefinitions>
-
-                <cc:CustomTextBox Grid.Column="0" HorizontalAlignment="Stretch" Height="30" BorderThickness="1" CornerRadius="0"
-                                  InfoText="Search Customers" Icon="{DynamicResource Search}" FontSize="13" 
-                                  FontFamily="{DynamicResource OSSemiBold}" x:Name="txtSearchGrdData" 
-                                  GotFocus="TxtSearchGrdData_GotFocus" LostFocus="TxtSearchGrdData_LostFocus" 
-                                  TextChanged="TxtSearchGrdData_TextChanged" PreviewMouseLeftButtonDown="TxtSearchGrdData_PreviewMouseLeftButtonDown" />
-
-                <dxe:ComboBoxEdit Grid.Column="2" x:Name="cmbSaleType" Height="30" 
-                                  IsTextEditable="False" SelectedIndex="1"
-                                  Style="{DynamicResource DropDownGold}"
-                                  BorderTemplate="{DynamicResource CustomBorderTemplateGold}" SelectedIndexChanged="cmbSaleType_SelectedIndexChanged">
+            <!-- search + filters -->
+            <Grid Grid.Row="2" Margin="0,0,0,16" x:Name="line2">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="10"/><ColumnDefinition Width="150" x:Name="cmbSaleTypeWidth"/></Grid.ColumnDefinitions>
+                <cc:CustomTextBox Grid.Column="0" HorizontalAlignment="Stretch" Height="40" BorderThickness="1" BorderBrush="#C9D3E3" CornerRadius="8" Background="#FFFFFF"
+                              InfoText="Search Customers" Icon="{DynamicResource Search}" FontSize="14" FontFamily="{StaticResource NdA.Font}" x:Name="txtSearchGrdData" GotFocus="TxtSearchGrdData_GotFocus" LostFocus="TxtSearchGrdData_LostFocus" TextChanged="TxtSearchGrdData_TextChanged" PreviewMouseLeftButtonDown="TxtSearchGrdData_PreviewMouseLeftButtonDown" />
+                <!-- navy status filter -->
+            <Border Grid.Column="2" Width="230" Height="40" CornerRadius="8" Background="#2E3A5C">
+                <Grid>
+                    <Path Data="{StaticResource ND.Icon.Sliders}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" Width="13" Height="13" HorizontalAlignment="Left" Margin="14,0,0,0" IsHitTestVisible="False"/>
+                    <dxe:ComboBoxEdit x:Name="cmbFilter" ShowBorder="False" Background="Transparent" Foreground="#FFFFFF" Padding="32,0,28,0" FontFamily="{StaticResource NdA.Font}" FontWeight="SemiBold" FontSize="14" VerticalContentAlignment="Center" AllowDefaultButton="False" ItemsSource="{Binding}" DisplayMember="DisplayText" ValueMember="FilterText" EditValueChanged="cmbFilter_EditValueChanged" PreviewMouseLeftButtonDown="CmbFilter_PreviewMouseLeftButtonDown"/>
+                    <Path Data="{StaticResource ND.Icon.ChevronDown}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2" Width="10" Height="10" HorizontalAlignment="Right" Margin="0,0,14,0" IsHitTestVisible="False"/>
+                </Grid>
+            </Border>
+                <dxe:ComboBoxEdit Grid.Column="4" x:Name="cmbSaleType" Height="40" FontFamily="{StaticResource NdA.Font}" FontSize="14" IsTextEditable="False" SelectedIndex="1" Style="{DynamicResource DropDownGold}" SelectedIndexChanged="cmbSaleType_SelectedIndexChanged">
                     <dxe:ComboBoxEditItem Content="Account Sale"/>
                     <dxe:ComboBoxEditItem Content="Counter Sale"/>
                 </dxe:ComboBoxEdit>
             </Grid>
 
-            <dxg:GridControl Grid.Row="4" Margin="0,0" x:Name="grdCustomer" MouseDoubleClick="grdCustomer_MouseDoubleClick">
+            <dxg:GridControl Grid.Row="4" Margin="1,1,1,7" ShowBorder="False" Background="Transparent" x:Name="grdCustomer" MouseDoubleClick="grdCustomer_MouseDoubleClick">
                 <dxg:GridControl.View>
                     <dxg:TableView x:Name="gridView1" NavigationStyle="Cell" IncrementalSearchMode="Enabled" 
                                    UseOnlyCurrentColumnInIncrementalSearch="True" IncrementalSearchClearDelay="3000" 
                                    AllowPerPixelScrolling="True" ShowTotalSummary="False" ShowFilterPanelMode="Never" 
-                                   AllowColumnFiltering="False"/>
+                                   AllowColumnFiltering="False"
+                                   UseEvenRowBackground="False" RowStyle="{StaticResource NdListRowStyle}" RowMinHeight="48" ShowVerticalLines="False" FontFamily="{StaticResource NdA.Font}"/>
                 </dxg:GridControl.View>
                 <dxg:GridColumn FieldName="ID" Header="ID" Width="*" x:Name="colID" Visible="False"/>
                 <dxg:GridColumn FieldName="Image" Visible="False" VisibleIndex="-1" Width="*" AllowAutoFilter="False" Focusable="False">
@@ -108,6 +239,17 @@
                     <dxg:GridColumn.EditSettings>
                         <dxe:TextEditSettings DisplayFormat="f2" MaskType="Numeric" HorizontalContentAlignment="Left"/>
                     </dxg:GridColumn.EditSettings>
+                </dxg:GridColumn>
+                <!-- per-row Edit / Delete (hidden where the toolbar is hidden, e.g. the front-desk picker) -->
+                <dxg:GridColumn x:Name="colNdActions" FieldName="NdActions" UnboundType="Object" Header=" " Width="96" FixedWidth="True" AllowResizing="False" AllowSorting="False" AllowEditing="False" AllowIncrementalSearch="False">
+                    <dxg:GridColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
+                                <Button Style="{StaticResource NdRowEditButton}" Click="NdRowEdit_Click"/>
+                                <Button Style="{StaticResource NdRowDeleteButton}" Click="NdRowDelete_Click" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </dxg:GridColumn.CellTemplate>
                 </dxg:GridColumn>
             </dxg:GridControl>
         </Grid>

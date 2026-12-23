@@ -1,0 +1,60 @@
+<Window x:Class="OfflineRetailV2.UserControls.POSSection.frm_POSConsignorPayDlg"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cc="clr-namespace:OfflineRetailV2.Controls"
+        xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+        AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
+        Title="" Foreground="White" Width="650" Height="320"
+        Loaded="Window_Loaded">
+    <cc:ModalWindow x:Name="ModalWindow">
+        <Grid Margin="9">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="9"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- NdTitleTile: approved back-office header icon -->
+                    <Border Width="42" Height="42" CornerRadius="10" Background="#2E3A5C" Margin="6,0,0,0" VerticalAlignment="Center">
+                        <Path Data="M4,20 H8 L19,9 L15,5 L4,16 Z M13,7 L17,11" Stroke="#FFFFFF" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="17" Height="17"/>
+                    </Border>
+                    <TextBlock Text="Consignor Payout" x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
+                </StackPanel>
+                <Grid Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,20,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="9"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Content="CANCEL" Height="35" Width="120" FontFamily="{StaticResource OSSemiBold}"
+                        Style="{DynamicResource CancelButtonStyle}" x:Name="btnCancel" Click="BtnCancel_Click" />
+                    <Button Grid.Column="2" Content="OK" Height="35" Width="120" FontFamily="{StaticResource OSSemiBold}"
+                        Style="{DynamicResource SaveButtonStyle}" x:Name="btnOK" Click="BtnOK_Click"/>
+                </Grid>
+            </Grid>
+            <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}" VerticalAlignment="Center" Margin="-9,0"/>
+            <Grid Grid.Row="2" Margin="0,9,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="6"/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="12"/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="6"/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="12"/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="6"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Consignor"/>
+                <dxe:TextEdit Grid.Row="2" x:Name="txtConsignorName" IsReadOnly="True" IsTabStop="False"/>
+                <TextBlock Grid.Row="4" Text="Balance Owed"/>
+                <dxe:TextEdit Grid.Row="6" x:Name="numBalance" Text="0.00" IsReadOnly="True" IsTabStop="False"/>
+                <TextBlock Grid.Row="8" Text="Payment Amount"/>
+                <dxe:TextEdit Grid.Row="10" x:Name="numPayment" Text="0.00" SelectAllOnGotFocus="True"
+                              GotFocus="Num_GotFocus" LostFocus="Num_LostFocus"/>
+            </Grid>
+        </Grid>
+    </cc:ModalWindow>
+</Window>

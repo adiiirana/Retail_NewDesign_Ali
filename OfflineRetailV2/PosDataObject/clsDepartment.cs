@@ -38,6 +38,7 @@ namespace PosDataObject
         private string strBookerDeptID = "";
 
         private byte[] bytDeptPhoto;
+        private bool? blShowOnlyPhoto;
 
         #endregion
 
@@ -162,15 +163,21 @@ namespace PosDataObject
             set { bytDeptPhoto = value; }
         }
 
+        public bool ShowOnlyPhoto
+        {
+            get { return blShowOnlyPhoto == true; }
+            set { blShowOnlyPhoto = value; }
+        }
+
         #endregion
 
         #region Insert Data
         public string InsertData()
         {
             string strSQLComm = " insert into Dept( DepartmentID,Description,FoodStampEligible,ScaleFlag,ScaleScreenVisible,ScaleDisplayOrder,"
-                                + " LinkSalesGL,LinkCostGL,LinkPayableGL,LinkInventoryGL, CreatedBy, CreatedOn, LastChangedBy, LastChangedOn, BookerDeptID, IsDepartmentSale, DeptPhoto) "
+                                + " LinkSalesGL,LinkCostGL,LinkPayableGL,LinkInventoryGL, CreatedBy, CreatedOn, LastChangedBy, LastChangedOn, BookerDeptID, IsDepartmentSale, DeptPhoto, ShowOnlyPhoto) "
                                 + " values ( @DepartmentID,@Description, @FoodStampEligible,@ScaleFlag,@ScaleScreenVisible,@ScaleDisplayOrder,"
-                                + " @LinkSalesGL,@LinkCostGL,@LinkPayableGL,@LinkInventoryGL,@CreatedBy, @CreatedOn, @LastChangedBy, @LastChangedOn, @BookerDeptID, @IsDepartmentSale, @DeptPhoto) "
+                                + " @LinkSalesGL,@LinkCostGL,@LinkPayableGL,@LinkInventoryGL,@CreatedBy, @CreatedOn, @LastChangedBy, @LastChangedOn, @BookerDeptID, @IsDepartmentSale, @DeptPhoto, @ShowOnlyPhoto) "
                                 + " select @@IDENTITY as ID ";
 
             SqlCommand objSQlComm = null;
@@ -203,6 +210,7 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@LinkInventoryGL", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@BookerDeptID", System.Data.SqlDbType.VarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@DeptPhoto", System.Data.SqlDbType.Image));
+                objSQlComm.Parameters.Add(new SqlParameter("@ShowOnlyPhoto", System.Data.SqlDbType.Bit));
 
                 objSQlComm.Parameters["@DepartmentID"].Value = strGeneralCode;
                 objSQlComm.Parameters["@Description"].Value = strGeneralDesc;
@@ -223,6 +231,7 @@ namespace PosDataObject
                 objSQlComm.Parameters["@LinkPayableGL"].Value = intLinkPayableGL;
                 objSQlComm.Parameters["@LinkInventoryGL"].Value = intLinkInventoryGL;
                 objSQlComm.Parameters["@DeptPhoto"].Value = bytDeptPhoto == null ? Convert.DBNull : (object)bytDeptPhoto;
+                objSQlComm.Parameters["@ShowOnlyPhoto"].Value = blShowOnlyPhoto == true;
 
                 objsqlReader = objSQlComm.ExecuteReader();
 
@@ -329,7 +338,9 @@ namespace PosDataObject
         {
             string strSQLComm = " update Dept set DepartmentID=@DepartmentID,Description=@Description,FoodStampEligible=@FoodStampEligible,ScaleDisplayOrder=@ScaleDisplayOrder, "
                               + " ScaleFlag=@ScaleFlag,ScaleScreenVisible=@ScaleScreenVisible, LastChangedBy=@LastChangedBy, LastChangedOn=@LastChangedOn, "
-                              + " LinkSalesGL=@LinkSalesGL,LinkCostGL=@LinkCostGL,LinkPayableGL=@LinkPayableGL,LinkInventoryGL=@LinkInventoryGL, IsDepartmentSale = @IsDepartmentSale, DeptPhoto = @DeptPhoto, isUpdated = 1, UpdatedDate = GETDATE()  where ID = @ID ";
+                              + " LinkSalesGL=@LinkSalesGL,LinkCostGL=@LinkCostGL,LinkPayableGL=@LinkPayableGL,LinkInventoryGL=@LinkInventoryGL, IsDepartmentSale = @IsDepartmentSale, DeptPhoto = @DeptPhoto"
+                              + (blShowOnlyPhoto.HasValue ? ", ShowOnlyPhoto = @ShowOnlyPhoto" : "")
+                              + ", isUpdated = 1, UpdatedDate = GETDATE()  where ID = @ID ";
 
             SqlCommand objSQlComm = null;
             SqlTransaction objSQLTran = null;
@@ -357,6 +368,10 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@LinkPayableGL", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@LinkInventoryGL", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@DeptPhoto", System.Data.SqlDbType.Image));
+                if (blShowOnlyPhoto.HasValue)
+                {
+                    objSQlComm.Parameters.Add(new SqlParameter("@ShowOnlyPhoto", System.Data.SqlDbType.Bit));
+                }
 
                 objSQlComm.Parameters["@ID"].Value = intID;
                 objSQlComm.Parameters["@DepartmentID"].Value = strGeneralCode;
@@ -374,6 +389,10 @@ namespace PosDataObject
                 objSQlComm.Parameters["@LinkPayableGL"].Value = intLinkPayableGL;
                 objSQlComm.Parameters["@LinkInventoryGL"].Value = intLinkInventoryGL;
                 objSQlComm.Parameters["@DeptPhoto"].Value = bytDeptPhoto == null ? Convert.DBNull : (object)bytDeptPhoto;
+                if (blShowOnlyPhoto.HasValue)
+                {
+                    objSQlComm.Parameters["@ShowOnlyPhoto"].Value = blShowOnlyPhoto.Value;
+                }
 
                 objSQlComm.ExecuteNonQuery();
 
@@ -498,6 +517,7 @@ namespace PosDataObject
                 dtbl.Columns.Add("LinkPayableGL", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("LinkInventoryGL", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("IsDepartmentSale", System.Type.GetType("System.Boolean"));
+                dtbl.Columns.Add("ShowOnlyPhoto", System.Type.GetType("System.Boolean"));
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {objSQLReader["ID"].ToString(),
@@ -511,7 +531,8 @@ namespace PosDataObject
                                                 objSQLReader["LinkCostGL"].ToString(),
                                                 objSQLReader["LinkPayableGL"].ToString(),
                                                 objSQLReader["LinkInventoryGL"].ToString(),
-                    Convert.ToBoolean(objSQLReader["IsDepartmentSale"])});
+                    Convert.ToBoolean(objSQLReader["IsDepartmentSale"]),
+                    objSQLReader["ShowOnlyPhoto"] != DBNull.Value && Convert.ToBoolean(objSQLReader["ShowOnlyPhoto"])});
                 }
 
                 objSQLReader.Close();

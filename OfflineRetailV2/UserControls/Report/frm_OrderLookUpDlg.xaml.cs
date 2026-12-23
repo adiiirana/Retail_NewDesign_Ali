@@ -60,7 +60,7 @@ namespace OfflineRetailV2.UserControls.Report
         public async Task<int> GetID()
         {
             int intRowID = 0;
-            if ((grdPO.ItemsSource as DataTable).Rows.Count == 0) return 0;
+            if (grdPO.ItemsSource == null || (grdPO.ItemsSource as DataTable).Rows.Count == 0) return 0;
             intRowID = gridView1.FocusedRowHandle;
             if (intRowID < 0) return 0;
             return GeneralFunctions.fnInt32((await GeneralFunctions.GetCellValue1(intRowID, grdPO, colID)));
@@ -195,7 +195,7 @@ namespace OfflineRetailV2.UserControls.Report
         public async Task<string> GetPO()
         {
             int intRowID = 0;
-            if ((grdPO.ItemsSource as DataTable).Rows.Count == 0) return "";
+            if (grdPO.ItemsSource == null || (grdPO.ItemsSource as DataTable).Rows.Count == 0) return "";
             intRowID = gridView1.FocusedRowHandle;
             if (intRowID < 0) return "";
             return (await GeneralFunctions.GetCellValue1(intRowID, grdPO, colOrderNo));
@@ -469,7 +469,7 @@ namespace OfflineRetailV2.UserControls.Report
             try
             {
                 int intRowID = 0;
-                if ((grdPO.ItemsSource as DataTable).Rows.Count == 0) return;
+                if (grdPO.ItemsSource == null || (grdPO.ItemsSource as DataTable).Rows.Count == 0) return;
                 intRowID = gridView1.FocusedRowHandle;
                 if (intRowID < 0) return;
                 if (strPrint == "Y")
@@ -499,7 +499,7 @@ namespace OfflineRetailV2.UserControls.Report
             Cursor = Cursors.Wait;
             try
             {
-                if ((grdPO.ItemsSource as DataTable).Rows.Count > 0)
+                if (grdPO.ItemsSource != null && (grdPO.ItemsSource as DataTable).Rows.Count > 0)
                 {
                     if (Settings.ReportHeader == "")
                     {

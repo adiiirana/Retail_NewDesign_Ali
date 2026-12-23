@@ -188,6 +188,14 @@ namespace OfflineRetailV2.UserControls.Report
                 dtbl.Rows.Add(new object[] { "80", "9", "Miscellaneous Lists" });
             }
 
+            if (ConsignmentHelper.IsActive && !ScaleOnlyMode)
+            {
+                dtbl.Rows.Add(new object[] { "120", "12", "Commission / Payout Report" });
+                dtbl.Rows.Add(new object[] { "121", "12", "Sales Summary Report" });
+                dtbl.Rows.Add(new object[] { "122", "12", "Consignor Statement" });
+                dtbl.Rows.Add(new object[] { "123", "12", "Rent Payments Report" });
+            }
+
             if (Settings.IsWholesaleActive == 1)
             {
                 dtbl.Rows.Add(new object[] { "101", "10", "Sales by Period" });
@@ -294,7 +302,7 @@ namespace OfflineRetailV2.UserControls.Report
             CreateChildNode(rootNode, new ProjectObject() { ReportID = 39, ReportGroupID = 5, ReportName = "Employee Wage To Sales" });
 
 
-            rootNode = CreateRootNode(new ProjectObject() { ReportID = 0, ReportGroupID = 6, ReportName = "Ordering" });
+            rootNode = CreateRootNode(new ProjectObject() { ReportID = 0, ReportGroupID = 6, ReportName = "Warehouse" });
             rootNode.Image = new DXImageExtension() { Image = new DXImageConverter().ConvertFrom(null, null, "financial_32x32.png") as DXImageInfo }.ProvideValue(null) as ImageSource;
             CreateChildNode(rootNode, new ProjectObject() { ReportID = 41, ReportGroupID = 6, ReportName = "Purchase Order Report" });
             CreateChildNode(rootNode, new ProjectObject() { ReportID = 42, ReportGroupID = 6, ReportName = "Receiving Report" });
@@ -329,6 +337,15 @@ namespace OfflineRetailV2.UserControls.Report
                     rootNode.Image = new DXImageExtension() { Image = new DXImageConverter().ConvertFrom(null, null, "costanalysis_32x32.png") as DXImageInfo }.ProvideValue(null) as ImageSource;
                     CreateChildNode(rootNode, new ProjectObject() { ReportID = 61, ReportGroupID = 8, ReportName = "Closeout Report" });
                 }
+            }
+
+            if (ConsignmentHelper.IsActive && !ScaleOnlyMode)
+            {
+                rootNode = CreateRootNode(new ProjectObject() { ReportID = 0, ReportGroupID = 12, ReportName = "Consignor" });
+                CreateChildNode(rootNode, new ProjectObject() { ReportID = 120, ReportGroupID = 12, ReportName = "Commission / Payout Report" });
+                CreateChildNode(rootNode, new ProjectObject() { ReportID = 121, ReportGroupID = 12, ReportName = "Sales Summary Report" });
+                CreateChildNode(rootNode, new ProjectObject() { ReportID = 122, ReportGroupID = 12, ReportName = "Consignor Statement" });
+                CreateChildNode(rootNode, new ProjectObject() { ReportID = 123, ReportGroupID = 12, ReportName = "Rent Payments Report" });
             }
 
             rootNode = CreateRootNode(new ProjectObject() { ReportID = 0, ReportGroupID = 9, ReportName = "Miscellaneous" });
@@ -534,6 +551,26 @@ namespace OfflineRetailV2.UserControls.Report
                 return;
             }
 
+            if ((!SecurityPermission.AcssConsignorPayoutRep) && (SystemVariables.CurrentUserID > 0) && (intRowID == 120))
+            {
+                DocMessage.MsgPermission();
+                return;
+            }
+
+            if ((!SecurityPermission.AcssConsignorSalesSummaryRep) && (SystemVariables.CurrentUserID > 0) && (intRowID == 121))
+            {
+                DocMessage.MsgPermission();
+                return;
+            }
+
+            // Consignor Statement / Rent Payments: payout report permission or consignor screen access
+            if ((!SecurityPermission.AcssConsignorPayoutRep) && (!SecurityPermission.AccessConsignorScreen)
+                && (SystemVariables.CurrentUserID > 0) && (intRowID == 122 || intRowID == 123))
+            {
+                DocMessage.MsgPermission();
+                return;
+            }
+
             #endregion
 
 
@@ -605,6 +642,15 @@ namespace OfflineRetailV2.UserControls.Report
             if (intRowID == 57) OpenSuspendedOrderReport();                     // Suspended Order List
             if (intRowID == 60) OpenSalePriceList();                            // Sale Price List
             if (intRowID == 511) OpenTaxAnalysisReport();
+
+            // Consignor
+            if (ConsignmentHelper.IsActive)
+            {
+                if (intRowID == 120) OpenConsignorReportDlg("Payout");          // Commission / Payout Report
+                if (intRowID == 121) OpenConsignorReportDlg("Summary");         // Consignor Sales Summary Report
+                if (intRowID == 122) OpenConsignorReportDlg("Statement");       // Consignor Statement (sales, rent, payouts)
+                if (intRowID == 123) OpenConsignorReportDlg("Rent");            // Consignor Rent Payments
+            }
 
             // Closeout
 
@@ -819,6 +865,22 @@ namespace OfflineRetailV2.UserControls.Report
             finally
             {
                 frm_VendorReportDlg.Close();
+                (Window.GetWindow(this) as MainWindow).blurGrid.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void OpenConsignorReportDlg(string reportMode)
+        {
+            (Window.GetWindow(this) as MainWindow).blurGrid.Visibility = Visibility.Visible;
+            frm_ConsignorReportDlg frm_ConsignorReportDlg = new frm_ConsignorReportDlg();
+            try
+            {
+                frm_ConsignorReportDlg.ReportMode = reportMode;
+                frm_ConsignorReportDlg.ShowDialog();
+            }
+            finally
+            {
+                frm_ConsignorReportDlg.Close();
                 (Window.GetWindow(this) as MainWindow).blurGrid.Visibility = Visibility.Collapsed;
             }
         }
@@ -1629,7 +1691,7 @@ namespace OfflineRetailV2.UserControls.Report
                 }
                 if (e.Value.ToString() == "6")
                 {
-                    e.DisplayText = "Ordering";
+                    e.DisplayText = "Warehouse";
                 }
                 if (e.Value.ToString() == "7")
                 {
@@ -1650,6 +1712,10 @@ namespace OfflineRetailV2.UserControls.Report
                 if (e.Value.ToString() == "11")
                 {
                     e.DisplayText = "Closeout (Wholesale)";
+                }
+                if (e.Value.ToString() == "12")
+                {
+                    e.DisplayText = "Consignor";
                 }
             }
         }

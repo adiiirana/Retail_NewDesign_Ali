@@ -57,6 +57,14 @@ namespace OfflineRetailV2.Report.Closeout
             this.xrTableCell59 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell37 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell39 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.xrTableRowConsignorPayout = new DevExpress.XtraReports.UI.XRTableRow();
+            this.xrTableCellConsignorPayoutPad = new DevExpress.XtraReports.UI.XRTableCell();
+            this.xrTableCellConsignorPayoutLabel = new DevExpress.XtraReports.UI.XRTableCell();
+            this.xrTableCellConsignorPayoutValue = new DevExpress.XtraReports.UI.XRTableCell();
+            this.xrTableRowConsignorRent = new DevExpress.XtraReports.UI.XRTableRow();
+            this.xrTableCellConsignorRentPad = new DevExpress.XtraReports.UI.XRTableCell();
+            this.xrTableCellConsignorRentLabel = new DevExpress.XtraReports.UI.XRTableCell();
+            this.xrTableCellConsignorRentValue = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableRow5 = new DevExpress.XtraReports.UI.XRTableRow();
             this.xrTableCell24 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell29 = new DevExpress.XtraReports.UI.XRTableCell();
@@ -146,6 +154,8 @@ namespace OfflineRetailV2.Report.Closeout
             this.xrTableRow15,
             this.xrTableRow2,
             this.xrTableRow14,
+            this.xrTableRowConsignorPayout,
+            this.xrTableRowConsignorRent,
             this.xrTableRow5,
             this.xrTableRow6,
             this.xrTableRow16,
@@ -162,7 +172,7 @@ namespace OfflineRetailV2.Report.Closeout
             this.xrTableRow24,
             this.xrTableRow1,
             this.tiprow});
-            this.xrTable1.SizeF = new System.Drawing.SizeF(334F, 324F);
+            this.xrTable1.SizeF = new System.Drawing.SizeF(334F, 348F);
             this.xrTable1.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
             // 
             // xrTableRow8
@@ -435,6 +445,78 @@ namespace OfflineRetailV2.Report.Closeout
             this.xrTableCell39.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopRight;
             this.xrTableCell39.Weight = 0.3413173652694611D;
             this.xrTableCell39.PrintOnPage += new DevExpress.XtraReports.UI.PrintOnPageEventHandler(this.xrTableCell39_PrintOnPage);
+            // 
+            // xrTableRowConsignorPayout
+            // 
+            this.xrTableRowConsignorPayout.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.xrTableCellConsignorPayoutPad,
+            this.xrTableCellConsignorPayoutLabel,
+            this.xrTableCellConsignorPayoutValue});
+            this.xrTableRowConsignorPayout.Name = "xrTableRowConsignorPayout";
+            this.xrTableRowConsignorPayout.Weight = 0.051369863013698627D;
+            // 
+            // xrTableCellConsignorPayoutPad
+            // 
+            this.xrTableCellConsignorPayoutPad.Name = "xrTableCellConsignorPayoutPad";
+            this.xrTableCellConsignorPayoutPad.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrTableCellConsignorPayoutPad.Weight = 0.059880239520958084D;
+            // 
+            // xrTableCellConsignorPayoutLabel
+            // 
+            this.xrTableCellConsignorPayoutLabel.Font = new DevExpress.Drawing.DXFont("Arial", 9F, DevExpress.Drawing.DXFontStyle.Regular, DevExpress.Drawing.DXGraphicsUnit.Point, new DevExpress.Drawing.DXFontAdditionalProperty[] {
+            new DevExpress.Drawing.DXFontAdditionalProperty("GdiCharSet", ((byte)(0)))});
+            this.xrTableCellConsignorPayoutLabel.Name = "xrTableCellConsignorPayoutLabel";
+            this.xrTableCellConsignorPayoutLabel.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrTableCellConsignorPayoutLabel.Text = "Consignor Payout";
+            this.xrTableCellConsignorPayoutLabel.Weight = 0.59880239520958078D;
+            // 
+            // xrTableCellConsignorPayoutValue
+            // 
+            this.xrTableCellConsignorPayoutValue.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Header.ConsignorPayoutCash]")});
+            this.xrTableCellConsignorPayoutValue.Font = new DevExpress.Drawing.DXFont("Arial", 9F, DevExpress.Drawing.DXFontStyle.Regular, DevExpress.Drawing.DXGraphicsUnit.Point, new DevExpress.Drawing.DXFontAdditionalProperty[] {
+            new DevExpress.Drawing.DXFontAdditionalProperty("GdiCharSet", ((byte)(0)))});
+            this.xrTableCellConsignorPayoutValue.Name = "xrTableCellConsignorPayoutValue";
+            this.xrTableCellConsignorPayoutValue.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrTableCellConsignorPayoutValue.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopRight;
+            this.xrTableCellConsignorPayoutValue.Weight = 0.3413173652694611D;
+            this.xrTableCellConsignorPayoutValue.PrintOnPage += new DevExpress.XtraReports.UI.PrintOnPageEventHandler(this.xrTableCellConsignorPayoutValue_PrintOnPage);
+            // 
+            // xrTableRowConsignorRent
+            // 
+            this.xrTableRowConsignorRent.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.xrTableCellConsignorRentPad,
+            this.xrTableCellConsignorRentLabel,
+            this.xrTableCellConsignorRentValue});
+            this.xrTableRowConsignorRent.Name = "xrTableRowConsignorRent";
+            this.xrTableRowConsignorRent.Weight = 0.051369863013698627D;
+            // 
+            // xrTableCellConsignorRentPad
+            // 
+            this.xrTableCellConsignorRentPad.Name = "xrTableCellConsignorRentPad";
+            this.xrTableCellConsignorRentPad.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrTableCellConsignorRentPad.Weight = 0.059880239520958084D;
+            // 
+            // xrTableCellConsignorRentLabel
+            // 
+            this.xrTableCellConsignorRentLabel.Font = new DevExpress.Drawing.DXFont("Arial", 9F, DevExpress.Drawing.DXFontStyle.Regular, DevExpress.Drawing.DXGraphicsUnit.Point, new DevExpress.Drawing.DXFontAdditionalProperty[] {
+            new DevExpress.Drawing.DXFontAdditionalProperty("GdiCharSet", ((byte)(0)))});
+            this.xrTableCellConsignorRentLabel.Name = "xrTableCellConsignorRentLabel";
+            this.xrTableCellConsignorRentLabel.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrTableCellConsignorRentLabel.Text = "Consignor Rent Cash";
+            this.xrTableCellConsignorRentLabel.Weight = 0.59880239520958078D;
+            // 
+            // xrTableCellConsignorRentValue
+            // 
+            this.xrTableCellConsignorRentValue.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Header.ConsignorRentCash]")});
+            this.xrTableCellConsignorRentValue.Font = new DevExpress.Drawing.DXFont("Arial", 9F, DevExpress.Drawing.DXFontStyle.Regular, DevExpress.Drawing.DXGraphicsUnit.Point, new DevExpress.Drawing.DXFontAdditionalProperty[] {
+            new DevExpress.Drawing.DXFontAdditionalProperty("GdiCharSet", ((byte)(0)))});
+            this.xrTableCellConsignorRentValue.Name = "xrTableCellConsignorRentValue";
+            this.xrTableCellConsignorRentValue.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrTableCellConsignorRentValue.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopRight;
+            this.xrTableCellConsignorRentValue.Weight = 0.3413173652694611D;
+            this.xrTableCellConsignorRentValue.PrintOnPage += new DevExpress.XtraReports.UI.PrintOnPageEventHandler(this.xrTableCellConsignorRentValue_PrintOnPage);
             // 
             // xrTableRow5
             // 
@@ -1026,6 +1108,14 @@ namespace OfflineRetailV2.Report.Closeout
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell59;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell37;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell39;
+        private DevExpress.XtraReports.UI.XRTableRow xrTableRowConsignorPayout;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCellConsignorPayoutPad;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCellConsignorPayoutLabel;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCellConsignorPayoutValue;
+        private DevExpress.XtraReports.UI.XRTableRow xrTableRowConsignorRent;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCellConsignorRentPad;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCellConsignorRentLabel;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCellConsignorRentValue;
         private DevExpress.XtraReports.UI.XRTableRow xrTableRow16;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell60;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell43;

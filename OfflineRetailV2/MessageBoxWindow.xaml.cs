@@ -294,4 +294,4 @@ namespace OfflineRetailV2
             Close();
         }
     }
-}
+}

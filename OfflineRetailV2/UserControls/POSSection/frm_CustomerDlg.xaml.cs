@@ -20,6 +20,7 @@ using System.Collections;
 using DevExpress.Xpf.Editors;
 using DevExpress.Xpf.Grid;
 using DevExpress.Xpf.Printing;
+using Newtonsoft.Json;
 
 namespace OfflineRetailV2.UserControls.POSSection
 {
@@ -71,6 +72,14 @@ namespace OfflineRetailV2.UserControls.POSSection
         private double prevTradeCreditLimit = 0;
 
         private bool blLoading = false;
+        private bool blFormattingLoyaltyPhone = false;
+        private bool blFormattingMobilePhone = false;
+        private bool blLoadingLoyaltyCountry = false;
+        private bool blLoadingMobileCountry = false;
+        private List<LoyaltyCountryFormat> loyaltyCountryFormats = new List<LoyaltyCountryFormat>();
+        private const string LoyaltyCountryConfigRelativePath = @"Config\LoyaltyCountryFormats.json";
+        private string _loadedLoyaltyPhoneNumber = "";
+        private bool _loyaltyPhoneUiVisible = false;
 
         private double prevAROpeningBalance = 0;
 
@@ -84,6 +93,13 @@ namespace OfflineRetailV2.UserControls.POSSection
 
         public string custId = "1";
         public string SaleTypeContext { get; set; } = "Counter Sale";
+
+        /// <summary>Optional prefill values when opening Add Customer from Loyalty Check.</summary>
+        public string PrefillFirstName { get; set; }
+        public string PrefillLastName { get; set; }
+        public string PrefillEmail { get; set; }
+        public string PrefillMobilePhone { get; set; }
+        public string PrefillLoyaltyPhoneNumber { get; set; }
 
         public bool bPOS
         {
@@ -188,6 +204,25 @@ namespace OfflineRetailV2.UserControls.POSSection
             return new BitmapImage(new Uri(path, UriKind.Relative));
         }
 
+        private class LoyaltyCountryFormat
+        {
+            public string DisplayName { get; set; }
+            public string DialCodeDigits { get; set; }
+            public string DialCodeLabel { get; set; }
+            public string MaskPattern { get; set; }
+            public int LocalDigits { get; set; }
+            public string ComboDisplayText => DialCodeLabel + " (" + DisplayName + ")";
+            public string ComboKey => DialCodeDigits + "|" + DisplayName;
+        }
+
+        private class LoyaltyCountryFormatConfig
+        {
+            public string DisplayName { get; set; }
+            public string DialCodeDigits { get; set; }
+            public int LocalDigits { get; set; }
+            public string MaskPattern { get; set; }
+        }
+
 
 
         public frm_CustomerDlg()
@@ -197,6 +232,179 @@ namespace OfflineRetailV2.UserControls.POSSection
             // new design: rounded corners
             dlgBody.SizeChanged += (s1, e1) => dlgBody.Clip = new System.Windows.Media.RectangleGeometry(new System.Windows.Rect(dlgBody.RenderSize), 20, 20);
             
+        }
+
+        private void InitializeLoyaltyCountryFormats()
+        {
+            loyaltyCountryFormats = new List<LoyaltyCountryFormat>();
+
+            if (!LoadLoyaltyCountryFormatsFromConfig())
+            {
+                AddFallbackLoyaltyCountryFormats();
+            }
+
+            AddSupplementalLoyaltyCountries();
+
+            loyaltyCountryFormats = loyaltyCountryFormats
+                .OrderBy(c => c.DisplayName)
+                .ThenBy(c => c.DialCodeDigits)
+                .ToList();
+
+            LoyaltyCountryFormat defaultCountry = GetDefaultUkCountry();
+
+            if (cmbLoyaltyCountryCode != null)
+            {
+                blLoadingLoyaltyCountry = true;
+                cmbLoyaltyCountryCode.ItemsSource = loyaltyCountryFormats;
+                cmbLoyaltyCountryCode.DisplayMember = "ComboDisplayText";
+                cmbLoyaltyCountryCode.ValueMember = "ComboKey";
+                cmbLoyaltyCountryCode.EditValue = defaultCountry != null ? defaultCountry.ComboKey : null;
+                UpdatePhoneFieldMaxLength(txtLoyaltyPhoneNumber, defaultCountry);
+                blLoadingLoyaltyCountry = false;
+            }
+
+            if (cmbMobileCountryCode != null)
+            {
+                blLoadingMobileCountry = true;
+                cmbMobileCountryCode.ItemsSource = loyaltyCountryFormats;
+                cmbMobileCountryCode.DisplayMember = "ComboDisplayText";
+                cmbMobileCountryCode.ValueMember = "ComboKey";
+                cmbMobileCountryCode.EditValue = defaultCountry != null ? defaultCountry.ComboKey : null;
+                UpdatePhoneFieldMaxLength(txtMphone, defaultCountry);
+                blLoadingMobileCountry = false;
+            }
+        }
+
+        private LoyaltyCountryFormat GetDefaultUkCountry()
+        {
+            if (loyaltyCountryFormats == null || loyaltyCountryFormats.Count == 0) return null;
+            return loyaltyCountryFormats
+                .FirstOrDefault(c => c.DialCodeDigits == "44" && c.DisplayName == "United Kingdom")
+                ?? loyaltyCountryFormats.FirstOrDefault();
+        }
+
+        private bool LoadLoyaltyCountryFormatsFromConfig()
+        {
+            try
+            {
+                string configPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, LoyaltyCountryConfigRelativePath);
+                if (!File.Exists(configPath)) return false;
+
+                string json = File.ReadAllText(configPath);
+                var configuredCountries = JsonConvert.DeserializeObject<List<LoyaltyCountryFormatConfig>>(json);
+                if (configuredCountries == null || configuredCountries.Count == 0) return false;
+
+                foreach (var country in configuredCountries)
+                {
+                    if (country == null) continue;
+                    string countryName = (country.DisplayName ?? "").Trim();
+                    string dialCode = (country.DialCodeDigits ?? "").Trim();
+                    if (countryName == "" || dialCode == "") continue;
+
+                    int localDigits = country.LocalDigits > 0 ? country.LocalDigits : 15;
+                    string maskPattern = string.IsNullOrWhiteSpace(country.MaskPattern)
+                        ? CreateDigitMask(localDigits)
+                        : country.MaskPattern;
+
+                    loyaltyCountryFormats.Add(new LoyaltyCountryFormat
+                    {
+                        DisplayName = countryName,
+                        DialCodeDigits = dialCode,
+                        DialCodeLabel = "+" + dialCode,
+                        LocalDigits = localDigits,
+                        MaskPattern = maskPattern
+                    });
+                }
+
+                return loyaltyCountryFormats.Count > 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private void AddFallbackLoyaltyCountryFormats()
+        {
+            AddLoyaltyCountry("United Kingdom", "44", 11, "00000 000000");
+            AddLoyaltyCountry("United States", "1", 10, "(000) 000-0000");
+            AddLoyaltyCountry("Canada", "1", 10, "(000) 000-0000");
+            AddLoyaltyCountry("India", "91", 10, "00000 00000");
+            AddLoyaltyCountry("Australia", "61", 9, "0000 000 000");
+        }
+
+        private void AddSupplementalLoyaltyCountries()
+        {
+            AddLoyaltyCountryIfMissing("British Virgin Islands", "1284", 10, "(000) 000-0000");
+            AddLoyaltyCountryIfMissing("Brunei", "673", 7, "000 0000");
+            AddLoyaltyCountryIfMissing("Cook Islands", "682", 5, "00000");
+            AddLoyaltyCountryIfMissing("Curacao", "599", 7, "000 0000");
+            AddLoyaltyCountryIfMissing("Falkland Islands", "500", 5, "00000");
+            AddLoyaltyCountryIfMissing("Faroe Islands", "298", 6, "000000");
+            AddLoyaltyCountryIfMissing("French Guiana", "594", 9, "000000000");
+            AddLoyaltyCountryIfMissing("French Polynesia", "689", 6, "000000");
+            AddLoyaltyCountryIfMissing("Gibraltar", "350", 8, "00000000");
+            AddLoyaltyCountryIfMissing("Greenland", "299", 6, "000000");
+            AddLoyaltyCountryIfMissing("Guadeloupe", "590", 9, "000000000");
+            AddLoyaltyCountryIfMissing("Guam", "1671", 10, "(000) 000-0000");
+            AddLoyaltyCountryIfMissing("Guernsey", "44", 10, "00000 00000");
+            AddLoyaltyCountryIfMissing("Isle of Man", "44", 10, "00000 00000");
+            AddLoyaltyCountryIfMissing("Jersey", "44", 10, "00000 00000");
+            AddLoyaltyCountryIfMissing("Macau", "853", 8, "00000000");
+            AddLoyaltyCountryIfMissing("Martinique", "596", 9, "000000000");
+            AddLoyaltyCountryIfMissing("Mayotte", "262", 9, "000000000");
+            AddLoyaltyCountryIfMissing("Montserrat", "1664", 10, "(000) 000-0000");
+            AddLoyaltyCountryIfMissing("New Caledonia", "687", 6, "000000");
+            AddLoyaltyCountryIfMissing("Niue", "683", 4, "0000");
+            AddLoyaltyCountryIfMissing("Northern Mariana Islands", "1670", 10, "(000) 000-0000");
+            AddLoyaltyCountryIfMissing("Puerto Rico", "1787", 10, "(000) 000-0000");
+            AddLoyaltyCountryIfMissing("Puerto Rico (2)", "1939", 10, "(000) 000-0000");
+            AddLoyaltyCountryIfMissing("Reunion", "262", 9, "000000000");
+            AddLoyaltyCountryIfMissing("Saint Barthelemy", "590", 9, "000000000");
+            AddLoyaltyCountryIfMissing("Saint Helena", "290", 4, "0000");
+            AddLoyaltyCountryIfMissing("Saint Martin", "590", 9, "000000000");
+            AddLoyaltyCountryIfMissing("Saint Pierre and Miquelon", "508", 6, "000000");
+            AddLoyaltyCountryIfMissing("Sint Maarten", "1721", 10, "(000) 000-0000");
+            AddLoyaltyCountryIfMissing("Tokelau", "690", 4, "0000");
+            AddLoyaltyCountryIfMissing("Turks and Caicos Islands", "1649", 10, "(000) 000-0000");
+            AddLoyaltyCountryIfMissing("US Virgin Islands", "1340", 10, "(000) 000-0000");
+            AddLoyaltyCountryIfMissing("Wallis and Futuna", "681", 6, "000000");
+            AddLoyaltyCountryIfMissing("Western Sahara", "212", 9, "000000000");
+        }
+
+        private void AddLoyaltyCountryIfMissing(string displayName, string dialCodeDigits, int localDigits = 15, string maskPattern = null)
+        {
+            bool exists = loyaltyCountryFormats.Any(c =>
+                string.Equals(c.DisplayName, displayName, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(c.DialCodeDigits, dialCodeDigits, StringComparison.OrdinalIgnoreCase));
+
+            if (!exists)
+            {
+                AddLoyaltyCountry(displayName, dialCodeDigits, localDigits, maskPattern);
+            }
+        }
+
+        private void AddLoyaltyCountry(string displayName, string dialCodeDigits, int localDigits = 15, string maskPattern = null)
+        {
+            string code = (dialCodeDigits ?? "").Trim();
+            if (code == "") return;
+
+            int maxLocalDigits = localDigits <= 0 ? 15 : localDigits;
+            string resolvedMask = string.IsNullOrWhiteSpace(maskPattern) ? CreateDigitMask(maxLocalDigits) : maskPattern;
+            loyaltyCountryFormats.Add(new LoyaltyCountryFormat
+            {
+                DisplayName = displayName,
+                DialCodeDigits = code,
+                DialCodeLabel = "+" + code,
+                MaskPattern = resolvedMask,
+                LocalDigits = maxLocalDigits
+            });
+        }
+
+        private static string CreateDigitMask(int digits)
+        {
+            if (digits <= 0) return "";
+            return new string('0', digits);
         }
 
         private void CloseKeyboards()
@@ -623,6 +831,9 @@ namespace OfflineRetailV2.UserControls.POSSection
 
             LoadClientDefinedParameters();
 
+            InitializeLoyaltyCountryFormats();
+            ApplyLoyaltyPhoneFieldVisibility();
+
             PermissionSettings();
 
             lbDate.Text = "";
@@ -639,6 +850,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                     txtCustID.IsTabStop = false;
                 }
                 btnAddCreditLimit.Visibility = Visibility.Collapsed;
+                ApplyLoyaltyCloudPrefill();
             }
             else
             {
@@ -957,7 +1169,211 @@ namespace OfflineRetailV2.UserControls.POSSection
                     return false;
                 }
             }
+
+            if (!UpdateMobilePhoneValidationStatus())
+            {
+                DocMessage.MsgInformation(txtMobilePhoneStatus != null && !string.IsNullOrWhiteSpace(txtMobilePhoneStatus.Text)
+                    ? txtMobilePhoneStatus.Text
+                    : "Invalid mobile phone number.");
+                tcCustomer.SelectedIndex = 0;
+                if (OldTabIndex == 0)
+                {
+                    GeneralFunctions.SetFocus(txtMphone);
+                }
+                else
+                {
+                    Dispatcher.BeginInvoke(new Action(() => { GeneralFunctions.SetFocus(txtMphone); }), System.Windows.Threading.DispatcherPriority.Render);
+                }
+                return false;
+            }
+
+            if (_loyaltyPhoneUiVisible && !UpdateLoyaltyPhoneValidationStatus())
+            {
+                DocMessage.MsgInformation(txtLoyaltyPhoneStatus != null && !string.IsNullOrWhiteSpace(txtLoyaltyPhoneStatus.Text)
+                    ? txtLoyaltyPhoneStatus.Text
+                    : "Invalid loyalty phone number.");
+                tcCustomer.SelectedIndex = 0;
+                if (OldTabIndex == 0)
+                {
+                    GeneralFunctions.SetFocus(txtLoyaltyPhoneNumber);
+                }
+                else
+                {
+                    Dispatcher.BeginInvoke(new Action(() => { GeneralFunctions.SetFocus(txtLoyaltyPhoneNumber); }), System.Windows.Threading.DispatcherPriority.Render);
+                }
+                return false;
+            }
+
             return true;
+        }
+
+        private void ApplyLoyaltyCloudPrefill()
+        {
+            if (!string.IsNullOrWhiteSpace(PrefillFirstName) && txtFName != null)
+                txtFName.Text = PrefillFirstName.Trim();
+            if (!string.IsNullOrWhiteSpace(PrefillLastName) && txtLName != null)
+                txtLName.Text = PrefillLastName.Trim();
+            if (!string.IsNullOrWhiteSpace(PrefillEmail) && txtEmail != null)
+                txtEmail.Text = PrefillEmail.Trim();
+            if (!string.IsNullOrWhiteSpace(PrefillMobilePhone) && txtMphone != null)
+            {
+                ApplyStoredPhoneToUI(cmbMobileCountryCode, txtMphone, PrefillMobilePhone, ref blLoadingMobileCountry);
+                UpdateMobilePhoneValidationStatus();
+            }
+
+            if (!string.IsNullOrWhiteSpace(PrefillLoyaltyPhoneNumber))
+            {
+                string stored = DigitsOnly(PrefillLoyaltyPhoneNumber);
+                _loadedLoyaltyPhoneNumber = stored;
+                if (_loyaltyPhoneUiVisible && txtLoyaltyPhoneNumber != null)
+                {
+                    ApplyStoredPhoneToUI(cmbLoyaltyCountryCode, txtLoyaltyPhoneNumber, PrefillLoyaltyPhoneNumber, ref blLoadingLoyaltyCountry);
+                    UpdateLoyaltyPhoneValidationStatus();
+                }
+            }
+        }
+
+        private bool IsLoyaltyTenderEnabledInRetail()
+        {
+            try
+            {
+                var objTender = new PosDataObject.TenderTypes();
+                objTender.Connection = SystemVariables.Conn;
+                DataTable dt = objTender.FetchPOSData(true);
+                if (dt == null) return false;
+                foreach (DataRow dr in dt.Rows)
+                {
+                    string name = dr.Table.Columns.Contains("Name") ? (dr["Name"] ?? "").ToString() : "";
+                    string displayAs = dr.Table.Columns.Contains("DisplayAs") ? (dr["DisplayAs"] ?? "").ToString() : "";
+                    if (name.Trim().ToUpperInvariant().Contains("LOYALTY")
+                        || displayAs.Trim().ToUpperInvariant().Contains("LOYALTY"))
+                        return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private void ApplyLoyaltyPhoneFieldVisibility()
+        {
+            _loyaltyPhoneUiVisible = IsLoyaltyTenderEnabledInRetail();
+            Visibility vis = _loyaltyPhoneUiVisible ? Visibility.Visible : Visibility.Collapsed;
+            if (lblLoyaltyPhone != null) lblLoyaltyPhone.Visibility = vis;
+            if (pnlLoyaltyPhone != null) pnlLoyaltyPhone.Visibility = vis;
+            if (!_loyaltyPhoneUiVisible && txtLoyaltyPhoneStatus != null)
+            {
+                txtLoyaltyPhoneStatus.Text = "";
+                txtLoyaltyPhoneStatus.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        /// <summary>
+        /// Updates under-field status for loyalty phone. Empty is allowed. Wrong length for selected country is invalid.
+        /// </summary>
+        private bool UpdateLoyaltyPhoneValidationStatus()
+        {
+            if (!_loyaltyPhoneUiVisible)
+            {
+                if (txtLoyaltyPhoneStatus != null)
+                {
+                    txtLoyaltyPhoneStatus.Text = "";
+                    txtLoyaltyPhoneStatus.Visibility = Visibility.Collapsed;
+                }
+                return true;
+            }
+
+            return UpdatePhoneValidationStatus(
+                txtLoyaltyPhoneStatus,
+                txtLoyaltyPhoneNumber,
+                GetSelectedLoyaltyCountry());
+        }
+
+        /// <summary>
+        /// Updates under-field status for mobile phone. Empty is allowed. Wrong length for selected country is invalid.
+        /// </summary>
+        private bool UpdateMobilePhoneValidationStatus()
+        {
+            return UpdatePhoneValidationStatus(
+                txtMobilePhoneStatus,
+                txtMphone,
+                GetSelectedMobileCountry());
+        }
+
+        /// <summary>
+        /// National trunk 0 is optional in the local field; strip one leading 0 to get NSN digits.
+        /// </summary>
+        private static string GetNationalSignificantDigits(string localDigits)
+        {
+            if (string.IsNullOrEmpty(localDigits)) return "";
+            if (localDigits.StartsWith("0", StringComparison.Ordinal) && localDigits.Length > 1)
+                return localDigits.Substring(1);
+            return localDigits;
+        }
+
+        private static int GetConfiguredLocalDigits(LoyaltyCountryFormat country)
+        {
+            return country != null && country.LocalDigits > 0 ? country.LocalDigits : 11;
+        }
+
+        /// <summary>
+        /// Accept local number with or without a single leading trunk 0 for every country.
+        /// Config LocalDigits may be national-with-0 (e.g. PK/UK 11) or NSN-only (e.g. IN 10),
+        /// so NSN length may equal LocalDigits or LocalDigits - 1; with trunk 0 also allow LocalDigits + 1.
+        /// </summary>
+        private static bool IsValidLocalPhoneForCountry(string localDigits, LoyaltyCountryFormat country)
+        {
+            if (string.IsNullOrEmpty(localDigits) || country == null) return false;
+
+            int localLen = GetConfiguredLocalDigits(country);
+            string nsn = GetNationalSignificantDigits(localDigits);
+
+            if (localDigits.StartsWith("0", StringComparison.Ordinal))
+            {
+                // 0 + NSN where config includes trunk (length == LocalDigits), or 0 + NSN where config is NSN (length == LocalDigits + 1)
+                return (localDigits.Length == localLen && nsn.Length == localLen - 1)
+                    || (localDigits.Length == localLen + 1 && nsn.Length == localLen);
+            }
+
+            // No trunk 0: exact LocalDigits (NSN config) or LocalDigits - 1 (national-with-0 config)
+            return localDigits.Length == localLen || localDigits.Length == localLen - 1;
+        }
+
+        private bool UpdatePhoneValidationStatus(
+            System.Windows.Controls.TextBlock statusText,
+            DevExpress.Xpf.Editors.TextEdit phoneEdit,
+            LoyaltyCountryFormat country)
+        {
+            if (statusText == null) return true;
+
+            string localDigits = DigitsOnly(phoneEdit != null ? phoneEdit.Text : "");
+            localDigits = RemoveCountryPrefixFromLocalInput(localDigits, country);
+
+            if (string.IsNullOrWhiteSpace(localDigits))
+            {
+                statusText.Text = "";
+                statusText.Visibility = Visibility.Collapsed;
+                return true;
+            }
+
+            if (IsValidLocalPhoneForCountry(localDigits, country))
+            {
+                statusText.Text = "Number format is correct";
+                statusText.Foreground = new SolidColorBrush(Colors.Green);
+                statusText.Visibility = Visibility.Visible;
+                return true;
+            }
+
+            string countryName = country != null && !string.IsNullOrWhiteSpace(country.DisplayName)
+                ? country.DisplayName
+                : "selected country";
+            int localLen = GetConfiguredLocalDigits(country);
+            statusText.Text = "Invalid " + countryName + " number. Enter " + (localLen - 1)
+                + " or " + localLen + " digits"
+                + (localDigits.StartsWith("0", StringComparison.Ordinal) ? "" : " (leading 0 optional)")
+                + " (current: " + localDigits.Length + ").";
+            statusText.Foreground = new SolidColorBrush(Colors.Red);
+            statusText.Visibility = Visibility.Visible;
+            return false;
         }
 
         public void ShowData()
@@ -994,7 +1410,31 @@ namespace OfflineRetailV2.UserControls.POSSection
 
                 txtWphone.Text = dr["WorkPhone"].ToString();
                 txtHphone.Text = dr["HomePhone"].ToString();
-                txtMphone.Text = dr["MobilePhone"].ToString();
+                try
+                {
+                    string storedMobile = dr["MobilePhone"] == null || dr["MobilePhone"] == DBNull.Value
+                        ? ""
+                        : dr["MobilePhone"].ToString();
+                    ApplyStoredPhoneToUI(cmbMobileCountryCode, txtMphone, storedMobile, ref blLoadingMobileCountry);
+                    UpdateMobilePhoneValidationStatus();
+                }
+                catch
+                {
+                    if (txtMphone != null) txtMphone.Text = dr["MobilePhone"].ToString();
+                }
+                try
+                {
+                    if (dr.Table.Columns.Contains("LoyaltyPhoneNumber"))
+                    {
+                        string storedLoyalty = dr["LoyaltyPhoneNumber"] == null || dr["LoyaltyPhoneNumber"] == DBNull.Value
+                            ? ""
+                            : dr["LoyaltyPhoneNumber"].ToString();
+                        _loadedLoyaltyPhoneNumber = DigitsOnly(storedLoyalty);
+                        ApplyStoredPhoneToUI(cmbLoyaltyCountryCode, txtLoyaltyPhoneNumber, storedLoyalty, ref blLoadingLoyaltyCountry);
+                        UpdateLoyaltyPhoneValidationStatus();
+                    }
+                }
+                catch { }
                 txtFax.Text = dr["Fax"].ToString();
                 txtEmail.Text = dr["EMail"].ToString();
 
@@ -1190,7 +1630,10 @@ namespace OfflineRetailV2.UserControls.POSSection
                 objCustomer.WorkPhone = txtWphone.Text.Trim();
                 objCustomer.HomePhone = txtHphone.Text.Trim();
                 objCustomer.Fax = txtFax.Text.Trim();
-                objCustomer.MobilePhone = txtMphone.Text.Trim();
+                objCustomer.MobilePhone = GetStoredPhoneNumber(txtMphone, GetSelectedMobileCountry());
+                objCustomer.LoyaltyPhoneNumber = _loyaltyPhoneUiVisible
+                    ? GetStoredPhoneNumber(txtLoyaltyPhoneNumber, GetSelectedLoyaltyCountry())
+                    : (_loadedLoyaltyPhoneNumber ?? "");
                 objCustomer.EMail = txtEmail.Text.Trim();
 
                 objCustomer.Discount = "";
@@ -4044,5 +4487,324 @@ namespace OfflineRetailV2.UserControls.POSSection
             }
         }
         #endregion
+
+        private LoyaltyCountryFormat GetSelectedLoyaltyCountry()
+        {
+            return GetSelectedCountryFromCombo(cmbLoyaltyCountryCode);
+        }
+
+        private LoyaltyCountryFormat GetSelectedMobileCountry()
+        {
+            return GetSelectedCountryFromCombo(cmbMobileCountryCode);
+        }
+
+        private LoyaltyCountryFormat GetSelectedCountryFromCombo(DevExpress.Xpf.Grid.LookUp.LookUpEdit countryCombo)
+        {
+            if (loyaltyCountryFormats == null || loyaltyCountryFormats.Count == 0) return null;
+            if (countryCombo == null) return GetDefaultUkCountry();
+
+            LoyaltyCountryFormat selectedItem = countryCombo.SelectedItem as LoyaltyCountryFormat;
+            if (selectedItem != null) return selectedItem;
+
+            string selectedKey = (countryCombo.EditValue ?? "").ToString().Trim();
+            if (selectedKey != "")
+            {
+                LoyaltyCountryFormat selectedByKey = loyaltyCountryFormats
+                    .FirstOrDefault(c => string.Equals(c.ComboKey, selectedKey, StringComparison.OrdinalIgnoreCase));
+                if (selectedByKey != null) return selectedByKey;
+            }
+
+            string selectedText = (countryCombo.Text ?? "").Trim();
+            if (selectedText != "")
+            {
+                LoyaltyCountryFormat selectedByText = loyaltyCountryFormats
+                    .FirstOrDefault(c => string.Equals(c.ComboDisplayText, selectedText, StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(c.DisplayName, selectedText, StringComparison.OrdinalIgnoreCase));
+                if (selectedByText != null) return selectedByText;
+            }
+
+            return GetDefaultUkCountry();
+        }
+
+        private LoyaltyCountryFormat ResolveCountryFromStoredDigits(string digits)
+        {
+            if (loyaltyCountryFormats == null || loyaltyCountryFormats.Count == 0) return null;
+            if (string.IsNullOrWhiteSpace(digits)) return GetDefaultUkCountry();
+
+            List<LoyaltyCountryFormat> matches = loyaltyCountryFormats
+                .Where(c => digits.StartsWith(c.DialCodeDigits) && digits.Length > c.DialCodeDigits.Length)
+                .OrderByDescending(c => c.DialCodeDigits.Length)
+                .ToList();
+
+            if (matches.Count == 0) return GetDefaultUkCountry();
+
+            foreach (LoyaltyCountryFormat country in matches)
+            {
+                string localDigits = digits.Substring(country.DialCodeDigits.Length);
+                if (localDigits.Length <= country.LocalDigits)
+                {
+                    return country;
+                }
+            }
+
+            return matches[0];
+        }
+
+        /// <summary>
+        /// MaxLength allows digit slots + optional trunk 0 + mask separators.
+        /// Spaces/punctuation do not consume digit capacity.
+        /// </summary>
+        private void UpdatePhoneFieldMaxLength(DevExpress.Xpf.Editors.TextEdit phoneEdit, LoyaltyCountryFormat country)
+        {
+            if (phoneEdit == null) return;
+
+            // +1 so NSN-configured countries can still accept a typed leading trunk 0.
+            int digitLimit = GetConfiguredLocalDigits(country) + 1;
+            int separators = 0;
+            if (country != null && !string.IsNullOrWhiteSpace(country.MaskPattern))
+            {
+                separators = country.MaskPattern.Count(ch => ch != '0');
+            }
+
+            phoneEdit.MaxLength = digitLimit + separators;
+        }
+
+        private static string DigitsOnly(string rawValue)
+        {
+            if (string.IsNullOrWhiteSpace(rawValue)) return "";
+            return new string(rawValue.Where(char.IsDigit).ToArray());
+        }
+
+        private static string ApplyMask(string digits, string maskPattern)
+        {
+            if (string.IsNullOrWhiteSpace(digits) || string.IsNullOrWhiteSpace(maskPattern)) return digits ?? "";
+
+            StringBuilder result = new StringBuilder();
+            int digitIndex = 0;
+            for (int i = 0; i < maskPattern.Length; i++)
+            {
+                if (digitIndex >= digits.Length) break;
+
+                char patternChar = maskPattern[i];
+                if (patternChar == '0')
+                {
+                    result.Append(digits[digitIndex]);
+                    digitIndex++;
+                }
+                else
+                {
+                    result.Append(patternChar);
+                }
+            }
+
+            if (digitIndex < digits.Length)
+            {
+                result.Append(digits.Substring(digitIndex));
+            }
+
+            return result.ToString();
+        }
+
+        private static string RemoveCountryPrefixFromLocalInput(string digits, LoyaltyCountryFormat country)
+        {
+            if (country == null || string.IsNullOrWhiteSpace(digits)) return digits ?? "";
+
+            string dialCode = country.DialCodeDigits ?? "";
+            if (dialCode == "") return digits;
+
+            string normalized = digits;
+            if (normalized.StartsWith("00"))
+            {
+                normalized = normalized.Substring(2);
+            }
+            else if (normalized.StartsWith("011"))
+            {
+                normalized = normalized.Substring(3);
+            }
+
+            if (normalized.StartsWith(dialCode) && normalized.Length > country.LocalDigits)
+            {
+                return normalized.Substring(dialCode.Length);
+            }
+
+            if (digits.StartsWith(dialCode) && digits.Length > country.LocalDigits)
+            {
+                return digits.Substring(dialCode.Length);
+            }
+
+            return normalized;
+        }
+
+        private string FormatPhoneForCountry(string rawValue, LoyaltyCountryFormat country)
+        {
+            if (country == null) return DigitsOnly(rawValue);
+
+            string digits = DigitsOnly(rawValue);
+            digits = RemoveCountryPrefixFromLocalInput(digits, country);
+
+            // Allow optional trunk 0 on top of configured length (e.g. IN 10 → up to 11; PK/UK 11 → up to 12).
+            int maxDigits = GetConfiguredLocalDigits(country) + 1;
+            if (digits.Length > maxDigits)
+                digits = digits.Substring(0, maxDigits);
+
+            return ApplyMask(digits, country.MaskPattern);
+        }
+
+        private string GetStoredPhoneNumber(DevExpress.Xpf.Editors.TextEdit phoneEdit, LoyaltyCountryFormat selectedCountry)
+        {
+            if (phoneEdit == null) return "";
+
+            string localDigits = DigitsOnly(phoneEdit.Text);
+            localDigits = RemoveCountryPrefixFromLocalInput(localDigits, selectedCountry);
+
+            int localLen = GetConfiguredLocalDigits(selectedCountry);
+            int maxDigits = localLen + 1;
+            if (localDigits.Length > maxDigits)
+                localDigits = localDigits.Substring(0, maxDigits);
+
+            if (string.IsNullOrWhiteSpace(localDigits)) return "";
+            if (selectedCountry == null || string.IsNullOrWhiteSpace(selectedCountry.DialCodeDigits)) return localDigits;
+
+            // E.164: drop one national trunk 0 before dial code (03… → 92…, 07… → 44…, not 9203… / 4407…).
+            localDigits = GetNationalSignificantDigits(localDigits);
+
+            return selectedCountry.DialCodeDigits + localDigits;
+        }
+
+        private void ApplyStoredPhoneToUI(
+            DevExpress.Xpf.Grid.LookUp.LookUpEdit countryCombo,
+            DevExpress.Xpf.Editors.TextEdit phoneEdit,
+            string storedValue,
+            ref bool loadingCountryFlag)
+        {
+            if (phoneEdit == null) return;
+
+            string digits = DigitsOnly(storedValue);
+            if (loyaltyCountryFormats == null || loyaltyCountryFormats.Count == 0)
+            {
+                phoneEdit.Text = digits;
+                return;
+            }
+
+            LoyaltyCountryFormat selectedCountry = string.IsNullOrWhiteSpace(digits)
+                ? GetDefaultUkCountry()
+                : ResolveCountryFromStoredDigits(digits);
+
+            string localDigits;
+            if (selectedCountry != null
+                && !string.IsNullOrEmpty(digits)
+                && digits.StartsWith(selectedCountry.DialCodeDigits)
+                && digits.Length > selectedCountry.DialCodeDigits.Length)
+            {
+                localDigits = digits.Substring(selectedCountry.DialCodeDigits.Length);
+            }
+            else
+            {
+                localDigits = digits;
+            }
+
+            // Stored E.164 NSN → show national form with trunk 0 when config LocalDigits includes that 0.
+            if (selectedCountry != null
+                && !string.IsNullOrEmpty(localDigits)
+                && !localDigits.StartsWith("0", StringComparison.Ordinal))
+            {
+                int localLen = GetConfiguredLocalDigits(selectedCountry);
+                if (localDigits.Length == localLen - 1)
+                    localDigits = "0" + localDigits;
+            }
+
+            if (selectedCountry != null)
+            {
+                int maxDigits = GetConfiguredLocalDigits(selectedCountry) + 1;
+                if (localDigits.Length > maxDigits)
+                    localDigits = localDigits.Substring(0, maxDigits);
+            }
+
+            loadingCountryFlag = true;
+            if (countryCombo != null && selectedCountry != null)
+            {
+                countryCombo.EditValue = selectedCountry.ComboKey;
+            }
+            UpdatePhoneFieldMaxLength(phoneEdit, selectedCountry);
+            phoneEdit.Text = ApplyMask(localDigits, selectedCountry != null ? selectedCountry.MaskPattern : "");
+            phoneEdit.SelectionStart = phoneEdit.Text.Length;
+            loadingCountryFlag = false;
+        }
+
+        private void TxtLoyaltyPhoneNumber_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            e.Handled = e.Text.Any(ch => !char.IsDigit(ch));
+        }
+
+        private void TxtMobilePhoneNumber_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            e.Handled = e.Text.Any(ch => !char.IsDigit(ch));
+        }
+
+        private void TxtLoyaltyPhoneNumber_EditValueChanged(object sender, EditValueChangedEventArgs e)
+        {
+            if (blFormattingLoyaltyPhone) return;
+            boolControlChanged = true;
+
+            try
+            {
+                blFormattingLoyaltyPhone = true;
+                string formatted = FormatPhoneForCountry(txtLoyaltyPhoneNumber.Text, GetSelectedLoyaltyCountry());
+                if (txtLoyaltyPhoneNumber.Text != formatted)
+                {
+                    txtLoyaltyPhoneNumber.Text = formatted;
+                    txtLoyaltyPhoneNumber.SelectionStart = txtLoyaltyPhoneNumber.Text.Length;
+                }
+            }
+            finally
+            {
+                blFormattingLoyaltyPhone = false;
+            }
+
+            UpdateLoyaltyPhoneValidationStatus();
+        }
+
+        private void TxtMobilePhoneNumber_EditValueChanged(object sender, EditValueChangedEventArgs e)
+        {
+            if (blFormattingMobilePhone) return;
+            boolControlChanged = true;
+
+            try
+            {
+                blFormattingMobilePhone = true;
+                string formatted = FormatPhoneForCountry(txtMphone.Text, GetSelectedMobileCountry());
+                if (txtMphone.Text != formatted)
+                {
+                    txtMphone.Text = formatted;
+                    txtMphone.SelectionStart = txtMphone.Text.Length;
+                }
+            }
+            finally
+            {
+                blFormattingMobilePhone = false;
+            }
+
+            UpdateMobilePhoneValidationStatus();
+        }
+
+        private void CmbLoyaltyCountryCode_EditValueChanged(object sender, EditValueChangedEventArgs e)
+        {
+            if (blLoadingLoyaltyCountry) return;
+            boolControlChanged = true;
+
+            UpdatePhoneFieldMaxLength(txtLoyaltyPhoneNumber, GetSelectedLoyaltyCountry());
+            TxtLoyaltyPhoneNumber_EditValueChanged(txtLoyaltyPhoneNumber, null);
+            UpdateLoyaltyPhoneValidationStatus();
+        }
+
+        private void CmbMobileCountryCode_EditValueChanged(object sender, EditValueChangedEventArgs e)
+        {
+            if (blLoadingMobileCountry) return;
+            boolControlChanged = true;
+
+            UpdatePhoneFieldMaxLength(txtMphone, GetSelectedMobileCountry());
+            TxtMobilePhoneNumber_EditValueChanged(txtMphone, null);
+            UpdateMobilePhoneValidationStatus();
+        }
     }
 }

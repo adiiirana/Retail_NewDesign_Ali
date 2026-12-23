@@ -68,7 +68,7 @@ namespace OfflineRetailV2.Data
         public const int NoOfPrintSpace2 = 3;    // default 8
         public const int NoOfPrintSpace3 = 5;    // default 10
         public const int NoOfPrintSign = 20;   // default 28
-        public const int MaxDemoInvoiceNo = 10000;   // maximum invoice allowed in demo version
+        public const int MaxDemoInvoiceNo = 1000;   // maximum invoice allowed in demo version
         public const string StocktakeDocPrefix = "DOC - ";
         public const int MaxEmployeeInAppointmentScreen = 10;    // 
 
@@ -422,7 +422,9 @@ namespace OfflineRetailV2.Data
         private static int intCatSale;
         private static int intShowPlusButton;
         private static int intSubTotalWithQty;
+        private static int intCustomInvoiceNo;
         private static int intIsWholesaleActive;
+        private static int intIsConsignmentActive;
         private static int intIsBoardingPassEnabled;
         private static int intIsConvenienceViewEnabled;
         private static string strConvenienceTenderOrder = "";
@@ -2019,10 +2021,21 @@ namespace OfflineRetailV2.Data
             get { return intSubTotalWithQty; }
             set { intSubTotalWithQty = value; }
         }
+        // General Settings > POS > Custom Invoice Number: 1 = on, 0 = off
+        public static int CustomInvoiceNo
+        {
+            get { return intCustomInvoiceNo; }
+            set { intCustomInvoiceNo = value; }
+        }
         public static int IsWholesaleActive
         {
             get { return intIsWholesaleActive; }
             set { intIsWholesaleActive = value; }
+        }
+        public static int IsConsignmentActive
+        {
+            get { return intIsConsignmentActive; }
+            set { intIsConsignmentActive = value; }
         }
         public static int IsBoardingPassEnabled
         {
@@ -4119,6 +4132,7 @@ namespace OfflineRetailV2.Data
             strCoin2Name = "";
             intShowPlusButton = 1;
             intSubTotalWithQty = 0;
+            intCustomInvoiceNo = 0;
             intIsBoardingPassEnabled = 0;
             strCoin3Name = "";
             strCoin4Name = "";
@@ -4484,7 +4498,24 @@ namespace OfflineRetailV2.Data
                     {
                         intSubTotalWithQty = 0;
                     }
+                    try
+                    {
+                        intCustomInvoiceNo = GeneralFunctions.fnInt32(objSQLReader["CustomInvoiceNo"].ToString());
+                    }
+                    catch
+                    {
+                        intCustomInvoiceNo = 0;   // column not created yet (DB script 139.0sql1.sql)
+                    }
                     intIsWholesaleActive = GeneralFunctions.fnInt32(objSQLReader["IsWholesaleActive"].ToString());
+                    try
+                    {
+                        // Column may not exist until the DB upgrade (119.0sql1.sql) has been applied
+                        intIsConsignmentActive = GeneralFunctions.fnInt32(objSQLReader["IsConsignmentActive"].ToString());
+                    }
+                    catch
+                    {
+                        intIsConsignmentActive = 0;
+                    }
                     intIsBoardingPassEnabled = GeneralFunctions.fnInt32(objSQLReader["IsBoardingPassEnabled"].ToString());
                     intIsConvenienceViewEnabled = GeneralFunctions.fnInt32(objSQLReader["IsConvenienceViewEnabled"].ToString());
                     intIsNewLiveWeightScaleEnabled = GeneralFunctions.fnInt32(objSQLReader["IsNewLiveWeightScaleEnabled"].ToString());
@@ -5732,6 +5763,7 @@ namespace OfflineRetailV2.Data
             dtbl.Rows.Add(new object[] { "Items", "Stock Journal", 6, "Y" });
             dtbl.Rows.Add(new object[] { "Items", "Inventory Adjustment", 7, "Y" });
             dtbl.Rows.Add(new object[] { "Items", "Import Bookers", 8, "Y" });
+            dtbl.Rows.Add(new object[] { "Items", "Consignors", 9, "Y" });
 
             dtbl.Rows.Add(new object[] { "Ordering", "Vendors", 1, "Y" });
             dtbl.Rows.Add(new object[] { "Ordering", "Reorder Report", 2, "Y" });
@@ -5764,7 +5796,7 @@ namespace OfflineRetailV2.Data
             dtbl.Rows.Add(new object[] { "Administrator", "Printer Templates", 11, "Y" });
             dtbl.Rows.Add(new object[] { "Administrator", "Printer Template Mapping", 12, "Y" });
             dtbl.Rows.Add(new object[] { "Administrator", "Check New Version", 13, "Y" });
-           
+
 
             dtbl.Rows.Add(new object[] { "Discounts", "Discounts", 1, "Y" });
             dtbl.Rows.Add(new object[] { "Discounts", "Buy 'n Get Free", 2, "Y" });
@@ -5983,7 +6015,7 @@ namespace OfflineRetailV2.Data
                 }
                 catch (SqlException)
                 {
-                    // SumUpInfo table is created by DB script 112.0sql1.sql
+                    // SumUpInfo table is created by DB scripts 128-134.
                 }
             }
         }

@@ -9,21 +9,26 @@
          xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid" 
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
         Title="" Foreground="White"    
-        Width="600" Height="325" Loaded="Window_Loaded">
+        Width="600" Height="520" Loaded="Window_Loaded">
     <cc:ModalWindow  x:Name="ModalWindow">
         <Grid Margin="9">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="9"/>
                 <RowDefinition Height="*"/>
-
             </Grid.RowDefinitions>
             <Grid Grid.Row="0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"></ColumnDefinition>
                     <ColumnDefinition Width="Auto"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Set Sale Price"  x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- NdTitleTile: approved back-office header icon -->
+                    <Border Width="42" Height="42" CornerRadius="10" Background="#2E3A5C" Margin="6,0,0,0" VerticalAlignment="Center">
+                        <Path Data="M4,20 H8 L19,9 L15,5 L4,16 Z M13,7 L17,11" Stroke="#FFFFFF" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="17" Height="17"/>
+                    </Border>
+                    <TextBlock Text="Set Sale Price"  x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
+                </StackPanel>
                 <Grid Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,20,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"></ColumnDefinition>
@@ -45,7 +50,9 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="3"/>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="3"/>
+                    <RowDefinition Height="6"/>
+                    <RowDefinition Height="*" MinHeight="160"/>
+                    <RowDefinition Height="6"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="3"/>
                     <RowDefinition Height="Auto"/>
@@ -53,7 +60,6 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="3"/>
                     <RowDefinition Height="Auto"/>
-
                 </Grid.RowDefinitions>
                 <Grid >
                     <Grid.ColumnDefinitions>
@@ -65,69 +71,28 @@
                     <RadioButton Content="Family" Grid.Column="2" x:Name="rgTypeF" GroupName="1" Checked="RgTypeI_Checked"/>
                 </Grid>
 
-                <TextBlock Grid.Row="2"  Text="Select Item" Margin="0,9,0,8" x:Name="lbText"/>
-                <dxg:LookUpEdit x:Name="cmbItem" Visibility="Visible" Grid.Row="4" ItemsSource="{Binding}"
-                                    DisplayMember="Description"
-                        ValueMember="ID"
-                        AutoPopulateColumns="False"
-                        AutoComplete="True"
-                        IncrementalFiltering="True"
-                        ImmediatePopup="True"
-                        IsPopupAutoWidth="False" Grid.ColumnSpan="3" EditValueChanged="CmbItem_EditValueChanged" PreviewMouseLeftButtonDown="CmbItem_PreviewMouseLeftButtonDown" PopupOpened="CmbItem_PopupOpened"
-                         >
-                    <dxg:LookUpEdit.PopupContentTemplate>
-                        <ControlTemplate>
-                            <dxg:GridControl Name="PART_GridControl" AutoGenerateColumns="None" >
-                                <dxg:GridControl.Columns>
-                                    <dxg:GridColumn FieldName="Image" Visible="False" VisibleIndex="-1" Width="*" AllowAutoFilter="False" Focusable="False">
-                                        <dxg:GridColumn.EditSettings>
-                                            <dxe:ImageEditSettings Stretch="UniformToFill"/>
-                                        </dxg:GridColumn.EditSettings>
-                                    </dxg:GridColumn>
-                                    <dxg:GridColumn FieldName="ID" Visible="False" />
-                                    <dxg:GridColumn FieldName="SKU" Header="SKU" VisibleIndex="1" />
-                                    <dxg:GridColumn FieldName="Description" Header="Description" VisibleIndex="2" />
-                                </dxg:GridControl.Columns>
-                                <dxg:GridControl.View>
-                                    <dxg:TableView AutoWidth="True" />
-                                </dxg:GridControl.View>
-                            </dxg:GridControl>
-                        </ControlTemplate>
-                    </dxg:LookUpEdit.PopupContentTemplate>
+                <TextBlock Grid.Row="2" Text="Select Item" Margin="0,9,0,8" x:Name="lbText"/>
+                <dxe:TextEdit x:Name="txtSearch" Grid.Row="4" NullText="Search"
+                              GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"
+                              PreviewMouseLeftButtonDown="TxtSearch_PreviewMouseLeftButtonDown"
+                              EditValueChanged="TxtSearch_EditValueChanged"/>
 
-                </dxg:LookUpEdit>
-                <dxg:LookUpEdit x:Name="cmbFamily" Visibility="Collapsed" Grid.Row="4" ItemsSource="{Binding}"
-                                    DisplayMember="BrandDescription"
-                        ValueMember="ID"
-                        AutoPopulateColumns="False"
-                        AutoComplete="True"
-                        IncrementalFiltering="True"
-                        ImmediatePopup="True"
-                        IsPopupAutoWidth="False" Grid.ColumnSpan="3" EditValueChanged="CmbFamily_EditValueChanged" PreviewMouseLeftButtonDown="CmbFamily_PreviewMouseLeftButtonDown"
-                        PopupOpened="gen_PopupOpened" >
-                    <dxg:LookUpEdit.PopupContentTemplate>
-                        <ControlTemplate>
-                            <dxg:GridControl Name="PART_GridControl" AutoGenerateColumns="None">
-                                <dxg:GridControl.Columns>
-                                    <dxg:GridColumn FieldName="Image" Visible="False" VisibleIndex="-1" Width="*" AllowAutoFilter="False" Focusable="False">
-                                        <dxg:GridColumn.EditSettings>
-                                            <dxe:ImageEditSettings Stretch="UniformToFill"/>
-                                        </dxg:GridColumn.EditSettings>
-                                    </dxg:GridColumn>
-                                    <dxg:GridColumn FieldName="ID" Visible="False" />
-                                    <dxg:GridColumn FieldName="BrandID" Header="Code" VisibleIndex="1" />
-                                    <dxg:GridColumn FieldName="BrandDescription" Header="Description" VisibleIndex="2" />
-                                </dxg:GridControl.Columns>
-                                <dxg:GridControl.View>
-                                    <dxg:TableView AutoWidth="True" />
-                                </dxg:GridControl.View>
-                            </dxg:GridControl>
-                        </ControlTemplate>
-                    </dxg:LookUpEdit.PopupContentTemplate>
+                <dxg:GridControl x:Name="grdLookup" Grid.Row="6" AutoGenerateColumns="None"
+                                 MouseDoubleClick="GrdLookup_MouseDoubleClick">
+                    <dxg:GridControl.Columns>
+                        <dxg:GridColumn x:Name="colCode" FieldName="SKU" Header="SKU" Width="150" FixedWidth="True"/>
+                        <dxg:GridColumn x:Name="colDesc" FieldName="Description" Header="Description" Width="*"/>
+                        <dxg:GridColumn FieldName="ID" Visible="False"/>
+                    </dxg:GridControl.Columns>
+                    <dxg:GridControl.View>
+                        <dxg:TableView x:Name="viewLookup" AutoWidth="False" ShowGroupPanel="False"
+                                       AllowEditing="False" NavigationStyle="Row"
+                                       HorizontalScrollbarVisibility="Auto"
+                                       FocusedRowChanged="ViewLookup_FocusedRowChanged"/>
+                    </dxg:GridControl.View>
+                </dxg:GridControl>
 
-                </dxg:LookUpEdit>
-
-                <Grid  Grid.Row="6">
+                <Grid  Grid.Row="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"></ColumnDefinition>
                         <ColumnDefinition Width="21"></ColumnDefinition>
@@ -140,7 +105,7 @@
                     <TextBlock Grid.Row="0" Grid.Column="4" Text="Price C" x:Name="label4" Visibility="Visible"/>
                 </Grid>
 
-                <Grid  Grid.Row="8">
+                <Grid  Grid.Row="10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"></ColumnDefinition>
                         <ColumnDefinition Width="21"></ColumnDefinition>
@@ -150,17 +115,13 @@
                     </Grid.ColumnDefinitions>
 
                     <dxe:TextEdit Grid.Row="0" Grid.Column="0" Text="0" x:Name="numA" Mask="f2" MaskType="Numeric" MaskUseAsDisplayFormat="True"  IsReadOnly="True" Visibility="Visible"/>
-
                     <dxe:TextEdit Grid.Row="0" Grid.Column="2" Text="0" x:Name="numB"  Mask="f2" MaskType="Numeric" MaskUseAsDisplayFormat="True"  IsReadOnly="True" Visibility="Visible"/>
-
                     <dxe:TextEdit Grid.Row="0" Grid.Column="4" Text="0" x:Name="numC"  Mask="f2" MaskType="Numeric" MaskUseAsDisplayFormat="True"  IsReadOnly="True" Visibility="Visible"/>
-
-
                 </Grid>
 
-                <TextBlock Grid.Row="10" Grid.Column="0" Text="Sale Price" x:Name="label5" Visibility="Visible"/>
+                <TextBlock Grid.Row="12" Grid.Column="0" Text="Sale Price" x:Name="label5" Visibility="Visible"/>
 
-                <Grid  Grid.Row="12">
+                <Grid  Grid.Row="14">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"></ColumnDefinition>
                         <ColumnDefinition Width="21"></ColumnDefinition>
@@ -168,14 +129,9 @@
                         <ColumnDefinition Width="21"></ColumnDefinition>
                         <ColumnDefinition Width="*"></ColumnDefinition>
                     </Grid.ColumnDefinitions>
-                    <dxe:TextEdit Grid.Row="12" Grid.Column="0" Text="0" x:Name="numSale"  Mask="f2" MaskType="Numeric" MaskUseAsDisplayFormat="True"  Visibility="Visible" GotFocus="Num_GotFocus" LostFocus="Num_LostFocus"/>
-
+                    <dxe:TextEdit Grid.Column="0" Text="0" x:Name="numSale"  Mask="f2" MaskType="Numeric" MaskUseAsDisplayFormat="True"  Visibility="Visible" GotFocus="Num_GotFocus" LostFocus="Num_LostFocus"/>
                 </Grid>
-                
-                
-               
             </Grid>
-            
         </Grid>
     </cc:ModalWindow>
 </Window>

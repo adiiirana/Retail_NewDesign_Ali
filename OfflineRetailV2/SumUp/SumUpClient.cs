@@ -20,7 +20,6 @@ namespace OfflineRetailV2.SumUp
         public string Id { get; set; }
         public string TransactionCode { get; set; }
         public string Status { get; set; }
-        public decimal? Amount { get; set; }            // amount SumUp actually charged, major units (15.00)
         public string Raw { get; set; }
     }
 
@@ -176,15 +175,8 @@ namespace OfflineRetailV2.SumUp
                 Id = (string)t["id"],
                 TransactionCode = (string)t["transaction_code"],
                 Status = ((string)t["status"] ?? "").ToUpperInvariant(),
-                Amount = ParseAmount(t["amount"]),
                 Raw = text
             };
-        }
-
-        private static decimal? ParseAmount(JToken a)
-        {
-            if (a == null || a.Type == JTokenType.Null) return null;
-            try { return a.Value<decimal>(); } catch { return null; }
         }
 
         private static SumUpCheckout ParseCheckout(string text)
@@ -254,11 +246,6 @@ namespace OfflineRetailV2.SumUp
         public async Task<SumUpCheckout> PayCheckoutWithCardAsync(string checkoutId, string cardholderName, string cardNumber,
             string expiryMonth, string expiryYear, string cvv)
         {
-            // Hard stop for live accounts, whoever calls this: card details are sent only to a sandbox checkout.
-            SumUpCheckout target = await GetCheckoutAsync(checkoutId).ConfigureAwait(false);
-            if (!target.MerchantSandbox)
-                throw new InvalidOperationException("Card details can only be sent to a SumUp sandbox checkout. Live payments must use the card reader.");
-
             string text = await SendAsync(HttpMethod.Put, "v0.1/checkouts/" + Uri.EscapeDataString(checkoutId), new
             {
                 payment_type = "card",
@@ -272,17 +259,6 @@ namespace OfflineRetailV2.SumUp
                 }
             }).ConfigureAwait(false);
             return ParseCheckout(text);
-        }
-
-        /// <summary>
-        /// Refunds a card payment (POST /v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds, 201 on success).
-        /// amount is in major units (5.00); null refunds the full payment. SumUp rejects more than the refundable amount.
-        /// </summary>
-        public Task RefundTransactionAsync(string transactionId, decimal? amount)
-        {
-            object body = amount.HasValue ? (object)new { amount = decimal.Round(amount.Value, 2) } : new { };
-            return SendAsync(HttpMethod.Post, "v1.0/merchants/" + Uri.EscapeDataString(merchantCode)
-                + "/payments/" + Uri.EscapeDataString(transactionId) + "/refunds", body);
         }
 
         public Task DeactivateCheckoutAsync(string checkoutId)

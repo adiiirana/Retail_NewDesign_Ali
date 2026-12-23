@@ -1,0 +1,90 @@
+<Window x:Class="OfflineRetailV2.UserControls.POSSection.frm_LoyaltyCustomerPickDlg"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cc="clr-namespace:OfflineRetailV2.Controls"
+        xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+        xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+        AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
+        Title="" Foreground="White" Width="880" Height="520" Loaded="Window_Loaded">
+    <cc:ModalWindow x:Name="ModalWindow">
+        <Grid Margin="9">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="9"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="9"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="9"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="180"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Select Customer" x:Name="Title" VerticalAlignment="Center"
+                           Margin="0,0,12,0" TextTrimming="CharacterEllipsis"
+                           Style="{DynamicResource BlueHeading}" />
+                <Grid Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,40,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="9"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="9"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="9"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Content="WALK-IN" Grid.Column="0" Width="110" Height="35"
+                            Style="{DynamicResource GeneralButtonStyle}" FontFamily="{DynamicResource OSSemiBold}"
+                            x:Name="btnWalkIn" Click="BtnWalkIn_Click" Visibility="Collapsed"/>
+                    <Button Content="ADD CUSTOMER" Grid.Column="2" Width="140" Height="35"
+                            Style="{DynamicResource BlueButtonStyle}" FontFamily="{DynamicResource OSSemiBold}"
+                            x:Name="btnAddCustomer" Click="BtnAddCustomer_Click"/>
+                    <Button Content="CANCEL" Grid.Column="4" Width="110" Height="35"
+                            Style="{DynamicResource CancelButtonStyle}" FontFamily="{DynamicResource OSSemiBold}"
+                            x:Name="btnCancel" Click="BtnCancel_Click"/>
+                    <Button Content="SELECT" Grid.Column="6" Width="110" Height="35"
+                            Style="{DynamicResource SaveButtonStyle}" FontFamily="{DynamicResource OSSemiBold}"
+                            x:Name="btnOK" Click="BtnOK_Click"/>
+                </Grid>
+            </Grid>
+
+            <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}" VerticalAlignment="Center" Margin="-9,0"/>
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Search" VerticalAlignment="Center"/>
+                <cc:CustomTextBox Grid.Column="2" x:Name="txtSearch" Height="32"
+                                  InfoText="Customer ID, name, or phone"
+                                  Icon="{DynamicResource Search}"
+                                  FontSize="13" FontFamily="{DynamicResource OSSemiBold}"
+                                  TextChanged="TxtSearch_TextChanged"/>
+                <Button Grid.Column="4" Content="SEARCH" x:Name="btnSearch" Width="120" Height="36"
+                        Style="{DynamicResource GeneralButtonStyle}" Click="BtnSearch_Click"/>
+            </Grid>
+
+            <dxg:GridControl Grid.Row="4" ShowBorder="False" SelectionMode="Row" x:Name="grdCustomer"
+                             MouseDoubleClick="GrdCustomer_MouseDoubleClick">
+                <dxg:GridControl.View>
+                    <dxg:TableView x:Name="gridView1" NavigationStyle="Row"/>
+                </dxg:GridControl.View>
+                <dxg:GridColumn FieldName="ID" Header="ID" Width="0.1*" x:Name="colID" Visible="False"/>
+                <dxg:GridColumn FieldName="CustomerID" Header="Customer ID" Width="*" x:Name="colCustomerID"/>
+                <dxg:GridColumn FieldName="FirstName" Header="First Name" Width="*" x:Name="colFirstName"/>
+                <dxg:GridColumn FieldName="LastName" Header="Last Name" Width="*" x:Name="colLastName"/>
+                <dxg:GridColumn FieldName="WorkPhone" Header="Phone" Width="*" x:Name="colWorkPhone"/>
+            </dxg:GridControl>
+
+            <TextBlock Grid.Row="6" x:Name="txtHint" Text="Search and select a customer, or click ADD CUSTOMER to create a new one."
+                       Opacity="0.85" FontSize="12" Margin="0,4,0,0"/>
+        </Grid>
+    </cc:ModalWindow>
+</Window>

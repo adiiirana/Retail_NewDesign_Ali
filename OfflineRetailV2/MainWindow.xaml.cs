@@ -2678,7 +2678,8 @@ namespace OfflineRetailV2
             ScrollViewerEmp.ScrollToHorizontalOffset(0);
             UpdateEmpArrows();
 
-            // the first employee is selected by default (just selected: no automatic sign-in)
+            // The first employee is selected by default (requested). The passcode is checked against the
+            // selected employee, so anyone else taps their own card before entering their PIN.
             if (firstEmpId != null)
             {
                 strSelectedUserID = firstEmpId;
@@ -4134,4 +4135,4 @@ namespace OfflineRetailV2
         }
 
     }
-}
+}

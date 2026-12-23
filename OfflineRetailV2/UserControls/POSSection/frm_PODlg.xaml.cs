@@ -158,7 +158,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             {
                 if (dtOrderDate.DateTime.Date > dtDelivery.DateTime.Date)
                 {
-                    DocMessage.MsgInformation( Properties.Resources.Expected_Delivery_Date_can_not_be_before_Order_Date);
+                    DocMessage.MsgInformation(Properties.Resources.Expected_Delivery_Date_can_not_be_before_Order_Date);
                     GeneralFunctions.SetFocus(dtOrderDate);
                     return false;
                 }
@@ -357,7 +357,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 }
 
                 DataTable dtblRearrangeDetail = grdDept.ItemsSource as DataTable;
-                foreach(DataRow dr in dtblRearrangeDetail.Rows)
+                foreach (DataRow dr in dtblRearrangeDetail.Rows)
                 {
                     if (dr["ProductID"].ToString() == "0")
                     {
@@ -439,7 +439,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             }
             if (intOption == 1)
             {
-                
+
 
             }
 
@@ -498,8 +498,8 @@ namespace OfflineRetailV2.UserControls.POSSection
 
         private void PopulateBatchGrid()
         {
-            
-            
+
+
             try
             {
                 DataTable dtbl = new DataTable();
@@ -524,7 +524,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 DataTable dtbl1 = new DataTable();
                 dtbl1 = objPO.ShowDetailRecord(intID);
 
-                foreach(DataRow dr in dtbl1.Rows)
+                foreach (DataRow dr in dtbl1.Rows)
                 {
                     dtbl.Rows.Add(new object[] { dr["ProductID"].ToString(), GeneralFunctions.fnDouble(dr["Qty"].ToString()),
                     dr["VendorPartNo"].ToString(),dr["Description"].ToString(),
@@ -563,7 +563,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         {
             try
             {
-               
+
 
                 int intRowsToFill = SystemVariables.FIXEDGRIDROWS - FilledupRow;
                 if (intRowsToFill <= 0) return;
@@ -586,7 +586,7 @@ namespace OfflineRetailV2.UserControls.POSSection
 
         private bool ProcessTabKeyNew(bool forward)
         {
-            DevExpress.Xpf.Grid.GridColumn CurrentCol=null;
+            DevExpress.Xpf.Grid.GridColumn CurrentCol = null;
             try
             {
                 //if (forward == true)
@@ -734,7 +734,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             }
             GetAllAmount();
         }
-        
+
         private void btnOK_Click(object sender, RoutedEventArgs e)
         {
             if (SaveData())
@@ -834,7 +834,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             }
             else
             {
-                Title.Text = Properties.Resources. Edit_Purchase_Order;
+                Title.Text = Properties.Resources.Edit_Purchase_Order;
                 ShowPOHeaderData();
                 txtPO.IsReadOnly = true;
                 txtPO.IsTabStop = false;
@@ -903,113 +903,10 @@ namespace OfflineRetailV2.UserControls.POSSection
                     }
                     else
                     {
-                       
+
                         if ((await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colSKU) != "") && (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colQty) == ""))
                         {
-                            string strSKU = "";
-                            string strDesciption = "";
-                            double dblCost = 0.00;
-                            string strLabel = "N";
-                            string strPartNo = "";
-                            string DP = "2";
-                            int intcaseqty = 0;
-                            string strcaseupc = "";
-                            string strscalebarcode = "N";
-                            string strptype = "P";
-                            if (cmbVendor.EditValue == null)
-                                return;
-                            GeneralFunctions.GetSKUDetails(GeneralFunctions.fnInt32(await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colSKU)), GeneralFunctions.fnInt32(cmbVendor.EditValue.ToString()),
-                                ref strSKU, ref strDesciption, ref dblCost, ref strLabel, ref strPartNo, ref DP, ref intcaseqty, ref strcaseupc, ref strptype, ref strscalebarcode);
-                            if (strDesciption.Trim() == "")	// Check for item code
-                            {
-                                if (intTimes == 1)
-                                    DocMessage.MsgInformation("Invalid SKU");
-                                grdDept.CurrentColumn = colSKU;
-                                intTimes = 2;
-                                return;
-                            }
-                            grdDept.SetCellValue(intRowNum, colDecimalPlace, DP);
-
-                            /*if (Settings.Use4Decimal == "N")
-                            {
-                                if (DP == "2")
-                                {
-                                    repCost.EditFormat.FormatString = "f";
-                                    repCost.DisplayFormat.FormatString = "f";
-                                    //colCost.ColumnEdit.Assign(repCost as DevExpress.XtraEditors.Repository.RepositoryItem);
-                                }
-                                else
-                                {
-                                    repCost.EditFormat.FormatString = "f3";
-                                    repCost.DisplayFormat.FormatString = "f3";
-                                    //colCost.ColumnEdit.Assign(repCost3 as DevExpress.XtraEditors.Repository.RepositoryItem);
-                                }
-                            }
-                            else
-                            {
-                                repCost.EditFormat.FormatString = "f4";
-                                repCost.DisplayFormat.FormatString = "f4";
-                            }*/
-
-                            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colQty) == "") grdDept.SetCellValue(intRowNum, colQty, "1");
-                            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colFreight) == "") grdDept.SetCellValue(intRowNum, colFreight, "0");
-                            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colTax) == "") grdDept.SetCellValue(intRowNum, colTax, "0");
-                            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colCaseQty) == "") grdDept.SetCellValue(intRowNum, colCaseQty, "0");
-                            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colCost) == "") grdDept.SetCellValue(intRowNum, colCost, dblCost);
-
-                            grdDept.SetCellValue(intRowNum, colSKU1, strSKU);
-                            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colDesc) == "") grdDept.SetCellValue(intRowNum, colDesc, strDesciption);
-                            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colPartNo) == "") grdDept.SetCellValue(intRowNum, colPartNo, strPartNo);
-                            grdDept.SetCellValue(intRowNum, colCaseQty, intcaseqty);
-                            grdDept.SetCellValue(intRowNum, colCaseUPC, strcaseupc);
-
-                            grdDept.SetCellValue(intRowNum, colProductType, strptype);
-                            grdDept.SetCellValue(intRowNum, colScaleBarCode, strscalebarcode);
-
-                            double dblQty = 0.00;
-                            double dblAmount = 0.00;
-                            double dblRate = 0.0;
-                            double dblFreight = 0.0;
-                            double dblTax = 0.0;
-
-                            double dblCsQty = 0.00;
-
-
-                            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colCost) != "")
-                                dblRate = GeneralFunctions.fnDouble(await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colCost));
-                            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colFreight) != "")
-                                dblFreight = GeneralFunctions.fnDouble(await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colFreight));
-                            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colTax) != "")
-                                dblTax = GeneralFunctions.fnDouble(await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colTax));
-
-                            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colQty) != "")
-                                dblQty = GeneralFunctions.fnDouble(await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colQty));
-
-                            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colCaseQty) != "")
-                                dblCsQty = GeneralFunctions.fnDouble(await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colCaseQty));
-
-                            try
-                            {
-                                dblAmount = (dblQty * dblRate) + (dblFreight + dblTax);
-                                //if (dblCsQty == 0) dblAmount = (dblQty * dblRate) + (dblFreight + dblTax);
-                                //if (dblCsQty > 0) dblAmount = (dblQty * dblCsQty * dblRate) + (dblFreight + dblTax);
-                            }
-                            catch
-                            {
-                                dblAmount = 0.00;
-                            }
-                            dblAmount = GeneralFunctions.fnDouble(dblAmount.ToString(Settings.Use4Decimal == "Y" ? "f4" : Settings.DecimalPlace == 3 ? "f3" : "f"));
-                            grdDept.SetCellValue(intRowNum, colTotal, dblAmount);
-
-                            grdDept.CurrentColumn = colQty;
-
-                            await Dispatcher.BeginInvoke(new Action(() => {
-                                gridView1.ShowEditor();
-                            }), System.Windows.Threading.DispatcherPriority.Loaded);
-                            if (gridView1.ActiveEditor != null)
-                            {
-                                gridView1.ActiveEditor.SelectAll();
-                            }
+                            await FillProductDetails(intRowNum, false);
                         }
                     }
                 }
@@ -1027,9 +924,129 @@ namespace OfflineRetailV2.UserControls.POSSection
             }
         }
 
+        // SKU picked/changed in a line: fill Qty, Cost, Description, Vendor Part No, etc. right away,
+        // instead of only when focus happens to move to the Qty column.
+        private async void GridView1_CellValueChanged(object sender, CellValueChangedEventArgs e)
+        {
+            if (e.Column != colSKU) return;
+            if (GeneralFunctions.fnInt32(e.Value) <= 0) return;
+            await FillProductDetails(e.RowHandle, true);
+            GetAllAmount();
+        }
+
+        // replaceProductFields = true when the SKU itself changed: Description / Vendor Part No / Cost
+        // are taken from the newly chosen product instead of keeping the previous product's values.
+        private async System.Threading.Tasks.Task FillProductDetails(int intRowNum, bool replaceProductFields)
+        {
+            string strSKU = "";
+            string strDesciption = "";
+            double dblCost = 0.00;
+            string strLabel = "N";
+            string strPartNo = "";
+            string DP = "2";
+            int intcaseqty = 0;
+            string strcaseupc = "";
+            string strscalebarcode = "N";
+            string strptype = "P";
+            if (cmbVendor.EditValue == null)
+                return;
+            GeneralFunctions.GetSKUDetails(GeneralFunctions.fnInt32(await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colSKU)), GeneralFunctions.fnInt32(cmbVendor.EditValue.ToString()),
+                ref strSKU, ref strDesciption, ref dblCost, ref strLabel, ref strPartNo, ref DP, ref intcaseqty, ref strcaseupc, ref strptype, ref strscalebarcode);
+            if (strDesciption.Trim() == "") // Check for item code
+            {
+                if (intTimes == 1)
+                    DocMessage.MsgInformation("Invalid SKU");
+                grdDept.CurrentColumn = colSKU;
+                intTimes = 2;
+                return;
+            }
+            grdDept.SetCellValue(intRowNum, colDecimalPlace, DP);
+
+            /*if (Settings.Use4Decimal == "N")
+            {
+                if (DP == "2")
+                {
+                    repCost.EditFormat.FormatString = "f";
+                    repCost.DisplayFormat.FormatString = "f";
+                    //colCost.ColumnEdit.Assign(repCost as DevExpress.XtraEditors.Repository.RepositoryItem);
+                }
+                else
+                {
+                    repCost.EditFormat.FormatString = "f3";
+                    repCost.DisplayFormat.FormatString = "f3";
+                    //colCost.ColumnEdit.Assign(repCost3 as DevExpress.XtraEditors.Repository.RepositoryItem);
+                }
+            }
+            else
+            {
+                repCost.EditFormat.FormatString = "f4";
+                repCost.DisplayFormat.FormatString = "f4";
+            }*/
+
+            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colQty) == "") grdDept.SetCellValue(intRowNum, colQty, "1");
+            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colFreight) == "") grdDept.SetCellValue(intRowNum, colFreight, "0");
+            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colTax) == "") grdDept.SetCellValue(intRowNum, colTax, "0");
+            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colCaseQty) == "") grdDept.SetCellValue(intRowNum, colCaseQty, "0");
+            if (replaceProductFields || await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colCost) == "") grdDept.SetCellValue(intRowNum, colCost, dblCost);
+
+            grdDept.SetCellValue(intRowNum, colSKU1, strSKU);
+            if (replaceProductFields || await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colDesc) == "") grdDept.SetCellValue(intRowNum, colDesc, strDesciption);
+            if (replaceProductFields || await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colPartNo) == "") grdDept.SetCellValue(intRowNum, colPartNo, strPartNo);
+            grdDept.SetCellValue(intRowNum, colCaseQty, intcaseqty);
+            grdDept.SetCellValue(intRowNum, colCaseUPC, strcaseupc);
+
+            grdDept.SetCellValue(intRowNum, colProductType, strptype);
+            grdDept.SetCellValue(intRowNum, colScaleBarCode, strscalebarcode);
+
+            double dblQty = 0.00;
+            double dblAmount = 0.00;
+            double dblRate = 0.0;
+            double dblFreight = 0.0;
+            double dblTax = 0.0;
+
+            double dblCsQty = 0.00;
+
+
+            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colCost) != "")
+                dblRate = GeneralFunctions.fnDouble(await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colCost));
+            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colFreight) != "")
+                dblFreight = GeneralFunctions.fnDouble(await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colFreight));
+            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colTax) != "")
+                dblTax = GeneralFunctions.fnDouble(await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colTax));
+
+            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colQty) != "")
+                dblQty = GeneralFunctions.fnDouble(await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colQty));
+
+            if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colCaseQty) != "")
+                dblCsQty = GeneralFunctions.fnDouble(await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colCaseQty));
+
+            try
+            {
+                dblAmount = (dblQty * dblRate) + (dblFreight + dblTax);
+                //if (dblCsQty == 0) dblAmount = (dblQty * dblRate) + (dblFreight + dblTax);
+                //if (dblCsQty > 0) dblAmount = (dblQty * dblCsQty * dblRate) + (dblFreight + dblTax);
+            }
+            catch
+            {
+                dblAmount = 0.00;
+            }
+            dblAmount = GeneralFunctions.fnDouble(dblAmount.ToString(Settings.Use4Decimal == "Y" ? "f4" : Settings.DecimalPlace == 3 ? "f3" : "f"));
+            grdDept.SetCellValue(intRowNum, colTotal, dblAmount);
+
+            grdDept.CurrentColumn = colQty;
+
+            await Dispatcher.BeginInvoke(new Action(() => {
+                gridView1.ShowEditor();
+            }), System.Windows.Threading.DispatcherPriority.Loaded);
+            if (gridView1.ActiveEditor != null)
+            {
+                gridView1.ActiveEditor.SelectAll();
+            }
+        }
+
         private void GrdDept_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            
+
 
             if (e.Key == Key.Enter)
             {
@@ -1113,7 +1130,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                     {
                         if (Settings.TaxInclusive == "Y")
                         {
-                            double calculatedTaxAmount = TaxPercentage / 100 * (dblQty * dblRate) ;
+                            double calculatedTaxAmount = TaxPercentage / 100 * (dblQty * dblRate);
                             dblAmount = (dblQty * dblRate) + (dblFreight - calculatedTaxAmount);
                             dblTax = calculatedTaxAmount;
                         }
@@ -1156,7 +1173,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                     double dblFreight = 0.0;
                     double dblTax = 0.0;
 
-                    
+
 
                     if (await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colQty) != "")
                         dblQty = GeneralFunctions.fnDouble(await GeneralFunctions.GetCellValue1(intRowNum, grdDept, colQty));
@@ -1237,7 +1254,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                         //    dblTax = calculatedTaxAmount;
                         //}
                         //else
-                            dblAmount = (dblQty * dblRate) + (dblFreight + dblTax);
+                        dblAmount = (dblQty * dblRate) + (dblFreight + dblTax);
                         //if (intcaseqty == 0) dblAmount = (dblQty * dblRate) + (dblFreight + dblTax);
                         //if (intcaseqty > 0) dblAmount = (dblQty * intcaseqty * dblRate) + (dblFreight + dblTax);
                     }
@@ -1304,7 +1321,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 }
             }
 
-            
+
         }
 
         private void CmbVendor_EditValueChanged(object sender, EditValueChangedEventArgs e)
@@ -1515,7 +1532,10 @@ namespace OfflineRetailV2.UserControls.POSSection
 
                 DevExpress.Xpf.Editors.LookUpEditBase editor = grdDept.View.ActiveEditor as DevExpress.Xpf.Editors.LookUpEditBase;
 
-                if (editor != null)
+                // Only reopen the SKU list when the SKU cell itself is clicked; let clicks on other cells
+                // (Qty, Description, ...) go through so the user can leave the SKU cell.
+                DependencyObject clicked = e.OriginalSource as DependencyObject;
+                if (editor != null && clicked != null && editor.IsAncestorOf(clicked))
                 {
 
                     editor.IsPopupOpen = true;

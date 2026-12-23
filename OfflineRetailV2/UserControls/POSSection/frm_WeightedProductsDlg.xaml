@@ -145,6 +145,9 @@
                                       Icon="{DynamicResource Search}"
                                       FontSize="15" FontFamily="{StaticResource ND.Font.Regular}"
                                       Padding="14,0,10,0"
+                                      GotFocus="TxtSearch_GotFocus"
+                                      LostFocus="TxtSearch_LostFocus"
+                                      PreviewMouseLeftButtonDown="TxtSearch_PreviewMouseLeftButtonDown"
                                       TextChanged="TxtSearch_TextChanged"/>
                 </Grid>
 
@@ -179,3 +182,4 @@
         </Border>
     </Grid>
 </Window>
+    

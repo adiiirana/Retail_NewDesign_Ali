@@ -302,6 +302,33 @@ namespace OfflineRetailV2.UserControls.Report
 
             dblFees = dblSaleFees + dblSaleFeesTax + dblRNFees + dblRNFeesTax + dblRPFees + dblRPFeesTax;
 
+            if (Settings.TaxInclusive == "Y")
+            {
+                if (!IsWholesale)
+                {
+                    double[] charged = objSale99.FetchChargedInclusiveSales(GeneralFunctions.fnDate(dtFrom.EditValue.ToString()), GeneralFunctions.fnDate(dtTo.EditValue.ToString()));
+                    if (charged != null)
+                    {
+                        dblProductSales = charged[2];
+                        dblServiceSales = charged[0];
+                        dblBlankItemSales = charged[1];
+                    }
+                }
+                else
+                {
+                    dblProductSales -= dblItemDiscount;
+                    dblServiceSales -= dblSItemDiscount;
+                    dblBlankItemSales -= dblBItemDiscount;
+                    double[] netSales = new double[] { dblProductSales, dblServiceSales, dblBlankItemSales };
+                    GeneralFunctions.SubtractProportional(netSales, dblInvDiscount);
+                    dblProductSales = netSales[0];
+                    dblServiceSales = netSales[1];
+                    dblBlankItemSales = netSales[2];
+                }
+                dblPSB = dblProductSales + dblServiceSales + dblBlankItemSales;
+                dblTot1 = dblPSB + dblPaidout + dblLottoPayout + dblGiftAid;
+            }
+
             dtblRep.Rows.Add(new object[] { 1, "SALES", "" });
             dtblRep.Rows.Add(new object[] { 2, "Product Sales", dblProductSales.ToString() });
             dtblRep.Rows.Add(new object[] { 2, "Service Sales", dblServiceSales.ToString() });

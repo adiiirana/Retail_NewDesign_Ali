@@ -24,6 +24,7 @@ namespace OfflineRetailV2.Data
         private static bool blAccessSecurityScreen;
 
         private static bool blAccessVendorScreen;
+        private static bool blAccessConsignorScreen;
         private static bool blAccessReorderReportScreen;
         private static bool blAccessPurchaseOrderScreen;
         private static bool blAccessReceivingScreen;
@@ -88,6 +89,8 @@ namespace OfflineRetailV2.Data
         private static bool blAcssCustomerDtlRep;
         private static bool blAcssCustomerGenRep;
         private static bool blAcssVendorDtlRep;
+        private static bool blAcssConsignorPayoutRep;
+        private static bool blAcssConsignorSalesSummaryRep;
         private static bool blAcssVendorGenRep;
         private static bool blAcssProductDtlRep;
         private static bool blAcssProductGenRep;
@@ -114,6 +117,10 @@ namespace OfflineRetailV2.Data
         private static bool blAcssVendorEdit;
         private static bool blAcssVendorDelete;
         private static bool blAcssVendorPrint;
+        private static bool blAcssConsignorAdd;
+        private static bool blAcssConsignorEdit;
+        private static bool blAcssConsignorDelete;
+        private static bool blAcssConsignorPrint;
 
         //PO Access
         private static bool blAcssPOAdd;
@@ -411,6 +418,11 @@ namespace OfflineRetailV2.Data
             get { return blAccessVendorScreen; }
             set { blAccessVendorScreen = value; }
         }
+        public static bool AccessConsignorScreen
+        {
+            get { return blAccessConsignorScreen; }
+            set { blAccessConsignorScreen = value; }
+        }
         public static bool AccessReorderReportScreen
         {
             get { return blAccessReorderReportScreen; }
@@ -658,6 +670,16 @@ namespace OfflineRetailV2.Data
             get { return blAcssVendorDtlRep; }
             set { blAcssVendorDtlRep = value; }
         }
+        public static bool AcssConsignorPayoutRep
+        {
+            get { return blAcssConsignorPayoutRep; }
+            set { blAcssConsignorPayoutRep = value; }
+        }
+        public static bool AcssConsignorSalesSummaryRep
+        {
+            get { return blAcssConsignorSalesSummaryRep; }
+            set { blAcssConsignorSalesSummaryRep = value; }
+        }
         public static bool AcssVendorGenRep
         {
             get { return blAcssVendorGenRep; }
@@ -766,6 +788,26 @@ namespace OfflineRetailV2.Data
         {
             get { return blAcssVendorPrint; }
             set { blAcssVendorPrint = value; }
+        }
+        public static bool AcssConsignorAdd
+        {
+            get { return blAcssConsignorAdd; }
+            set { blAcssConsignorAdd = value; }
+        }
+        public static bool AcssConsignorEdit
+        {
+            get { return blAcssConsignorEdit; }
+            set { blAcssConsignorEdit = value; }
+        }
+        public static bool AcssConsignorDelete
+        {
+            get { return blAcssConsignorDelete; }
+            set { blAcssConsignorDelete = value; }
+        }
+        public static bool AcssConsignorPrint
+        {
+            get { return blAcssConsignorPrint; }
+            set { blAcssConsignorPrint = value; }
         }
 
         //PO Access
@@ -1071,16 +1113,8 @@ namespace OfflineRetailV2.Data
 
                 while (objSQLReader.Read())
                 {
-                    bool chk = false;
-                    if (objSQLReader["PermissionFlag"].ToString() == "Y")
-                    {
-                        chk = true;
-                    }
-                    else
-                    {
-                        chk = false;
-                    }
-
+                    string flag = objSQLReader["PermissionFlag"].ToString().Trim().ToUpperInvariant();
+                    bool chk = (flag == "Y");
                     dtbl.Rows.Add(new object[] { objSQLReader["SecurityCode"].ToString(), chk });
                 }
                 objSQLReader.Close();
@@ -1124,6 +1158,7 @@ namespace OfflineRetailV2.Data
                 if (drF["SecurityCode"].ToString() == "1b") blAccessProductScreen = Convert.ToBoolean(drF["SecurityCheck"].ToString());
                 if (drF["SecurityCode"].ToString() == "1c") blAccessReportsScreen = Convert.ToBoolean(drF["SecurityCheck"].ToString());
                 if (drF["SecurityCode"].ToString() == "1d") blAccessVendorScreen = Convert.ToBoolean(drF["SecurityCheck"].ToString());
+                if (drF["SecurityCode"].ToString() == "1cs") blAccessConsignorScreen = Convert.ToBoolean(drF["SecurityCheck"].ToString());
                 if (drF["SecurityCode"].ToString() == "1e") blAccessReorderReportScreen = Convert.ToBoolean(drF["SecurityCheck"].ToString());
                 if (drF["SecurityCode"].ToString() == "1f") blAccessPurchaseOrderScreen = Convert.ToBoolean(drF["SecurityCheck"].ToString());
                 if (drF["SecurityCode"].ToString() == "1g") blAccessReceivingScreen = Convert.ToBoolean(drF["SecurityCheck"].ToString());
@@ -1190,6 +1225,8 @@ namespace OfflineRetailV2.Data
                 if (drF["SecurityCode"].ToString() == "14a") blAcssCustomerDtlRep = Convert.ToBoolean(drF["SecurityCheck"].ToString());
                 if (drF["SecurityCode"].ToString() == "14b") blAcssCustomerGenRep = Convert.ToBoolean(drF["SecurityCheck"].ToString());
                 if (drF["SecurityCode"].ToString() == "14c") blAcssVendorDtlRep = Convert.ToBoolean(drF["SecurityCheck"].ToString());
+                if (drF["SecurityCode"].ToString() == "14cs1") blAcssConsignorPayoutRep = Convert.ToBoolean(drF["SecurityCheck"].ToString());
+                if (drF["SecurityCode"].ToString() == "14cs2") blAcssConsignorSalesSummaryRep = Convert.ToBoolean(drF["SecurityCheck"].ToString());
                 if (drF["SecurityCode"].ToString() == "14d") blAcssVendorGenRep = Convert.ToBoolean(drF["SecurityCheck"].ToString());
                 if (drF["SecurityCode"].ToString() == "14e") blAcssProductDtlRep = Convert.ToBoolean(drF["SecurityCheck"].ToString());
                 if (drF["SecurityCode"].ToString() == "14f") blAcssProductGenRep = Convert.ToBoolean(drF["SecurityCheck"].ToString());
@@ -1213,6 +1250,12 @@ namespace OfflineRetailV2.Data
                 if (drF["SecurityCode"].ToString() == "16b") blAcssVendorEdit = Convert.ToBoolean(drF["SecurityCheck"].ToString());
                 if (drF["SecurityCode"].ToString() == "16c") blAcssVendorDelete = Convert.ToBoolean(drF["SecurityCheck"].ToString());
                 if (drF["SecurityCode"].ToString() == "16d") blAcssVendorPrint = Convert.ToBoolean(drF["SecurityCheck"].ToString());
+
+                // Consignor Access
+                if (drF["SecurityCode"].ToString() == "46a") blAcssConsignorAdd = Convert.ToBoolean(drF["SecurityCheck"].ToString());
+                if (drF["SecurityCode"].ToString() == "46b") blAcssConsignorEdit = Convert.ToBoolean(drF["SecurityCheck"].ToString());
+                if (drF["SecurityCode"].ToString() == "46c") blAcssConsignorDelete = Convert.ToBoolean(drF["SecurityCheck"].ToString());
+                if (drF["SecurityCode"].ToString() == "46d") blAcssConsignorPrint = Convert.ToBoolean(drF["SecurityCheck"].ToString());
 
                 //  PO Access
                 if (drF["SecurityCode"].ToString() == "17a") blAcssPOAdd = Convert.ToBoolean(drF["SecurityCheck"].ToString());

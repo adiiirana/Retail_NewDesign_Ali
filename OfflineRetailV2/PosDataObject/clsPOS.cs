@@ -8,7 +8,7 @@ using System.Data.OleDb;
 using System.Data.SqlClient;
 using System.Threading.Tasks;
 
-namespace PosDataObject                                                      
+namespace PosDataObject
 {
     public class POS
     {
@@ -16,117 +16,125 @@ namespace PosDataObject
 
         private SqlConnection sqlConn;
         private int intParentReturnInvNo;
-        private int             intPaymentGateway;
-        private int             intID;
-        private int             intNewID;
-        private int             intLoginUserID;
-        private string          strErrorMsg;
-        private string          strCreateInvoiceStage = "";
-        private string          strLastCrashDetail = "";
-        public SqlTransaction   SaveTran;
-        public SqlCommand       SaveComm;
-        public SqlConnection    SaveCon;
-        private DataTable       dtblItemDataTable;
-        private DataTable       dtblTenderDataTable;
-        private DataTable       dtblMercuryGiftCardDataTable;
-        private DataTable       dtblKitDataTable;
+        private int intPaymentGateway;
+        private int intID;
+        private int intNewID;
+        private int intLoginUserID;
+        private string strTenderLoyaltyNumber;
+        private string strErrorMsg;
+        private string strCreateInvoiceStage = "";
+        private string strLastCrashDetail = "";
+        public SqlTransaction SaveTran;
+        public SqlCommand SaveComm;
+        public SqlConnection SaveCon;
+        private DataTable dtblItemDataTable;
+        private DataTable dtblTenderDataTable;
+        private DataTable dtblMercuryGiftCardDataTable;
+        private DataTable dtblKitDataTable;
 
-        private DataTable       dtblWorkOrder;
-        private DataTable       dtblWorkOrder1;
+        private DataTable dtblWorkOrder;
+        private DataTable dtblWorkOrder1;
 
 
         private string strGiftAid;
-        private int             intTransactionNo;
-        private int             intTransType;
-        private int             intEmployeeID;
-        private int             intRegisterID;
-        private int             intStoreID;
-        private int             intCustomerID;
-        private int             intCloseoutID;
-        private int             intTransNoteNo;
-        private string          strTerminalName;
-        private int             intSuspendInvoiceNo;
-        private string          strNotes;
-        private double          dblPaidOutAmount;
-        private int             intStatus;
-        private int             intReceiptCnt;
-        private int             intLayawayNo;
-        private int             intTransMSeconds;
-        private double          dblTax;
-        private double          dblDiscount;
-        private double          dblCoupon;
-        private double          dblTotalSale;
-        private string          strDiscountReason;
-        private int             intTaxID1;
-        private int             intTaxID2;
-        private int             intTaxID3;
-        private double          dblTax1;
-        private double          dblTax2;
-        private double          dblTax3;
+        private int intTransactionNo;
+        private int intTransType;
+        private int intEmployeeID;
+        private int intRegisterID;
+        private int intStoreID;
+        private int intCustomerID;
+        private int intCloseoutID;
+        private int intTransNoteNo;
+        private string strTerminalName;
+        private int intSuspendInvoiceNo;
+        private string strNotes;
+        private double dblPaidOutAmount;
+        private int intStatus;
+        private int intReceiptCnt;
+        private int intLayawayNo;
+        private int intTransMSeconds;
+        private double dblTax;
+        private double dblDiscount;
+        private double dblCoupon;
+        private double dblTotalSale;
+        private string strDiscountReason;
+        private int intTaxID1;
+        private int intTaxID2;
+        private int intTaxID3;
+        private double dblTax1;
+        private double dblTax2;
+        private double dblTax3;
 
-        private double  dblChangeAmount;
+        private double dblChangeAmount;
 
         private int iQtyDecimalLength = 0;
 
         private DataTable dtblGCInsertID = null;
 
-        private int     intReturnItemID;
-        private int     intItemID;
-        private double  dblItemQty;
-        private double  dblItemCost;
-        private double  dblItemPrice;
-        private double  dblItemNPrice;
+        private int intReturnItemID;
 
-        private int     intTenderID;
-        private double  dblTenderAmount;
+        // Consignment snapshot for the Item line being inserted (reset after each main line)
+        private int intItemConsignorID;
+        private double dblItemConsignorCommissionRate;
+        private double dblItemConsignorCommissionAmount;
+        private double dblItemConsignorAmount;
 
-        private int     intItemDepartmentID;
-        private int     intItemCategoryID;
-        private string  strItemSKU;
-        private string  strItemDescription;
-        private string  strItemProductType;
+        private int intItemID;
+        private double dblItemQty;
+        private double dblItemCost;
+        private double dblItemPrice;
+        private double dblItemNPrice;
 
-        private int     intItemTaxID1;
-        private int     intItemTaxID2;
-        private int     intItemTaxID3;
-        private string  strItemTaxable1;
-        private string  strItemTaxable2;
-        private string  strItemTaxable3;
-        private double  dblItemTaxRate1;
-        private double  dblItemTaxRate2;
-        private double  dblItemTaxRate3;
-        private int     intItemTaxType1;
-        private int     intItemTaxType2;
-        private int     intItemTaxType3;
-        private double  dblItemTaxTotal1;
-        private double  dblItemTaxTotal2;
-        private double  dblItemTaxTotal3;
-        private double  dblItemUOMCount;
-        private double  dblItemUOMPrice;
-        private string  strItemUOMDesc;
-        private int     intMatrixOptionID;
-        private string  strMatrixOptionValue1;
-        private string  strMatrixOptionValue2;
-        private string  strMatrixOptionValue3;
+        private int intTenderID;
+        private double dblTenderAmount;
 
-        private double  dblItemDiscount;
-        private double  dblItemDiscValue;
-        private int     intItemIndex;
-        private int     intItemDiscountID;
-        private string  strItemDiscLogic;
-        private string  strItemDiscountText;
+        private int intItemDepartmentID;
+        private int intItemCategoryID;
+        private string strItemSKU;
+        private string strItemDescription;
+        private string strItemProductType;
+
+        private int intItemTaxID1;
+        private int intItemTaxID2;
+        private int intItemTaxID3;
+        private string strItemTaxable1;
+        private string strItemTaxable2;
+        private string strItemTaxable3;
+        private double dblItemTaxRate1;
+        private double dblItemTaxRate2;
+        private double dblItemTaxRate3;
+        private int intItemTaxType1;
+        private int intItemTaxType2;
+        private int intItemTaxType3;
+        private double dblItemTaxTotal1;
+        private double dblItemTaxTotal2;
+        private double dblItemTaxTotal3;
+        private double dblItemUOMCount;
+        private double dblItemUOMPrice;
+        private string strItemUOMDesc;
+        private int intMatrixOptionID;
+        private string strMatrixOptionValue1;
+        private string strMatrixOptionValue2;
+        private string strMatrixOptionValue3;
+
+        private double dblItemDiscount;
+        private double dblItemDiscValue;
+        private int intItemIndex;
+        private int intItemDiscountID;
+        private string strItemDiscLogic;
+        private string strItemDiscountText;
 
         private double dblItemGRate;
         private double dblItemGPrice;
 
-        private int     intDecimalPlace;
+        private int intDecimalPlace;
 
-        private int     intGCID;
+        private int intGCID;
 
-        private string  strGCStore;
-        private string  strGCNo;
-        private double  dblGCAmount;
-        private int     intReturnTenderID;
+        private string strGCStore;
+        private string strGCNo;
+        private double dblGCAmount;
+        private int intReturnTenderID;
 
         private DateTime dtTransDate;
 
@@ -134,13 +142,13 @@ namespace PosDataObject
         private bool blPaidIn;
         private bool blSafeDrop;
 
-        private bool    blAccountPay;
-        private bool    blReturn;
-        private bool    blNewLayaway;
-        private bool    blLayaway;
-        private bool    blLayawayRefund;
-        private bool    blRentReturn;
-        private bool    blMGCIssue;
+        private bool blAccountPay;
+        private bool blReturn;
+        private bool blNewLayaway;
+        private bool blLayaway;
+        private bool blLayawayRefund;
+        private bool blRentReturn;
+        private bool blMGCIssue;
 
         private double dblTotalLayawaySale;
 
@@ -158,42 +166,42 @@ namespace PosDataObject
         private int intPreviousItemID;
         private int intNewItemID;
 
-        private int         intLayawayID;
-        private DateTime    dtLayawayDateDue;
+        private int intLayawayID;
+        private DateTime dtLayawayDateDue;
 
-        private double      dblLayawayBalance;
-        private double      dblLayawayDeposit;
+        private double dblLayawayBalance;
+        private double dblLayawayDeposit;
 
-        private int     intCardTranID;
-        private string  strAuthCode;
-        private string  strReference;
-        private string  strIsDebit;
-        private string  strCardType;
-        private double  dblCardAmount;
+        private int intCardTranID;
+        private string strAuthCode;
+        private string strReference;
+        private string strIsDebit;
+        private string strCardType;
+        private double dblCardAmount;
 
-        private int     intChangedByAdmin;
-        private bool    blFunctionButtonAccess;
+        private int intChangedByAdmin;
+        private bool blFunctionButtonAccess;
 
-        private int     intKitItemID;
-        private int     intKitItemCount;
-        private double  dblKitItemCost;
+        private int intKitItemID;
+        private int intKitItemCount;
+        private double dblKitItemCost;
 
-        private string      strInvNotes;
-        private DateTime    dtWorkOrder;
+        private string strInvNotes;
+        private DateTime dtWorkOrder;
 
-        private string      strSaleTranNo;
-        private string      strAuthorisedTranNo;
-        private string      strTagged;
+        private string strSaleTranNo;
+        private string strAuthorisedTranNo;
+        private string strTagged;
 
-        private DataTable   dtblApptDataTable;
-        private DataTable   dtblCardID;
-        private DataTable   dtblMGCCardID;
+        private DataTable dtblApptDataTable;
+        private DataTable dtblCardID;
+        private DataTable dtblMGCCardID;
 
-        private string      strAcqRefData;
-        private string      strTokenData;
-        private string      strMercuryProcessData;
-        private string      strMercuryTranCode;
-        private double      dblMercuryPurchaseAmount;
+        private string strAcqRefData;
+        private string strTokenData;
+        private string strMercuryProcessData;
+        private string strMercuryTranCode;
+        private double dblMercuryPurchaseAmount;
 
         private string strMercuryResponseOrigin;
         private string strMercuryRecordNo;
@@ -217,16 +225,16 @@ namespace PosDataObject
         private string strLogFileName;
 
         private string strPrintXml;
-        
+
 
         // Appointment
 
-        private DateTime    dtScheduleTime;
-        private int         intApptServiceTime;
-        private string      strApptStatus;
-        private string      strApptRemarks;
+        private DateTime dtScheduleTime;
+        private int intApptServiceTime;
+        private string strApptStatus;
+        private string strApptRemarks;
 
-       
+
 
         // Rental Service
 
@@ -236,7 +244,7 @@ namespace PosDataObject
         private double dblRentDeposit;
         private string strRentType;
         private double dblRentAmount;
-        private string strIsRentCalculated ;
+        private string strIsRentCalculated;
 
         private int intIssueRentInvNo;
 
@@ -277,9 +285,9 @@ namespace PosDataObject
         private double dblCouponPerc;
 
         private double dblStoreCreditPointEquivalent;
-        
+
         // Mix n Match
-        
+
         private int intMixMatchID;
         private int intMixMatchUnique;
         private int intMixMatchQty;
@@ -287,7 +295,7 @@ namespace PosDataObject
         private string strMixMatchFlag;
         private string strMixMatchLast;
         private string strMixMatchType;
-        
+
         // Fees & Charges
 
         private int intFeesID;
@@ -303,18 +311,18 @@ namespace PosDataObject
 
         private double dblTotalFeesCoupon;
         private double dblTotalFeesCouponTax;
-        
+
         // sale price
 
         private int intSalePriceID;
 
         // Destination Tax
-        private int     intDTxID;
-        private int     intDTxType;
-        private double  dblDTxRate;
-        private double  dblDTx;
-        private int     iDTaxID;
-        private double  dDTax;
+        private int intDTxID;
+        private int intDTxType;
+        private double dblDTxRate;
+        private double dblDTx;
+        private int iDTaxID;
+        private double dDTax;
         //private bool blNotPaid;
         private string sEditFlag;
 
@@ -344,7 +352,7 @@ namespace PosDataObject
 
         #region definining public variables
 
-        
+
         public int ParentReturnInvNo
         {
             get { return intParentReturnInvNo; }
@@ -473,7 +481,7 @@ namespace PosDataObject
             get { return blRepairIssueNClosed; }
             set { blRepairIssueNClosed = value; }
         }
-        
+
         public string AdjustFlag
         {
             get { return strAdjustFlag; }
@@ -1243,8 +1251,8 @@ namespace PosDataObject
                     }
 
                     dtbl.Rows.Add(new object[] {   objSQLReader["ID"].ToString(),
-												   objSQLReader["FunctionName"].ToString(),
-												   objSQLReader["DisplayOrder"].ToString(),
+                                                   objSQLReader["FunctionName"].ToString(),
+                                                   objSQLReader["DisplayOrder"].ToString(),
                                                    strVisible,objSQLReader["FunctionDescription"].ToString()});
                 }
                 objSQLReader.Close();
@@ -1273,7 +1281,7 @@ namespace PosDataObject
             {
                 strFilterUser = " and FunctionName != 'Check In/Out' ";
             }
-            string strSQLComm =    " select ID,FunctionName,DisplayOrder,IsVisible from POSFunctionSetup where FunctionType = "
+            string strSQLComm = " select ID,FunctionName,DisplayOrder,IsVisible from POSFunctionSetup where FunctionType = "
                                  + " 'FunctionButton' and Isvisible = 'Y' " + strFilter + strFilterUser + " order by DisplayOrder ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
@@ -1293,8 +1301,8 @@ namespace PosDataObject
                 {
 
                     dtbl.Rows.Add(new object[] {   objSQLReader["ID"].ToString(),
-												   objSQLReader["FunctionName"].ToString(),
-												   objSQLReader["DisplayOrder"].ToString(),
+                                                   objSQLReader["FunctionName"].ToString(),
+                                                   objSQLReader["DisplayOrder"].ToString(),
                                                    objSQLReader["IsVisible"].ToString()});
                 }
                 objSQLReader.Close();
@@ -1337,8 +1345,8 @@ namespace PosDataObject
                 {
 
                     dtbl.Rows.Add(new object[] {   objSQLReader["ID"].ToString(),
-												   objSQLReader["FunctionName"].ToString(),
-												   objSQLReader["DisplayOrder"].ToString(),
+                                                   objSQLReader["FunctionName"].ToString(),
+                                                   objSQLReader["DisplayOrder"].ToString(),
                                                    objSQLReader["IsVisible"].ToString()});
                 }
                 objSQLReader.Close();
@@ -1391,8 +1399,8 @@ namespace PosDataObject
                     }
 
                     dtbl.Rows.Add(new object[] {   objSQLReader["ID"].ToString(),
-												   objSQLReader["FunctionName"].ToString(),
-												   objSQLReader["DisplayOrder"].ToString(),
+                                                   objSQLReader["FunctionName"].ToString(),
+                                                   objSQLReader["DisplayOrder"].ToString(),
                                                    strVisible,objSQLReader["FunctionDescription"].ToString()});
                 }
                 objSQLReader.Close();
@@ -1435,8 +1443,8 @@ namespace PosDataObject
                 {
                     if ((HostEnabled == "N") && (objSQLReader["FunctionName"].ToString() == "Host")) continue;
                     dtbl.Rows.Add(new object[] {   objSQLReader["ID"].ToString(),
-												   objSQLReader["FunctionName"].ToString(),
-												   objSQLReader["DisplayOrder"].ToString(),
+                                                   objSQLReader["FunctionName"].ToString(),
+                                                   objSQLReader["DisplayOrder"].ToString(),
                                                    objSQLReader["IsVisible"].ToString()});
                 }
                 objSQLReader.Close();
@@ -1617,7 +1625,7 @@ namespace PosDataObject
             }
             else
             {
-                strSQLComm =  " select ID,SKU,Description,ProductType,DisplayStockinPOS,AllowZeroStock, "
+                strSQLComm = " select ID,SKU,Description,ProductType,DisplayStockinPOS,AllowZeroStock, "
                             + " QtyOnHand,POSBackground,POSScreenColor,POSScreenStyle,POSFontType, "
                             + " POSFontSize,POSFontColor,IsBold,IsItalics,LinkSKU,BreakPackRatio,CaseQty,POSDisplayOrder,ExpiryDate "
                             + " from Product where CategoryID = @CategoryID and ProductStatus = 'Y' and LinkSKU >= 0 "
@@ -1658,7 +1666,7 @@ namespace PosDataObject
                 int intItemID = 0;
                 int intItemQty = 0;
                 double dbQty = 0;
-                
+
                 while (objSQLReader.Read())
                 {
                     intItemID = 0;
@@ -1674,7 +1682,7 @@ namespace PosDataObject
                     intItemQty = Functions.fnInt32(dbQty);
                     dtbl.Rows.Add(new object[] {intItemID,
                                                 objSQLReader["SKU"].ToString(),
-												objSQLReader["DESCRIPTION"].ToString(),
+                                                objSQLReader["DESCRIPTION"].ToString(),
                                                 objSQLReader["PRODUCTTYPE"].ToString(),
                                                 objSQLReader["DISPLAYSTOCKINPOS"].ToString(),
                                                 objSQLReader["ALLOWZEROSTOCK"].ToString(),
@@ -1909,7 +1917,7 @@ namespace PosDataObject
                     intItemQty = Functions.fnInt32(dbQty);
                     dtbl.Rows.Add(new object[] {intItemID,
                                                 objSQLReader["SKU"].ToString(),
-												objSQLReader["DESCRIPTION"].ToString(),
+                                                objSQLReader["DESCRIPTION"].ToString(),
                                                 objSQLReader["PRODUCTTYPE"].ToString(),
                                                 objSQLReader["DISPLAYSTOCKINPOS"].ToString(),
                                                 objSQLReader["ALLOWZEROSTOCK"].ToString(),
@@ -1994,11 +2002,11 @@ namespace PosDataObject
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
                 objSQLReader = objSQlComm.ExecuteReader();
 
-                
+
                 while (objSQLReader.Read())
                 {
                     val = objSQLReader["ProductType"].ToString();
-                    
+
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -2032,7 +2040,7 @@ namespace PosDataObject
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
                 objSQLReader = objSQlComm.ExecuteReader();
 
-                
+
                 while (objSQLReader.Read())
                 {
                     intval = Functions.fnInt32(objSQLReader["LinkSKU"].ToString());
@@ -2107,16 +2115,16 @@ namespace PosDataObject
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
                 objSQLReader = objSQlComm.ExecuteReader();
 
-                
+
                 while (objSQLReader.Read())
                 {
-                    
+
                     dbQty = 0;
 
                     if (objSQLReader["QtyOnHand"].ToString() != "")
                         dbQty = Functions.fnDouble(objSQLReader["QtyOnHand"].ToString());
 
-                    
+
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -2222,7 +2230,7 @@ namespace PosDataObject
         }
 
 
-       
+
 
         public int GetStockforItem(int Itemid)
         {
@@ -2386,6 +2394,7 @@ namespace PosDataObject
                 dtbl.Columns.Add("HomePhone", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Fax", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("MobilePhone", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("LoyaltyPhoneNumber", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("EMail", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Discount", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TaxExempt", System.Type.GetType("System.String"));
@@ -2412,11 +2421,18 @@ namespace PosDataObject
 
                 while (objSQLReader.Read())
                 {
+                    string loyaltyPhone = "";
+                    try
+                    {
+                        if (objSQLReader["LoyaltyPhoneNumber"] != null && objSQLReader["LoyaltyPhoneNumber"] != DBNull.Value)
+                            loyaltyPhone = objSQLReader["LoyaltyPhoneNumber"].ToString();
+                    }
+                    catch { }
 
                     dtbl.Rows.Add(new object[] {objSQLReader["ID"].ToString(),
-												objSQLReader["CustomerID"].ToString(),
+                                                objSQLReader["CustomerID"].ToString(),
                                                 objSQLReader["FirstName"].ToString(),
-												objSQLReader["LastName"].ToString(),
+                                                objSQLReader["LastName"].ToString(),
                                                 objSQLReader["Company"].ToString(),
                                                 objSQLReader["AccountNo"].ToString(),
                                                 objSQLReader["Spouse"].ToString(),
@@ -2437,6 +2453,7 @@ namespace PosDataObject
                                                 objSQLReader["HomePhone"].ToString(),
                                                 objSQLReader["Fax"].ToString(),
                                                 objSQLReader["MobilePhone"].ToString(),
+                                                loyaltyPhone,
                                                 objSQLReader["EMail"].ToString(),
                                                 objSQLReader["Discount"].ToString(),
                                                 objSQLReader["TaxExempt"].ToString(),
@@ -2500,7 +2517,7 @@ namespace PosDataObject
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
                 objSQLReader = objSQlComm.ExecuteReader();
 
-                
+
                 while (objSQLReader.Read())
                 {
                     T1 = Functions.fnDouble(objSQLReader["Tare"].ToString());
@@ -2551,7 +2568,7 @@ namespace PosDataObject
                 dtbl.Columns.Add("PriceB", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("PriceC", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("PromptForPrice", System.Type.GetType("System.String"));
-                
+
                 dtbl.Columns.Add("AddtoPOSScreen", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("AddToPOSCategoryScreen", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("ScaleBarCode", System.Type.GetType("System.String"));
@@ -2563,7 +2580,7 @@ namespace PosDataObject
                 dtbl.Columns.Add("NormalQty", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("PrimaryVendorID", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("DepartmentID", System.Type.GetType("System.String"));
-                
+
                 dtbl.Columns.Add("CategoryID", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Points", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("PrintBarCode", System.Type.GetType("System.String"));
@@ -2574,7 +2591,7 @@ namespace PosDataObject
                 dtbl.Columns.Add("ProductNotes", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("MinimumAge", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Price", System.Type.GetType("System.String"));
-                
+
                 dtbl.Columns.Add("DecimalPlace", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("RentalPerMinute", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("RentalPerHour", System.Type.GetType("System.String"));
@@ -2585,7 +2602,7 @@ namespace PosDataObject
                 dtbl.Columns.Add("RentalDeposit", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("RentalMinHour", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("RentalMinAmount", System.Type.GetType("System.String"));
-                
+
                 dtbl.Columns.Add("RentalPrompt", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("RepairCharge", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("RepairPromptForCharge", System.Type.GetType("System.String"));
@@ -2607,16 +2624,16 @@ namespace PosDataObject
                     if (UsePOSPriceLevel == 3) pPrice = objSQLReader["PriceC"].ToString();
 
                     dtbl.Rows.Add(new object[] {objSQLReader["ID"].ToString(),
-												objSQLReader["SKU"].ToString(),
+                                                objSQLReader["SKU"].ToString(),
                                                 objSQLReader["SKU2"].ToString(),
-												objSQLReader["Description"].ToString(),
+                                                objSQLReader["Description"].ToString(),
                                                 objSQLReader["BinLocation"].ToString(),
                                                 objSQLReader["ProductType"].ToString(),
                                                 objSQLReader["PriceA"].ToString(),
                                                 objSQLReader["PriceB"].ToString(),
                                                 objSQLReader["PriceC"].ToString(),
                                                 objSQLReader["PromptForPrice"].ToString(),
-                                                
+
                                                 objSQLReader["AddtoPOSScreen"].ToString(),
                                                 objSQLReader["AddToPOSCategoryScreen"].ToString(),
                                                 objSQLReader["ScaleBarCode"].ToString(),
@@ -2628,7 +2645,7 @@ namespace PosDataObject
                                                 objSQLReader["NormalQty"].ToString(),
                                                 objSQLReader["PrimaryVendorID"].ToString(),
                                                 objSQLReader["DepartmentID"].ToString(),
-                                                
+
                                                 objSQLReader["CategoryID"].ToString(),
                                                 objSQLReader["Points"].ToString(),
                                                 objSQLReader["PrintBarCode"].ToString(),
@@ -2637,9 +2654,9 @@ namespace PosDataObject
                                                 objSQLReader["LabelType"].ToString(),
                                                 objSQLReader["FoodStampEligible"].ToString(),
                                                 objSQLReader["ProductNotes"].ToString(),
-                                                objSQLReader["MinimumAge"].ToString(), 
+                                                objSQLReader["MinimumAge"].ToString(),
                                                 pPrice,
-                                                
+
                                                 objSQLReader["DecimalPlace"].ToString(),
                                                 objSQLReader["RentalPerMinute"].ToString(),
                                                 objSQLReader["RentalPerHour"].ToString(),
@@ -2651,7 +2668,7 @@ namespace PosDataObject
                                                 objSQLReader["RentalMinHour"].ToString(),
                                                 objSQLReader["RentalMinAmount"].ToString(),
                                                 objSQLReader["RentalPrompt"].ToString(),
-                                                
+
                                                 objSQLReader["RepairCharge"].ToString(),
                                                 objSQLReader["RepairPromptForCharge"].ToString(),
                                                 objSQLReader["RepairPromptForTag"].ToString(),
@@ -2706,13 +2723,13 @@ namespace PosDataObject
                 dtbl.Columns.Add("RentalDeposit", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("RentalMinHour", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("RentalMinAmount", System.Type.GetType("System.String"));
-                
+
 
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {objSQLReader["ID"].ToString(),
-												objSQLReader["SKU"].ToString(),
-												objSQLReader["Description"].ToString(),
+                                                objSQLReader["SKU"].ToString(),
+                                                objSQLReader["Description"].ToString(),
                                                 objSQLReader["RentalPerMinute"].ToString(),
                                                 objSQLReader["RentalPerHour"].ToString(),
                                                 objSQLReader["RentalPerHalfDay"].ToString(),
@@ -2757,7 +2774,7 @@ namespace PosDataObject
 
                 objSQlComm.Parameters.Add(new SqlParameter("@GiftCert", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters["@GiftCert"].Value = pGC;
-                
+
                 objSQLReader = objSQlComm.ExecuteReader();
 
                 while (objSQLReader.Read())
@@ -2854,7 +2871,7 @@ namespace PosDataObject
             }
         }
 
-        public int IfExistGiftCert(string pGC,string pStore,string CentralFlag)
+        public int IfExistGiftCert(string pGC, string pStore, string CentralFlag)
         {
             int intresult = 0;
             string strSQLComm = "";
@@ -2905,7 +2922,7 @@ namespace PosDataObject
 
         #region Check if Gift Certificate Not Redeemed
 
-        public int IfNotRedeemGiftCert(string pGC,string pGCStore,string CentralFlag)
+        public int IfNotRedeemGiftCert(string pGC, string pGCStore, string CentralFlag)
         {
             SaveTran = null;
             SaveCon = this.sqlConn;
@@ -2915,7 +2932,7 @@ namespace PosDataObject
             SaveComm = new SqlCommand("", this.Connection);
             SaveComm.Transaction = this.SaveTran;
             int intresult = 0;
-            
+
             try
             {
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
@@ -3161,10 +3178,10 @@ namespace PosDataObject
 
                 dtbl.Columns.Add("Amount", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Date", System.Type.GetType("System.String"));
-                
+
                 while (objSQLReader.Read())
                 {
-                    dtbl.Rows.Add(new object[] {   
+                    dtbl.Rows.Add(new object[] {
                                                    - Functions.fnDouble(objSQLReader["amount"].ToString()), objSQLReader["date"].ToString()
                                                });
 
@@ -3405,7 +3422,7 @@ namespace PosDataObject
 
                     strCreateInvoiceStage = "IsAccountPay";
                     IsAccountPay(SaveComm);
-                    
+
                     double dACPayment = 0;
                     dACPayment = GetAccountPayment();
 
@@ -3438,7 +3455,7 @@ namespace PosDataObject
                         pDiscount, pCoupon, pTotalSale, pFees, pFeesTax,
                         pFeesCoupon, pFeesCouponTax);
                     }
-                    
+
                     strCreateInvoiceStage = "AdjustItemGridRecords";
                     if (!AdjustItemGridRecords(SaveComm)) return FailCreateInvoice("AdjustItemGridRecords");
 
@@ -3450,7 +3467,7 @@ namespace PosDataObject
                     strCreateInvoiceStage = "AdjustApptGridRecords";
                     AdjustApptGridRecords(SaveComm);
                     strCreateInvoiceStage = "UpdateCloseoutTransaction";
-                    UpdateCloseoutTransaction(SaveComm); 
+                    UpdateCloseoutTransaction(SaveComm);
                 }
 
                 if (intTransType == 2) // Layaway
@@ -3475,7 +3492,7 @@ namespace PosDataObject
                         UpdateCloseoutTransaction(SaveComm);
                     }
 
-                    if (blLayaway) 
+                    if (blLayaway)
                     {
                         if (!InsertTransaction(SaveComm, 4)) return FailCreateInvoice("InsertTransaction");
                         dtTransDate = GetTranDate(SaveComm);
@@ -3613,7 +3630,7 @@ namespace PosDataObject
                     if (intCustomerID > 0)
                     {
                         if (dblTotalSale - dACPayment != 0)
-                        Functions.UpdateCustomerPurchaseRecord(SaveComm, intCustomerID, dblTotalSale - dACPayment, dtTransDate, intLoginUserID,strOperateStore);
+                            Functions.UpdateCustomerPurchaseRecord(SaveComm, intCustomerID, dblTotalSale - dACPayment, dtTransDate, intLoginUserID, strOperateStore);
                     }
                     if (!AdjustItemGridRecords(SaveComm)) return false;
                     AdjustGCTenderGridRecords(SaveComm);
@@ -3634,7 +3651,7 @@ namespace PosDataObject
                     {
                         intSuspendInvoiceNo = GetWorkOrderNo(SaveComm);
                     }
-                    
+
                     DeleteWorkOrderItemDetails(SaveComm, intSuspendInvoiceNo);
                     AdjustItemGridRecordsForWorkOrder(SaveComm);
                 }
@@ -3672,7 +3689,7 @@ namespace PosDataObject
                 {
                     if (!InsertTransaction(SaveComm, 15)) return FailCreateInvoice("InsertTransaction");
                     dtTransDate = GetTranDate(SaveComm);
-                    if (!InsertRentInvoiceHeader(SaveComm,0,15)) return FailCreateInvoice("InsertRentInvoiceHeader");
+                    if (!InsertRentInvoiceHeader(SaveComm, 0, 15)) return FailCreateInvoice("InsertRentInvoiceHeader");
                     //if (intCustomerID > 0) Functions.UpdateCustomerPurchaseRecord(SaveComm, intCustomerID, dblTotalSale, dtTransDate, intLoginUserID);
                     IsAccountPay(SaveComm);
                     AdjustRentItemGridRecords(SaveComm);
@@ -3682,10 +3699,10 @@ namespace PosDataObject
 
                 if (intTransType == 16) // Rent Return
                 {
-                    
+
                     if (!InsertTransaction(SaveComm, 16)) return FailCreateInvoice("InsertTransaction");
                     dtTransDate = GetTranDate(SaveComm);
-                    if (!InsertRentInvoiceHeader(SaveComm,intIssueRentInvNo,16)) return FailCreateInvoice("InsertRentInvoiceHeader");
+                    if (!InsertRentInvoiceHeader(SaveComm, intIssueRentInvNo, 16)) return FailCreateInvoice("InsertRentInvoiceHeader");
                     //if (intCustomerID > 0) Functions.UpdateCustomerPurchaseRecord(SaveComm, intCustomerID, dblTotalSale, dtTransDate, intLoginUserID);
                     IsAccountPay(SaveComm);
                     AdjustRentItemGridRecords(SaveComm);
@@ -3721,7 +3738,7 @@ namespace PosDataObject
                             intTransactionNo = GetTransactionID(SaveComm, intIssueRepairInvNo);
                             dtTransDate = GetTranDate(SaveComm);
                         }
-                        
+
                         AdjustRepairItemGridRecords(SaveComm);
 
                         if (blRepairIssueNClosed)
@@ -3761,7 +3778,7 @@ namespace PosDataObject
                     {
                         if (!InsertTransaction(SaveComm, 17)) return FailCreateInvoice("InsertTransaction");
                         dtTransDate = GetTranDate(SaveComm);
-                        if (!InsertRepairInvoiceHeader(SaveComm, "In", 0,17)) return FailCreateInvoice("InsertRepairInvoiceHeader");
+                        if (!InsertRepairInvoiceHeader(SaveComm, "In", 0, 17)) return FailCreateInvoice("InsertRepairInvoiceHeader");
                         intIssueRepairInvNo = intID;
                     }
                     else
@@ -3775,13 +3792,13 @@ namespace PosDataObject
                         intTransactionNo = GetTransactionID(SaveComm, intIssueRepairInvNo);
                         dtTransDate = GetTranDate(SaveComm);
                     }
-                    
+
                     AdjustRepairItemGridRecords(SaveComm);
 
                     if (!InsertTransaction(SaveComm, 18)) return FailCreateInvoice("InsertTransaction");
                     dtTransDate = GetTranDate(SaveComm);
                     GetRepairHeaderFieldValues(SaveComm, intIssueRepairInvNo);
-                    if (!InsertRepairInvoiceHeader(SaveComm, "Delivered", intIssueRepairInvNo,18)) return FailCreateInvoice("InsertRepairInvoiceHeader");
+                    if (!InsertRepairInvoiceHeader(SaveComm, "Delivered", intIssueRepairInvNo, 18)) return FailCreateInvoice("InsertRepairInvoiceHeader");
                     //IsAccountPay(SaveComm);
                     //AdjustRepairItemDeliverGridRecords(SaveComm);
                     int cnt1 = 0;
@@ -3825,7 +3842,7 @@ namespace PosDataObject
                     //dblTenderAmount = dblStoreCreditPointEquivalent;
                     //InsertTenderDetails(SaveComm);
                     UpdateStoreCreditTransaction(SaveComm, dblStoreCreditPointEquivalent);
-                    AddStoreCreditTransaction(SaveComm, "Point Conversion", dtTransDate, dblStoreCreditPointEquivalent,0);
+                    AddStoreCreditTransaction(SaveComm, "Point Conversion", dtTransDate, dblStoreCreditPointEquivalent, 0);
                     UpdateStoreCreditInCustomerRecord(SaveComm, dblStoreCreditPointEquivalent);
                     ResetCustomerPoints(SaveComm);
                     UpdateCloseoutTransaction(SaveComm);
@@ -4063,7 +4080,7 @@ namespace PosDataObject
             }
         }
 
-        public string AddStoreCreditTransaction(SqlCommand objSQlComm,string pTranType, DateTime pTranDate, double pTranAmount, int pInvoice)
+        public string AddStoreCreditTransaction(SqlCommand objSQlComm, string pTranType, DateTime pTranDate, double pTranAmount, int pInvoice)
         {
             objSQlComm.Parameters.Clear();
             SqlDataReader objsqlReader = null;
@@ -4125,7 +4142,7 @@ namespace PosDataObject
             }
         }
 
-        public string UpdateStoreCreditInCustomerRecord(SqlCommand objSQlComm,double pTranAmount)
+        public string UpdateStoreCreditInCustomerRecord(SqlCommand objSQlComm, double pTranAmount)
         {
             objSQlComm.Parameters.Clear();
 
@@ -4211,7 +4228,7 @@ namespace PosDataObject
             }
         }
 
-        public bool UpdateInvoiceReferenceForCustomerOrder(SqlCommand objSQlComm )
+        public bool UpdateInvoiceReferenceForCustomerOrder(SqlCommand objSQlComm)
         {
             objSQlComm.Parameters.Clear();
             try
@@ -4301,7 +4318,7 @@ namespace PosDataObject
         public bool InsertOrderingDetail(SqlCommand objSQlComm)
         {
             objSQlComm.Parameters.Clear();
-            
+
             try
             {
                 string strSQLComm = " insert into OrderDetails ( RefID, ProductID, Description, SKU, Qty, ItemRate, Notes, "
@@ -4372,7 +4389,7 @@ namespace PosDataObject
                 objSQlComm.Parameters["@DiscValue"].Value = dblItemDiscValue;
 
                 objSQlComm.ExecuteNonQuery();
-                
+
                 return true;
             }
             catch (SqlException SQLDBException)
@@ -4505,7 +4522,7 @@ namespace PosDataObject
 
         #region Insert Transaction Data
 
-        public bool InsertTransaction(SqlCommand objSQlComm , int TT)
+        public bool InsertTransaction(SqlCommand objSQlComm, int TT)
         {
             string strSQLComm = "";
             objSQlComm.Parameters.Clear();
@@ -4546,7 +4563,7 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@TransDate", System.Data.SqlDbType.DateTime));
                 objSQlComm.Parameters.Add(new SqlParameter("@CloseoutID", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@TransNoteNo", System.Data.SqlDbType.Int));
-                
+
                 objSQlComm.Parameters.Add(new SqlParameter("@CreatedBy", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@CreatedOn", System.Data.SqlDbType.DateTime));
                 objSQlComm.Parameters.Add(new SqlParameter("@LastChangedBy", System.Data.SqlDbType.Int));
@@ -4562,7 +4579,7 @@ namespace PosDataObject
                 objSQlComm.Parameters["@TransDate"].Value = dtTransDate;
                 objSQlComm.Parameters["@CloseoutID"].Value = intCloseoutID;
                 objSQlComm.Parameters["@TransNoteNo"].Value = intTransNoteNo;
-                
+
                 objSQlComm.Parameters["@CreatedBy"].Value = intLoginUserID;
                 objSQlComm.Parameters["@CreatedOn"].Value = DateTime.Now;
                 objSQlComm.Parameters["@LastChangedBy"].Value = intLoginUserID;
@@ -4600,7 +4617,7 @@ namespace PosDataObject
                 return false;
             }
         }
-        
+
         #endregion
 
         #region Insert Invoice Header Data
@@ -4613,6 +4630,7 @@ namespace PosDataObject
             SqlDataReader sqlDataReader = null;
             try
             {
+                EnsureCustomeInvoiceNoColumn();
                 if (blFunctionButtonAccess)
                 {
                     strSQLComm = " Insert Into Invoice ( ServiceType,CustomerID,EmployeeID,TransactionNo,Status,ReceiptCnt,"
@@ -4631,7 +4649,7 @@ namespace PosDataObject
                 }
                 else
                 {
-                    strSQLComm =   " Insert Into Invoice (ServiceType,CustomerID,EmployeeID,TransactionNo,Status,ReceiptCnt,"
+                    strSQLComm = " Insert Into Invoice (ServiceType,CustomerID,EmployeeID,TransactionNo,Status,ReceiptCnt,"
                                  + " LayawayNo,TransMSeconds,Tax,Discount,TotalSale,DiscountReason,TaxID1,TaxID2,TaxID3,"
                                  + " Tax1,Tax2,Tax3,Coupon,RepairAdvanceAmount,RepairAmount,RepairProblem,RepairNotes,"
                                  + " RepairRemarks,RepairAdvanceAmount,RepairAmount,RepairDueAmount,RepairStatus,RepairParentID,"
@@ -4707,7 +4725,7 @@ namespace PosDataObject
 
                 objSQlComm.Parameters["@FeesCoupon"].Value = dblTotalFeesCoupon;
                 objSQlComm.Parameters["@FeesCouponTax"].Value = dblTotalFeesCouponTax;
-                
+
 
                 objSQlComm.Parameters["@EmployeeID"].Value = intEmployeeID;
                 objSQlComm.Parameters["@CustomerID"].Value = intCustomerID;
@@ -4771,6 +4789,7 @@ namespace PosDataObject
 
                 if (sqlDataReader.Read()) intID = Functions.fnInt32(sqlDataReader["ID"]);
                 sqlDataReader.Close();
+                WriteCustomeInvoiceNo(objSQlComm, intID);
                 return true;
             }
             catch (SqlException SQLDBException)
@@ -4788,7 +4807,7 @@ namespace PosDataObject
             }
         }
 
-        public bool InsertRentInvoiceHeader(SqlCommand objSQlComm, int parentid,int stsid)
+        public bool InsertRentInvoiceHeader(SqlCommand objSQlComm, int parentid, int stsid)
         {
             string strSQLComm = "";
             objSQlComm.Parameters.Clear();
@@ -4796,6 +4815,7 @@ namespace PosDataObject
             SqlDataReader sqlDataReader = null;
             try
             {
+                EnsureCustomeInvoiceNoColumn();
                 if (blFunctionButtonAccess)
                 {
                     strSQLComm = " Insert Into Invoice ( ServiceType,CustomerID,EmployeeID,TransactionNo,Status,ReceiptCnt,"
@@ -4914,6 +4934,7 @@ namespace PosDataObject
 
                 if (sqlDataReader.Read()) intID = Functions.fnInt32(sqlDataReader["ID"]);
                 sqlDataReader.Close();
+                WriteCustomeInvoiceNo(objSQlComm, intID);
                 return true;
             }
             catch (SqlException SQLDBException)
@@ -4939,6 +4960,7 @@ namespace PosDataObject
             SqlDataReader sqlDataReader = null;
             try
             {
+                EnsureCustomeInvoiceNoColumn();
                 if (blFunctionButtonAccess)
                 {
                     strSQLComm = " Insert Into Invoice ( ServiceType,CustomerID,EmployeeID,TransactionNo,Status,ReceiptCnt, "
@@ -4953,7 +4975,7 @@ namespace PosDataObject
                 }
                 else
                 {
-                    strSQLComm =   " Insert Into Invoice (ServiceType,CustomerID,EmployeeID,TransactionNo,Status,ReceiptCnt, "
+                    strSQLComm = " Insert Into Invoice (ServiceType,CustomerID,EmployeeID,TransactionNo,Status,ReceiptCnt, "
                                  + " LayawayNo,TransMSeconds,Tax,Discount,TotalSale,DiscountReason, "
                                  + " TaxID1,TaxID2,TaxID3,Tax1,Tax2,Tax3,Coupon,RentDeposit,CouponPerc,Fees,FeesTax,FeesCoupon,FeesCouponTax, "
                                  + " DTaxID,DTax,CreatedBy,CreatedOn,LastChangedBy,LastChangedOn,ChangedByAdmin,ChangedOnAdmin,CustomerDOB) "
@@ -4963,11 +4985,10 @@ namespace PosDataObject
                                  + " @DTaxID,@DTax,@CreatedBy,@CreatedOn,@LastChangedBy,@LastChangedOn,@ChangedByAdmin,@ChangedOnAdmin,@CustomerDOB ) "
                                  + " select SCOPE_IDENTITY() AS ID ";
                 }
-                
 
                 objSQlComm.CommandText = strSQLComm;
                 objSQlComm.CommandType = CommandType.Text;
-                
+
                 objSQlComm.Parameters.Add(new SqlParameter("@EmployeeID", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@CustomerID", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@TransactionNo", System.Data.SqlDbType.Int));
@@ -5055,7 +5076,7 @@ namespace PosDataObject
                     objSQlComm.Parameters["@ChangedOnAdmin"].Value = DateTime.Now;
                 }
 
-                
+
                 objSQlComm.Parameters.Add(new SqlParameter("@CustomerDOB", System.Data.SqlDbType.DateTime));
                 objSQlComm.Parameters["@CustomerDOB"].Value = dtCustomerDOB == Convert.ToDateTime(null) ? Convert.DBNull : dtCustomerDOB;
 
@@ -5063,20 +5084,152 @@ namespace PosDataObject
 
                 if (sqlDataReader.Read()) intID = Functions.fnInt32(sqlDataReader["ID"]);
                 sqlDataReader.Close();
+                WriteCustomeInvoiceNo(objSQlComm, intID);
                 return true;
             }
             catch (SqlException SQLDBException)
             {
                 strErrorMsg = SQLDBException.ToString();
+                try { if (sqlDataReader != null && !sqlDataReader.IsClosed) sqlDataReader.Close(); } catch { }
                 try
                 {
                     if (SaveTran != null && SaveTran.Connection != null)
                         SaveTran.Rollback();
                 }
                 catch { }
-                try { if (sqlDataReader != null && !sqlDataReader.IsClosed) sqlDataReader.Close(); } catch { }
                 try { objSQlComm.Dispose(); } catch { }
                 return false;
+            }
+        }
+
+        // The number shown on the tender screen. Empty means store the new Invoice.ID.
+        private string strCustomeInvoiceNo = "";
+        public string CustomeInvoiceNo
+        {
+            get { return strCustomeInvoiceNo; }
+            set { strCustomeInvoiceNo = value; }
+        }
+
+        // Kept so older callers still compile. The shown number is CustomeInvoiceNo, not the primary key.
+        private int intCustomInvoiceID = 0;
+        public int CustomInvoiceID
+        {
+            get { return intCustomInvoiceID; }
+            set { intCustomInvoiceID = value; }
+        }
+
+        // Invoice number shown on screen, receipts and reports. Falls back to the primary key.
+        public static string ShownInvoiceNo(string alias)
+        {
+            return "isnull(nullif(ltrim(rtrim(" + alias + ".CustomeInvoiceNo)),''), cast(" + alias + ".ID as varchar(50)))";
+        }
+
+        private static bool customeInvoiceNoColumnReady = false;
+
+        // Adds Invoice.CustomeInvoiceNo when the database script has not run yet.
+        // Must run before the invoice row is inserted, on its own connection.
+        private static void EnsureCustomeInvoiceNoColumn()
+        {
+            if (customeInvoiceNoColumnReady) return;
+            using (SqlConnection con = new SqlConnection(SystemVariables.ConnectionString))
+            {
+                con.Open();
+                using (SqlCommand check = new SqlCommand(
+                    " select count(*) from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME = 'Invoice' and COLUMN_NAME = 'CustomeInvoiceNo' ", con))
+                {
+                    if (Functions.fnInt32(check.ExecuteScalar().ToString()) == 0)
+                    {
+                        using (SqlCommand alter = new SqlCommand(" alter table Invoice add CustomeInvoiceNo varchar(50) null ", con))
+                        {
+                            alter.ExecuteNonQuery();
+                        }
+                        using (SqlCommand fill = new SqlCommand(
+                            " update Invoice set CustomeInvoiceNo = cast(ID as varchar(50)) where CustomeInvoiceNo is null or ltrim(rtrim(CustomeInvoiceNo)) = '' ", con))
+                        {
+                            fill.CommandTimeout = 120;
+                            fill.ExecuteNonQuery();
+                        }
+                    }
+                }
+            }
+            customeInvoiceNoColumnReady = true;
+        }
+
+        private void WriteCustomeInvoiceNo(SqlCommand objSQlComm, int invoiceId)
+        {
+            if (invoiceId <= 0) return;
+            string savedNo = (strCustomeInvoiceNo ?? "").Trim();
+            if (savedNo.Length > 50) savedNo = savedNo.Substring(0, 50);
+            if (savedNo == "") savedNo = invoiceId.ToString();
+            objSQlComm.Parameters.Clear();
+            objSQlComm.CommandText = " update Invoice set CustomeInvoiceNo = @CustomeInvoiceNo where ID = @ID ";
+            objSQlComm.CommandType = CommandType.Text;
+            objSQlComm.Parameters.Add(new SqlParameter("@CustomeInvoiceNo", System.Data.SqlDbType.VarChar, 50));
+            objSQlComm.Parameters.Add(new SqlParameter("@ID", System.Data.SqlDbType.Int));
+            objSQlComm.Parameters["@CustomeInvoiceNo"].Value = savedNo;
+            objSQlComm.Parameters["@ID"].Value = invoiceId;
+            objSQlComm.ExecuteNonQuery();
+            strCustomeInvoiceNo = "";
+        }
+
+        public string FetchCustomeInvoiceNo(int invoiceId)
+        {
+            if (invoiceId <= 0) return "";
+            try
+            {
+                EnsureCustomeInvoiceNoColumn();
+                using (SqlConnection con = new SqlConnection(SystemVariables.ConnectionString))
+                using (SqlCommand cmd = new SqlCommand(" select " + ShownInvoiceNo("Invoice") + " from Invoice where ID = @ID ", con))
+                {
+                    cmd.Parameters.Add(new SqlParameter("@ID", System.Data.SqlDbType.Int)).Value = invoiceId;
+                    con.Open();
+                    object value = cmd.ExecuteScalar();
+                    if (value == null || value == DBNull.Value) return invoiceId.ToString();
+                    string text = value.ToString().Trim();
+                    return text == "" ? invoiceId.ToString() : text;
+                }
+            }
+            catch (SqlException)
+            {
+                return invoiceId.ToString();
+            }
+        }
+
+        public bool IsCustomeInvoiceNoUsed(string invoiceNo)
+        {
+            try
+            {
+                EnsureCustomeInvoiceNoColumn();
+                using (SqlConnection con = new SqlConnection(SystemVariables.ConnectionString))
+                using (SqlCommand cmd = new SqlCommand(" select count(*) from Invoice where CustomeInvoiceNo = @No ", con))
+                {
+                    cmd.Parameters.Add(new SqlParameter("@No", System.Data.SqlDbType.VarChar, 50)).Value = (invoiceNo ?? "").Trim();
+                    con.Open();
+                    return Functions.fnInt32(cmd.ExecuteScalar().ToString()) > 0;
+                }
+            }
+            catch (SqlException)
+            {
+                return true;
+            }
+        }
+
+        // True when an invoice already has this number.
+        public bool IsInvoiceNumberUsed(int invoiceNo)
+        {
+            try
+            {
+                using (SqlConnection con = new SqlConnection(SystemVariables.ConnectionString))
+                using (SqlCommand cmd = new SqlCommand(" select count(*) from Invoice where ID = @ID ", con))
+                {
+                    cmd.Parameters.Add(new SqlParameter("@ID", System.Data.SqlDbType.Int)).Value = invoiceNo;
+                    con.Open();
+                    return Functions.fnInt32(cmd.ExecuteScalar().ToString()) > 0;
+                }
+            }
+            catch (SqlException)
+            {
+                return true;   // when it cannot be checked, do not allow the number
             }
         }
 
@@ -5091,6 +5244,7 @@ namespace PosDataObject
             SqlDataReader sqlDataReader = null;
             try
             {
+                EnsureCustomeInvoiceNoColumn();
                 if (blFunctionButtonAccess)
                 {
                     strSQLComm = " insert into Invoice( CustomerID,EmployeeID,TransactionNo,Status,ReceiptCnt,"
@@ -5205,6 +5359,7 @@ namespace PosDataObject
 
                 if (sqlDataReader.Read()) intID = Functions.fnInt32(sqlDataReader["ID"]);
                 sqlDataReader.Close();
+                WriteCustomeInvoiceNo(objSQlComm, intID);
                 return true;
             }
             catch (SqlException SQLDBException)
@@ -5226,7 +5381,7 @@ namespace PosDataObject
 
         #region Update Invoice Header Data
 
-        public bool UpdateInvoiceHeaderForRentReturn(SqlCommand objSQlComm, int INVNO,string strv)
+        public bool UpdateInvoiceHeaderForRentReturn(SqlCommand objSQlComm, int INVNO, string strv)
         {
             string strSQLComm = "";
 
@@ -5341,7 +5496,7 @@ namespace PosDataObject
                 return false;
             }
         }
-        
+
         public bool UpdateInvoiceHeaderForRepairIssue(SqlCommand objSQlComm, int INVNO)
         {
             string strSQLComm = "";
@@ -5355,7 +5510,7 @@ namespace PosDataObject
                     strSQLComm = " update Invoice set CustomerID=@CustomerID,EmployeeID=@EmployeeID,"
                                + " Tax=@Tax,Discount=@Discount,TotalSale=@TotalSale,DiscountReason=@DiscountReason,"
                                + " TaxID1=@TaxID1,TaxID2=@TaxID2,TaxID3=@TaxID3,Tax1=@Tax1,Tax2=@Tax2,Tax3=@Tax3,"
-                               + " RepairAmount=@RepairAmount,RepairDueAmount=@RepairDueAmount,CouponPerc=@CouponPerc," 
+                               + " RepairAmount=@RepairAmount,RepairDueAmount=@RepairDueAmount,CouponPerc=@CouponPerc,"
                                + " LastChangedBy=@LastChangedBy,LastChangedOn=@LastChangedOn,Coupon=@Coupon, isUpdated = 1, UpdatedDate = GETDATE() where ID = @ID";
                 }
                 else
@@ -5363,7 +5518,7 @@ namespace PosDataObject
                     strSQLComm = " update Invoice set CustomerID=@CustomerID,EmployeeID=@EmployeeID, "
                                + " Tax=@Tax,Discount=@Discount,TotalSale=@TotalSale,DiscountReason=@DiscountReason,"
                                + " TaxID1=@TaxID1,TaxID2=@TaxID2,TaxID3=@TaxID3,Tax1=@Tax1,Tax2=@Tax2,Tax3=@Tax3,"
-                               + " RepairAmount=@RepairAmount,RepairDueAmount=@RepairDueAmount,CouponPerc=@CouponPerc," 
+                               + " RepairAmount=@RepairAmount,RepairDueAmount=@RepairDueAmount,CouponPerc=@CouponPerc,"
                                + " LastChangedBy=@LastChangedBy, LastChangedOn=@LastChangedOn,"
                                + " ChangedByAdmin=@ChangedByAdmin,ChangedOnAdmin=@ChangedOnAdmin,Coupon=@Coupon, isUpdated = 1, UpdatedDate = GETDATE() where ID = @ID";
                 }
@@ -5453,7 +5608,7 @@ namespace PosDataObject
             string strSQLComm = "";
 
             objSQlComm.Parameters.Clear();
-            
+
             try
             {
                 if (blFunctionButtonAccess)
@@ -5486,7 +5641,7 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@CustomerID", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@TransactionNo", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@Status", System.Data.SqlDbType.Int));
-                
+
                 objSQlComm.Parameters.Add(new SqlParameter("@LayawayNo", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@TransMSeconds", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@Tax", System.Data.SqlDbType.Float));
@@ -5639,7 +5794,7 @@ namespace PosDataObject
 
                     if (dr["ID"].ToString() != "")
                     {
-                        updateappt(objSQlComm,Functions.fnInt32(dr["ID"].ToString()));
+                        updateappt(objSQlComm, Functions.fnInt32(dr["ID"].ToString()));
                     }
                 }
             }
@@ -5958,7 +6113,7 @@ namespace PosDataObject
                     intItemID = Functions.fnInt32(colID);
                     dblItemQty = Functions.fnDouble(colQTY);
 
-                    strItemDescription = colPRODUCT;
+                    strItemDescription = VariantSaleDescription(colPRODUCT, colPRODUCTTYPE, colMATRIXOV2, colMATRIXOV1);
                     strItemProductType = colPRODUCTTYPE;
                     strItemSKU = colSKU;
                     intItemDepartmentID = Functions.fnInt32(colDEPT);
@@ -6312,7 +6467,7 @@ namespace PosDataObject
                     intItemID = Functions.fnInt32(colID);
                     dblItemQty = Functions.fnDouble(colQTY);
 
-                    strItemDescription = colPRODUCT;
+                    strItemDescription = VariantSaleDescription(colPRODUCT, colPRODUCTTYPE, colMATRIXOV2, colMATRIXOV1);
                     strItemProductType = colPRODUCTTYPE;
                     strItemSKU = colSKU;
                     intItemDepartmentID = Functions.fnInt32(colDEPT);
@@ -6390,7 +6545,7 @@ namespace PosDataObject
 
 
                     if (!((colPRODUCTTYPE == "G") || (colPRODUCTTYPE == "A") || (colPRODUCTTYPE == "B") || (colPRODUCTTYPE == "C")
-                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "O") || (colPRODUCTTYPE == "H")))
+                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "O") || (colPRODUCTTYPE == "H") || (colPRODUCTTYPE == "Q") || (colPRODUCTTYPE == "N")))
                     {
                         if (!NewLayaway)
                         {
@@ -6402,7 +6557,7 @@ namespace PosDataObject
                                 if (intCustomerID > 0)
                                 {
                                     int p = GetProductPoints(objSQlComm, intItemID);
-                                    Functions.UpdateCustomerPointRecord(objSQlComm, intCustomerID, Functions.fnInt32(Math.Round(p * dblItemQty)), intLoginUserID,strOperateStore);
+                                    Functions.UpdateCustomerPointRecord(objSQlComm, intCustomerID, Functions.fnInt32(Math.Round(p * dblItemQty)), intLoginUserID, strOperateStore);
                                 }
                                 if (colPRODUCTTYPE == "K") // kit product
                                 {
@@ -6435,6 +6590,7 @@ namespace PosDataObject
                         InsertMatrixOption(objSQlComm);
 
                     }
+                    SaveVariantSale(objSQlComm, -dblItemQty, true);
 
                     if (colPRODUCTTYPE == "E")
                         UpdateSerializedSold(objSQlComm, Functions.fnInt32(dblItemUOMCount), intReturnItemID, "R", "0");
@@ -6758,7 +6914,7 @@ namespace PosDataObject
                     dblItemQty = Functions.fnDouble(colQTY);
                     dblRentAmount = Functions.fnDouble(colRENTAMOUNT);
 
-                    strItemDescription = colPRODUCT;
+                    strItemDescription = VariantSaleDescription(colPRODUCT, colPRODUCTTYPE, colMATRIXOV2, colMATRIXOV1);
                     strItemProductType = colPRODUCTTYPE;
                     strItemSKU = colSKU;
                     intItemDepartmentID = Functions.fnInt32(colDEPT);
@@ -6824,9 +6980,9 @@ namespace PosDataObject
                         dblItemQty = -dblItemQty;
                         dblItemPrice = dblRentAmount;
                     }
-                    
+
                     if (!((colPRODUCTTYPE == "G") || (colPRODUCTTYPE == "A") || (colPRODUCTTYPE == "B") || (colPRODUCTTYPE == "C")
-                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "O") || (colPRODUCTTYPE == "H")))
+                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "O") || (colPRODUCTTYPE == "H") || (colPRODUCTTYPE == "Q") || (colPRODUCTTYPE == "N")))
                     {
                         if (colPRODUCTTYPE != "U")
                         {
@@ -6901,7 +7057,8 @@ namespace PosDataObject
                         InsertMatrixOption(objSQlComm);
 
                     }
-                    
+                    SaveVariantSale(objSQlComm, -dblItemQty, true);
+
                     if (blRentReturn)
                     {
                         UpdateReturnItem(objSQlComm, -dblItemQty);
@@ -6931,6 +7088,8 @@ namespace PosDataObject
                                 strMatrixOptionValue3, -dblItemQty, intLoginUserID);
 
                         }
+                        if (colPRODUCTTYPE == "V")
+                            ProductVariant.UpdateQty(objSQlComm, intMatrixOptionID, -dblItemQty, intLoginUserID);
                         if (colPRODUCTTYPE == "E")
                         {
                             if (GetReturnItemCount(objSQlComm, intPreviousItemID) == 0)
@@ -7210,7 +7369,7 @@ namespace PosDataObject
 
                     colDISCLOGIC = dr["DISCLOGIC"].ToString();
                     colDISCOUNTTEXT = dr["DISCOUNTTEXT"].ToString();
-                    
+
                     colUOMDESC = dr["UOMDESC"].ToString();
                     colMATRIXOV1 = dr["MATRIXOV1"].ToString();
                     colMATRIXOV2 = dr["MATRIXOV2"].ToString();
@@ -7243,7 +7402,7 @@ namespace PosDataObject
                     intItemID = Functions.fnInt32(colID);
                     dblItemQty = Functions.fnDouble(colQTY);
 
-                    strItemDescription = colPRODUCT;
+                    strItemDescription = VariantSaleDescription(colPRODUCT, colPRODUCTTYPE, colMATRIXOV2, colMATRIXOV1);
                     strItemProductType = colPRODUCTTYPE;
                     strItemSKU = colSKU;
                     intItemDepartmentID = Functions.fnInt32(colDEPT);
@@ -7287,7 +7446,7 @@ namespace PosDataObject
                     strMatrixOptionValue3 = colMATRIXOV3;
 
                     strInvNotes = colNOTES;
-                    
+
                     strTagged = "N";
 
                     strItemDiscLogic = colDISCLOGIC;
@@ -7309,7 +7468,7 @@ namespace PosDataObject
                     strFeesText = dr["FEESTEXT"].ToString();
                     strFeesQty = dr["FEESQTY"].ToString();
 
-                    intSalePriceID  = Functions.fnInt32(dr["SALEPRICEID"].ToString());
+                    intSalePriceID = Functions.fnInt32(dr["SALEPRICEID"].ToString());
 
                     intDTxID = Functions.fnInt32(dr["DTXID"].ToString());
                     intDTxType = Functions.fnInt32(dr["DTXTYPE"].ToString());
@@ -7335,8 +7494,13 @@ namespace PosDataObject
 
                     intPreviousItemID = Functions.fnInt32(colITEMID);
 
+                    // Consignment snapshot (basket values preferred, otherwise resolved from product / original sale).
+                    // Resolved before stock out so Sale/Return StockJournal rows can be tagged with the consignor.
+                    ResolveItemConsignment(objSQlComm, dr, colPRODUCTTYPE, colPRICE);
+
                     if (!((colPRODUCTTYPE == "G") || (colPRODUCTTYPE == "A") || (colPRODUCTTYPE == "B") || (colPRODUCTTYPE == "C")
-                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "O") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "H")))
+                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "O") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "H")
+                        || (colPRODUCTTYPE == "Q") || (colPRODUCTTYPE == "N")))
                     {
                         if (intCustomerOrderNo > 0)
                         {
@@ -7352,12 +7516,12 @@ namespace PosDataObject
                                     if (dblItemQty >= 0)
                                     {
                                         intJ = Functions.AddStockJournal(objSQlComm, "Stock Out", "Sale", "N", intItemID, intLoginUserID,
-                                            dblItemQty, dblItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "");
+                                            dblItemQty, dblItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "", intItemConsignorID);
                                     }
                                     else
                                     {
                                         intJ = Functions.AddStockJournal(objSQlComm, "Stock In", "Return", "N", intItemID, intLoginUserID,
-                                            -dblItemQty, dblItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "");
+                                            -dblItemQty, dblItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "", intItemConsignorID);
                                     }
                                     if (intCustomerID > 0)
                                     {
@@ -7366,14 +7530,14 @@ namespace PosDataObject
                                     }
                                     if (colPRODUCTTYPE == "K") // kit product
                                     {
-                                        dtblKitDataTable = FetchKitRecord(objSQlComm,intItemID);
+                                        dtblKitDataTable = FetchKitRecord(objSQlComm, intItemID);
                                         AdjustKitGridRecords(objSQlComm, dblItemQty);
                                     }
                                 }
                                 else
                                 {
                                     intJ = Functions.AddStockJournal(objSQlComm, "Stock In", "Return", "N", intItemID, intLoginUserID,
-                                        -dblItemQty, dblItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "");
+                                        -dblItemQty, dblItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "", intItemConsignorID);
                                     if (intCustomerID > 0)
                                     {
                                         int p = GetProductPoints(objSQlComm, intItemID);
@@ -7381,7 +7545,7 @@ namespace PosDataObject
                                     }
                                     if (colPRODUCTTYPE == "K") // kit product
                                     {
-                                        dtblKitDataTable = FetchKitRecord(objSQlComm,intItemID);
+                                        dtblKitDataTable = FetchKitRecord(objSQlComm, intItemID);
                                         AdjustKitGridRecords(objSQlComm, dblItemQty);
                                     }
                                 }
@@ -7394,24 +7558,24 @@ namespace PosDataObject
                                     if (dblItemQty >= 0)
                                     {
                                         intJ = Functions.AddStockJournal(objSQlComm, "Stock Out", "Sale", "N", intItemID, intLoginUserID,
-                                            dblItemQty * dblItemUOMCount, dblItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "");
+                                            dblItemQty * dblItemUOMCount, dblItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "", intItemConsignorID);
                                     }
                                     else
                                     {
                                         intJ = Functions.AddStockJournal(objSQlComm, "Stock In", "Return", "N", intItemID, intLoginUserID,
-                                            -dblItemQty * dblItemUOMCount, dblItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "");
+                                            -dblItemQty * dblItemUOMCount, dblItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "", intItemConsignorID);
                                     }
                                     if (intCustomerID > 0)
                                     {
                                         int p = GetProductPoints(objSQlComm, intItemID);
                                         Functions.UpdateCustomerPointRecord(objSQlComm, intCustomerID, Functions.fnInt32(Math.Round(p * dblItemQty * dblItemUOMCount)), intLoginUserID, strOperateStore);
                                     }
-                                    
+
                                 }
                                 else
                                 {
                                     intJ = Functions.AddStockJournal(objSQlComm, "Stock In", "Return", "N", intItemID, intLoginUserID,
-                                        -dblItemQty * dblItemUOMCount, dblItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "");
+                                        -dblItemQty * dblItemUOMCount, dblItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "", intItemConsignorID);
                                     if (intCustomerID > 0)
                                     {
                                         int p = GetProductPoints(objSQlComm, intItemID);
@@ -7424,9 +7588,34 @@ namespace PosDataObject
 
                     int intDescID = 0;
 
-                    if (!InsertItemDetails(objSQlComm, intID,intDescID ))
+                    // Consignment snapshot was resolved above (before stock out) so the StockJournal rows are tagged with the consignor
+
+                    if (!InsertItemDetails(objSQlComm, intID, intDescID))
                         return false;
-                    
+
+                    int intMainItemID = intReturnItemID;
+                    if (colPRODUCTTYPE == "Q")
+                    {
+                        // Cart ID is the consignor; line PRICE is negative cash-out total
+                        double payAmt = Math.Abs(Functions.fnDouble(colPRICE));
+                        if (payAmt < 0.0000001) payAmt = Math.Abs(dblItemPrice * dblItemQty);
+                        PostConsignorPayoutLedger(objSQlComm, intMainItemID, Functions.fnInt32(colID), payAmt);
+                        ClearItemConsignment();
+                    }
+                    else if (colPRODUCTTYPE == "N")
+                    {
+                        // Cart ID is the consignor; line PRICE is positive cash-in rent
+                        double rentAmt = Math.Abs(Functions.fnDouble(colPRICE));
+                        if (rentAmt < 0.0000001) rentAmt = Math.Abs(dblItemPrice * dblItemQty);
+                        PostConsignorRentCashLedger(objSQlComm, intMainItemID, Functions.fnInt32(colID), rentAmt);
+                        ClearItemConsignment();
+                    }
+                    else
+                    {
+                        PostItemConsignorLedger(objSQlComm, intMainItemID);
+                        ClearItemConsignment();
+                    }
+
                     if (!blNewLayaway)
                     {
                         if (colPRODUCTTYPE == "M")
@@ -7435,6 +7624,7 @@ namespace PosDataObject
                                 strMatrixOptionValue3, -dblItemQty, intLoginUserID);
                             InsertMatrixOption(objSQlComm);
                         }
+                        SaveVariantSale(objSQlComm, -dblItemQty, true);
                     }
                     if (blNewLayaway)
                     {
@@ -7466,7 +7656,7 @@ namespace PosDataObject
                         if (colPRODUCTTYPE == "T")
                         {
                             DataTable dtblnew = new DataTable();
-                            int pinv = GetInvoiceFormItem(objSQlComm,intPreviousItemID);
+                            int pinv = GetInvoiceFormItem(objSQlComm, intPreviousItemID);
                             dtblnew = FetchTaggedItemInInvoice(objSQlComm, pinv, intPreviousItemID);
                             foreach (DataRow drn in dtblnew.Rows)
                             {
@@ -7481,6 +7671,8 @@ namespace PosDataObject
                                 strMatrixOptionValue3, -dblItemQty, intLoginUserID);
 
                         }
+                        if (colPRODUCTTYPE == "V")
+                            ProductVariant.UpdateQty(objSQlComm, intMatrixOptionID, -dblItemQty, intLoginUserID);
                         if (colPRODUCTTYPE == "E")
                         {
                             if (GetReturnItemCount(objSQlComm, intPreviousItemID) == 0)
@@ -7488,11 +7680,11 @@ namespace PosDataObject
                         }
                     }
 
-                    
+
                     if (!blReturn)
                     {
                         if (colPRODUCTTYPE == "E")
-                            UpdateSerializedSold(objSQlComm, Functions.fnInt32(dblItemUOMCount), intReturnItemID, "I","0");
+                            UpdateSerializedSold(objSQlComm, Functions.fnInt32(dblItemUOMCount), intReturnItemID, "I", "0");
 
                         if (colPRODUCTTYPE == "T")
                         {
@@ -7570,13 +7762,13 @@ namespace PosDataObject
                                 colPRODUCTTYPE = dr1["TTYPE"].ToString();
                                 colSKU = dr1["TSKU"].ToString();
 
-                               
+
                                 dblItemNPrice = Functions.fnDouble(colNRATE);
                                 dblItemPrice = Functions.fnDouble(coRATE);
                                 intItemID = Functions.fnInt32(colID);
                                 dblItemQty = Functions.fnDouble(colQTY) * dblItemQty;
 
-                                strItemDescription = colPRODUCT;
+                                strItemDescription = VariantSaleDescription(colPRODUCT, colPRODUCTTYPE, colMATRIXOV2, colMATRIXOV1);
                                 strItemProductType = colPRODUCTTYPE;
                                 strItemSKU = colSKU;
                                 intItemDepartmentID = Functions.fnInt32(colDEPT);
@@ -7675,7 +7867,7 @@ namespace PosDataObject
                 return false;
             }
         }
-        
+
         private void AdjustNewLayawayGridRecords(SqlCommand objSQlComm)
         {
             try
@@ -8005,7 +8197,7 @@ namespace PosDataObject
                     intItemID = Functions.fnInt32(colID);
                     dblItemQty = Functions.fnDouble(colQTY);
 
-                    strItemDescription = colPRODUCT;
+                    strItemDescription = VariantSaleDescription(colPRODUCT, colPRODUCTTYPE, colMATRIXOV2, colMATRIXOV1);
                     strItemProductType = colPRODUCTTYPE;
                     strItemSKU = colSKU;
                     intItemDepartmentID = Functions.fnInt32(colDEPT);
@@ -8042,7 +8234,7 @@ namespace PosDataObject
 
                     intTaxID1 = Functions.fnInt32(colTAXID1);
                     intTaxID2 = Functions.fnInt32(colTAXID2);
-                    intTaxID3 = Functions.fnInt32(colTAXID3); 
+                    intTaxID3 = Functions.fnInt32(colTAXID3);
 
                     dblTax1 = Functions.fnDouble(colTAX1);
                     dblTax2 = Functions.fnDouble(colTAX2);
@@ -8084,8 +8276,8 @@ namespace PosDataObject
                     strFeesText = dr["FEESTEXT"].ToString();
                     strFeesQty = dr["FEESQTY"].ToString();
 
-                    intSalePriceID =  Functions.fnInt32(dr["SALEPRICEID"].ToString());
-                    
+                    intSalePriceID = Functions.fnInt32(dr["SALEPRICEID"].ToString());
+
                     dblTotalFees = dblFees;
                     dblTotalFeesTax = dblFeesTax;
 
@@ -8153,6 +8345,11 @@ namespace PosDataObject
                         InsertMatrixOption(objSQlComm);
 
                     }
+                    if (colPRODUCTTYPE == "V")
+                    {
+                        ProductVariant.UpdateQty(objSQlComm, intMatrixOptionID, -dblItemQty, intLoginUserID);
+                        ProductVariant.InsertItemLink(objSQlComm, intReturnItemID, intMatrixOptionID, strMatrixOptionValue2, strMatrixOptionValue1, intLoginUserID);
+                    }
 
                     if (colPRODUCTTYPE == "G")
                     {
@@ -8184,12 +8381,12 @@ namespace PosDataObject
                         else InsertAcctRecv(objSQlComm, 5, -dblItemPrice);
                     }
 
-                    if (blNewLayaway) InsertLayawayPayment(objSQlComm, Functions.fnDouble(colLAYAWAYAMOUNT) - dblChangeAmount,intID);
+                    if (blNewLayaway) InsertLayawayPayment(objSQlComm, Functions.fnDouble(colLAYAWAYAMOUNT) - dblChangeAmount, intID);
 
                     if (blNewLayaway)
                     {
                         if (colPRODUCTTYPE == "E")
-                        UpdateSerializedSold(objSQlComm, Functions.fnInt32(dblItemUOMCount), intReturnItemID,"L","0");
+                            UpdateSerializedSold(objSQlComm, Functions.fnInt32(dblItemUOMCount), intReturnItemID, "L", "0");
                     }
 
 
@@ -8278,7 +8475,7 @@ namespace PosDataObject
                                 intItemID = Functions.fnInt32(colID);
                                 dblItemQty = Functions.fnDouble(colQTY) * dblItemQty;
 
-                                strItemDescription = colPRODUCT;
+                                strItemDescription = VariantSaleDescription(colPRODUCT, colPRODUCTTYPE, colMATRIXOV2, colMATRIXOV1);
                                 strItemProductType = colPRODUCTTYPE;
                                 strItemSKU = colSKU;
                                 intItemDepartmentID = Functions.fnInt32(colDEPT);
@@ -8328,7 +8525,7 @@ namespace PosDataObject
                             dtbl1.Dispose();
                         }
                     }
-                    
+
                 }
                 dtblItemDataTable.Dispose();
             }
@@ -8455,7 +8652,7 @@ namespace PosDataObject
                     strItemProductType = colPRODUCTTYPE;
                     strItemSKU = colSKU;
                     intPreviousItemID = Functions.fnInt32(colITEMID);
-                    
+
                     dblLayawayBalance = Functions.fnDouble(colBalance);
                     dblLayawayDeposit = Functions.fnDouble(colDeposit);
 
@@ -8495,7 +8692,7 @@ namespace PosDataObject
                                         int p = GetProductPoints(objSQlComm, intItemID);
                                         Functions.UpdateCustomerPointRecord(objSQlComm, intCustomerID, p * Functions.fnInt32(dblItemQty) * Functions.fnInt32(dblItemUOMCount), intLoginUserID, strOperateStore);
                                     }
-                                    
+
                                 }
                                 UpdateLayawayQtyOnHand(objSQlComm, intItemID, -dblItemQty);
                                 if (colPRODUCTTYPE == "K")
@@ -8511,6 +8708,7 @@ namespace PosDataObject
                                     InsertMatrixOption(objSQlComm);
 
                                 }
+                                SaveVariantSale(objSQlComm, -dblItemQty, true);
                             }
                         }
                         if (blLayawayRefund)
@@ -8558,8 +8756,8 @@ namespace PosDataObject
                         InsertLayawayPayment(objSQlComm, dblLayawayDeposit - dblChangeAmount, Functions.fnInt32(colINV));
 
                     if ((dblLayawayBalance == dblLayawayDeposit) && (blLayaway))
-                        UpdateInvoiceHeaderForLayaway(objSQlComm, Functions.fnInt32(colINV), 3 );
-                    if ((dblLayawayBalance != dblLayawayDeposit) && (blLayaway)) 
+                        UpdateInvoiceHeaderForLayaway(objSQlComm, Functions.fnInt32(colINV), 3);
+                    if ((dblLayawayBalance != dblLayawayDeposit) && (blLayaway))
                         UpdateInvoiceHeaderForLayaway(objSQlComm, Functions.fnInt32(colINV), 1);
                     if (blLayawayRefund)
                         UpdateInvoiceHeaderForLayaway(objSQlComm, Functions.fnInt32(colINV), 5);
@@ -8567,7 +8765,7 @@ namespace PosDataObject
                     if (blLayawayRefund)
                     {
                         if (colPRODUCTTYPE == "E")
-                            UpdateSerializedSoldOnLayawayRefund(objSQlComm, intPreviousItemID,"L");
+                            UpdateSerializedSoldOnLayawayRefund(objSQlComm, intPreviousItemID, "L");
                     }
                 }
                 dtblItemDataTable.Dispose();
@@ -8587,7 +8785,7 @@ namespace PosDataObject
                 if (dtblItemDataTable == null) return;
                 foreach (DataRow dr in dtblItemDataTable.Rows)
                 {
-                    
+
                     if (dr["ID"].ToString() == "") continue;
                     TotalCount++;
                     if (dr["PRODUCTTYPE"].ToString() == "A") AcctPayCount++;
@@ -8611,7 +8809,7 @@ namespace PosDataObject
                 {
                     if (dr["PRODUCTTYPE"].ToString() == "A")
                     {
-                        val = val + Functions.fnDouble(dr["PRICE"].ToString())* Functions.fnDouble(dr["QTY"].ToString()) ;
+                        val = val + Functions.fnDouble(dr["PRICE"].ToString()) * Functions.fnDouble(dr["QTY"].ToString());
                     }
                 }
                 dtblItemDataTable.Dispose();
@@ -8801,7 +8999,7 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@TaxTotal1", System.Data.SqlDbType.Float));
                 objSQlComm.Parameters.Add(new SqlParameter("@TaxTotal2", System.Data.SqlDbType.Float));
                 objSQlComm.Parameters.Add(new SqlParameter("@TaxTotal3", System.Data.SqlDbType.Float));
-                
+
                 objSQlComm.Parameters.Add(new SqlParameter("@FeesID", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@FeesLogic", System.Data.SqlDbType.Char));
                 objSQlComm.Parameters.Add(new SqlParameter("@FeesValue", System.Data.SqlDbType.Float));
@@ -8810,7 +9008,7 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@FeesTax", System.Data.SqlDbType.Float));
                 objSQlComm.Parameters.Add(new SqlParameter("@FeesText", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@FeesQty", System.Data.SqlDbType.Char));
-                
+
                 objSQlComm.Parameters["@FeesID"].Value = intFeesID;
                 objSQlComm.Parameters["@FeesLogic"].Value = strFeesLogic;
                 objSQlComm.Parameters["@FeesValue"].Value = dblFeesValue;
@@ -8840,7 +9038,7 @@ namespace PosDataObject
                 objSQlComm.Parameters["@Qty"].Value = dblItemQty;
 
                 objSQlComm.Parameters["@SKU"].Value = strItemSKU;
-                objSQlComm.Parameters["@Description"].Value = strItemDescription.Replace("\n","");
+                objSQlComm.Parameters["@Description"].Value = strItemDescription.Replace("\n", "");
                 objSQlComm.Parameters["@ProductType"].Value = strItemProductType;
                 objSQlComm.Parameters.Add(new SqlParameter("@SaleType", System.Data.SqlDbType.NVarChar));
                 string repairSaleType = ResolveItemSaleType(objSQlComm, strItemProductType, intItemID);
@@ -8870,7 +9068,7 @@ namespace PosDataObject
 
                 objSQlComm.Parameters["@ReturnedItemID"].Value = intPreviousItemID;
                 objSQlComm.Parameters["@Notes"].Value = strInvNotes;
-                
+
                 objSQlComm.Parameters["@ItemIndex"].Value = intItemIndex;
                 objSQlComm.Parameters["@DiscountID"].Value = intItemDiscountID;
                 objSQlComm.Parameters["@DiscountText"].Value = strItemDiscountText;
@@ -9119,6 +9317,116 @@ namespace PosDataObject
             }
         }
 
+        #region Consignment line helpers
+
+        private void ClearItemConsignment()
+        {
+            intItemConsignorID = 0;
+            dblItemConsignorCommissionRate = 0;
+            dblItemConsignorCommissionAmount = 0;
+            dblItemConsignorAmount = 0;
+        }
+
+        /// <summary>
+        /// Sets the consignment snapshot (consignor, rate, store commission, consignor payable) for the line being saved.
+        /// Sales: basket values preferred, else resolved from the product. Returns: negative pro-rata clawback of the original line.
+        /// </summary>
+        private void ResolveItemConsignment(SqlCommand objSQlComm, DataRow dr, string productType, string colPRICE)
+        {
+            ClearItemConsignment();
+            if (!ConsignmentHelper.IsActive) return;
+            if (productType == "G" || productType == "A" || productType == "B" || productType == "C"
+                || productType == "X" || productType == "O" || productType == "Z" || productType == "H"
+                || productType == "Q" || productType == "N") return;
+
+            try
+            {
+                bool isReturn = blReturn || dblItemQty < 0;
+
+                if (isReturn && intPreviousItemID > 0)
+                {
+                    int rId; double rRate, rComm, rAmt;
+                    if (ConsignmentHelper.GetReturnShare(objSQlComm.Connection, SaveTran, intPreviousItemID, Math.Abs(dblItemQty),
+                        out rId, out rRate, out rComm, out rAmt))
+                    {
+                        intItemConsignorID = rId;
+                        dblItemConsignorCommissionRate = rRate;
+                        dblItemConsignorCommissionAmount = rComm;
+                        dblItemConsignorAmount = rAmt;
+                    }
+                    return;
+                }
+
+                double netLine = Functions.fnDouble(colPRICE);
+                if (isReturn && netLine > 0) netLine = -netLine;
+
+                if (dr != null && dr.Table.Columns.Contains("CONSIGNORID"))
+                {
+                    int bId = Functions.fnInt32(dr["CONSIGNORID"].ToString());
+                    if (bId > 0)
+                    {
+                        intItemConsignorID = bId;
+                        dblItemConsignorCommissionRate = Functions.fnDouble(dr["CONSIGNORCOMMISSIONRATE"].ToString());
+                        // Recalculate from the persisted net so amounts always match the saved line
+                        double sComm, sAmt;
+                        ConsignmentHelper.CalculateAmounts(netLine, dblItemConsignorCommissionRate, out sComm, out sAmt);
+                        dblItemConsignorCommissionAmount = sComm;
+                        dblItemConsignorAmount = sAmt;
+                        return;
+                    }
+                }
+
+                int pId; double pRate, pComm, pAmt;
+                ConsignmentHelper.ResolveForProduct(objSQlComm.Connection, SaveTran, intItemID, netLine, out pId, out pRate, out pComm, out pAmt);
+                if (pId > 0)
+                {
+                    intItemConsignorID = pId;
+                    dblItemConsignorCommissionRate = pRate;
+                    dblItemConsignorCommissionAmount = pComm;
+                    dblItemConsignorAmount = pAmt;
+                }
+            }
+            catch
+            {
+                ClearItemConsignment();
+            }
+        }
+
+        /// <summary>Books the consignor payable (positive) or clawback (negative) for the just-inserted Item line.</summary>
+        private void PostItemConsignorLedger(SqlCommand objSQlComm, int itemId)
+        {
+            if (!ConsignmentHelper.IsActive) return;
+            if (intItemConsignorID <= 0 || itemId <= 0 || Math.Abs(dblItemConsignorAmount) < 0.0000001) return;
+
+            Consignor.InsertLedgerEntryOnCommand(objSQlComm, objSQlComm.Connection, SaveTran, intItemConsignorID, "S",
+                dblItemConsignorAmount, itemId, intID, intTransactionNo, null,
+                dblItemConsignorAmount < 0 ? "Return" : "Sale", intLoginUserID);
+        }
+
+        /// <summary>Books ConsignorLedger EntryType P for a cart consignor-payout line (PRODUCTTYPE Q). ID on the line is ConsignorID.</summary>
+        private void PostConsignorPayoutLedger(SqlCommand objSQlComm, int itemId, int consignorId, double payoutAmount)
+        {
+            if (!ConsignmentHelper.IsActive) return;
+            if (consignorId <= 0 || Math.Abs(payoutAmount) < 0.0000001) return;
+            Consignor.InsertLedgerEntryOnCommand(objSQlComm, objSQlComm.Connection, SaveTran, consignorId, "P",
+                Math.Abs(payoutAmount), itemId, intID, intTransactionNo, null, "Payout", intLoginUserID);
+        }
+
+        /// <summary>Books ConsignorLedger EntryType C for cart rent-cash line (PRODUCTTYPE N). Does not change open balance; advances rental dues.</summary>
+        private void PostConsignorRentCashLedger(SqlCommand objSQlComm, int itemId, int consignorId, double rentAmount)
+        {
+            if (!ConsignmentHelper.IsActive) return;
+            if (consignorId <= 0 || Math.Abs(rentAmount) < 0.0000001) return;
+            double amt = Math.Abs(rentAmount);
+            Consignor.InsertLedgerEntryOnCommand(objSQlComm, objSQlComm.Connection, SaveTran, consignorId, "C",
+                amt, itemId, intID, intTransactionNo, null, "Rent - paid in cash", intLoginUserID);
+            string err = Consignor.AdvanceRentDuesForAmountOnCommand(objSQlComm.Connection, SaveTran, consignorId, amt, intLoginUserID);
+            if (!string.IsNullOrEmpty(err))
+                throw new Exception("Unable to advance consignor rent dues: " + err);
+        }
+
+        #endregion
+
         public bool InsertItemDetails(SqlCommand objSQlComm, int intRefID, int pDesc)
         {
             objSQlComm.Parameters.Clear();
@@ -9132,7 +9440,8 @@ namespace PosDataObject
                                   + " DescID,ReturnedItemID, Notes,Tagged,ItemIndex,Discount,DiscountID,DiscountText,"
                                   + " DiscLogic,DiscValue,TaxType1,TaxType2,TaxType3,TaxTotal1,TaxTotal2,TaxTotal3,MixMatchID,"
                                   + " FeesID,FeesLogic,FeesValue,Fees,FeesTaxRate,FeesTax,FeesText,FeesQty,SalePriceID,DTaxID,DTaxType,"
-                                  + " DTaxRate,DTax,EditFlag,QtyDecimal,PromptPrice,BuyNGetFreeHeaderID,BuyNGetFreeCategory,BuyNGetFreeName,Age,TaxIncludeRate, TaxIncludePrice,UOM ) "
+                                  + " DTaxRate,DTax,EditFlag,QtyDecimal,PromptPrice,BuyNGetFreeHeaderID,BuyNGetFreeCategory,BuyNGetFreeName,Age,TaxIncludeRate, TaxIncludePrice,UOM, "
+                                  + " ConsignorID,ConsignorCommissionRate,ConsignorCommissionAmount,ConsignorAmount ) "
                                   + " values (@ServiceType,@InvoiceNo,@ProductID,@Price,@NormalPrice,@Cost,@Qty, "
                                   + " @SKU,@Description,@ProductType,@SaleType,@DepartmentID,@CategoryID,"
                                   + " @TaxID1,@TaxID2,@TaxID3,@Taxable1,@Taxable2,@Taxable3,@TaxRate1,@TaxRate2,@TaxRate3,"
@@ -9141,7 +9450,8 @@ namespace PosDataObject
                                   + " @DiscountID,@DiscountText,@DiscLogic,@DiscValue,@TaxType1,@TaxType2,@TaxType3,"
                                   + " @TaxTotal1,@TaxTotal2,@TaxTotal3,@MixMatchID, "
                                   + " @FeesID,@FeesLogic,@FeesValue,@Fees,@FeesTaxRate,@FeesTax,@FeesText,@FeesQty,@SalePriceID, "
-                                  + " @DTaxID,@DTaxType,@DTaxRate,@DTax,@EditFlag,@QtyDecimal,@PromptPrice,@BuyNGetFreeHeaderID,@BuyNGetFreeCategory,@BuyNGetFreeName,@Age,@TaxIncludeRate, @TaxIncludePrice,@UOM )"
+                                  + " @DTaxID,@DTaxType,@DTaxRate,@DTax,@EditFlag,@QtyDecimal,@PromptPrice,@BuyNGetFreeHeaderID,@BuyNGetFreeCategory,@BuyNGetFreeName,@Age,@TaxIncludeRate, @TaxIncludePrice,@UOM, "
+                                  + " @ConsignorID,@ConsignorCommissionRate,@ConsignorCommissionAmount,@ConsignorAmount )"
                                   + " select @@IDENTITY as ID ";
 
                 objSQlComm.CommandText = strSQLComm;
@@ -9241,6 +9551,15 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@UOM", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters["@UOM"].Value = strItemUOM;
 
+                objSQlComm.Parameters.Add(new SqlParameter("@ConsignorID", System.Data.SqlDbType.Int));
+                objSQlComm.Parameters["@ConsignorID"].Value = intItemConsignorID > 0 ? (object)intItemConsignorID : DBNull.Value;
+                objSQlComm.Parameters.Add(new SqlParameter("@ConsignorCommissionRate", System.Data.SqlDbType.Float));
+                objSQlComm.Parameters["@ConsignorCommissionRate"].Value = dblItemConsignorCommissionRate;
+                objSQlComm.Parameters.Add(new SqlParameter("@ConsignorCommissionAmount", System.Data.SqlDbType.Float));
+                objSQlComm.Parameters["@ConsignorCommissionAmount"].Value = dblItemConsignorCommissionAmount;
+                objSQlComm.Parameters.Add(new SqlParameter("@ConsignorAmount", System.Data.SqlDbType.Float));
+                objSQlComm.Parameters["@ConsignorAmount"].Value = dblItemConsignorAmount;
+
                 objSQlComm.Parameters["@DTaxID"].Value = intDTxID;
                 objSQlComm.Parameters["@DTaxType"].Value = intDTxType;
                 objSQlComm.Parameters["@DTaxRate"].Value = dblDTxRate;
@@ -9263,7 +9582,7 @@ namespace PosDataObject
                 objSQlComm.Parameters["@NormalPrice"].Value = dblItemNPrice;
                 objSQlComm.Parameters["@Cost"].Value = dblItemCost;
                 objSQlComm.Parameters["@Qty"].Value = dblItemQty;
-                
+
                 objSQlComm.Parameters["@SKU"].Value = strItemSKU;
                 objSQlComm.Parameters["@Description"].Value = strItemDescription.Replace("\n", "");
                 objSQlComm.Parameters["@ProductType"].Value = strItemProductType;
@@ -9387,7 +9706,7 @@ namespace PosDataObject
             }
         }
 
-        public bool InsertLayawayPayment(SqlCommand objSQlComm , double dblamt, int INV)
+        public bool InsertLayawayPayment(SqlCommand objSQlComm, double dblamt, int INV)
         {
             objSQlComm.Parameters.Clear();
             SqlDataReader sqlDataReader = null;
@@ -9417,7 +9736,7 @@ namespace PosDataObject
 
 
                 sqlDataReader = objSQlComm.ExecuteReader();
-                
+
                 sqlDataReader.Close();
                 return true;
             }
@@ -9986,7 +10305,7 @@ namespace PosDataObject
             }
         }
 
-        private void AdjustGCGridRecords(SqlCommand objSQlComm , string strDirection)
+        private void AdjustGCGridRecords(SqlCommand objSQlComm, string strDirection)
         {
             try
             {
@@ -9997,7 +10316,7 @@ namespace PosDataObject
                     islno++;
                     string colID = "";
                     string coRATE = "";
-                    
+
                     if (dr["ID"].ToString() == "") continue;
 
                     if (dr["PRODUCTTYPE"].ToString() != "G") continue;
@@ -10041,9 +10360,9 @@ namespace PosDataObject
             }
         }
 
-        public bool InsertGCDetails(SqlCommand objSQlComm,string pGCDesc,double pAmount,int pTender,string gcstore )
+        public bool InsertGCDetails(SqlCommand objSQlComm, string pGCDesc, double pAmount, int pTender, string gcstore)
         {
-            
+
             objSQlComm.Parameters.Clear();
             SqlDataReader sqlDataReader = null;
             try
@@ -10061,7 +10380,7 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@Amount", System.Data.SqlDbType.Float));
                 objSQlComm.Parameters.Add(new SqlParameter("@TenderNo", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@RegisterID", System.Data.SqlDbType.Int));
-                
+
                 objSQlComm.Parameters.Add(new SqlParameter("@CreatedBy", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@CreatedOn", System.Data.SqlDbType.DateTime));
                 objSQlComm.Parameters.Add(new SqlParameter("@LastChangedBy", System.Data.SqlDbType.Int));
@@ -10075,7 +10394,7 @@ namespace PosDataObject
                 objSQlComm.Parameters["@Amount"].Value = pAmount;
                 objSQlComm.Parameters["@TenderNo"].Value = pTender;
                 objSQlComm.Parameters["@RegisterID"].Value = intRegisterID;
-                
+
                 objSQlComm.Parameters["@CreatedBy"].Value = intLoginUserID;
                 objSQlComm.Parameters["@CreatedOn"].Value = DateTime.Now;
                 objSQlComm.Parameters["@LastChangedBy"].Value = intLoginUserID;
@@ -10108,7 +10427,7 @@ namespace PosDataObject
 
         public bool UpdateAutoGC(SqlCommand objSQlComm)
         {
-            
+
             objSQlComm.Parameters.Clear();
             SqlDataReader sqlDataReader = null;
             string strSQLComm = "";
@@ -10125,7 +10444,7 @@ namespace PosDataObject
                 objSQlComm.Parameters["@GCID"].Value = intGCID.ToString();
                 objSQlComm.Parameters["@ID"].Value = intGCID;
 
-                
+
 
                 sqlDataReader = objSQlComm.ExecuteReader();
 
@@ -10163,12 +10482,12 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@param1", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@param2", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@id", System.Data.SqlDbType.Int));
-                
+
                 objSQlComm.Parameters["@param1"].Value = pGCID;
                 objSQlComm.Parameters["@param2"].Value = "GC#:" + pGCID.ToString();
                 objSQlComm.Parameters["@id"].Value = pUpdtID;
 
-               
+
 
                 sqlDataReader = objSQlComm.ExecuteReader();
 
@@ -10222,8 +10541,8 @@ namespace PosDataObject
                 objSQlComm.CommandType = CommandType.Text;
 
                 objSQlComm.Parameters.Add(new SqlParameter("@GiftCertID", System.Data.SqlDbType.Int));
-                
-                
+
+
                 objSQlComm.Parameters.Add(new SqlParameter("@LastChangedBy", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@LastChangedOn", System.Data.SqlDbType.DateTime));
 
@@ -10245,12 +10564,12 @@ namespace PosDataObject
                     objSQlComm.Parameters.Add(new SqlParameter("@TenderNo", System.Data.SqlDbType.Int));
                     objSQlComm.Parameters["@TenderNo"].Value = pUpdtID;
                 }
-                
+
                 objSQlComm.Parameters["@LastChangedBy"].Value = intLoginUserID;
                 objSQlComm.Parameters["@LastChangedOn"].Value = DateTime.Now;
 
                 sqlDataReader = objSQlComm.ExecuteReader();
-                
+
                 sqlDataReader.Close();
                 return true;
             }
@@ -10276,13 +10595,13 @@ namespace PosDataObject
             try
             {
                 string strSQLComm = " insert into Descript (Description) values (@Description) ";
-                                    
+
                 objSQlComm.CommandText = strSQLComm;
                 objSQlComm.CommandType = CommandType.Text;
 
                 objSQlComm.Parameters.Add(new SqlParameter("@Description", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters["@Description"].Value = "GC#:" + pGCDesc;
-                
+
                 sqlDataReader = objSQlComm.ExecuteReader();
                 sqlDataReader.Close();
                 return true;
@@ -10365,8 +10684,12 @@ namespace PosDataObject
                     dblTenderAmount = Functions.fnDouble(colAMOUNT);
                     intTenderID = Functions.fnInt32(colID);
 
+                    strTenderLoyaltyNumber = (dtblTenderDataTable.Columns.Contains("LOYALTYNUMBER") && dr["LOYALTYNUMBER"] != null)
+    ? dr["LOYALTYNUMBER"].ToString()
+    : "";
                     if (!InsertTenderDetails(objSQlComm))
                         return false;
+                    strTenderLoyaltyNumber = "";
 
                     if (colTender == "Store Credit") Functions.UpdateStoreCreditBalance(objSQlComm, intCustomerID,
                                                         -dblTenderAmount, intLoginUserID);
@@ -10376,7 +10699,7 @@ namespace PosDataObject
                         (colTender == "Diner") || (colTender == "Debit Card") || (colTender == "Credit Card")
                         || (colTender == "Credit Card - Voice Auth") || (colTender == "Credit Card (STAND-IN)")
                         || (colTender == "Credit Card - Voice Auth (STAND-IN)")
-                        || (colTender == "Mercury Gift Card") || (colTender == "Precidia Gift Card") 
+                        || (colTender == "Mercury Gift Card") || (colTender == "Precidia Gift Card")
                         || (colTender == "Datacap Gift Card") || (colTender == "POSLink Gift Card") || (colTender == "Food Stamps")
                         || (colTender == "EBT Cash") || (colTender == "EBT Voucher"))
                     {
@@ -10484,7 +10807,7 @@ namespace PosDataObject
                         colOLDAMOUNT = "0.00";
                     }
                     colGCSTORE = dr["GCSTORE"].ToString();
-                    colGIFTCERTIFICATE  = dr["GIFTCERTIFICATE"].ToString();
+                    colGIFTCERTIFICATE = dr["GIFTCERTIFICATE"].ToString();
                     colGCNEW = dr["NEWGC"].ToString();
                     colOLD = dr["OLDGC"].ToString();
                     dblGCAmount = Functions.fnDouble(colAMOUNT);
@@ -10512,9 +10835,9 @@ namespace PosDataObject
             try
             {
                 string strSQLComm = "insert into Tender ( TransactionNo,TenderType,TenderAmount, "
-                    + " CreatedBy, CreatedOn, LastChangedBy, LastChangedOn) "
+                    + " LoyaltyNumber,CreatedBy, CreatedOn, LastChangedBy, LastChangedOn) "
                     + " values (@TransactionNo,@TenderType,@TenderAmount, "
-                    + " @CreatedBy, @CreatedOn, @LastChangedBy, @LastChangedOn) "
+                    + " @LoyaltyNumber,@CreatedBy, @CreatedOn, @LastChangedBy, @LastChangedOn) "
                     + " select SCOPE_IDENTITY() AS ID ";
 
                 objSQlComm.CommandText = strSQLComm;
@@ -10523,6 +10846,7 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@TransactionNo", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@TenderType", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@TenderAmount", System.Data.SqlDbType.Float));
+                objSQlComm.Parameters.Add(new SqlParameter("@LoyaltyNumber", System.Data.SqlDbType.VarChar));
 
                 objSQlComm.Parameters.Add(new SqlParameter("@CreatedBy", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@CreatedOn", System.Data.SqlDbType.DateTime));
@@ -10532,6 +10856,9 @@ namespace PosDataObject
                 objSQlComm.Parameters["@TransactionNo"].Value = intTransactionNo;
                 objSQlComm.Parameters["@TenderType"].Value = intTenderID;
                 objSQlComm.Parameters["@TenderAmount"].Value = dblTenderAmount;
+                objSQlComm.Parameters["@LoyaltyNumber"].Value = string.IsNullOrWhiteSpace(strTenderLoyaltyNumber)
+                    ? (object)DBNull.Value
+                    : strTenderLoyaltyNumber.Trim();
 
                 objSQlComm.Parameters["@CreatedBy"].Value = intLoginUserID;
                 objSQlComm.Parameters["@CreatedOn"].Value = DateTime.Now;
@@ -10556,6 +10883,38 @@ namespace PosDataObject
                 try { objSQlComm.Dispose(); } catch { }
                 return false;
             }
+        }
+
+        private string VariantOptionLabel(string optionName, string variantName)
+        {
+            variantName = (variantName ?? "").Trim();
+            if (variantName == "") return "";
+            optionName = (optionName ?? "").Trim();
+            if (optionName == "") optionName = "Variant";
+            return optionName + ": " + variantName;
+        }
+
+        private string AppendVariantLabel(string description, string optionName, string variantName)
+        {
+            string label = VariantOptionLabel(optionName, variantName);
+            string desc = description ?? "";
+            if (label == "") return desc;
+            if (desc.IndexOf(label, StringComparison.OrdinalIgnoreCase) >= 0) return desc;
+            return desc.TrimEnd() + "  " + label;
+        }
+
+        private string VariantSaleDescription(string description, string productType, string optionName, string variantName)
+        {
+            if (productType != "V") return description;
+            return AppendVariantLabel(description, optionName, variantName);
+        }
+
+        private void SaveVariantSale(SqlCommand objSQlComm, double qtyDelta, bool insertLink)
+        {
+            if (strItemProductType != "V") return;
+            ProductVariant.UpdateQty(objSQlComm, intMatrixOptionID, qtyDelta, intLoginUserID);
+            if (insertLink)
+                ProductVariant.InsertItemLink(objSQlComm, intReturnItemID, intMatrixOptionID, strMatrixOptionValue2, strMatrixOptionValue1, intLoginUserID);
         }
 
         public bool InsertMatrixOption(SqlCommand objSQlComm)
@@ -10623,7 +10982,7 @@ namespace PosDataObject
             int intresult = 0;
             objSQlComm.Parameters.Clear();
             SqlDataReader sqlDataReader = null;
-            
+
             try
             {
                 string strSQLComm = " select ID from Descript where Description = @Description ";
@@ -10654,7 +11013,7 @@ namespace PosDataObject
                 catch { }
                 try { if (sqlDataReader != null && !sqlDataReader.IsClosed) sqlDataReader.Close(); } catch { }
                 try { objSQlComm.Dispose(); } catch { }
-                
+
                 return 0;
             }
         }
@@ -10665,12 +11024,12 @@ namespace PosDataObject
 
         public bool InsertPaidOutExplanation(SqlCommand objSQlComm)
         {
-            
+
             objSQlComm.Parameters.Clear();
             SqlDataReader sqlDataReader = null;
             try
             {
-                string strSQLComm =   " insert into Notes ( RefID, RefType, Note, CreatedBy, CreatedOn, LastChangedBy, LastChangedOn) "
+                string strSQLComm = " insert into Notes ( RefID, RefType, Note, CreatedBy, CreatedOn, LastChangedBy, LastChangedOn) "
                                     + " values (@RefID, @RefType, @Note, @CreatedBy, @CreatedOn, @LastChangedBy, @LastChangedOn) "
                                     + " select @@IDENTITY AS ID ";
 
@@ -10777,7 +11136,7 @@ namespace PosDataObject
                 objSQlComm.CommandType = CommandType.Text;
                 objSQlComm.Parameters.Add(new SqlParameter("@tag", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters["@tag"].Value = pItemID;
-                
+
                 objSQLReader = objSQlComm.ExecuteReader();
 
                 dtbl.Columns.Add("TID", System.Type.GetType("System.String"));
@@ -10792,7 +11151,7 @@ namespace PosDataObject
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {objSQLReader["itemid"].ToString(),
-												objSQLReader["itemqty"].ToString(),
+                                                objSQLReader["itemqty"].ToString(),
                                                 objSQLReader["itemprice"].ToString(),
                                                 objSQLReader["producttype"].ToString(),
                                                 objSQLReader["sku"].ToString(),
@@ -10822,7 +11181,7 @@ namespace PosDataObject
             try
             {
                 strSQLComm = " select id from item where invoiceno = @INV and tagged = 'X' and returneditemid = 0 and DescID = @DID ";
-                           
+
                 objSQlComm.CommandText = strSQLComm;
                 objSQlComm.CommandType = CommandType.Text;
                 objSQlComm.Parameters.Add(new SqlParameter("@INV", System.Data.SqlDbType.Int));
@@ -10837,7 +11196,7 @@ namespace PosDataObject
 
                 while (objSQLReader.Read())
                 {
-                    dtbl.Rows.Add(new object[] {objSQLReader["id"].ToString()});
+                    dtbl.Rows.Add(new object[] { objSQLReader["id"].ToString() });
                 }
                 objSQLReader.Close();
                 return dtbl;
@@ -10888,9 +11247,9 @@ namespace PosDataObject
                     dtbl.Rows.Add(new object[] {
                                                 objSQLReader["invoiceno"].ToString(),
                                                 objSQLReader["id"].ToString(),
-												objSQLReader["productid"].ToString(),
+                                                objSQLReader["productid"].ToString(),
                                                 objSQLReader["sku"].ToString(),
-												objSQLReader["Description"].ToString(),
+                                                objSQLReader["Description"].ToString(),
                                                 objSQLReader["ProductType"].ToString(),
                                                 Functions.fnDouble(objSQLReader["availqty"].ToString()),
                                                 Functions.fnDouble(objSQLReader["price"].ToString()),
@@ -10939,9 +11298,9 @@ namespace PosDataObject
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {objSQLReader["ID"].ToString(),
-												objSQLReader["StoreID"].ToString(),
+                                                objSQLReader["StoreID"].ToString(),
                                                 objSQLReader["RegisterID"].ToString(),
-												objSQLReader["TransDate"].ToString(),
+                                                objSQLReader["TransDate"].ToString(),
                                                 objSQLReader["EmployeeID"].ToString(),
                                                 objSQLReader["TerminalName"].ToString()});
                 }
@@ -10963,7 +11322,7 @@ namespace PosDataObject
 
         #region Fetch Invoice Record Header
 
-        public DataTable FetchInvoiceHeader(int intInvID,string thisstore)
+        public DataTable FetchInvoiceHeader(int intInvID, string thisstore)
         {
             DataTable dtbl = new DataTable();
             string strSQLComm = " select a.ID, a.StoreID,a.RegisterID,a.TerminalName,a.TransDate,isnull(c.ID,0) as CID,isnull(c.CustomerID,'') as CustID,"
@@ -11114,10 +11473,10 @@ namespace PosDataObject
                     }
 
                     dtbl.Rows.Add(new object[] {objSQLReader["ID"].ToString(),
-												objSQLReader["StoreID"].ToString(),
+                                                objSQLReader["StoreID"].ToString(),
                                                 objSQLReader["RegisterID"].ToString(),
                                                  objSQLReader["TerminalName"].ToString(),
-												objSQLReader["TransDate"].ToString(),
+                                                objSQLReader["TransDate"].ToString(),
                                                 objSQLReader["CID"].ToString(),
                                                 pCID,
                                                 pName,
@@ -11372,7 +11731,7 @@ namespace PosDataObject
             {
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
                 objSQLReader = objSQlComm.ExecuteReader();
-                
+
                 dtbl.Columns.Add("RepairAdvanceAmount", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("RepairAmount", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("RepairDueAmount", System.Type.GetType("System.String"));
@@ -11584,13 +11943,13 @@ namespace PosDataObject
 
             if (!blReprint) strSQL2 = " and a.ID = @TRNO ";
 
-            string strSQLComm =   " select a.ID, a.StoreID, a.RegisterID, a.TransDate,a.TerminalName, "
+            string strSQLComm = " select a.ID, a.StoreID, a.RegisterID, a.TransDate,a.TerminalName, "
                                 + " isnull(c.CustomerID,'') as CustID, isnull(c.Company,'') as CustCom, isnull(c.LastName,'') as CustLast,  "
                                 + " isnull(c.FirstName,'') as CustFirst, isnull(c.IssueStore,'') as CustStore,isnull(e.EmployeeID,0) as EmpID, "
                                 + " isnull(c.Address1,'') as CustAddress1,isnull(c.Address2,'') as CustAddress2,isnull(c.City,'') as CustCity,"
                                 + " isnull(c.State,'') as CustState,isnull(c.Zip,'') as CustZip,"
                                 + " it.ProductType,it.SKU, it.Description, it.Qty, it.Price,it.NormalPrice,it.UOMPrice,it.Discount,it.DiscountText, l.DateDue, "
-                                + " i.ID as InvoiceNo, i.Discount, i.TotalSale, i.DiscountReason,i.ReceiptCnt,i.Status as LayawayStatus, i.LayawayNo, l.DateDue  "
+                                + " " + ShownInvoiceNo("i") + " as InvoiceNo, i.Discount, i.TotalSale, i.DiscountReason,i.ReceiptCnt,i.Status as LayawayStatus, i.LayawayNo, l.DateDue  "
                                 + " from Invoice i left outer join Trans a on a.ID = i.TransactionNo "
                                 + " left outer join item it on it.invoiceno = i.ID "
                                 + " left outer join Customer c on a.CustomerID = c.ID "
@@ -11608,7 +11967,7 @@ namespace PosDataObject
             }
 
             SqlDataReader objSQLReader = null;
-            
+
             string cinfo = "";
             string pCom = "";
             string pName = "";
@@ -11721,11 +12080,11 @@ namespace PosDataObject
                             discinfo = "Normal Price " + dblnpr.ToString("f") + "    Discount " + dbldisc.ToString("f");
                         }
                     }
-                    
+
                     dtbl.Rows.Add(new object[] {objSQLReader["ID"].ToString(),
-												objSQLReader["StoreID"].ToString(),
+                                                objSQLReader["StoreID"].ToString(),
                                                 objSQLReader["RegisterID"].ToString(),
-												objSQLReader["TransDate"].ToString(),
+                                                objSQLReader["TransDate"].ToString(),
                                                 objSQLReader["TerminalName"].ToString(),
                                                 pCID,
                                                 pName,
@@ -11833,9 +12192,9 @@ namespace PosDataObject
 
                     dtbl.Rows.Add(new object[] {
                                                 objSQLReader["InvoiceNo"].ToString(),
-												objSQLReader["TransactionNo"].ToString(),
+                                                objSQLReader["TransactionNo"].ToString(),
                                                 strDateTime,
-												strPType,
+                                                strPType,
                                                 objSQLReader["Payment"].ToString()});
                 }
                 objSQLReader.Close();
@@ -11857,7 +12216,7 @@ namespace PosDataObject
         public DataTable FetchLayawayInvoiceHeader(DataTable refdtbl, int intTran, bool blReprint, string thisstore)
         {
             DataTable dtbl = new DataTable();
-            
+
             string strSQL1 = "";
             string strSQL2 = "";
             string getdtblID = "";
@@ -11885,7 +12244,7 @@ namespace PosDataObject
                                 + " isnull(c.FirstName,'') as CustFirst, isnull(c.IssueStore,'') as CustStore,isnull(e.EmployeeID,0) as EmpID, "
                                 + " i.Tax, i.Tax1, i.Tax2, i.Tax3, isnull(tx1.TaxName,'') as TaxNM1, "
                                 + " isnull(tx2.TaxName,'') as TaxNM2,isnull(tx3.TaxName,'') as TaxNM3, "
-                                + " i.ID as InvoiceNo, i.Discount, i.TotalSale, i.DiscountReason,i.ReceiptCnt,i.Status as LayawayStatus,"
+                                + " " + ShownInvoiceNo("i") + " as InvoiceNo, i.Discount, i.TotalSale, i.DiscountReason,i.ReceiptCnt,i.Status as LayawayStatus,"
                                 + " i.LayawayNo, l.DateDue,i.Fees,i.FeesTax,i.DTax,i.FeesCoupon,i.FeesCouponTax  "
                                 + " from Invoice i left outer join Trans a on a.ID = i.TransactionNo "
                                 + " left outer join Customer c on a.CustomerID = c.ID "
@@ -11959,9 +12318,9 @@ namespace PosDataObject
                     }
 
                     dtbl.Rows.Add(new object[] {objSQLReader["ID"].ToString(),
-												objSQLReader["StoreID"].ToString(),
+                                                objSQLReader["StoreID"].ToString(),
                                                 objSQLReader["RegisterID"].ToString(),
-												objSQLReader["TransDate"].ToString(),
+                                                objSQLReader["TransDate"].ToString(),
                                                 objSQLReader["TerminalName"].ToString(),
                                                 objSQLReader["CID"].ToString(),
                                                 pCID,
@@ -12006,15 +12365,15 @@ namespace PosDataObject
                 return null;
             }
         }
-        
+
         public DataTable FetchLayawayInvoicePayment(int intLayID, int intInvNo)
         {
             DataTable dtbl = new DataTable();
-            string strSQLComm =   " select lp.Payment, t.TransType, t.Transdate from laypmts lp"
+            string strSQLComm = " select lp.Payment, t.TransType, t.Transdate from laypmts lp"
                                 + " left outer join Invoice i on lp.InvoiceNo = i.ID "
                                 + " left outer join trans t on t.ID = lp.TransactionNo "
                                 + " left outer join Layaway l on i.LayawayNo = l.ID "
-                                + " where i.LayawayNo > 0 and i.LayawayNo = @LNO and i.ID = @ID "  
+                                + " where i.LayawayNo > 0 and i.LayawayNo = @LNO and i.ID = @ID "
                                 + " order by t.Transdate ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
@@ -12058,7 +12417,7 @@ namespace PosDataObject
                     if (objSQLReader["TransType"].ToString() == "3") strPType = "Refund";
 
                     dtbl.Rows.Add(new object[] {strDateTime,
-												strPType,
+                                                strPType,
                                                 objSQLReader["Payment"].ToString()});
                 }
                 objSQLReader.Close();
@@ -12088,7 +12447,7 @@ namespace PosDataObject
                                 + " where i.LayawayNo > 0 and i.LayawayNo = @LNO ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
-            
+
             objSQlComm.Parameters.Add(new SqlParameter("@LNO", System.Data.SqlDbType.Int));
             objSQlComm.Parameters["@LNO"].Value = intLayID;
             SqlDataReader objSQLReader = null;
@@ -12097,7 +12456,7 @@ namespace PosDataObject
             {
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
                 objSQLReader = objSQlComm.ExecuteReader();
-                
+
                 while (objSQLReader.Read())
                 {
                     intMaxID = Functions.fnInt32(objSQLReader["MaxTranNo"].ToString());
@@ -12125,10 +12484,11 @@ namespace PosDataObject
         public DataTable FetchRepairInvoiceDetails(int intInvID, string TaxIncludeFlag)
         {
             DataTable dtbl = new DataTable();
-            string strSQLComm =   " select a.ID,a.ProductID, a.ProductType, a.Description,a.SKU,a.Price,a.Qty,isnull(a.Notes,'') as Notes,"
+            string strSQLComm = " select a.ID,a.ProductID, a.ProductType, a.Description,a.SKU,a.Price,a.Qty,isnull(a.Notes,'') as Notes,"
                                 + " isnull(im.MatrixOptionID,'') as MOID,isnull(im.OptionValue1,'') as OV1, isnull(im.OptionValue2,'') as OV2, "
                                 + " isnull(im.OptionValue3,'') as OV3, isnull(m.Option1Name,'') as ON1, "
                                 + " isnull(m.Option2Name,'') as ON2, isnull(m.Option3Name,'') as ON3, "
+                                + " isnull(iv.OptionName,'') as VOpt, isnull(iv.VariantName,'') as VName, "
                                 + " isnull(p.DecimalPlace,'2') as DP, a.NormalPrice, a.UOMPrice,a.UOMCount,a.UOMDesc,p.TaggedInInvoice, "
                                 + " a.Discount,a.DiscountText,a.DiscountID,a.ServiceType,a.DiscLogic,a.DiscValue,a.ItemIndex,"
                                 + " a.TaxID1,a.TaxID2,a.TaxID3,a.Taxable1,a.Taxable2,a.Taxable3,a.TaxRate1,a.TaxRate2,a.TaxRate3, "
@@ -12139,6 +12499,7 @@ namespace PosDataObject
                                 + " from Item a left outer join ItemMatrixOptions im on a.ID = im.ItemID "
                                 + " left outer join product p on a.ProductID = p.ID "
                                 + " left outer join MatrixOptions m on im.MatrixOptionID = m.ID "
+                                + " left outer join ItemVariant iv on a.ID = iv.ItemID "
                                 + " where a.InvoiceNo = @ID and a.Tagged <> 'X' and a.ProductType not in ('C','Z','H') ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
@@ -12232,6 +12593,9 @@ namespace PosDataObject
                 double renttime = 0;
                 while (objSQLReader.Read())
                 {
+                    sM1 = "";
+                    sM2 = "";
+                    sM3 = "";
                     if (objSQLReader["ProductType"].ToString() == "M")
                     {
                         if ((objSQLReader["ON1"].ToString() != "") || (objSQLReader["OV1"].ToString() != ""))
@@ -12240,6 +12604,12 @@ namespace PosDataObject
                             sM2 = objSQLReader["ON2"].ToString() + ": " + objSQLReader["OV2"].ToString();
                         if ((objSQLReader["ON3"].ToString() != "") || (objSQLReader["OV3"].ToString() != ""))
                             sM3 = objSQLReader["ON3"].ToString() + ": " + objSQLReader["OV3"].ToString();
+                    }
+                    else if (objSQLReader["ProductType"].ToString() == "V")
+                    {
+                        string vLabel = VariantOptionLabel(objSQLReader["VOpt"].ToString(), objSQLReader["VName"].ToString());
+                        if (vLabel != "" && objSQLReader["Description"].ToString().IndexOf(vLabel, StringComparison.OrdinalIgnoreCase) < 0)
+                            sM1 = vLabel;
                     }
                     if (objSQLReader["ServiceType"].ToString() == "Rent")
                         renttime = Functions.fnDouble(objSQLReader["RentDuration"].ToString());
@@ -12251,9 +12621,9 @@ namespace PosDataObject
 
                     dtbl.Rows.Add(new object[] {    objSQLReader["ID"].ToString(),
                                                     objSQLReader["ProductID"].ToString(),
-												    objSQLReader["ProductType"].ToString(),
+                                                    objSQLReader["ProductType"].ToString(),
                                                     objSQLReader["Description"].ToString(),
-												    objSQLReader["SKU"].ToString(),
+                                                    objSQLReader["SKU"].ToString(),
                                                     objSQLReader["Price"].ToString(),
                                                     objSQLReader["Qty"].ToString(),
                                                     TP.ToString(),
@@ -12345,6 +12715,7 @@ namespace PosDataObject
                                 + " isnull(im.OptionValue1,'') as OV1, isnull(im.OptionValue2,'') as OV2, "
                                 + " isnull(im.OptionValue3,'') as OV3, isnull(m.Option1Name,'') as ON1, "
                                 + " isnull(m.Option2Name,'') as ON2, isnull(m.Option3Name,'') as ON3, "
+                                + " isnull(iv.OptionName,'') as VOpt, isnull(iv.VariantName,'') as VName, "
                                 + " isnull(p.DecimalPlace,'2') as DP, a.NormalPrice, a.UOMPrice,a.UOMCount,a.UOMDesc,p.TaggedInInvoice, "
                                 + " a.Discount,a.DiscountText,a.DiscountID,a.ServiceType,a.DiscLogic,a.DiscValue,a.ItemIndex,"
                                 + " a.RentApplicable,a.RentEffectiveFrom,a.RentDuration,a.RentReturnFlag, "
@@ -12355,6 +12726,7 @@ namespace PosDataObject
                                 + " a.TaxIncludeRate, a.TaxIncludePrice, a.UOM from Item a left outer join ItemMatrixOptions im on a.ID = im.ItemID "
                                 + " left outer join product p on a.ProductID = p.ID "
                                 + " left outer join MatrixOptions m on im.MatrixOptionID = m.ID "
+                                + " left outer join ItemVariant iv on a.ID = iv.ItemID "
                                 + " where a.InvoiceNo = @ID " + sqlfilter + " and a.Tagged <> 'X' and a.ProductType not in ('C','Z','H') ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
@@ -12369,7 +12741,7 @@ namespace PosDataObject
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
                 objSQLReader = objSQlComm.ExecuteReader();
 
-                
+
                 dtbl.Columns.Add("Description", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TotalPrice", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Notes", System.Type.GetType("System.String"));
@@ -12378,13 +12750,13 @@ namespace PosDataObject
                 double renttime = 0;
                 while (objSQLReader.Read())
                 {
-                    
+
                     renttime = 1;
 
                     TP = 0;
                     TP = Functions.fnDouble(objSQLReader["Qty"].ToString()) * Functions.fnDouble(TaxIncludeFlag == "N" ? objSQLReader["Price"].ToString() : objSQLReader["TaxIncludeRate"].ToString()) * renttime - (TaxIncludeFlag == "N" ? Functions.fnDouble(objSQLReader["Discount"].ToString()) : 0);
 
-                    dtbl.Rows.Add(new object[] {   
+                    dtbl.Rows.Add(new object[] {
                                                     objSQLReader["Description"].ToString(),
                                                     TP.ToString(),
                                                     objSQLReader["Notes"].ToString(),
@@ -12418,10 +12790,11 @@ namespace PosDataObject
                 sqlfilter = " and a.ReturnedItemID = 0 ";
             }
 
-            string strSQLComm =   " select a.ID,a.ProductID, a.ProductType, a.Description,a.SKU,a.Price,a.Qty,isnull(a.Notes,'') as Notes,"
+            string strSQLComm = " select a.ID,a.ProductID, a.ProductType, a.Description,a.SKU,a.Price,a.Qty,isnull(a.Notes,'') as Notes,"
                                 + " isnull(im.OptionValue1,'') as OV1, isnull(im.OptionValue2,'') as OV2, "
                                 + " isnull(im.OptionValue3,'') as OV3, isnull(m.Option1Name,'') as ON1, "
                                 + " isnull(m.Option2Name,'') as ON2, isnull(m.Option3Name,'') as ON3, "
+                                + " isnull(iv.OptionName,'') as VOpt, isnull(iv.VariantName,'') as VName, "
                                 + " isnull(p.DecimalPlace,'2') as DP, a.NormalPrice, a.UOMPrice,a.UOMCount,a.UOMDesc,p.TaggedInInvoice, "
                                 + " a.Discount,a.DiscountText,a.DiscountID,a.ServiceType,a.DiscLogic,a.DiscValue,a.ItemIndex,"
                                 + " a.RentApplicable,a.RentEffectiveFrom,a.RentDuration,a.RentReturnFlag, "
@@ -12432,6 +12805,7 @@ namespace PosDataObject
                                 + " a.TaxIncludeRate, a.TaxIncludePrice, a.UOM from Item a left outer join ItemMatrixOptions im on a.ID = im.ItemID "
                                 + " left outer join product p on a.ProductID = p.ID "
                                 + " left outer join MatrixOptions m on im.MatrixOptionID = m.ID "
+                                + " left outer join ItemVariant iv on a.ID = iv.ItemID "
                                 + " where a.InvoiceNo = @ID " + sqlfilter + " and a.Tagged <> 'X' and a.ProductType not in ('C','Z','H') ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
@@ -12526,6 +12900,9 @@ namespace PosDataObject
                 double renttime = 0;
                 while (objSQLReader.Read())
                 {
+                    sM1 = "";
+                    sM2 = "";
+                    sM3 = "";
                     if (objSQLReader["ProductType"].ToString() == "M")
                     {
                         if ((objSQLReader["ON1"].ToString() != "") || (objSQLReader["OV1"].ToString() != ""))
@@ -12535,9 +12912,15 @@ namespace PosDataObject
                         if ((objSQLReader["ON3"].ToString() != "") || (objSQLReader["OV3"].ToString() != ""))
                             sM3 = objSQLReader["ON3"].ToString() + ": " + objSQLReader["OV3"].ToString();
                     }
-                    if (objSQLReader["ServiceType"].ToString() == "Rent") 
+                    else if (objSQLReader["ProductType"].ToString() == "V")
+                    {
+                        string vLabel = VariantOptionLabel(objSQLReader["VOpt"].ToString(), objSQLReader["VName"].ToString());
+                        if (vLabel != "" && objSQLReader["Description"].ToString().IndexOf(vLabel, StringComparison.OrdinalIgnoreCase) < 0)
+                            sM1 = vLabel;
+                    }
+                    if (objSQLReader["ServiceType"].ToString() == "Rent")
                         renttime = Functions.fnDouble(objSQLReader["RentDuration"].ToString());
-                    else 
+                    else
                         renttime = 1;
 
                     TP = 0;
@@ -12545,9 +12928,9 @@ namespace PosDataObject
 
                     dtbl.Rows.Add(new object[] {    objSQLReader["ID"].ToString(),
                                                     objSQLReader["ProductID"].ToString(),
-												    objSQLReader["ProductType"].ToString(),
+                                                    objSQLReader["ProductType"].ToString(),
                                                     objSQLReader["Description"].ToString(),
-												    objSQLReader["SKU"].ToString(),
+                                                    objSQLReader["SKU"].ToString(),
                                                     TaxIncludeFlag == "N" ? objSQLReader["Price"].ToString() : objSQLReader["TaxIncludeRate"].ToString(),
                                                     objSQLReader["Qty"].ToString(),
                                                     TP.ToString(),sM1,sM2,sM3,objSQLReader["DP"].ToString(),
@@ -12620,7 +13003,7 @@ namespace PosDataObject
                 return null;
             }
         }
-        
+
 
         public DataTable FetchTradeInvoiceDetails(string tradeInvoiceId)
         {
@@ -12684,10 +13067,11 @@ namespace PosDataObject
             {
                 sqlfilter = " and a.ReturnedItemID = 0 ";
             }
-            string strSQLComm =   " select a.ID,a.ProductID, a.ProductType, a.Description,a.SKU,a.Price,a.Qty,isnull(a.Notes,'') as Notes, "
+            string strSQLComm = " select a.ID,a.ProductID, a.ProductType, a.Description,a.SKU,a.Price,a.Qty,isnull(a.Notes,'') as Notes, "
                                 + " isnull(im.OptionValue1,'') as OV1, isnull(im.OptionValue2,'') as OV2, "
                                 + " isnull(im.OptionValue3,'') as OV3, isnull(m.Option1Name,'') as ON1, "
                                 + " isnull(m.Option2Name,'') as ON2, isnull(m.Option3Name,'') as ON3, "
+                                + " isnull(iv.OptionName,'') as VOpt, isnull(iv.VariantName,'') as VName, "
                                 + " isnull(p.DecimalPlace,'2') as DP,a.NormalPrice,a.UOMPrice,p.TaggedInInvoice,"
                                 + " a.Discount,a.DiscountText,a.DiscountID,a.ServiceType, "
                                 + " a.RentApplicable,a.RentEffectiveFrom,a.RentDuration,a.RentReturnFlag, "
@@ -12696,6 +13080,7 @@ namespace PosDataObject
                                 + " from Item a left outer join ItemMatrixOptions im on a.ID = im.ItemID "
                                 + " left outer join product p on a.ProductID = p.ID "
                                 + " left outer join MatrixOptions m on im.MatrixOptionID = m.ID "
+                                + " left outer join ItemVariant iv on a.ID = iv.ItemID "
                                 + " where a.InvoiceNo = @ID " + sqlfilter + " and a.Tagged <> 'X' and a.producttype not in ('C','Z','H') ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
@@ -12773,6 +13158,9 @@ namespace PosDataObject
 
                     strproduct = objSQLReader["Description"].ToString();
 
+                    sM1 = "";
+                    sM2 = "";
+                    sM3 = "";
                     if (objSQLReader["ProductType"].ToString() == "M")
                     {
                         if ((objSQLReader["ON1"].ToString() != "") || (objSQLReader["OV1"].ToString() != ""))
@@ -12785,6 +13173,10 @@ namespace PosDataObject
                         if (sM1 != "") strproduct = strproduct + "   " + sM1;
                         if (sM2 != "") strproduct = strproduct + " " + sM2;
                         if (sM3 != "") strproduct = strproduct + " " + sM3;
+                    }
+                    else if (objSQLReader["ProductType"].ToString() == "V")
+                    {
+                        strproduct = AppendVariantLabel(strproduct, objSQLReader["VOpt"].ToString(), objSQLReader["VName"].ToString());
                     }
                     if ((objSQLReader["ProductType"].ToString() == "G") || (objSQLReader["ProductType"].ToString() == "B")
                         || (objSQLReader["ProductType"].ToString() == "A") || (objSQLReader["ProductType"].ToString() == "C")
@@ -12937,9 +13329,9 @@ namespace PosDataObject
                     }
 
                     dtbl.Rows.Add(new object[] {objSQLReader["ID"].ToString(),
-												objSQLReader["ProductType"].ToString(),
+                                                objSQLReader["ProductType"].ToString(),
                                                 strproduct,
-												objSQLReader["SKU"].ToString(),
+                                                objSQLReader["SKU"].ToString(),
                                                 objSQLReader["Price"].ToString(),
                                                 objSQLReader["Qty"].ToString(),
                                                 TP.ToString(),
@@ -13136,7 +13528,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
         public bool IsDatacapManualTendering(int intTranNo)
         {
-            
+
             int cnt = 0;
             string strSQLComm = " select count(RefCardEntry) as RecCount from cardtrans "
                               + " where TransactionNo = @ID and RefCardEntry = 'Manual' and PaymentGateway = 5 ";
@@ -13219,7 +13611,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
         public DataTable FetchInvoiceTender(int intTranNo)
         {
             DataTable dtbl = new DataTable();
-            string strSQLComm =   " select a.TenderAmount, b.Name,b.DisplayAs from Tender a left outer join TenderTypes b on a.TenderType = b.ID "
+            string strSQLComm = " select a.TenderAmount, b.Name,b.DisplayAs from Tender a left outer join TenderTypes b on a.TenderType = b.ID "
                                 + " where TransactionNo = @ID ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
@@ -13243,7 +13635,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     bool f = false;
                     foreach (DataRow dr in dtbl.Rows)
                     {
-                        if ((objSQLReader["Name"].ToString() == dr["Name"].ToString()) && ((objSQLReader["Name"].ToString() == "Cash") || 
+                        if ((objSQLReader["Name"].ToString() == dr["Name"].ToString()) && ((objSQLReader["Name"].ToString() == "Cash") ||
                             (objSQLReader["Name"].ToString() == "Cheque")))
                         {
                             f = true;
@@ -13253,7 +13645,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     if (!f)
                     {
                         dtbl.Rows.Add(new object[] {objSQLReader["Name"].ToString(),
-												objSQLReader["TenderAmount"].ToString(),
+                                                objSQLReader["TenderAmount"].ToString(),
                                                 objSQLReader["DisplayAs"].ToString()});
                     }
                 }
@@ -13314,7 +13706,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     if (!f)
                     {
                         dtbl.Rows.Add(new object[] {objSQLReader["Name"].ToString(),
-												objSQLReader["TenderAmount"].ToString(),
+                                                objSQLReader["TenderAmount"].ToString(),
                                                 objSQLReader["DisplayAs"].ToString()});
                     }
                 }
@@ -13402,7 +13794,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 dtbl.Columns.Add("ProductType", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("QtyOnHand", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("AllowZeroStock", System.Type.GetType("System.String"));
-                
+
                 while (objSQLReader.Read())
                 {
 
@@ -13428,7 +13820,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
         public double FetchMatrixAvailableStock(int MOID, string OV1, string OV2, string OV3)
         {
-            double  dbQty = 0;
+            double dbQty = 0;
 
             string strSQLComm = " select QtyOnHand from Matrix where MatrixOptionID = @MatrixOptionID and OptionValue1=@OptionValue1 "
                               + " and OptionValue2=@OptionValue2 and OptionValue3=@OptionValue3 ";
@@ -13749,7 +14141,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     strItemUOM = dr["UOM"].ToString();
                     dblItemGRate = Functions.fnDouble(colGRATE);
                     dblItemGPrice = Functions.fnDouble(colGPRICE);
-                    
+
                     colDISCLOGIC = dr["DISCLOGIC"].ToString();
                     colDISCOUNTTEXT = dr["DISCOUNTTEXT"].ToString();
 
@@ -13809,7 +14201,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     intItemID = Functions.fnInt32(colID);
                     dblItemQty = Functions.fnDouble(colQTY);
 
-                    strItemDescription = colPRODUCT;
+                    strItemDescription = VariantSaleDescription(colPRODUCT, colPRODUCTTYPE, colMATRIXOV2, colMATRIXOV1);
                     strItemProductType = colPRODUCTTYPE;
                     strItemSKU = colSKU;
                     intItemDepartmentID = Functions.fnInt32(colDEPT);
@@ -14157,7 +14549,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     colTAXTOTAL1 = dr["TX1"].ToString();
                     colTAXTOTAL2 = dr["TX2"].ToString();
                     colTAXTOTAL3 = dr["TX3"].ToString();
-                    
+
                     colONSALE = dr["ONSALE"].ToString();
                     colDISCOUNTLEVEL = dr["DISCOUNTLEVEL"].ToString();
 
@@ -14183,7 +14575,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     intItemID = Functions.fnInt32(colID);
                     dblItemQty = Functions.fnDouble(colQTY);
 
-                    strItemDescription = colPRODUCT;
+                    strItemDescription = VariantSaleDescription(colPRODUCT, colPRODUCTTYPE, colMATRIXOV2, colMATRIXOV1);
                     strItemProductType = colPRODUCTTYPE;
                     strItemSKU = colSKU;
                     intItemDepartmentID = Functions.fnInt32(colDEPT);
@@ -14258,14 +14650,14 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     int intJ = 0;
 
                     if (!((colPRODUCTTYPE == "G") || (colPRODUCTTYPE == "A") || (colPRODUCTTYPE == "B") || (colPRODUCTTYPE == "C")
-                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "O") || (colPRODUCTTYPE == "H")))
+                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "O") || (colPRODUCTTYPE == "H") || (colPRODUCTTYPE == "Q") || (colPRODUCTTYPE == "N")))
                     {
                         if (!(colPRODUCTTYPE == "U"))
                         {
                             Functions.UpdateItemStockBalance(objSQlComm, intItemID, -dblItemQty, intLoginUserID);
                             intJ = Functions.AddStockJournal(objSQlComm, "Stock Out", "Work Order", "N", intItemID, intLoginUserID,
                                         dblItemQty, dblItemCost, intID.ToString(), strTerminalName, DateTime.Now, DateTime.Now, "");
-                            
+
                             if (colPRODUCTTYPE == "K") // kit
                             {
                                 dtblKitDataTable = FetchKitRecord(objSQlComm, intItemID);
@@ -14276,6 +14668,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                 Functions.UpdateMatrixItemStock(objSQlComm, intMatrixOptionID, strMatrixOptionValue1, strMatrixOptionValue2,
                                 strMatrixOptionValue3, -dblItemQty, intLoginUserID);
                             }
+                            if (colPRODUCTTYPE == "V")
+                                ProductVariant.UpdateQty(objSQlComm, intMatrixOptionID, -dblItemQty, intLoginUserID);
 
                             if (colPRODUCTTYPE == "E")
                             {
@@ -14286,7 +14680,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                         {
                             Functions.UpdateItemStockBalance(objSQlComm, intItemID, -dblItemQty * dblItemUOMCount, intLoginUserID);
                             intJ = Functions.AddStockJournal(objSQlComm, "Stock Out", "Work Order", "N", intItemID, intLoginUserID,
-                                        dblItemQty * dblItemUOMCount, dblItemCost, intID.ToString(), strTerminalName, DateTime.Now, DateTime.Now, "");                            
+                                        dblItemQty * dblItemUOMCount, dblItemCost, intID.ToString(), strTerminalName, DateTime.Now, DateTime.Now, "");
                         }
                     }
 
@@ -14552,7 +14946,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     intItemID = Functions.fnInt32(colID);
                     dblItemQty = Functions.fnDouble(colQTY);
 
-                    strItemDescription = colPRODUCT;
+                    strItemDescription = VariantSaleDescription(colPRODUCT, colPRODUCTTYPE, colMATRIXOV2, colMATRIXOV1);
                     strItemProductType = colPRODUCTTYPE;
                     strItemSKU = colSKU;
                     intItemDepartmentID = Functions.fnInt32(colDEPT);
@@ -14625,7 +15019,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     int intJ = 0;
 
                     if (!((colPRODUCTTYPE == "G") || (colPRODUCTTYPE == "A") || (colPRODUCTTYPE == "B") || (colPRODUCTTYPE == "C")
-                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "O") || (colPRODUCTTYPE == "H")))
+                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "O") || (colPRODUCTTYPE == "H") || (colPRODUCTTYPE == "Q") || (colPRODUCTTYPE == "N")))
                     {
                         if (!(colPRODUCTTYPE == "U"))
                         {
@@ -14643,6 +15037,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                 Functions.UpdateMatrixItemStock(objSQlComm, intMatrixOptionID, strMatrixOptionValue1, strMatrixOptionValue2,
                                 strMatrixOptionValue3, -dblItemQty, intLoginUserID);
                             }
+                            if (colPRODUCTTYPE == "V")
+                                ProductVariant.UpdateQty(objSQlComm, intMatrixOptionID, -dblItemQty, intLoginUserID);
 
                             if (colPRODUCTTYPE == "E")
                             {
@@ -14754,7 +15150,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     int intJ = 0;
 
                     if (!((colPRODUCTTYPE == "G") || (colPRODUCTTYPE == "A") || (colPRODUCTTYPE == "B") || (colPRODUCTTYPE == "C")
-                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "O") || (colPRODUCTTYPE == "H")))
+                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "O") || (colPRODUCTTYPE == "H") || (colPRODUCTTYPE == "Q") || (colPRODUCTTYPE == "N")))
                     {
                         if (!(colPRODUCTTYPE == "U"))
                         {
@@ -14772,6 +15168,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                 Functions.UpdateMatrixItemStock(objSQlComm, intMatrixOptionID, strMatrixOptionValue1, strMatrixOptionValue2,
                                 strMatrixOptionValue3, dblItemQty, intLoginUserID);
                             }
+                            if (colPRODUCTTYPE == "V")
+                                ProductVariant.UpdateQty(objSQlComm, intMatrixOptionID, dblItemQty, intLoginUserID);
                         }
                         else
                         {
@@ -14801,7 +15199,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     string colID = "";
                     string colQTY = "";
                     string colPRODUCTTYPE = "";
-                    
+
                     string colUOMCOUNT = "";
                     string colUOMPRICE = "";
                     string colUOMDESC = "";
@@ -14861,7 +15259,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     colMATRIXOV3 = dr["MATRIXOV3"].ToString();
 
                     colPRODUCTTYPE = dr["PRODUCTTYPE"].ToString();
-                   
+
                     intItemID = Functions.fnInt32(colID);
                     dblItemQty = Functions.fnDouble(colQTY);
 
@@ -14875,16 +15273,16 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     strMatrixOptionValue1 = colMATRIXOV1;
                     strMatrixOptionValue2 = colMATRIXOV2;
                     strMatrixOptionValue3 = colMATRIXOV3;
-                    
+
                     int intJ = 0;
 
                     if (!((colPRODUCTTYPE == "G") || (colPRODUCTTYPE == "A") || (colPRODUCTTYPE == "B") || (colPRODUCTTYPE == "C")
-                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "O") || (colPRODUCTTYPE == "H")))
+                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "O") || (colPRODUCTTYPE == "H") || (colPRODUCTTYPE == "Q") || (colPRODUCTTYPE == "N")))
                     {
                         if (!(colPRODUCTTYPE == "U"))
                         {
                             Functions.UpdateItemStockBalance(objSQlComm, intItemID, dblItemQty, intLoginUserID);
-                            intJ = Functions.AddStockJournal(objSQlComm,"Stock In","Adjustment-WO","N",intItemID, intLoginUserID,
+                            intJ = Functions.AddStockJournal(objSQlComm, "Stock In", "Adjustment-WO", "N", intItemID, intLoginUserID,
                                         dblItemQty, dblItemCost, intSuspendInvoiceNo.ToString(), strTerminalName, DateTime.Now, DateTime.Now, "");
 
                             if (colPRODUCTTYPE == "K") // kit
@@ -14897,6 +15295,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                 Functions.UpdateMatrixItemStock(objSQlComm, intMatrixOptionID, strMatrixOptionValue1, strMatrixOptionValue2,
                                 strMatrixOptionValue3, dblItemQty, intLoginUserID);
                             }
+                            if (colPRODUCTTYPE == "V")
+                                ProductVariant.UpdateQty(objSQlComm, intMatrixOptionID, dblItemQty, intLoginUserID);
                         }
                         else
                         {
@@ -14933,7 +15333,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                   + " MixMatchID,MixMatchType,MixMatchValue,MixMatchQty,MixMatchFlag,MixMatchUnique,MixMatchLast,"
                                   + " FeesID,FeesLogic,FeesValue,Fees,FeesTaxRate,FeesTax,FeesText,FeesQty,"
                                   + " SalePriceID,DTaxID,DTaxType,DTaxRate,DTax,EditFlag,Notes, QtyDecimal,PromptPrice,"
-                                  + " BuyNGetFreeHeaderID,BuyNGetFreeCategory,BuyNGetFreeName,Age,TaxIncludeRate,TaxIncludePrice,UOM ) "
+                                  + " BuyNGetFreeHeaderID,BuyNGetFreeCategory,BuyNGetFreeName,Age,TaxIncludeRate,TaxIncludePrice,UOM, "
+                                  + " VariantID,OptionName,VariantName ) "
                                   + " values (@InvoiceNo,@ProductID,@PriceA,@PriceB,@PriceC,@Cost,@Qty, "
                                   + " @PriceOverride,@NewPrice,@DateTimeSuspended,@GiftCertID,@OnSale,@DiscountLevel, "
                                   + " @CustomerID,@MatrixOptionID,@OptionValue1,@OptionValue2,@OptionValue3,"
@@ -14945,7 +15346,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                   + " @MixMatchID,@MixMatchType,@MixMatchValue,@MixMatchQty,@MixMatchFlag,@MixMatchUnique,@MixMatchLast,"
                                   + " @FeesID,@FeesLogic,@FeesValue,@Fees,@FeesTaxRate,@FeesTax,@FeesText,@FeesQty,"
                                   + " @SalePriceID,@DTaxID,@DTaxType,@DTaxRate,@DTax,@EditFlag,@Notes, @QtyDecimal,@PromptPrice,"
-                                  + " @BuyNGetFreeHeaderID,@BuyNGetFreeCategory,@BuyNGetFreeName,@Age,@TaxIncludeRate,@TaxIncludePrice,@UOM ) "
+                                  + " @BuyNGetFreeHeaderID,@BuyNGetFreeCategory,@BuyNGetFreeName,@Age,@TaxIncludeRate,@TaxIncludePrice,@UOM, "
+                                  + " @VariantID,@OptionName,@VariantName ) "
                                   + " select @@IDENTITY AS ID ";
 
                 objSQlComm.CommandText = strSQLComm;
@@ -14959,6 +15361,9 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 objSQlComm.Parameters.Add(new SqlParameter("@PriceOverride", System.Data.SqlDbType.Float));
                 objSQlComm.Parameters.Add(new SqlParameter("@NewPrice", System.Data.SqlDbType.Float));
                 objSQlComm.Parameters.Add(new SqlParameter("@DateTimeSuspended", System.Data.SqlDbType.DateTime));
+                objSQlComm.Parameters.Add(new SqlParameter("@VariantID", System.Data.SqlDbType.Int));
+                objSQlComm.Parameters.Add(new SqlParameter("@OptionName", System.Data.SqlDbType.NVarChar));
+                objSQlComm.Parameters.Add(new SqlParameter("@VariantName", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@GiftCertID", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@OnSale", System.Data.SqlDbType.Char));
                 objSQlComm.Parameters.Add(new SqlParameter("@DiscountLevel", System.Data.SqlDbType.Char));
@@ -14984,7 +15389,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 objSQlComm.Parameters.Add(new SqlParameter("@TaxRate1", System.Data.SqlDbType.Float));
                 objSQlComm.Parameters.Add(new SqlParameter("@TaxRate2", System.Data.SqlDbType.Float));
                 objSQlComm.Parameters.Add(new SqlParameter("@TaxRate3", System.Data.SqlDbType.Float));
-                
+
                 objSQlComm.Parameters.Add(new SqlParameter("@UOMCount", System.Data.SqlDbType.Float));
                 objSQlComm.Parameters.Add(new SqlParameter("@UOMPrice", System.Data.SqlDbType.Float));
                 objSQlComm.Parameters.Add(new SqlParameter("@UOMDesc", System.Data.SqlDbType.NVarChar));
@@ -15001,7 +15406,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 objSQlComm.Parameters.Add(new SqlParameter("@DiscLogic", System.Data.SqlDbType.Char));
                 objSQlComm.Parameters.Add(new SqlParameter("@Discount", System.Data.SqlDbType.Float));
                 objSQlComm.Parameters.Add(new SqlParameter("@DiscValue", System.Data.SqlDbType.Float));
-                
+
                 objSQlComm.Parameters.Add(new SqlParameter("@TaxType1", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@TaxType2", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@TaxType3", System.Data.SqlDbType.Int));
@@ -15079,10 +15484,26 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 objSQlComm.Parameters["@OnSale"].Value = strItemOnSale;
                 objSQlComm.Parameters["@DiscountLevel"].Value = strItemDiscountLevel;
                 objSQlComm.Parameters["@CustomerID"].Value = intCustomerID;
-                objSQlComm.Parameters["@MatrixOptionID"].Value = intMatrixOptionID;
-                objSQlComm.Parameters["@OptionValue1"].Value = strMatrixOptionValue1;
-                objSQlComm.Parameters["@OptionValue2"].Value = strMatrixOptionValue2;
-                objSQlComm.Parameters["@OptionValue3"].Value = strMatrixOptionValue3;
+                if (strItemProductType == "V")
+                {
+                    objSQlComm.Parameters["@MatrixOptionID"].Value = 0;
+                    objSQlComm.Parameters["@OptionValue1"].Value = "";
+                    objSQlComm.Parameters["@OptionValue2"].Value = "";
+                    objSQlComm.Parameters["@OptionValue3"].Value = "";
+                    objSQlComm.Parameters["@VariantID"].Value = intMatrixOptionID;
+                    objSQlComm.Parameters["@OptionName"].Value = strMatrixOptionValue2;
+                    objSQlComm.Parameters["@VariantName"].Value = strMatrixOptionValue1;
+                }
+                else
+                {
+                    objSQlComm.Parameters["@MatrixOptionID"].Value = intMatrixOptionID;
+                    objSQlComm.Parameters["@OptionValue1"].Value = strMatrixOptionValue1;
+                    objSQlComm.Parameters["@OptionValue2"].Value = strMatrixOptionValue2;
+                    objSQlComm.Parameters["@OptionValue3"].Value = strMatrixOptionValue3;
+                    objSQlComm.Parameters["@VariantID"].Value = 0;
+                    objSQlComm.Parameters["@OptionName"].Value = "";
+                    objSQlComm.Parameters["@VariantName"].Value = "";
+                }
                 objSQlComm.Parameters["@Cost"].Value = dblItemCost;
                 objSQlComm.Parameters["@Qty"].Value = dblItemQty;
 
@@ -15101,7 +15522,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 objSQlComm.Parameters["@TaxRate1"].Value = dblItemTaxRate1;
                 objSQlComm.Parameters["@TaxRate2"].Value = dblItemTaxRate2;
                 objSQlComm.Parameters["@TaxRate3"].Value = dblItemTaxRate3;
-                
+
 
                 objSQlComm.Parameters["@UOMCount"].Value = dblItemUOMCount;
                 objSQlComm.Parameters["@UOMPrice"].Value = dblItemUOMPrice;
@@ -15197,7 +15618,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 return false;
             }
         }
-        
+
         public bool DeleteSuspendItemDetails(SqlCommand objSQlComm, int intRefID)
         {
             objSQlComm.Parameters.Clear();
@@ -15246,7 +15667,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        public bool UpdateSerialisedItemTagForRepair(SqlCommand objSQlComm,int intRefID)
+        public bool UpdateSerialisedItemTagForRepair(SqlCommand objSQlComm, int intRefID)
         {
             objSQlComm.Parameters.Clear();
             try
@@ -15325,7 +15746,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             SqlDataReader sqlDataReader = null;
             try
             {
-                string strSQLComm =   " insert into WorkOrder( WorkOrderNo,ProductID,PriceA,PriceB,PriceC,Cost,Qty, "
+                string strSQLComm = " insert into WorkOrder( WorkOrderNo,ProductID,PriceA,PriceB,PriceC,Cost,Qty, "
                                     + " PriceOverride,NewPrice,OnSale,DiscountLevel,CustomerID,MatrixOptionID,"
                                     + " OptionValue1,OptionValue2,OptionValue3,SKU,Description,ProductType,"
                                     + " DepartmentID,CategoryID,TaxID1,TaxID2,TaxID3,Taxable1,Taxable2,Taxable3,"
@@ -15470,7 +15891,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 objSQlComm.Parameters["@DTaxRate"].Value = dblDTxRate;
                 objSQlComm.Parameters["@DTax"].Value = dblDTx;
                 objSQlComm.Parameters["@EditFlag"].Value = sEditFlag;
-                
+
                 objSQlComm.Parameters["@FeesID"].Value = intFeesID;
                 objSQlComm.Parameters["@FeesLogic"].Value = strFeesLogic;
                 objSQlComm.Parameters["@FeesValue"].Value = dblFeesValue;
@@ -15583,13 +16004,13 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
         {
             DataTable dtbl = new DataTable();
 
-            string strSQLComm = " select i.ID as InvoiceNo,i.TotalSale as Amount,s.DateTimeSuspended, "
+            string strSQLComm = " select " + ShownInvoiceNo("i") + " as InvoiceNo,i.TotalSale as Amount,s.DateTimeSuspended, "
                               + " s.CustomerID,c.LastName + ', ' + c.FirstName AS Customer, i.CustomerDOB from Invoice as i "
                               + " left outer join suspnded as s on i.ID = s.InvoiceNo left outer join "
                               + " Customer as c on c.ID = s.CustomerID where (i.Status = 2) order by i.ID desc ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
-            
+
             SqlDataReader objSQLReader = null;
 
             try
@@ -15602,7 +16023,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 dtbl.Columns.Add("DateTimeSuspended", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Customer", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("CustomerDOB", System.Type.GetType("System.String"));
-                string  strPrevInv = "";
+                string strPrevInv = "";
                 string strCustName = "";
                 while (objSQLReader.Read())
                 {
@@ -15639,7 +16060,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
         {
             DataTable dtbl = new DataTable();
 
-            string strSQLComm = " select i.ID as InvoiceNo,i.TotalSale as Amount,s.DateTimeSuspended, "
+            string strSQLComm = " select " + ShownInvoiceNo("i") + " as InvoiceNo,i.TotalSale as Amount,s.DateTimeSuspended, "
                               + " s.CustomerID,c.LastName + ', ' + c.FirstName AS Customer from Invoice as i "
                               + " left outer join suspnded as s on i.ID = s.InvoiceNo left outer join "
                               + " Customer as c on c.ID = s.CustomerID where (i.Status = 2) and  s.InvoiceNo = @InvoiceNo order by i.ID desc ";
@@ -15789,6 +16210,9 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 dtbl.Columns.Add("GRate", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("GPrice", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("UOM", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("VariantID", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("OptionName", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("VariantName", System.Type.GetType("System.String"));
 
                 while (objSQLReader.Read())
                 {
@@ -15865,7 +16289,10 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                                 objSQLReader["Age"].ToString(),
                                                 objSQLReader["TaxIncludeRate"].ToString(),
                                                 objSQLReader["TaxIncludePrice"].ToString(),
-                                                objSQLReader["UOM"].ToString()
+                                                objSQLReader["UOM"].ToString(),
+                                                objSQLReader["VariantID"].ToString(),
+                                                objSQLReader["OptionName"].ToString(),
+                                                objSQLReader["VariantName"].ToString()
                     });
                 }
                 objSQLReader.Close();
@@ -16083,7 +16510,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 dtbl.Columns.Add("MatrixOV1", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("MatrixOV2", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("MatrixOV3", System.Type.GetType("System.String"));
-                
+
                 while (sqlDataReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {sqlDataReader["ID"].ToString(),
@@ -16178,7 +16605,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        public DataTable FetchWorkOrderData(int WOTYPE, int CID,int DID, DateTime FDT, DateTime TDT,string StoreCd)
+        public DataTable FetchWorkOrderData(int WOTYPE, int CID, int DID, DateTime FDT, DateTime TDT, string StoreCd)
         {
             DataTable dtbl = new DataTable();
             DateTime FormatStartDate = DateTime.Now;
@@ -16268,7 +16695,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     else strCustName = "";
 
                     if (objSQLReader["InvoiceNo"].ToString() == "0") strAmt = objSQLReader["TotalAmount"].ToString();
-                    else strAmt = objSQLReader["TotalSale"].ToString(); ;   
+                    else strAmt = objSQLReader["TotalSale"].ToString(); ;
 
                     if ((strPrevInv == "") || (strPrevInv != objSQLReader["WorkOrderNo"].ToString()))
                     {
@@ -16304,7 +16731,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             string strSQLType = "";
             string strSQLCustomer = "";
             string strSQLDate = "";
-           
+
 
             string strSQLComm = " select s.WorkOrderNo,isnull(s.InvoiceNo,0) as InvoiceNo,s.CreatedOn, s.PaymentDate, "
                               + " s.CustomerID, c.LastName + ', ' + c.FirstName as Customer,s.TotalAmount,"
@@ -16367,12 +16794,12 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        public DataTable FetchReprintData(  int Category, int PID, int CID,int DID, DateTime FDT, DateTime TDT,
+        public DataTable FetchReprintData(int Category, int PID, int CID, int DID, DateTime FDT, DateTime TDT,
                                             int AID, double FAmt, double TAmt, int CURCID, string StoreC, int EID)
         {
             DateTime FormatStartDate = DateTime.Now;
             DateTime FormatEndDate = DateTime.Now;
-            
+
             DataTable dtbl = new DataTable();
             string SKUfilter1 = "";
             string SKUfilter2 = "";
@@ -16411,32 +16838,32 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
             if (DID == 1)
             {
-                FormatStartDate =  new DateTime(FDT.Year, FDT.Month, FDT.Day, 0, 0, 1);
+                FormatStartDate = new DateTime(FDT.Year, FDT.Month, FDT.Day, 0, 0, 1);
                 FormatEndDate = new DateTime(TDT.Year, TDT.Month, TDT.Day, 23, 59, 59);
                 Datefilter1 = " and i.CreatedOn between @DT1 and @DT2 ";
             }
-           
+
 
             if (AID == 1)
             {
-                if (Category == 0) 
+                if (Category == 0)
                     Amtfilter1 = " and i.TotalSale > @AT1";
-                else 
+                else
                     Amtfilter1 = " having sum(i.TotalSale) > @AT1";
             }
             if (AID == 2)
             {
-                if (Category == 0) 
+                if (Category == 0)
                     Amtfilter1 = " and i.TotalSale < @AT1";
-                else 
+                else
                     Amtfilter1 = " having sum(i.TotalSale) < @AT1";
             }
 
             if (AID == 3)
             {
-                if (Category == 0) 
+                if (Category == 0)
                     Amtfilter1 = " and i.TotalSale between @AT1 and  @AT2 ";
-                else 
+                else
                     Amtfilter1 = " having sum(i.TotalSale) between @AT1 and  @AT2 ";
             }
 
@@ -16444,10 +16871,10 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             {
                 Employeefilter = " and i.CreatedBy = @EMP ";
             }
-            
+
             if (Category == 0)
             {
-                strSQLComm = " select i.ID as InvoiceNo,i.TotalSale as Amount,i.CustomerID as CID, i.Coupon,"
+                strSQLComm = " select " + ShownInvoiceNo("i") + " as InvoiceNo, i.ID as InvoiceID, i.TotalSale as Amount,i.CustomerID as CID, i.Coupon,"
                            + " isnull(c.CustomerID, '') as CustID,c.LastName + ', ' + c.FirstName as Customer, "
                            + " isnull(c.Company, '') as CustCompany, isnull(v.InvoiceNo,0) as VoidNo, t.CloseoutID, i.CustomerDOB, isnull(GiftAidFlag,'N') as GA from "
                            + " Trans t Left outer Join  Invoice AS i on t.ID=i.TransactionNo left outer join "
@@ -16460,7 +16887,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
             if (Category == 1)
             {
-                strSQLComm = " select distinct i.LayawayNo as InvoiceNo,sum(i.TotalSale) as Amount,i.CustomerID as CID,i.Coupon,"
+                strSQLComm = " select distinct i.LayawayNo as InvoiceNo, i.LayawayNo as InvoiceID, sum(i.TotalSale) as Amount,i.CustomerID as CID,i.Coupon,"
                             + " isnull(c.CustomerID, '') as CustID, c.LastName + ', ' + c.FirstName as Customer, "
                             + " isnull(c.Company, '') as CustCompany, 0 as VoidNo, i.CustomerDOB, isnull(GiftAidFlag,'N') as GA from Invoice AS i left outer join "
                             + " Customer AS c ON c.ID = i.CustomerID " + SKUfilter1
@@ -16469,7 +16896,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                             + " group by i.LayawayNo,i.CustomerID,c.CustomerID,c.LastName,c.FirstName, c.Company,i.Coupon,i.CustomerDOB, isnull(GiftAidFlag,'N') " + Amtfilter1
                             + " order by i.LayawayNo desc ";
             }
-            
+
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
 
             if (CID > 0)
@@ -16531,6 +16958,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 dtbl.Columns.Add("Coupon", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("CustomerDOB", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("GA", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("InvoiceID", System.Type.GetType("System.String"));
                 string strPrevInv = "";
                 string strCustID = "";
                 string strCustName = "";
@@ -16570,7 +16998,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                                 strCustName,strCustCompany,strVoidNo,strVoid,
                                                 Functions.fnDouble(objSQLReader["Coupon"].ToString()),
                                                 objSQLReader["CustomerDOB"].ToString(),
-                                                objSQLReader["GA"].ToString()});
+                                                objSQLReader["GA"].ToString(),
+                                                objSQLReader["InvoiceID"].ToString()});
                     }
                     strPrevInv = objSQLReader["InvoiceNo"].ToString();
                 }
@@ -16590,7 +17019,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        public DataTable FetchReprintData_Specific(int Category, int CURCID, int PID)
+        public DataTable FetchReprintData_Specific(int Category, int CURCID, string invoiceNo)
         {
             DateTime FormatStartDate = DateTime.Now;
             DateTime FormatEndDate = DateTime.Now;
@@ -16613,37 +17042,37 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             {
                 CategoryFilter = " and i.LayawayNo > 0 ";
             }
-            
+
 
             if (Category == 0)
             {
-                strSQLComm = " select i.ID as InvoiceNo,i.TotalSale as Amount,i.CustomerID as CID, i.Coupon,"
+                strSQLComm = " select " + ShownInvoiceNo("i") + " as InvoiceNo, i.ID as InvoiceID, i.TotalSale as Amount,i.CustomerID as CID, i.Coupon,"
                            + " isnull(c.CustomerID, '') as CustID,c.LastName + ', ' + c.FirstName as Customer, "
                            + " isnull(c.Company, '') as CustCompany, isnull(v.InvoiceNo,0) as VoidNo, t.CloseoutID from "
                            + " Trans t Left outer Join  Invoice AS i on t.ID=i.TransactionNo left outer join "
                            + " Customer as c on c.ID = i.CustomerID "
                            + " left outer join VoidInv v on v.InvoiceNo = i.ID "
                            + " where (1 = 1) and i.ServiceType = 'Sales' "
-                           + CategoryFilter 
-                           + " and i.ID = @prm order by i.ID desc ";
+                           + CategoryFilter
+                           + " and (" + ShownInvoiceNo("i") + " = @prm or cast(i.ID as varchar(50)) = @prm) order by i.ID desc ";
             }
 
             if (Category == 1)
             {
-                strSQLComm =  " select distinct i.LayawayNo as InvoiceNo,sum(i.TotalSale) as Amount,i.CustomerID as CID,i.Coupon,"
+                strSQLComm = " select distinct i.LayawayNo as InvoiceNo, i.LayawayNo as InvoiceID, sum(i.TotalSale) as Amount,i.CustomerID as CID,i.Coupon,"
                             + " isnull(c.CustomerID, '') as CustID, c.LastName + ', ' + c.FirstName as Customer, "
                             + " isnull(c.Company, '') as CustCompany, 0 as VoidNo from Invoice AS i left outer join "
                             + " Customer AS c ON c.ID = i.CustomerID " + SKUfilter1
-                            + " where (1 = 1) and i.ServiceType = 'Sales' and i.LayawayNo = @prm  " 
-                            + CategoryFilter 
+                            + " where (1 = 1) and i.ServiceType = 'Sales' and cast(i.LayawayNo as varchar(50)) = @prm  "
+                            + CategoryFilter
                             + " group by i.LayawayNo,i.CustomerID,c.CustomerID,c.LastName,c.FirstName, c.Company,i.Coupon "
                             + " order by i.LayawayNo desc ";
             }
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
 
-            objSQlComm.Parameters.Add(new SqlParameter("@prm", System.Data.SqlDbType.Int));
-            objSQlComm.Parameters["@prm"].Value = PID;
+            objSQlComm.Parameters.Add(new SqlParameter("@prm", System.Data.SqlDbType.VarChar, 50));
+            objSQlComm.Parameters["@prm"].Value = (invoiceNo ?? "").Trim();
 
             SqlDataReader objSQLReader = null;
 
@@ -16661,6 +17090,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 dtbl.Columns.Add("VoidNo", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("IsVoid", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Coupon", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("InvoiceID", System.Type.GetType("System.String"));
 
                 string strPrevInv = "";
                 string strCustID = "";
@@ -16699,7 +17129,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                                 objSQLReader["CID"].ToString(),
                                                 strCustID,
                                                 strCustName,strCustCompany,strVoidNo,strVoid,
-                                                Functions.fnDouble(objSQLReader["Coupon"].ToString()) });
+                                                Functions.fnDouble(objSQLReader["Coupon"].ToString()),
+                                                objSQLReader["InvoiceID"].ToString() });
                     }
                     strPrevInv = objSQLReader["InvoiceNo"].ToString();
                 }
@@ -17016,7 +17447,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             {
                 sqlInvFilter = " and i.Status = 15 and i.RentReturnFlag = 'N' ";
             }
-            
+
             if (CID > 0)
             {
                 Customerfilter = " and c.ID = @CID ";
@@ -17060,7 +17491,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 Amtfilter1 = " and i.TotalSale between @AT1 and  @AT2 ";
             }
 
-            strSQLComm = " select i.ID as InvoiceNo,i.TotalSale as Amount,i.CustomerID as CID,isnull(c.CustomerID, '') as CustID, "
+            strSQLComm = " select i.ID as InvoiceNo, " + ShownInvoiceNo("i") + " as ShownNo, i.TotalSale as Amount,i.CustomerID as CID,isnull(c.CustomerID, '') as CustID, "
                        + " c.LastName + ', ' + c.FirstName AS Customer,isnull(c.Company, '') as CustCompany, "
                        + " isnull(v.InvoiceNo,0) as VoidNo,t.CloseoutID,i.Status as RentStatus,i.RentDeposit,i.RentReturnDeposit, "
                        + " i.RentDeposit - i.RentReturnDeposit as ReturnDeposit,i.RentReturnFlag,t.TransDate,i.IsRentCalculated from trans t "
@@ -17068,7 +17499,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                        + SKUfilter1 + " left outer join voidinv v on v.InvoiceNo = i.ID where (1 = 1) "
                        + " and i.ServiceType = 'Rent' "
                        + SKUfilter2 + Customerfilter + Datefilter1 + Amtfilter1 + sqlInvFilter + " order by i.ID desc ";
-            
+
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
 
             if (CID > 0)
@@ -17179,198 +17610,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                         voidflg = "N";
                     }
 
-                    info1 = "Inv # " + objSQLReader["InvoiceNo"].ToString();
-
-
-
-                    if (Functions.fnInt32(objSQLReader["CID"].ToString()) > 0)
-                    {
-                        info2 = "Customer : " + strCustName;
-                    }
-
-
-
-                    if (Functions.fnInt32(objSQLReader["RentStatus"].ToString()) == 15)
-                    {
-                        if (objSQLReader["IsRentCalculated"].ToString() == "N")
-                        {
-                            if (info2 == "") 
-                                info2 = "Amt. " + Functions.fnDouble(objSQLReader["Amount"].ToString()).ToString("f");
-                            else 
-                                info2 = info2 + "\n" + "Amt. " + Functions.fnDouble(objSQLReader["Amount"].ToString()).ToString("f");
-                        }
-
-                        if (Functions.fnDouble(objSQLReader["RentDeposit"].ToString()) > 0)
-                        {
-                            if (info2 == "") 
-                                info2 = "Deposit " + Functions.fnDouble(objSQLReader["RentDeposit"].ToString()).ToString("f");
-                            else 
-                                info2 = info2 + "\n" + "Deposit " + Functions.fnDouble(objSQLReader["RentDeposit"].ToString()).ToString("f");
-                        }
-                        if (objSQLReader["RentReturnFlag"].ToString() == "Y")
-                        {
-                            info4 = "closed";
-                            voidflg = "N";
-                        }
-                        else
-                        {
-                            if (Functions.fnDouble(objSQLReader["RentReturnDeposit"].ToString()) > 0)
-                            {
-                                if (info2 == "") 
-                                    info2 = "Return Deposit " + Functions.fnDouble(objSQLReader["RentReturnDeposit"].ToString()).ToString("f");
-                                else 
-                                    info2 = info2 + "\n" + "Return Deposit " + Functions.fnDouble(objSQLReader["RentReturnDeposit"].ToString()).ToString("f");
-                            }
-                        }
-                    }
-
-                    if (Functions.fnInt32(objSQLReader["RentStatus"].ToString()) == 16)
-                    {
-                        voidflg = "N";
-                        info4 = "returned";
-                        if (Functions.fnDouble(objSQLReader["RentDeposit"].ToString()) < 0)
-                        {
-                            if (info2 == "") 
-                                info2 = "Return Deposit " + (-Functions.fnDouble(objSQLReader["RentDeposit"].ToString())).ToString("f");
-                            else 
-                                info2 = info2 + "\n" + "Return Deposit " + (-Functions.fnDouble(objSQLReader["RentDeposit"].ToString())).ToString("f");
-                        }
-                    }
-
-                    if ((strPrevInv == "") || (strPrevInv != objSQLReader["InvoiceNo"].ToString()))
-                    {
-                        dtbl.Rows.Add(new object[] {
-                                                        objSQLReader["InvoiceNo"].ToString(),
-                                                        Functions.fnDouble(objSQLReader["Amount"].ToString()),
-                                                        objSQLReader["CID"].ToString(),
-                                                        strCustID,strCustName,strCustCompany,strVoidNo,strVoid,
-                                                        objSQLReader["RentStatus"].ToString(),
-                                                        Functions.fnDouble(objSQLReader["RentDeposit"].ToString()),
-                                                        Functions.fnDouble(objSQLReader["RentReturnDeposit"].ToString()),
-                                                        Functions.fnDouble(objSQLReader["ReturnDeposit"].ToString()),
-                                                        objSQLReader["RentReturnFlag"].ToString(),info1,info2,
-                                                        Functions.fnDate(objSQLReader["TransDate"].ToString()).ToString("d") + "\n" +
-                                                        Functions.fnDate(objSQLReader["TransDate"].ToString()).ToString("t"),
-                                                        info4,objSQLReader["IsRentCalculated"].ToString(),voidflg,
-                                                        objSQLReader["TransDate"].ToString()
-                                                });
-                    }
-                    strPrevInv = objSQLReader["InvoiceNo"].ToString();
-                }
-                objSQLReader.Close();
-                objSQlComm.Dispose();
-                sqlConn.Close();
-                return dtbl;
-            }
-            catch (SqlException SQLDBException)
-            {
-                string strErrMsg = "";
-                strErrMsg = SQLDBException.Message;
-                sqlConn.Close();
-                objSQLReader.Close();
-                objSQlComm.Dispose();
-                return null;
-            }
-        }
-
-        public DataTable FetchRentHeaderData_Specific(int PID,int CURCID, int InvFilter, string StoreCd)
-        {
-            DateTime FormatStartDate = DateTime.Now;
-            DateTime FormatEndDate = DateTime.Now;
-
-            DataTable dtbl = new DataTable();
-            string strSQLComm = "";
-
-            string sqlInvFilter = "";
-
-            if (InvFilter == 0)
-            {
-                sqlInvFilter = " and i.Status = 15 and i.RentReturnFlag = 'N' ";
-            }
-
-            strSQLComm = " select i.ID as InvoiceNo,i.TotalSale as Amount,i.CustomerID as CID,isnull(c.CustomerID, '') as CustID, "
-                       + " c.LastName + ', ' + c.FirstName AS Customer,isnull(c.Company, '') as CustCompany, "
-                       + " isnull(v.InvoiceNo,0) as VoidNo,t.CloseoutID,i.Status as RentStatus,i.RentDeposit,i.RentReturnDeposit, "
-                       + " i.RentDeposit - i.RentReturnDeposit as ReturnDeposit,i.RentReturnFlag,t.TransDate,i.IsRentCalculated from trans t "
-                       + " left outer join invoice as i on t.ID = i.TransactionNo left outer join customer as c on c.ID = i.CustomerID and c.issuestore='" + StoreCd + "' "
-                       + " left outer join voidinv v on v.InvoiceNo = i.ID where (1 = 1) "
-                       + " and i.ServiceType = 'Rent' and i.ID = @PID "
-                       + sqlInvFilter + " order by i.ID desc ";
-
-            SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
-
-            objSQlComm.Parameters.Add(new SqlParameter("@PID", System.Data.SqlDbType.Int));
-            objSQlComm.Parameters["@PID"].Value = PID;
-
-            SqlDataReader objSQLReader = null;
-
-            try
-            {
-                if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
-                objSQLReader = objSQlComm.ExecuteReader();
-
-                dtbl.Columns.Add("InvoiceNo", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("Amount", System.Type.GetType("System.Double"));
-                dtbl.Columns.Add("CID", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("CustomerID", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("Customer", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("Company", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("VoidNo", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("IsVoid", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("RentStatus", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("RentDeposit", System.Type.GetType("System.Double"));
-                dtbl.Columns.Add("RentReturnDeposit", System.Type.GetType("System.Double"));
-                dtbl.Columns.Add("DepositReturn", System.Type.GetType("System.Double"));
-                dtbl.Columns.Add("RentReturnFlag", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("RentInfo1", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("RentInfo2", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("RentInfo3", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("RentInfo4", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("IsRentCalculated", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("CanVoid", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("TranDate", System.Type.GetType("System.String"));
-
-                string strPrevInv = "";
-                string strCustID = "";
-                string strCustName = "";
-                string strCustCompany = "";
-                string strVoid = "Y";
-                string strVoidNo = "0";
-                string voidflg = "Y";
-
-                while (objSQLReader.Read())
-                {
-                    if (objSQLReader["CID"].ToString() != "0")
-                    {
-                        strCustID = objSQLReader["CustID"].ToString();
-                        strCustName = objSQLReader["Customer"].ToString();
-                        strCustCompany = objSQLReader["CustCompany"].ToString();
-                    }
-                    else
-                    {
-                        strCustID = "";
-                        strCustName = "";
-                        strCustCompany = "";
-                    }
-
-                    string info1 = "";
-                    string info2 = "";
-                    string info4 = "";
-                    voidflg = "Y";
-                    strVoid = "Y";
-                    strVoidNo = "0";
-                    strVoidNo = objSQLReader["VoidNo"].ToString();
-                    if (CURCID == Functions.fnInt32(objSQLReader["CloseoutID"].ToString())) strVoid = "Y";
-                    else strVoid = "N";
-                    if (strVoidNo != "0") strVoid = "N";
-
-                    if (Functions.fnInt32(objSQLReader["InvoiceNo"].ToString()) == Functions.fnInt32(objSQLReader["VoidNo"].ToString()))
-                    {
-                        info4 = "void";
-                        voidflg = "N";
-                    }
-
-                    info1 = "Inv # " + objSQLReader["InvoiceNo"].ToString();
+                    info1 = "Inv # " + objSQLReader["ShownNo"].ToString();
 
 
 
@@ -17464,7 +17704,198 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        public DataTable FetchRentDetailData(int pInvNo,string pCalc, string returnflag)
+        public DataTable FetchRentHeaderData_Specific(int PID, int CURCID, int InvFilter, string StoreCd)
+        {
+            DateTime FormatStartDate = DateTime.Now;
+            DateTime FormatEndDate = DateTime.Now;
+
+            DataTable dtbl = new DataTable();
+            string strSQLComm = "";
+
+            string sqlInvFilter = "";
+
+            if (InvFilter == 0)
+            {
+                sqlInvFilter = " and i.Status = 15 and i.RentReturnFlag = 'N' ";
+            }
+
+            strSQLComm = " select i.ID as InvoiceNo, " + ShownInvoiceNo("i") + " as ShownNo, i.TotalSale as Amount,i.CustomerID as CID,isnull(c.CustomerID, '') as CustID, "
+                       + " c.LastName + ', ' + c.FirstName AS Customer,isnull(c.Company, '') as CustCompany, "
+                       + " isnull(v.InvoiceNo,0) as VoidNo,t.CloseoutID,i.Status as RentStatus,i.RentDeposit,i.RentReturnDeposit, "
+                       + " i.RentDeposit - i.RentReturnDeposit as ReturnDeposit,i.RentReturnFlag,t.TransDate,i.IsRentCalculated from trans t "
+                       + " left outer join invoice as i on t.ID = i.TransactionNo left outer join customer as c on c.ID = i.CustomerID and c.issuestore='" + StoreCd + "' "
+                       + " left outer join voidinv v on v.InvoiceNo = i.ID where (1 = 1) "
+                       + " and i.ServiceType = 'Rent' and i.ID = @PID "
+                       + sqlInvFilter + " order by i.ID desc ";
+
+            SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
+
+            objSQlComm.Parameters.Add(new SqlParameter("@PID", System.Data.SqlDbType.Int));
+            objSQlComm.Parameters["@PID"].Value = PID;
+
+            SqlDataReader objSQLReader = null;
+
+            try
+            {
+                if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
+                objSQLReader = objSQlComm.ExecuteReader();
+
+                dtbl.Columns.Add("InvoiceNo", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("Amount", System.Type.GetType("System.Double"));
+                dtbl.Columns.Add("CID", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("CustomerID", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("Customer", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("Company", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("VoidNo", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("IsVoid", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("RentStatus", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("RentDeposit", System.Type.GetType("System.Double"));
+                dtbl.Columns.Add("RentReturnDeposit", System.Type.GetType("System.Double"));
+                dtbl.Columns.Add("DepositReturn", System.Type.GetType("System.Double"));
+                dtbl.Columns.Add("RentReturnFlag", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("RentInfo1", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("RentInfo2", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("RentInfo3", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("RentInfo4", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("IsRentCalculated", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("CanVoid", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("TranDate", System.Type.GetType("System.String"));
+
+                string strPrevInv = "";
+                string strCustID = "";
+                string strCustName = "";
+                string strCustCompany = "";
+                string strVoid = "Y";
+                string strVoidNo = "0";
+                string voidflg = "Y";
+
+                while (objSQLReader.Read())
+                {
+                    if (objSQLReader["CID"].ToString() != "0")
+                    {
+                        strCustID = objSQLReader["CustID"].ToString();
+                        strCustName = objSQLReader["Customer"].ToString();
+                        strCustCompany = objSQLReader["CustCompany"].ToString();
+                    }
+                    else
+                    {
+                        strCustID = "";
+                        strCustName = "";
+                        strCustCompany = "";
+                    }
+
+                    string info1 = "";
+                    string info2 = "";
+                    string info4 = "";
+                    voidflg = "Y";
+                    strVoid = "Y";
+                    strVoidNo = "0";
+                    strVoidNo = objSQLReader["VoidNo"].ToString();
+                    if (CURCID == Functions.fnInt32(objSQLReader["CloseoutID"].ToString())) strVoid = "Y";
+                    else strVoid = "N";
+                    if (strVoidNo != "0") strVoid = "N";
+
+                    if (Functions.fnInt32(objSQLReader["InvoiceNo"].ToString()) == Functions.fnInt32(objSQLReader["VoidNo"].ToString()))
+                    {
+                        info4 = "void";
+                        voidflg = "N";
+                    }
+
+                    info1 = "Inv # " + objSQLReader["ShownNo"].ToString();
+
+
+
+                    if (Functions.fnInt32(objSQLReader["CID"].ToString()) > 0)
+                    {
+                        info2 = "Customer : " + strCustName;
+                    }
+
+
+
+                    if (Functions.fnInt32(objSQLReader["RentStatus"].ToString()) == 15)
+                    {
+                        if (objSQLReader["IsRentCalculated"].ToString() == "N")
+                        {
+                            if (info2 == "")
+                                info2 = "Amt. " + Functions.fnDouble(objSQLReader["Amount"].ToString()).ToString("f");
+                            else
+                                info2 = info2 + "\n" + "Amt. " + Functions.fnDouble(objSQLReader["Amount"].ToString()).ToString("f");
+                        }
+
+                        if (Functions.fnDouble(objSQLReader["RentDeposit"].ToString()) > 0)
+                        {
+                            if (info2 == "")
+                                info2 = "Deposit " + Functions.fnDouble(objSQLReader["RentDeposit"].ToString()).ToString("f");
+                            else
+                                info2 = info2 + "\n" + "Deposit " + Functions.fnDouble(objSQLReader["RentDeposit"].ToString()).ToString("f");
+                        }
+                        if (objSQLReader["RentReturnFlag"].ToString() == "Y")
+                        {
+                            info4 = "closed";
+                            voidflg = "N";
+                        }
+                        else
+                        {
+                            if (Functions.fnDouble(objSQLReader["RentReturnDeposit"].ToString()) > 0)
+                            {
+                                if (info2 == "")
+                                    info2 = "Return Deposit " + Functions.fnDouble(objSQLReader["RentReturnDeposit"].ToString()).ToString("f");
+                                else
+                                    info2 = info2 + "\n" + "Return Deposit " + Functions.fnDouble(objSQLReader["RentReturnDeposit"].ToString()).ToString("f");
+                            }
+                        }
+                    }
+
+                    if (Functions.fnInt32(objSQLReader["RentStatus"].ToString()) == 16)
+                    {
+                        voidflg = "N";
+                        info4 = "returned";
+                        if (Functions.fnDouble(objSQLReader["RentDeposit"].ToString()) < 0)
+                        {
+                            if (info2 == "")
+                                info2 = "Return Deposit " + (-Functions.fnDouble(objSQLReader["RentDeposit"].ToString())).ToString("f");
+                            else
+                                info2 = info2 + "\n" + "Return Deposit " + (-Functions.fnDouble(objSQLReader["RentDeposit"].ToString())).ToString("f");
+                        }
+                    }
+
+                    if ((strPrevInv == "") || (strPrevInv != objSQLReader["InvoiceNo"].ToString()))
+                    {
+                        dtbl.Rows.Add(new object[] {
+                                                        objSQLReader["InvoiceNo"].ToString(),
+                                                        Functions.fnDouble(objSQLReader["Amount"].ToString()),
+                                                        objSQLReader["CID"].ToString(),
+                                                        strCustID,strCustName,strCustCompany,strVoidNo,strVoid,
+                                                        objSQLReader["RentStatus"].ToString(),
+                                                        Functions.fnDouble(objSQLReader["RentDeposit"].ToString()),
+                                                        Functions.fnDouble(objSQLReader["RentReturnDeposit"].ToString()),
+                                                        Functions.fnDouble(objSQLReader["ReturnDeposit"].ToString()),
+                                                        objSQLReader["RentReturnFlag"].ToString(),info1,info2,
+                                                        Functions.fnDate(objSQLReader["TransDate"].ToString()).ToString("d") + "\n" +
+                                                        Functions.fnDate(objSQLReader["TransDate"].ToString()).ToString("t"),
+                                                        info4,objSQLReader["IsRentCalculated"].ToString(),voidflg,
+                                                        objSQLReader["TransDate"].ToString()
+                                                });
+                    }
+                    strPrevInv = objSQLReader["InvoiceNo"].ToString();
+                }
+                objSQLReader.Close();
+                objSQlComm.Dispose();
+                sqlConn.Close();
+                return dtbl;
+            }
+            catch (SqlException SQLDBException)
+            {
+                string strErrMsg = "";
+                strErrMsg = SQLDBException.Message;
+                sqlConn.Close();
+                objSQLReader.Close();
+                objSQlComm.Dispose();
+                return null;
+            }
+        }
+
+        public DataTable FetchRentDetailData(int pInvNo, string pCalc, string returnflag)
         {
             DataTable dtbl = new DataTable();
             string strSQLComm = "";
@@ -17511,15 +17942,15 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 dtbl.Columns.Add("RentDuration", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("RentDeposit", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("RentDurationDisplay", System.Type.GetType("System.String"));
-                
+
                 dtbl.Columns.Add("Taxable1", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Taxable2", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Taxable3", System.Type.GetType("System.String"));
-                
+
                 dtbl.Columns.Add("TaxID1", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TaxID2", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TaxID3", System.Type.GetType("System.String"));
-                
+
                 dtbl.Columns.Add("TaxRate1", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TaxRate2", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TaxRate3", System.Type.GetType("System.String"));
@@ -17718,8 +18149,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        public DataTable FetchRepairHeaderData(int PID,int CID,int DID,DateTime FDT,DateTime TDT,int RNO, string RITM,
-                                               int CURCID,int InvFilter,string StoreCd)
+        public DataTable FetchRepairHeaderData(int PID, int CID, int DID, DateTime FDT, DateTime TDT, int RNO, string RITM,
+                                               int CURCID, int InvFilter, string StoreCd)
         {
             DateTime FormatStartDate = DateTime.Now;
             DateTime FormatEndDate = DateTime.Now;
@@ -17742,7 +18173,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             {
                 sqlInvFilter = " and (i.Status = 17 or i.Status = 4 )";
             }
-            
+
             if (RNO > 0)
             {
                 RepairNoFilter = " and i.ID = " + RNO.ToString();
@@ -17750,7 +18181,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
             if (RITM != "")
             {
-                RepairItemFilter = " and i.RepairItemName like '%" + RITM.ToString()+ "%'" ;
+                RepairItemFilter = " and i.RepairItemName like '%" + RITM.ToString() + "%'";
             }
 
             if (CID > 0)
@@ -17781,7 +18212,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 Datefilter1 = " and i.CreatedOn between @DT1 and @DT2 ";
             }
 
-            strSQLComm = " select i.ID as InvoiceNo,i.TotalSale as Amount,i.CustomerID as CID,isnull(c.CustomerID, '') as CustID,"
+            strSQLComm = " select i.ID as InvoiceNo, " + ShownInvoiceNo("i") + " as ShownNo, i.TotalSale as Amount,i.CustomerID as CID,isnull(c.CustomerID, '') as CustID,"
                        + " c.LastName + ', ' + c.FirstName AS Customer,isnull(c.Company, '') as CustCompany,"
                        + " isnull(v.InvoiceNo,0) as VoidNo,t.CloseoutID,i.Status as Status,i.RepairAmount,i.RepairAdvanceAmount,"
                        + " i.RepairDueAmount,i.RepairStatus,isnull(i.RepairDeliveryDate,'') as ExpectedDeliveryDate, "
@@ -17820,7 +18251,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 objSQlComm.Parameters["@DT2"].Value = FormatEndDate;
             }
 
-            
+
 
             SqlDataReader objSQLReader = null;
 
@@ -17881,11 +18312,11 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                     if (Functions.fnInt32(objSQLReader["Status"].ToString()) == 17)
                     {
-                        info1 = "Repair #: " + objSQLReader["InvoiceNo"].ToString();
+                        info1 = "Repair #: " + objSQLReader["ShownNo"].ToString();
                     }
                     else
                     {
-                        info1 = "Invoice #: " + objSQLReader["InvoiceNo"].ToString();
+                        info1 = "Invoice #: " + objSQLReader["ShownNo"].ToString();
                     }
 
                     if (Functions.fnInt32(objSQLReader["CID"].ToString()) > 0)
@@ -17923,7 +18354,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                             if (info5 == "") info5 = "Serial # " + objSQLReader["RSl"].ToString();
                             else info5 = info5 + "\n" + "Serial # " + objSQLReader["RSl"].ToString();
                         }
-                        
+
                         /*if (objSQLReader["RepairStatus"].ToString() != "Delivered")
                         {
                             if (Functions.fnDouble(objSQLReader["RepairDueAmount"].ToString()) > 0)
@@ -18010,8 +18441,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 sqlInvFilter = " and (i.Status = 17 or i.Status = 4 )";
             }
 
-            
-            strSQLComm = " select i.ID as InvoiceNo,i.TotalSale as Amount,i.CustomerID as CID,isnull(c.CustomerID, '') as CustID,"
+
+            strSQLComm = " select i.ID as InvoiceNo, " + ShownInvoiceNo("i") + " as ShownNo, i.TotalSale as Amount,i.CustomerID as CID,isnull(c.CustomerID, '') as CustID,"
                        + " c.LastName + ', ' + c.FirstName AS Customer,isnull(c.Company, '') as CustCompany,"
                        + " isnull(v.InvoiceNo,0) as VoidNo,t.CloseoutID,i.Status as Status,i.RepairAmount,i.RepairAdvanceAmount,"
                        + " i.RepairDueAmount,i.RepairStatus,isnull(i.RepairDeliveryDate,'') as ExpectedDeliveryDate, "
@@ -18086,11 +18517,11 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                     if (Functions.fnInt32(objSQLReader["Status"].ToString()) == 17)
                     {
-                        info1 = "Repair #: " + objSQLReader["InvoiceNo"].ToString();
+                        info1 = "Repair #: " + objSQLReader["ShownNo"].ToString();
                     }
                     else
                     {
-                        info1 = "Invoice #: " + objSQLReader["InvoiceNo"].ToString();
+                        info1 = "Invoice #: " + objSQLReader["ShownNo"].ToString();
                     }
 
                     if (Functions.fnInt32(objSQLReader["CID"].ToString()) > 0)
@@ -18247,11 +18678,11 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 dtbl.Columns.Add("FeesTax", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("FeesText", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("FeesQty", System.Type.GetType("System.String"));
-                
+
                 while (objSQLReader.Read())
                 {
                     string iteminfo = "";
-                    
+
                     string displaystr1 = "";
                     if (objSQLReader["RepairItemPurchaseDate"].ToString() != "") displaystr1 = Functions.fnDate(objSQLReader["RepairItemPurchaseDate"].ToString()).ToString("d");
                     string displaystr2 = "";
@@ -18373,7 +18804,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                + " ChangedByAdmin=@ChangedByAdmin,ChangedOnAdmin=@ChangedOnAdmin, isUpdated = 1, UpdatedDate = GETDATE() Where LayawayNo = @ID";
                 }
             }
-            
+
 
             SqlCommand objSQlComm = null;
             SqlTransaction objSQLTran = null;
@@ -18455,7 +18886,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                         intCount = Functions.fnInt32(objsqlReader["ReceiptCnt"].ToString());
                     }
                     catch { objsqlReader.Close(); }
-                    
+
                 }
                 objsqlReader.Close();
                 objSQLTran.Commit();
@@ -18500,7 +18931,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
                 objSQLReader = objSQlComm.ExecuteReader();
 
-                
+
                 dtbl.Columns.Add("ProductID", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("ProductType", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("SKU", System.Type.GetType("System.String"));
@@ -18595,11 +19026,11 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
         #region Layaway
 
-        public DataTable FetchLayawayHeaderLayID(int LAYid,bool IncludeStatus )
+        public DataTable FetchLayawayHeaderLayID(int LAYid, bool IncludeStatus)
         {
             DataTable dtbl = new DataTable();
 
-            string strSQLComm = @"select i.ID as InvoiceNo, i.TotalSale, i.LayawayNo, l.DateDue,  t.SKU, t.ID as ItemID, t.Description, t.Qty,t.Cost, t.ProductID, t.ProductType, 
+            string strSQLComm = @"select i.ID as InvoiceID, " + ShownInvoiceNo("i") + @" as InvoiceNo, i.TotalSale, i.LayawayNo, l.DateDue,  t.SKU, t.ID as ItemID, t.Description, t.Qty,t.Cost, t.ProductID, t.ProductType, 
                             isnull(m.MatrixOptionID,'0') as MatrixOptionID,  isnull(m.OptionValue1,'') as OV1, isnull(m.OptionValue2,'') as OV2,  isnull(m.OptionValue3,'') as OV3,
                             i.CustomerID
                             from Layaway l 
@@ -18612,7 +19043,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                            ";
             if (IncludeStatus)
             {
-              //  strSQLComm += " and(i.Status = 1 or i.status = 3)";
+                //  strSQLComm += " and(i.Status = 1 or i.status = 3)";
             }
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
@@ -18642,6 +19073,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 dtbl.Columns.Add("OptionValue2", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("OptionValue3", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("CustomerID", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("InvoiceID", System.Type.GetType("System.String"));
 
 
                 while (objSQLReader.Read())
@@ -18676,7 +19108,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                                 objSQLReader["OV1"].ToString(),
                                                 objSQLReader["OV2"].ToString(),
                                                 objSQLReader["OV3"].ToString(),
-                                                objSQLReader["CustomerID"].ToString()});
+                                                objSQLReader["CustomerID"].ToString(),
+                                                objSQLReader["InvoiceID"].ToString()});
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -18697,7 +19130,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
         {
             DataTable dtbl = new DataTable();
 
-            string strSQLComm = " select i.ID as InvoiceNo, i.TotalSale, i.LayawayNo, l.DateDue, "
+            string strSQLComm = " select i.ID as InvoiceID, " + ShownInvoiceNo("i") + " as InvoiceNo, i.TotalSale, i.LayawayNo, l.DateDue, "
                                 + " t.SKU, t.ID as ItemID, t.Description, t.Qty,t.Cost, t.ProductID, t.ProductType,  "
                                 + " isnull(m.MatrixOptionID,'0') as MatrixOptionID, "
                                 + " isnull(m.OptionValue1,'') as OV1, isnull(m.OptionValue2,'') as OV2, "
@@ -18734,6 +19167,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 dtbl.Columns.Add("OptionValue1", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("OptionValue2", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("OptionValue3", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("InvoiceID", System.Type.GetType("System.String"));
 
 
                 while (objSQLReader.Read())
@@ -18767,7 +19201,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                                 objSQLReader["MatrixOptionID"].ToString(),
                                                 objSQLReader["OV1"].ToString(),
                                                 objSQLReader["OV2"].ToString(),
-                                                objSQLReader["OV3"].ToString()});
+                                                objSQLReader["OV3"].ToString(),
+                                                objSQLReader["InvoiceID"].ToString()});
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -18842,9 +19277,9 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                 while (objSQLReader.Read())
                 {
-                    if (objSQLReader["TS"].ToString() == "") 
+                    if (objSQLReader["TS"].ToString() == "")
                         dblResult = 0;
-                    else 
+                    else
                         dblResult = Functions.fnDouble(objSQLReader["TS"].ToString());
                 }
                 objSQLReader.Close();
@@ -18885,7 +19320,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 while (objSQLReader.Read())
                 {
                     if (objSQLReader["TP"].ToString() == "") dblResult = 0;
-                    else 
+                    else
                         dblResult = Functions.fnDouble(objSQLReader["TP"].ToString());
                 }
                 objSQLReader.Close();
@@ -18944,7 +19379,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
         public string InsertCardTrans()
         {
-            string strSQLComm =   " insert into CardTrans( CustomerID, EmployeeID, CardType,CardAmount, "
+            string strSQLComm = " insert into CardTrans( CustomerID, EmployeeID, CardType,CardAmount, "
                                 + " CreatedBy, CreatedOn, LastChangedBy, LastChangedOn,IsDebitCard,PaymentGateway,TerminalName,LogFileName ) "
                                 + " values ( @CustomerID, @EmployeeID, @CardType,@CardAmount, "
                                 + " @CreatedBy, @CreatedOn, @LastChangedBy, @LastChangedOn,@IsDebitCard,@PaymentGateway,@TerminalName,@LogFileName ) "
@@ -19300,7 +19735,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     string strSQLComm = " update item set FSTender = 'Y', isUpdated = 1, UpdatedDate = GETDATE() where producttype in ('P','S','M','U','K','E','W') "
                                       + " and productid in ( select id from product where FoodStampEligible = 'Y') "
                                       + " and invoiceno in (select id  from invoice where TransactionNo=@TransactionNo) ";
-                    
+
                     objSQlComm.CommandText = strSQLComm;
 
                     objSQlComm.Parameters.Add(new SqlParameter("@TransactionNo", System.Data.SqlDbType.Int));
@@ -19332,7 +19767,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     {
                         string strSQLComm = " update cardtrans set TransactionNo=@TransactionNo,LastChangedBy=@LastChangedBy,"
                                           + " LastChangedOn=@LastChangedOn,IsComplete='Y' , isUpdated = 1, UpdatedDate = GETDATE()  where ID = @ID ";
-                        
+
                         //,IsComplete='Y'
                         objSQlComm.CommandText = strSQLComm;
 
@@ -19473,7 +19908,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 objSQlComm.Parameters.Add(new SqlParameter("@AdjustFlag", System.Data.SqlDbType.Char));
                 objSQlComm.Parameters.Add(new SqlParameter("@CardBalance", System.Data.SqlDbType.Float));
 
-                
+
 
                 objSQlComm.Parameters["@AuthCode"].Value = strAuthCode;
                 objSQlComm.Parameters["@Reference"].Value = strReference;
@@ -19503,7 +19938,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 objSQlComm.Parameters["@MercuryTextResponse"].Value = strMercuryTextResponse;
                 objSQlComm.Parameters["@AdjustFlag"].Value = strAdjustFlag;
                 objSQlComm.Parameters["@CardBalance"].Value = dblRefCardBalAmount;
-                
+
                 /*objSQlComm.Parameters.Add(new SqlParameter("@PrintXml", System.Data.SqlDbType.Text));
                 objSQlComm.Parameters["@PrintXml"].Value = strPrintXml;*/
 
@@ -19561,9 +19996,9 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 {
                     try
                     { intCID = Functions.fnInt32(objsqlReader["CustID"].ToString()); }
-                    catch 
+                    catch
                     { objsqlReader.Close(); }
-                    
+
                 }
                 objsqlReader.Close();
                 objSQLTran.Commit();
@@ -19586,7 +20021,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 sqlConn.Close();
                 objSQlComm.Dispose();
                 objSQLTran.Dispose();
-                
+
             }
         }
 
@@ -19617,7 +20052,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 {
                     try { intCID = Functions.fnInt32(objsqlReader["CustID"].ToString()); }
                     catch { objsqlReader.Close(); }
-                    
+
                 }
                 objsqlReader.Close();
                 objSQLTran.Commit();
@@ -19725,11 +20160,11 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 {
                     try
                     {
-                        val = objsqlReader["DOB"].ToString(); 
+                        val = objsqlReader["DOB"].ToString();
                     }
                     catch
-                    { 
-                        objsqlReader.Close(); 
+                    {
+                        objsqlReader.Close();
                     }
                 }
 
@@ -19763,12 +20198,12 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
         public void UpdateCloseoutTransaction(SqlCommand objSQlComm)
         {
             objSQlComm.Parameters.Clear();
-            
+
             string strSQLComm = "sp_UpdateCloseoutTranCnt";
 
             try
             {
-                
+
                 objSQlComm.CommandText = strSQLComm;
                 objSQlComm.CommandType = CommandType.StoredProcedure;
 
@@ -19799,7 +20234,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
         public string GetPriceLevelApplicableDate()
         {
             string dtReturn = "";
-            
+
             string strSQLComm = " select PriceLevelApplicableDate from Setup ";
 
             SqlCommand objSQlComm = null;
@@ -19808,7 +20243,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             try
             {
                 objSQlComm = new SqlCommand(strSQLComm, Connection);
-                
+
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
 
                 objSQLTran = Connection.BeginTransaction();
@@ -19823,7 +20258,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                         dtReturn = objsqlReader["PriceLevelApplicableDate"].ToString();
                     }
                     catch { objsqlReader.Close(); }
-                    
+
                 }
                 objsqlReader.Close();
                 objSQLTran.Commit();
@@ -19987,7 +20422,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             objSQlComm.Parameters.Clear();
             string strSQLComm = " select k.*,isnull(p.Cost,'0') as Cost from kit k left outer join product p on "
                               + " k.KitID=p.ID where k.kitID = @kitID ";
-            
+
             objSQlComm.Parameters.Add(new SqlParameter("@kitID", System.Data.SqlDbType.Int));
             objSQlComm.Parameters["@kitID"].Value = pKitID;
             objSQlComm.CommandText = strSQLComm;
@@ -20023,7 +20458,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        private void AdjustKitGridRecords(SqlCommand objSQlComm,double Qty)
+        private void AdjustKitGridRecords(SqlCommand objSQlComm, double Qty)
         {
             try
             {
@@ -20064,29 +20499,29 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     dblKitItemCost = Functions.fnDouble(colItemCost);
 
                     int intJ = 0;
-                        if (!NewLayaway)
+                    if (!NewLayaway)
+                    {
+                        Functions.UpdateItemStockBalance(objSQlComm, intKitItemID, -Qty * intKitItemCount, intLoginUserID);
+                        if (!blReturn)
                         {
-                            Functions.UpdateItemStockBalance(objSQlComm, intKitItemID, -Qty * intKitItemCount, intLoginUserID);
-                            if (!blReturn)
+                            if (Qty >= 0)
                             {
-                                if (Qty >= 0)
-                                {
-                                    intJ = Functions.AddStockJournal(objSQlComm, "Stock Out", "Sale", "N", intKitItemID, intLoginUserID,
-                                        Qty * intKitItemCount, dblKitItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "");
-                                }
-                                else
-                                {
-                                    intJ = Functions.AddStockJournal(objSQlComm, "Stock In", "Return", "N", intKitItemID, intLoginUserID,
-                                        -Qty * intKitItemCount, dblKitItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "");
-                                }
-                                                                
+                                intJ = Functions.AddStockJournal(objSQlComm, "Stock Out", "Sale", "N", intKitItemID, intLoginUserID,
+                                    Qty * intKitItemCount, dblKitItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "");
                             }
                             else
                             {
                                 intJ = Functions.AddStockJournal(objSQlComm, "Stock In", "Return", "N", intKitItemID, intLoginUserID,
-                                    -Qty * intKitItemCount, dblItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "");                    
+                                    -Qty * intKitItemCount, dblKitItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "");
                             }
-                        }                                     
+
+                        }
+                        else
+                        {
+                            intJ = Functions.AddStockJournal(objSQlComm, "Stock In", "Return", "N", intKitItemID, intLoginUserID,
+                                -Qty * intKitItemCount, dblItemCost, intID.ToString(), strTerminalName, dtTransDate, DateTime.Now, "");
+                        }
+                    }
                 }
                 dtblKitDataTable.Dispose();
             }
@@ -20139,7 +20574,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                     UpdateLayawayQtyOnHand(objSQlComm, intKitItemID, Qty * intKitItemCount);
 
-                    
+
                 }
                 dtblKitDataTable.Dispose();
             }
@@ -20192,7 +20627,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        public double GetGiftCertAmount(SqlCommand objSQlComm, string GID, string GStore,string CentralFlag)
+        public double GetGiftCertAmount(SqlCommand objSQlComm, string GID, string GStore, string CentralFlag)
         {
             double dblAmount = 0;
             objSQlComm.Parameters.Clear();
@@ -20247,7 +20682,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             string strSQLComm = "";
             try
             {
-                if (CentralFlag == "Y") 
+                if (CentralFlag == "Y")
                     strSQLComm = " select isnull(sum(amount),0) as samt from giftcert where giftcertid=@giftcertid and issuestore=@store and tenderno <> 0 ";
                 if (CentralFlag == "N")
                     strSQLComm = " select isnull(sum(amount),0) as samt from giftcert where giftcertid=@giftcertid and tenderno <> 0 ";
@@ -20257,7 +20692,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                 objSQlComm.Parameters.Add(new SqlParameter("@giftcertid", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters["@giftcertid"].Value = GID;
-                
+
                 if (CentralFlag == "Y")
                 {
                     objSQlComm.Parameters.Add(new SqlParameter("@store", System.Data.SqlDbType.NVarChar));
@@ -20289,10 +20724,10 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
         #region list of active Gift Certificate 
 
-        public DataTable ActiveGiftCert(int CID, string CentralFlag,string StoreC)
+        public DataTable ActiveGiftCert(int CID, string CentralFlag, string StoreC)
         {
             DataTable dtblGC = new DataTable();
-            
+
             SaveTran = null;
             SaveCon = this.sqlConn;
             if (SaveCon.State == System.Data.ConnectionState.Open) SaveCon.Close();
@@ -20316,7 +20751,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                     if ((IssueAmount - TranAmount) > 0)
                     {
-                        if (CentralFlag == "N") 
+                        if (CentralFlag == "N")
                             dtblGC.Rows.Add(new object[] { dr["GC"].ToString(), dr["STORE"].ToString(), Convert.ToString(IssueAmount - TranAmount) });
 
                         if (CentralFlag == "Y")
@@ -20360,7 +20795,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                 double IssueAmount = GetGiftCertAmount(SaveComm, pGC, pGCStore, CentralFlag);
                 double TranAmount = GetGiftCertTranAmount(SaveComm, pGC, pGCStore, CentralFlag);
-                                
+
                 intresult = IssueAmount - TranAmount;
 
                 SaveTran.Commit();
@@ -20453,7 +20888,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             try
             {
                 objSQlComm = new SqlCommand(strSQLComm, Connection);
-                
+
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
                 SqlDataReader objsqlReader = null;
                 objsqlReader = objSQlComm.ExecuteReader();
@@ -20534,7 +20969,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 sqlDataReader = objSQlComm.ExecuteReader();
                 if (sqlDataReader.Read())
                 {
-                     dtWO = Functions.fnDate(sqlDataReader["CreatedOn"].ToString());
+                    dtWO = Functions.fnDate(sqlDataReader["CreatedOn"].ToString());
                 }
                 sqlDataReader.Close();
                 return dtWO;
@@ -20563,7 +20998,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             {
                 strSQLComm = " update WorkOrder set InvoiceNo = @InvoiceNo,PaymentDate = @PaymentDate, "
                            + " LastChangedBy=@LastChangedBy, LastChangedOn=LastChangedOn, isUpdated = 1, UpdatedDate = GETDATE() where WorkOrderNo=@ID ";
-                
+
                 objSQlComm.CommandText = strSQLComm;
                 objSQlComm.CommandType = CommandType.Text;
                 objSQlComm.Parameters.Add(new SqlParameter("@ID", System.Data.SqlDbType.Int));
@@ -20606,7 +21041,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             try
             {
                 strSQLComm = " update WorkOrder set CreatedOn = @CreatedOn, isUpdated = 1, UpdatedDate = GETDATE() where WorkOrderNo=@ID ";
-                           
+
                 objSQlComm.CommandText = strSQLComm;
                 objSQlComm.CommandType = CommandType.Text;
                 objSQlComm.Parameters.Add(new SqlParameter("@ID", System.Data.SqlDbType.Int));
@@ -20614,7 +21049,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                 objSQlComm.Parameters["@ID"].Value = intSuspendInvoiceNo;
                 objSQlComm.Parameters["@CreatedOn"].Value = intID;
-                
+
                 sqlDataReader = objSQlComm.ExecuteReader();
                 sqlDataReader.Close();
                 return true;
@@ -20851,7 +21286,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                     colDISCLOGIC = dr["DISCLOGIC"].ToString();
                     colDISCOUNTTEXT = dr["DISCOUNTTEXT"].ToString();
-                    
+
                     colUOMDESC = dr["UOMDESC"].ToString();
                     colMATRIXOV1 = dr["MATRIXOV1"].ToString();
                     colMATRIXOV2 = dr["MATRIXOV2"].ToString();
@@ -20889,7 +21324,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     intItemID = Functions.fnInt32(colID);
                     dblItemQty = Functions.fnDouble(colQTY);
 
-                    strItemDescription = colPRODUCT;
+                    strItemDescription = VariantSaleDescription(colPRODUCT, colPRODUCTTYPE, colMATRIXOV2, colMATRIXOV1);
                     strItemProductType = colPRODUCTTYPE;
                     strItemSKU = colSKU;
                     intItemDepartmentID = Functions.fnInt32(colDEPT);
@@ -20955,9 +21390,9 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     int intJ = 0;
 
                     intPreviousItemID = Functions.fnInt32(colITEMID);
-                    
+
                     if (!((colPRODUCTTYPE == "G") || (colPRODUCTTYPE == "A") || (colPRODUCTTYPE == "B") || (colPRODUCTTYPE == "C")
-                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "H") || (colPRODUCTTYPE == "O")))
+                        || (colPRODUCTTYPE == "X") || (colPRODUCTTYPE == "Z") || (colPRODUCTTYPE == "H") || (colPRODUCTTYPE == "O") || (colPRODUCTTYPE == "Q") || (colPRODUCTTYPE == "N")))
                     {
                         if (!NewLayaway)
                         {
@@ -21022,6 +21457,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                         {
                             InsertMatrixOption(objSQlComm);
                         }
+                        if (colPRODUCTTYPE == "V")
+                            ProductVariant.InsertItemLink(objSQlComm, intReturnItemID, intMatrixOptionID, strMatrixOptionValue2, strMatrixOptionValue1, intLoginUserID);
 
                         if (colPRODUCTTYPE == "T")
                         {
@@ -21105,7 +21542,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                 intItemID = Functions.fnInt32(colID);
                                 dblItemQty = Functions.fnDouble(colQTY) * dblItemQty;
 
-                                strItemDescription = colPRODUCT;
+                                strItemDescription = VariantSaleDescription(colPRODUCT, colPRODUCTTYPE, colMATRIXOV2, colMATRIXOV1);
                                 strItemProductType = colPRODUCTTYPE;
                                 strItemSKU = colSKU;
                                 intItemDepartmentID = Functions.fnInt32(colDEPT);
@@ -21155,8 +21592,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                             dtbl1.Dispose();
                         }
                     }
-                    
-                    
+
+
 
                 }
                 dtblItemDataTable.Dispose();
@@ -21182,7 +21619,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 while (objSQLReader.Read())
                 {
                     intWNO = Functions.fnInt32(objSQLReader["workorderno"].ToString());
-                                                
+
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -21274,7 +21711,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                 objSQLReader["CustFirst"].ToString();
 
                     dtbl.Rows.Add(new object[] {objSQLReader["WorkOrderNo"].ToString(),
-												objSQLReader["CreatedOn"].ToString(),
+                                                objSQLReader["CreatedOn"].ToString(),
                                                 objSQLReader["CID"].ToString(),
                                                 objSQLReader["CustID"].ToString(),
                                                 pName,
@@ -21306,7 +21743,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
         public DataTable FetchWorkOrderDetails(int intWID)
         {
             DataTable dtbl = new DataTable();
-            string strSQLComm =   " select a.ID, a.ProductType, a.Description,a.SKU,a.PriceA,a.PriceB,a.PriceC,a.Qty,a.NewPrice,"
+            string strSQLComm = " select a.ID, a.ProductType, a.Description,a.SKU,a.PriceA,a.PriceB,a.PriceC,a.Qty,a.NewPrice,"
                                 + " a.DiscountLevel,isnull(a.OptionValue1,'') as OV1,isnull(a.OptionValue2,'') as OV2,"
                                 + " isnull(a.OptionValue3,'') as OV3,isnull(m.Option1Name,'') as ON1, "
                                 + " isnull(m.Option2Name,'') as ON2,isnull(m.Option3Name,'') as ON3, "
@@ -21360,6 +21797,9 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                 while (objSQLReader.Read())
                 {
+                    sM1 = "";
+                    sM2 = "";
+                    sM3 = "";
                     if (objSQLReader["ProductType"].ToString() == "M")
                     {
                         if ((objSQLReader["ON1"].ToString() != "") || (objSQLReader["OV1"].ToString() != ""))
@@ -21368,6 +21808,12 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                             sM2 = objSQLReader["ON2"].ToString() + ": " + objSQLReader["OV2"].ToString();
                         if ((objSQLReader["ON3"].ToString() != "") || (objSQLReader["OV3"].ToString() != ""))
                             sM3 = objSQLReader["ON3"].ToString() + ": " + objSQLReader["OV3"].ToString();
+                    }
+                    else if (objSQLReader["ProductType"].ToString() == "V")
+                    {
+                        string vLabel = VariantOptionLabel(objSQLReader["OV2"].ToString(), objSQLReader["OV1"].ToString());
+                        if (vLabel != "" && objSQLReader["Description"].ToString().IndexOf(vLabel, StringComparison.OrdinalIgnoreCase) < 0)
+                            sM1 = vLabel;
                     }
                     TP = 0;
                     /*if (objSQLReader["DiscountLevel"].ToString() == "A")
@@ -21390,9 +21836,9 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     TP = Functions.fnDouble(objSQLReader["Qty"].ToString()) * Functions.fnDouble(objSQLReader["NewPrice"].ToString()) - Functions.fnDouble(objSQLReader["Discount"].ToString());
 
                     dtbl.Rows.Add(new object[] {objSQLReader["ID"].ToString(),
-												objSQLReader["ProductType"].ToString(),
+                                                objSQLReader["ProductType"].ToString(),
                                                 objSQLReader["Description"].ToString(),
-												objSQLReader["SKU"].ToString(),
+                                                objSQLReader["SKU"].ToString(),
                                                 strPr,
                                                 objSQLReader["Qty"].ToString(),
                                                 TP.ToString(),sM1,sM2,sM3,objSQLReader["DP"].ToString(),
@@ -21459,12 +21905,12 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 return 0;
             }
         }
-        
+
         public DataTable FetchSuspendedRecordForPrint(int pInvNo)
         {
             DataTable dtbl = new DataTable();
 
-            string strSQLComm =   " select s.*,s.Fees as F, s.FeesTax as FTx,isnull(c.ID,0) as CID,isnull(c.CustomerID,'') as CustID,isnull(c.LastName,'') as CustLast, "
+            string strSQLComm = " select s.*,s.Fees as F, s.FeesTax as FTx,isnull(c.ID,0) as CID,isnull(c.CustomerID,'') as CustID,isnull(c.LastName,'') as CustLast, "
                                 + " isnull(c.FirstName,'') as CustFirst, isnull(c.Company,'') as CustCom, isnull(e.EmployeeID,0) as EmpID, "
                                 + " isnull(tx1.TaxName,'') as TaxNM1,isnull(tx2.TaxName,'') as TaxNM2,isnull(tx3.TaxName,'') as TaxNM3, "
                                 + " isnull(p.DecimalPlace,'2') as DP, isnull(inv.CouponPerc,0) as cperc, isnull(s.Notes,'') as nts, inv.CustomerDOB from Suspnded s "
@@ -21472,7 +21918,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                 + " left outer join Employee e on s.CreatedBy = e.ID Left outer join TaxHeader tx1 on s.TaxID1=tx1.ID "
                                 + " Left outer join TaxHeader tx2 on s.TaxID2=tx2.ID Left outer join TaxHeader tx3 on s.TaxID3=tx3.ID "
                                 + " Left outer join Product p on s.ProductID=p.ID where s.InvoiceNo = @InvoiceNo order by s.ItemIndex ";
-           
+
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
 
             objSQlComm.Parameters.Add(new SqlParameter("@InvoiceNo", System.Data.SqlDbType.Int));
@@ -21762,7 +22208,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 return false;
             }
         }
-        
+
         public int VoidTransaction(int pID, string pterml)
         {
             int intReturn = -1;
@@ -21802,6 +22248,11 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 objSQlComm.Parameters["@CardID"].Value = crd;*/
 
                 objSQlComm.ExecuteNonQuery();
+
+                // Consignment: offset any consignor ledger earnings / clawbacks booked for this invoice
+                if (ConsignmentHelper.IsActive)
+                    Consignor.ReverseInvoiceLedgerOnCommand(sqlConn, objSQLTran, pID, intLoginUserID);
+
                 intReturn = 0;
                 objSQLTran.Commit();
                 objSQlComm.Dispose();
@@ -22197,7 +22648,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        public void GetItemDiscount_Cust(int PID,int CID,DateTime ODT, ref string AD)
+        public void GetItemDiscount_Cust(int PID, int CID, DateTime ODT, ref string AD)
         {
             SqlCommand objSQlComm = null;
             SqlTransaction objSQLTran = null;
@@ -22382,9 +22833,9 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                 objSQlComm.Parameters.Add(new SqlParameter("@AppDisc", System.Data.SqlDbType.VarChar, 200));
                 objSQlComm.Parameters["@AppDisc"].Direction = ParameterDirection.Output;
-                
+
                 objSQlComm.ExecuteNonQuery();
-                
+
                 AD = objSQlComm.Parameters["@AppDisc"].Value.ToString();
                 objSQLTran.Commit();
                 objSQlComm.Dispose();
@@ -22407,7 +22858,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        public void GetAutoItemDiscount_Cust(int PID,int CID, DateTime ODT, ref string AD)
+        public void GetAutoItemDiscount_Cust(int PID, int CID, DateTime ODT, ref string AD)
         {
             SqlCommand objSQlComm = null;
             SqlTransaction objSQLTran = null;
@@ -22429,7 +22880,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 objSQlComm.Parameters.Add(new SqlParameter("@CUSTID", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters["@CUSTID"].Direction = ParameterDirection.Input;
                 objSQlComm.Parameters["@CUSTID"].Value = CID;
-                
+
                 objSQlComm.Parameters.Add(new SqlParameter("@OrderTime", System.Data.SqlDbType.DateTime));
                 objSQlComm.Parameters["@OrderTime"].Direction = ParameterDirection.Input;
                 objSQlComm.Parameters["@OrderTime"].Value = ODT;
@@ -22837,8 +23288,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     else
                         val = objSQLReader["DiscountAmount"].ToString();
                     dtbl.Rows.Add(new object[] {   objSQLReader["ID"].ToString(),
-                                                   objSQLReader["DiscountName"].ToString(), 
-												   objSQLReader["DiscountType"].ToString(), val });
+                                                   objSQLReader["DiscountName"].ToString(),
+                                                   objSQLReader["DiscountType"].ToString(), val });
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -22863,7 +23314,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             string SQLFilter = " and ID in (" + RType + ") ";
 
             string strSQLComm = " select ID,FeesName,FeesType,FeesAmount,FeesPercentage,ChkDiscount,ChkTax,ChkItemQty "
-                              + " from FeesMaster where FeesStatus = 'Y' " +  SQLFilter  + " order by FeesName ";
+                              + " from FeesMaster where FeesStatus = 'Y' " + SQLFilter + " order by FeesName ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
             //objSQlComm.Parameters.Add(new SqlParameter("@Type", System.Data.SqlDbType.Char));
@@ -22891,8 +23342,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     else
                         val = objSQLReader["FeesAmount"].ToString();
                     dtbl.Rows.Add(new object[] {   objSQLReader["ID"].ToString(),
-                                                   objSQLReader["FeesName"].ToString(), 
-												   objSQLReader["FeesType"].ToString(),
+                                                   objSQLReader["FeesName"].ToString(),
+                                                   objSQLReader["FeesType"].ToString(),
                                                    val,
                                                    objSQLReader["ChkDiscount"].ToString(),
                                                    objSQLReader["ChkTax"].ToString(),
@@ -23008,7 +23459,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
             objSQlComm.Parameters.Add(new SqlParameter("@ID", System.Data.SqlDbType.Int));
             objSQlComm.Parameters["@ID"].Value = intINV;
-            
+
             SqlDataReader objSQLReader = null;
 
             double TP = 0;
@@ -23023,7 +23474,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {objSQLReader["Description"].ToString(),
-												objSQLReader["Discount"].ToString()});
+                                                objSQLReader["Discount"].ToString()});
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -23041,7 +23492,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        public void GetRepairHeaderFieldValues(SqlCommand objSQlComm,int RprID)
+        public void GetRepairHeaderFieldValues(SqlCommand objSQlComm, int RprID)
         {
             DateTime val = DateTime.Now;
             objSQlComm.Parameters.Clear();
@@ -23236,8 +23687,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 return "";
             }
         }
-        
-        # region Appointments
+
+        #region Appointments
 
         public bool CancelAppointment()
         {
@@ -23335,7 +23786,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                            + " Values ( @CustomerID,@EmployeeID,@ScheduleTime,@ServiceTime,@ApptRemarks,"
                            + " @CreatedBy,@CreatedOn,@LastChangedBy,@LastChangedOn )"
                            + " select @@IDENTITY AS ID ";
-                
+
                 objSQlComm.CommandText = strSQLComm;
                 objSQlComm.CommandType = CommandType.Text;
 
@@ -23344,7 +23795,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 objSQlComm.Parameters.Add(new SqlParameter("@ScheduleTime", System.Data.SqlDbType.DateTime));
                 objSQlComm.Parameters.Add(new SqlParameter("@ServiceTime", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@ApptRemarks", System.Data.SqlDbType.NVarChar));
-                
+
                 objSQlComm.Parameters.Add(new SqlParameter("@CreatedBy", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters.Add(new SqlParameter("@CreatedOn", System.Data.SqlDbType.DateTime));
                 objSQlComm.Parameters.Add(new SqlParameter("@LastChangedBy", System.Data.SqlDbType.Int));
@@ -23562,7 +24013,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             string strSQLComm = " select a.ID,a.ScheduleTime as ApptStart,dateadd(mi,a.servicetime,a.scheduletime) as ApptEnd,a.CustomerID, "
                               + " c.firstname + ' ' + c.lastname as Client,a.EmployeeID,e.firstname + ' ' + e.lastname as Staff, e.FirstName as ShortName, "
                               + " a.ApptStatus,a.CreatedOn as BookingDate,a.ApptRemarks from appointments a left outer join customer c on c.ID = a.CustomerID "
-                              + " left outer join employee e on e.ID = a.EmployeeID where a.ScheduleTime between @SDT and @EDT and a.ApptStatus = 'New'" 
+                              + " left outer join employee e on e.ID = a.EmployeeID where a.ScheduleTime between @SDT and @EDT and a.ApptStatus = 'New'"
                               + filtersql + " order by a.ScheduleTime ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
@@ -23603,7 +24054,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {
-												objSQLReader["ID"].ToString(),
+                                                objSQLReader["ID"].ToString(),
                                                 "","",
                                                 Functions.fnDate(objSQLReader["ApptStart"].ToString()).ToString(configDateFormat + " hh:mm:ss tt"),
                                                 Functions.fnDate(objSQLReader["ApptEnd"].ToString()).ToString(configDateFormat + " hh:mm:ss tt"),
@@ -23637,7 +24088,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
         public DataTable FetchApptMappingData(int mID)
         {
             DataTable dtbl = new DataTable();
-            
+
             string strSQLComm = " select p.Description as Service from product p left outer join servicemapping sm "
                               + " on p.ID = sm.ServiceID where p.producttype = 'S' and sm.mappingtype = 'Appt' "
                               + " and sm.MappingID = @MID order by p.Description";
@@ -23658,7 +24109,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                 while (objSQLReader.Read())
                 {
-                    dtbl.Rows.Add(new object[] {objSQLReader["Service"].ToString()});
+                    dtbl.Rows.Add(new object[] { objSQLReader["Service"].ToString() });
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -23860,7 +24311,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        public bool IsAttachedStaff(int mID,int mEmpID,DateTime dtS,DateTime dtE)
+        public bool IsAttachedStaff(int mID, int mEmpID, DateTime dtS, DateTime dtE)
         {
             string strSQLComm = "";
             int val = 0;
@@ -23924,7 +24375,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        public bool IsAttachedClient(int mID, int mCustID,DateTime dtS,DateTime dtE)
+        public bool IsAttachedClient(int mID, int mCustID, DateTime dtS, DateTime dtE)
         {
             string strSQLComm = "";
             int val = 0;
@@ -23993,7 +24444,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
         public DataTable FetchAddressFromCustomerData(int pCID)
         {
             DataTable dtbl = new DataTable();
-            
+
             string strSQLComm = " select * from customer where ID = @ID ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
@@ -24097,7 +24548,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
         public DataTable FetchRepairInfo(int pID)
         {
             DataTable dtbl = new DataTable();
-            string strSQLComm = " select i.ID as InvoiceNo,i.Status as Status,i.RepairAmount,i.RepairAdvanceAmount,"
+            string strSQLComm = " select " + ShownInvoiceNo("i") + " as InvoiceNo,i.Status as Status,i.RepairAmount,i.RepairAdvanceAmount,"
                               + " i.RepairDueAmount,i.RepairStatus,i.RepairDeliveryDate as ExpectedDeliveryDate, "
                               + " i.RepairNotifiedDate as NotifiedDate,t.TransDate,i.RepairProblem, i.RepairDateIn,"
                               + " i.RepairNotes,i.RepairRemarks,i.RepairItemName,i.RepairItemSlNo,i.RepairFindUs "
@@ -24133,10 +24584,10 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 dtbl.Columns.Add("RepairDateIn", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("RepairFindUs", System.Type.GetType("System.String"));
                 string strPrevInv = "";
-                
+
                 while (objSQLReader.Read())
                 {
-                    
+
                     if ((strPrevInv == "") || (strPrevInv != objSQLReader["InvoiceNo"].ToString()))
                     {
                         dtbl.Rows.Add(new object[] {
@@ -24323,7 +24774,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 return 0;
             }
         }
-        
+
         public int GetTranID1(int pinvID)
         {
             string strSQLComm = "";
@@ -24411,7 +24862,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 objSQLTran.Dispose();
             }
         }
-        
+
         public bool IsCardPayment1(int INV)
         {
             bool flg = false;
@@ -25092,7 +25543,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 objSQLReader = objSQlComm.ExecuteReader();
 
                 dtbl.Columns.Add("PrintXml", System.Type.GetType("System.String"));
-                
+
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {
@@ -25183,7 +25634,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             DateTime T = new DateTime(dt.Year, dt.Month, dt.Day, 23, 59, 59);
             string sqlf1 = " and createdon between @f and @t ";
             //string sqlf2 = " and transactiontype=@trn ";
-            strSQLComm = " select * from cardtrans where (1 = 1) " + sqlf1 
+            strSQLComm = " select * from cardtrans where (1 = 1) " + sqlf1
                        + " and adjustflag = 'N' and paymentgateway = 2 and AuthCode is not null order by ID, createdon desc ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
@@ -25322,7 +25773,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        public string UpdateCardAdjustmentOnReturn(string flg,double totreturn)
+        public string UpdateCardAdjustmentOnReturn(string flg, double totreturn)
         {
             string strSQLComm = " update CardTrans set AdjustFlag=@f,ReturnAmount=@amt,LastChangedBy=@LastChangedBy,LastChangedOn=@LastChangedOn , isUpdated = 1, UpdatedDate = GETDATE()  where ID = @ID ";
 
@@ -25377,7 +25828,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             DataTable dtbl = new DataTable();
 
             string sqlfilter = "";
-            
+
             //if (pexp == "Yes") sqlfilter1 = " and ExpFlag = 'Y'";
             //if (pexp == "No") sqlfilter1 = " and ExpFlag = 'N'";
 
@@ -25398,7 +25849,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 {
                     dtbl.Rows.Add(new object[] {
                                                 objSQLReader["GiftCertID"].ToString(),
-    											objSQLReader["IssueStore"].ToString()});
+                                                objSQLReader["IssueStore"].ToString()});
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -25423,7 +25874,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             string sqlfilter1 = "";
             DateTime sdt = new DateTime(pImportOn.Year, pImportOn.Month, pImportOn.Day, 0, 0, 1);
             DateTime fdt = new DateTime(pImportOn.Year, pImportOn.Month, pImportOn.Day, 23, 59, 59);
-            
+
             //sqlfilter = " and ImportOn between @sdt and @tdt ";
 
             string strSQLComm = " select GiftCertID,Amount,ItemID,TenderNo,CreatedOn,IssueStore,OperateStore,ImportBatch,ImportOn  "
@@ -25478,9 +25929,9 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     }
                     dtbl.Rows.Add(new object[] {
                                                 objSQLReader["GiftCertID"].ToString(),
-												Convert.ToDouble(objSQLReader["Amount"].ToString()).ToString("#0.00"),
+                                                Convert.ToDouble(objSQLReader["Amount"].ToString()).ToString("#0.00"),
                                                 trn,
-    											objSQLReader["IssueStore"].ToString(),
+                                                objSQLReader["IssueStore"].ToString(),
                                                 objSQLReader["OperateStore"].ToString(),
                                                 Convert.ToInt32(objSQLReader["ImportBatch"].ToString()),
                                                 Convert.ToDateTime(objSQLReader["CreatedOn"].ToString()).ToString(configDateFormat + " hh:mm:ss tt"),t});
@@ -25539,8 +25990,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
         }
 
         #region Transaction Journal
-        
-        public DataTable FetchTransactionJournal(DateTime dt1,DateTime dt2,string configDateFormat)
+
+        public DataTable FetchTransactionJournal(DateTime dt1, DateTime dt2, string configDateFormat)
         {
             try
             {
@@ -25566,13 +26017,13 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                 foreach (DataRow drT in dtblTrn.Rows)
                 {
-                   
+
                     val6 = "";
                     val7 = "";
-                    
+
                     int trnid = Functions.fnInt32(drT["TranNo"].ToString());
                     string trntype = drT["TranType"].ToString();
-                    
+
                     bool laywy = IsLayawayTransaction(objSQlComm, trnid);
 
                     if (trntype != "No Sale")
@@ -25640,7 +26091,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 objSQlComm.Parameters["@T"].Value = TrnNo;
 
                 objSQLReader = objSQlComm.ExecuteReader();
-                
+
                 while (objSQLReader.Read())
                 {
                     val = Functions.fnInt32(objSQLReader["rcnt"].ToString());
@@ -25859,7 +26310,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     }
 
                     if (amtdetails != "") amtdetails = amtdetails + " )";
-                    
+
                     dtbl.Rows.Add(new object[] { Functions.fnInt32(objSQLReader["ID"].ToString()),
                                                  amt + amtdetails,
                                                  Functions.fnDouble(objSQLReader["TotalSale"].ToString()),
@@ -25882,7 +26333,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        public DataTable FetchTrnJournalTender(SqlCommand objSQlComm, int TrnNo )
+        public DataTable FetchTrnJournalTender(SqlCommand objSQlComm, int TrnNo)
         {
             DataTable dtbl = new DataTable();
             objSQlComm.Parameters.Clear();
@@ -25907,7 +26358,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 while (objSQLReader.Read())
                 {
                     currname = objSQLReader["Name"].ToString();
-                    if (currname != prevname) 
+                    if (currname != prevname)
                     {
                         if (tenderstr == "") tenderstr = currname; else tenderstr = tenderstr + "  " + currname;
                     }
@@ -26025,7 +26476,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     dtbl.Rows.Add(new object[] {
                                                 objSQLReader["ID"].ToString(),
                                                 objSQLReader["DiscountName"].ToString(),
-												objSQLReader["AbsolutePrice"].ToString(),
+                                                objSQLReader["AbsolutePrice"].ToString(),
                                                 objSQLReader["DiscountType"].ToString(),
                                                 objSQLReader["DiscountType"].ToString() == "A" ? objSQLReader["DiscountAmount"].ToString() :  objSQLReader["DiscountPercentage"].ToString()
                                                 });
@@ -26126,7 +26577,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 {
                     dtbl.Rows.Add(new object[] {
                                                 objSQLReader["DiscountName"].ToString(),
-												objSQLReader["DiscountDescription"].ToString(),
+                                                objSQLReader["DiscountDescription"].ToString(),
                                                 objSQLReader["DiscountStatus"].ToString(),
                                                 objSQLReader["DiscountType"].ToString(),
                                                 objSQLReader["DiscountAmount"].ToString(),
@@ -26486,12 +26937,12 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
         }
 
-        public double GetMaxMixNMatchDiscount(int pinv,int pmix)
+        public double GetMaxMixNMatchDiscount(int pinv, int pmix)
         {
             double val = 0;
             string strSQLComm = " select max(discount) as maxval from item where invoiceno = @inv and mixmatchid = @mix and producttype <> 'Z' ";
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
-            
+
             objSQlComm.Parameters.Add(new SqlParameter("@inv", System.Data.SqlDbType.Int));
             objSQlComm.Parameters["@inv"].Value = pinv;
 
@@ -26617,7 +27068,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 JOIN ScannedBoardingPasses sbp ON inv.ID = sbp.InvoiceID
                 WHERE 1=1";
 
-            
+
             if (!string.IsNullOrEmpty(flightNo))
             {
                 strSQL += " AND sbp.FlightNumber = @FlightNumber";
@@ -26780,7 +27231,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
         {
             string val = "";
             string strSQLComm = " select ChkDiscount from feesmaster where id = @id ";
-           
+
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
 
             objSQlComm.Parameters.Add(new SqlParameter("@id", System.Data.SqlDbType.Int));
@@ -26919,13 +27370,12 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
         #region Sale
         public void ActiveSale(int pItem, ref int rid, ref double spr)
         {
-            string strSQLComm = @"
-        SELECT ISNULL(SaleBatchID, 0) AS itm, ISNULL(SalePrice, 0) AS pr 
-        FROM SalePriceDetails 
-        WHERE (ItemID = @id1 AND ApplyFamily = 'N') 
-           OR (ItemID = (SELECT BrandID FROM Product WHERE ID = @id2) AND ApplyFamily = 'Y') 
-           AND SaleBatchID IN (SELECT ID FROM SalePriceHeader WHERE SaleStatus = 'Y' 
-                               AND GETDATE() BETWEEN EffectiveFrom AND EffectiveTo)";
+            // SalePrice may be decimal/numeric/null — never use GetDouble on it.
+            // AND applies to both ApplyFamily branches (same as legacy query).
+            string strSQLComm =
+                " select isnull(SaleBatchID,0) as itm, isnull(SalePrice,0) as pr from SalePriceDetails where (1 = 1) "
+              + " and ((ItemID = @id1 and ApplyFamily = 'N') or (ItemID = (select BrandID from Product where ID = @id2) and ApplyFamily = 'Y')) "
+              + " and salebatchid in ( select id from salepriceheader where salestatus = 'Y' and getdate() between effectivefrom and effectiveto) ";
 
             try
             {
@@ -26941,18 +27391,23 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                     using (SqlDataReader objSQLReader = objSqlComm.ExecuteReader())
                     {
-                        if (objSQLReader.Read()) // No need for `while` since we break after the first row
+                        if (objSQLReader.Read())
                         {
-                            rid = objSQLReader.GetInt32(0); // Directly reading integer
-                            spr = objSQLReader.GetDouble(1); // Directly reading double
+                            int saleBatchId = Functions.fnInt32(objSQLReader["itm"].ToString());
+                            double salePrice = Functions.fnDouble(objSQLReader["pr"].ToString());
+                            // Zero/blank sale price must not override Price A (use regular price instead)
+                            if (saleBatchId > 0 && salePrice > 0.0000001)
+                            {
+                                rid = saleBatchId;
+                                spr = salePrice;
+                            }
                         }
                     }
                 }
             }
-            catch (SqlException ex)
+            catch (Exception)
             {
-                // Log error (Recommended: Use a logging framework instead of storing in a string)
-                Console.WriteLine($"SQL Error: {ex.Message}");
+                // Leave rid/spr unchanged; POS item click must not crash on sale lookup
             }
             finally
             {
@@ -27141,7 +27596,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                 while (objSQLReader.Read())
                 {
-                    dtbl.Rows.Add(new object[] {    
+                    dtbl.Rows.Add(new object[] {
                                                     objSQLReader["FirstName"].ToString(),
                                                     objSQLReader["LastName"].ToString(),
                                                     objSQLReader["MobilePhone"].ToString(),
@@ -27149,7 +27604,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                                     objSQLReader["RepairDateIn"].ToString(),
                                                     objSQLReader["RepairDeliveryDate"].ToString(),
                                                     objSQLReader["RepairNotifiedDate"].ToString(),
-                        
+
                                                     objSQLReader["RepairAdvanceAmount"].ToString(),
                                                     objSQLReader["RepairAmount"].ToString(),
                                                     objSQLReader["RepairDueAmount"].ToString(),
@@ -27195,10 +27650,10 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 dtbl.Columns.Add("Tag", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Serial", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Quantity", System.Type.GetType("System.String"));
-                
+
                 while (objSQLReader.Read())
                 {
-                    dtbl.Rows.Add(new object[] {    
+                    dtbl.Rows.Add(new object[] {
                                                     objSQLReader["SKU"].ToString(),
                                                     objSQLReader["Description"].ToString(),
                                                     objSQLReader["RepairItemTag"].ToString(),
@@ -27236,7 +27691,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             {
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
                 objSQLReader = objSQlComm.ExecuteReader();
-               
+
                 while (objSQLReader.Read())
                 {
                     dblval = Functions.fnDouble(objSQLReader["CashBack"].ToString());
@@ -27265,7 +27720,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                               + " TransactionNo = @TrnNo and CardAmount = @Amt ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
-            
+
             objSQlComm.Parameters.Add(new SqlParameter("@TrnNo", System.Data.SqlDbType.Int));
             objSQlComm.Parameters["@TrnNo"].Value = intTranID;
 
@@ -27665,7 +28120,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                                 objSQLReader["DiscountText"].ToString(),
                                                 objSQLReader["DiscLogic"].ToString(),
                                                 objSQLReader["DiscValue"].ToString()
-                                                
+
                     });
                 }
                 objSQLReader.Close();
@@ -27739,7 +28194,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             DateTime T = new DateTime(dt.Year, dt.Month, dt.Day, 23, 59, 59);
             string sqlf1 = " and createdon between @f and @t ";
             strSQLComm = " select * from cardtrans where (1 = 1) and paymentgateway in (2,5,6) and TerminalName = @host1 " + sqlf1
-                      // + " union select * from cardtrans where (1 = 1) and paymentgateway in (2,5,6) and TerminalName is null " + sqlf1
+                       // + " union select * from cardtrans where (1 = 1) and paymentgateway in (2,5,6) and TerminalName is null " + sqlf1
                        //+ " and transactionno in (select ID from trans where TerminalName = @host2 ) " 
                        + "  order by ID, createdon desc ";
 
@@ -27749,7 +28204,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             try
             {
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
-               
+
                 objSQlComm.Parameters.Add(new SqlParameter("@f", System.Data.SqlDbType.DateTime));
                 objSQlComm.Parameters["@f"].Value = F;
 
@@ -27793,7 +28248,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 while (objSQLReader.Read())
                 {
                     string paygateway = "";
-                   
+
                     if (objSQLReader["PaymentGateway"].ToString() == "2") paygateway = "Mercury";
                     if (objSQLReader["PaymentGateway"].ToString() == "5") paygateway = "Datacap";
                     if (objSQLReader["PaymentGateway"].ToString() == "6") paygateway = "DatacapEMV";
@@ -27839,7 +28294,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 return null;
             }
         }
-        
+
 
         public bool IsRestrictedFees(int intTranNo)
         {
@@ -27899,7 +28354,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                 dtbl.Columns.Add("FeesID", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("FeesName", System.Type.GetType("System.String"));
-               
+
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {objSQLReader["FeesID"].ToString(),
@@ -28035,8 +28490,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                 while (objSQLReader.Read())
                 {
-                    dtbl.Rows.Add(new object[] {    objSQLReader["FreeProductID"].ToString(), 
-                                                    objSQLReader["Description"].ToString(), 
+                    dtbl.Rows.Add(new object[] {    objSQLReader["FreeProductID"].ToString(),
+                                                    objSQLReader["Description"].ToString(),
                                                     objSQLReader["ProductType"].ToString(),
                                                     objSQLReader["FreeQty"].ToString(),
                                                     objSQLReader["PriceA"].ToString(),
@@ -28083,7 +28538,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                 dtbl.Columns.Add("CardNo", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("CardBalance", System.Type.GetType("System.String"));
-                
+
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {
@@ -28170,12 +28625,12 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {
-												objSQLReader["ID"].ToString(),
-												objSQLReader["ApptStart"].ToString(),
+                                                objSQLReader["ID"].ToString(),
+                                                objSQLReader["ApptStart"].ToString(),
                                                 objSQLReader["ApptEnd"].ToString(),
                                                 objSQLReader["Client"].ToString(),
-												objSQLReader["Provider"].ToString(),
-												objSQLReader["Email"].ToString()});
+                                                objSQLReader["Provider"].ToString(),
+                                                objSQLReader["Email"].ToString()});
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -28184,7 +28639,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
             catch (SqlException SQLDBException)
             {
-                
+
                 sqlConn.Close();
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -28234,7 +28689,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             }
             catch (SqlException SQLDBException)
             {
-                
+
                 sqlConn.Close();
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -28280,7 +28735,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 sqlConn.Close();
                 objSQlComm.Dispose();
                 objSQLTran.Dispose();
-                
+
                 return strErrMsg;
             }
         }
@@ -28634,7 +29089,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             #region GlobalVariables
             LawAwayRecordCustID = 0;
             intMaxInvNo = 0;
-            numsD=0;
+            numsD = 0;
             refTaxExempt = "";
             refStoreCr = "";
             refARCredit = "";
@@ -28665,6 +29120,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             dtblLayaway.Columns.Add("OptionValue3", System.Type.GetType("System.String"));
             dtblLayaway.Columns.Add("Image", System.Type.GetType("System.Byte[]"));
             dtblLayaway.Columns.Add("CustomerID", System.Type.GetType("System.String"));
+            dtblLayaway.Columns.Add("InvoiceID", System.Type.GetType("System.String"));
             #endregion
 
 
@@ -28672,7 +29128,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             DataTable dtbl = new DataTable();
             //PosDataObject.POS objPOS = new PosDataObject.POS();
             //objPOS.Connection = new SqlConnection(SystemVariables.ConnectionString);
-            dtbl = FetchLayawayHeaderLayID(LayID,false);
+            dtbl = FetchLayawayHeaderLayID(LayID, false);
             int intC = 0;
             double dblPayment = 0;
             double dblBalance = 0;
@@ -28687,13 +29143,13 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                 if (Settings.DecimalPlace == 3)
                 {
-                    dblPayment = FetchLayawayPayment(GeneralFunctions.fnInt32(dr["InvoiceNo"].ToString()));
+                    dblPayment = FetchLayawayPayment(GeneralFunctions.fnInt32(dr["InvoiceID"].ToString()));
                     //dblPayment = FetchTotalPayment(GeneralFunctions.fnInt32(dr["InvoiceNo"].ToString()));
                     dblBalance = GeneralFunctions.fnDouble((GeneralFunctions.fnDouble(dr["TotalSale"].ToString()) - dblPayment).ToString("f3"));
                 }
                 else
                 {
-                    dblPayment = FetchLayawayPayment(GeneralFunctions.fnInt32(dr["InvoiceNo"].ToString()));
+                    dblPayment = FetchLayawayPayment(GeneralFunctions.fnInt32(dr["InvoiceID"].ToString()));
                     //dblPayment = FetchTotalPayment(GeneralFunctions.fnInt32(dr["InvoiceNo"].ToString()));
                     dblBalance = GeneralFunctions.fnDouble((GeneralFunctions.fnDouble(dr["TotalSale"].ToString()) - dblPayment).ToString("f"));
                 }
@@ -28717,7 +29173,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                                                 dr["OptionValue2"].ToString(),
                                                 dr["OptionValue3"].ToString(),
                                                 strip,
-                                                dr["CustomerID"].ToString()});
+                                                dr["CustomerID"].ToString(),
+                                                dr["InvoiceID"].ToString()});
             }
             dtbl.Dispose();
             #endregion
@@ -28733,7 +29190,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             {
                 LawAwayRecordCustID = Convert.ToInt32(dr["CustomerID"].ToString());
                 totDeposit = totDeposit + GeneralFunctions.fnDouble(dr["Deposit"].ToString());
-                tempinv = GeneralFunctions.fnInt32(dr["InvoiceNo"].ToString());
+                tempinv = GeneralFunctions.fnInt32(dr["InvoiceID"].ToString());
                 if (tempinv > intMaxInvNo) intMaxInvNo = tempinv;
             }
 
@@ -28760,7 +29217,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     dblD = dblD + GeneralFunctions.fnDouble(dr["Deposit"].ToString());
                 }
             }
-            
+
             numsD = dblD;
             #endregion
 
@@ -28772,7 +29229,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 refTaxExempt = dr["TaxExempt"].ToString();
                 refStoreCr = dr["StoreCredit"].ToString();
                 refARCredit = dr["ARCreditLimit"].ToString();
-                
+
             }
             dtblCust.Dispose();
             #endregion
@@ -28807,7 +29264,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 if (dtblLayAway == null || dtblLayAway.Rows.Count == 0)
                     return;
 
-               // RefundAmount = RefundAmt;
+                // RefundAmount = RefundAmt;
                 double dblStoreCr = Convert.ToDouble(refStoreCr);
                 double dblCustAcctLimit = Convert.ToDouble(refARCredit);
                 double dblCustAcctBalance = FetchCustomerAcctPayBalance(LawAwayRecordCustID);
@@ -29099,7 +29556,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                 dtbl.Columns.Add("TID", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TName", System.Type.GetType("System.String"));
-                
+
                 while (objSQLReader.Read())
                 {
 
@@ -29175,7 +29632,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             string strFilterUser = "";
 
             string strSQLComm = " select CustomerID from invoice where id = " + invNo.ToString();
-         
+
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
             SqlDataReader objSQLReader = null;
 
@@ -29184,12 +29641,12 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
                 objSQLReader = objSQlComm.ExecuteReader();
 
-               
+
 
                 while (objSQLReader.Read())
                 {
                     val = Functions.fnInt32(objSQLReader["CustomerID"].ToString());
-                   
+
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -29441,8 +29898,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                             drT["InvNo"] = val6;
                             drT["InvAmt"] = tA.ToString();
                             drT["Tax"] = dr["Tax"].ToString();
-                           
-                            
+
+
 
                         }
                         dInv.Dispose();
@@ -29487,7 +29944,8 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
             string strSQLComm = "";
             try
             {
-                strSQLComm = " select ID,TotalSale,Tax from invoice where TransactionNo=@T ";
+                EnsureCustomeInvoiceNoColumn();
+                strSQLComm = " select " + ShownInvoiceNo("Invoice") + " as InvNo, TotalSale, Tax from invoice where TransactionNo=@T ";
 
                 objSQlComm.CommandText = strSQLComm;
                 objSQlComm.CommandType = CommandType.Text;
@@ -29496,16 +29954,16 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
 
                 objSQLReader = objSQlComm.ExecuteReader();
 
-                dtbl.Columns.Add("InvNo", System.Type.GetType("System.Int32"));
+                dtbl.Columns.Add("InvNo", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Tax", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Amt", System.Type.GetType("System.String"));
-                
+
 
                 string sts = "";
                 while (objSQLReader.Read())
                 {
-                   
-                    dtbl.Rows.Add(new object[] { Functions.fnInt32(objSQLReader["ID"].ToString()),
+
+                    dtbl.Rows.Add(new object[] { objSQLReader["InvNo"].ToString(),
                                                 Functions.fnDouble(objSQLReader["Tax"].ToString()),
                                                  Functions.fnDouble(objSQLReader["TotalSale"].ToString())
                     });
@@ -29590,7 +30048,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                     val1 = trnid.ToString();
                     int trntype = Functions.fnInt32(objSQLReader["TransType"].ToString());
                     if (trntype == 1) val2 = "Sale";
-                   
+
                     if (trntype == 2) val2 = "Layaway";
                     if (trntype == 3) val2 = "Layaway Payment";
                     if (trntype == 4) val2 = "Layaway Refund";
@@ -29788,7 +30246,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                         price = Functions.fnDouble(objSQLReader["Rate"].ToString());
                     }
 
-                   
+
                     dtbl.Rows.Add(new object[] {   objSQLReader["mID"].ToString(),
                                                    objSQLReader["mNM"].ToString(),
                                                    qty,
@@ -30508,7 +30966,7 @@ select  xe.TransactionId, i.ID,xe.Amount as TotalSale, i.TotalSale as InvTotalSa
                 return false;
             }
         }
-        public int UpdateTradeInvoice(int tradeInvoiceId, int customerId, DataTable dtItems, double netTotal, double vatTotal, 
+        public int UpdateTradeInvoice(int tradeInvoiceId, int customerId, DataTable dtItems, double netTotal, double vatTotal,
                                       double grossTotal, int paymentTermsDays)
         {
             if (sqlConn.State == ConnectionState.Closed) sqlConn.Open();

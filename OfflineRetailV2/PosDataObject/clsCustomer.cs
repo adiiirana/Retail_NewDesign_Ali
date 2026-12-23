@@ -49,6 +49,7 @@ namespace PosDataObject
         private string strHomePhone;
         private string strFax;
         private string strMobilePhone;
+        private string strLoyaltyPhoneNumber;
         private string strEMail;
         private string strDiscount;
         private string strTaxExempt;
@@ -382,6 +383,12 @@ namespace PosDataObject
         {
             get { return strMobilePhone; }
             set { strMobilePhone = value; }
+        }
+
+        public string LoyaltyPhoneNumber
+        {
+            get { return strLoyaltyPhoneNumber; }
+            set { strLoyaltyPhoneNumber = value; }
         }
 
         public string EMail
@@ -761,14 +768,14 @@ namespace PosDataObject
             {
                 strSQLComm = " insert into Customer( CustomerID,AccountNo,LastName,FirstName,Spouse,Company,Salutation, "
                                     + " Address1,Address2,City,State,Country,Zip,ShipAddress1,ShipAddress2,ShipCity,ShipState,"
-                                    + " ShipCountry,ShipZip,WorkPhone,HomePhone,Fax,MobilePhone,EMail,Discount,TaxExempt,TaxID,"
+                                    + " ShipCountry,ShipZip,WorkPhone,HomePhone,Fax,MobilePhone,LoyaltyPhoneNumber,EMail,Discount,TaxExempt,TaxID,"
                                     + " Category,DiscountLevel,StoreCredit,AmountLastPurchase,TotalPurchases,ARCreditLimit,"
                                     + " DateOfBirth,DateOfMarriage,ClosingBalance,Points,StoreCreditCard,"
                                     + " ParamValue1,ParamValue2,ParamValue3,ParamValue4,ParamValue5,POSNotes,"
                                     + " CreatedBy,CreatedOn,LastChangedBy,LastChangedOn,IssueStore,OperateStore,ActiveStatus,DTaxID,DiscountID) "
                                     + " values ( @CustomerID,@AccountNo,@LastName,@FirstName,@Spouse,@Company,@Salutation, "
                                     + " @Address1,@Address2,@City,@State,@Country,@Zip,@ShipAddress1,@ShipAddress2,@ShipCity,@ShipState,"
-                                    + " @ShipCountry,@ShipZip,@WorkPhone,@HomePhone,@Fax,@MobilePhone,@EMail,@Discount,@TaxExempt,@TaxID,"
+                                    + " @ShipCountry,@ShipZip,@WorkPhone,@HomePhone,@Fax,@MobilePhone,@LoyaltyPhoneNumber,@EMail,@Discount,@TaxExempt,@TaxID,"
                                     + " @Category,@DiscountLevel,@StoreCredit,@AmountLastPurchase,@TotalPurchases,@ARCreditLimit,"
                                     + " @DateOfBirth,@DateOfMarriage,@ClosingBalance,@Points,@StoreCreditCard,"
                                     + " @ParamValue1,@ParamValue2,@ParamValue3,@ParamValue4,@ParamValue5,@POSNotes,"
@@ -781,7 +788,7 @@ namespace PosDataObject
                                 + " FirstName,Spouse,Company,Salutation, "
                                 + " Address1,Address2,City,State,Country,"
                                 + " Zip,ShipAddress1,ShipAddress2,ShipCity,ShipState,"
-                                + " ShipCountry,ShipZip,WorkPhone,HomePhone,Fax,MobilePhone,"
+                                + " ShipCountry,ShipZip,WorkPhone,HomePhone,Fax,MobilePhone,LoyaltyPhoneNumber,"
                                 + " EMail,Discount,TaxExempt,TaxID,"
                                 + " Category,DiscountLevel,StoreCredit,"
                                 + " AmountLastPurchase,TotalPurchases,ARCreditLimit,CustomerPhoto,"
@@ -792,7 +799,7 @@ namespace PosDataObject
                                 + " @FirstName, @Spouse, @Company, @Salutation, "
                                 + " @Address1,@Address2,@City,@State,@Country,"
                                 + " @Zip,@ShipAddress1,@ShipAddress2,@ShipCity,@ShipState,"
-                                + " @ShipCountry,@ShipZip,@WorkPhone,@HomePhone,@Fax,@MobilePhone,"
+                                + " @ShipCountry,@ShipZip,@WorkPhone,@HomePhone,@Fax,@MobilePhone,@LoyaltyPhoneNumber,"
                                 + " @EMail,@Discount,@TaxExempt,@TaxID,"
                                 + " @Category,@DiscountLevel,@StoreCredit,"
                                 + " @AmountLastPurchase,@TotalPurchases,@ARCreditLimit,@CustomerPhoto,"
@@ -831,6 +838,7 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@HomePhone", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@Fax", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@MobilePhone", System.Data.SqlDbType.NVarChar));
+                objSQlComm.Parameters.Add(new SqlParameter("@LoyaltyPhoneNumber", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@EMail", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@Discount", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@TaxExempt", System.Data.SqlDbType.NVarChar));
@@ -895,6 +903,7 @@ namespace PosDataObject
                 objSQlComm.Parameters["@HomePhone"].Value = strHomePhone;
                 objSQlComm.Parameters["@Fax"].Value = strFax;
                 objSQlComm.Parameters["@MobilePhone"].Value = strMobilePhone;
+                objSQlComm.Parameters["@LoyaltyPhoneNumber"].Value = strLoyaltyPhoneNumber ?? "";
                 objSQlComm.Parameters["@EMail"].Value = strEMail;
                 objSQlComm.Parameters["@Discount"].Value = strDiscount;
                 objSQlComm.Parameters["@TaxExempt"].Value = strTaxExempt;
@@ -1083,6 +1092,7 @@ namespace PosDataObject
                                 + " Zip=@Zip,ShipAddress1=@ShipAddress1,ShipAddress2=@ShipAddress2, "
                                 + " ShipCity=@ShipCity,ShipState=@ShipState,ShipCountry=@ShipCountry,"
                                 + " ShipZip=@ShipZip,WorkPhone=@WorkPhone,HomePhone=@HomePhone,Fax=@Fax,MobilePhone=@MobilePhone,"
+                                + " LoyaltyPhoneNumber=@LoyaltyPhoneNumber,"
                                 + " EMail=@EMail,Discount=@Discount,TaxExempt=@TaxExempt,TaxID=@TaxID,"
                                 + " Category=@Category,DiscountLevel=@DiscountLevel,StoreCredit=@StoreCredit,"
                                 + " AmountLastPurchase=@AmountLastPurchase,TotalPurchases=@TotalPurchases,ARCreditLimit=@ARCreditLimit,"
@@ -1102,6 +1112,7 @@ namespace PosDataObject
                                 + " Zip=@Zip,ShipAddress1=@ShipAddress1,ShipAddress2=@ShipAddress2, "
                                 + " ShipCity=@ShipCity,ShipState=@ShipState,ShipCountry=@ShipCountry, "
                                 + " ShipZip=@ShipZip,WorkPhone=@WorkPhone,HomePhone=@HomePhone,Fax=@Fax,MobilePhone=@MobilePhone,"
+                                + " LoyaltyPhoneNumber=@LoyaltyPhoneNumber,"
                                 + " EMail=@EMail,Discount=@Discount,TaxExempt=@TaxExempt,TaxID=@TaxID, "
                                 + " Category=@Category,DiscountLevel=@DiscountLevel,StoreCredit=@StoreCredit,"
                                 + " AmountLastPurchase=@AmountLastPurchase,TotalPurchases=@TotalPurchases,ARCreditLimit=@ARCreditLimit,"
@@ -1141,6 +1152,7 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@HomePhone", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@Fax", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@MobilePhone", System.Data.SqlDbType.NVarChar));
+                objSQlComm.Parameters.Add(new SqlParameter("@LoyaltyPhoneNumber", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@EMail", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@Discount", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@TaxExempt", System.Data.SqlDbType.Char));
@@ -1201,6 +1213,7 @@ namespace PosDataObject
                 objSQlComm.Parameters["@HomePhone"].Value = strHomePhone;
                 objSQlComm.Parameters["@Fax"].Value = strFax;
                 objSQlComm.Parameters["@MobilePhone"].Value = strMobilePhone;
+                objSQlComm.Parameters["@LoyaltyPhoneNumber"].Value = strLoyaltyPhoneNumber ?? "";
                 objSQlComm.Parameters["@EMail"].Value = strEMail;
                 objSQlComm.Parameters["@Discount"].Value = strDiscount;
                 objSQlComm.Parameters["@TaxExempt"].Value = strTaxExempt;
@@ -2300,6 +2313,7 @@ namespace PosDataObject
                 dtbl.Columns.Add("HomePhone", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Fax", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("MobilePhone", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("LoyaltyPhoneNumber", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("EMail", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Discount", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TaxExempt", System.Type.GetType("System.String"));
@@ -2333,6 +2347,13 @@ namespace PosDataObject
 
                 while (objSQLReader.Read())
                 {
+                    string loyaltyPhone = "";
+                    try
+                    {
+                        if (objSQLReader["LoyaltyPhoneNumber"] != null && objSQLReader["LoyaltyPhoneNumber"] != DBNull.Value)
+                            loyaltyPhone = objSQLReader["LoyaltyPhoneNumber"].ToString();
+                    }
+                    catch { }
 
                     dtbl.Rows.Add(new object[] {objSQLReader["ID"].ToString(),
 												objSQLReader["CustomerID"].ToString(),
@@ -2358,6 +2379,7 @@ namespace PosDataObject
                                                 objSQLReader["HomePhone"].ToString(),
                                                 objSQLReader["Fax"].ToString(),
                                                 objSQLReader["MobilePhone"].ToString(),
+                                                loyaltyPhone,
                                                 objSQLReader["EMail"].ToString(),
                                                 objSQLReader["Discount"].ToString(),
                                                 objSQLReader["TaxExempt"].ToString(),
@@ -2452,6 +2474,7 @@ namespace PosDataObject
                 dtbl.Columns.Add("HomePhone", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Fax", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("MobilePhone", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("LoyaltyPhoneNumber", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("EMail", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Discount", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TaxExempt", System.Type.GetType("System.String"));
@@ -2540,6 +2563,14 @@ namespace PosDataObject
                         dblvalue5 = Functions.fnDouble(objSQLReader["ClosingBalance"].ToString()).ToString("f");
                     }
 
+                    string loyaltyPhone = "";
+                    try
+                    {
+                        if (objSQLReader["LoyaltyPhoneNumber"] != null && objSQLReader["LoyaltyPhoneNumber"] != DBNull.Value)
+                            loyaltyPhone = objSQLReader["LoyaltyPhoneNumber"].ToString();
+                    }
+                    catch { }
+
                     dtbl.Rows.Add(new object[] {objSQLReader["ID"].ToString(),
 												objSQLReader["CustomerID"].ToString(),
                                                 objSQLReader["FirstName"].ToString() + " " + objSQLReader["LastName"].ToString(),
@@ -2563,6 +2594,7 @@ namespace PosDataObject
                                                 objSQLReader["HomePhone"].ToString(),
                                                 objSQLReader["Fax"].ToString(),
                                                 objSQLReader["MobilePhone"].ToString(),
+                                                loyaltyPhone,
                                                 objSQLReader["EMail"].ToString(),
                                                 objSQLReader["Discount"].ToString(),
                                                 chkTax,
@@ -3875,6 +3907,117 @@ namespace PosDataObject
             }
         }
 
+        /// <summary>
+        /// Finds a local customer whose LoyaltyPhoneNumber, MobilePhone, or ParamValue1
+        /// matches the given phone/loyalty digits (digit-normalized, last-10 comparison).
+        /// </summary>
+        public DataTable FindCustomerByPhoneOrLoyaltyNumber(string phoneOrLoyaltyNumber)
+        {
+            DataTable dtbl = new DataTable();
+            dtbl.Columns.Add("ID", typeof(int));
+            dtbl.Columns.Add("CustomerID", typeof(string));
+            dtbl.Columns.Add("FirstName", typeof(string));
+            dtbl.Columns.Add("LastName", typeof(string));
+            dtbl.Columns.Add("Company", typeof(string));
+            dtbl.Columns.Add("LoyaltyPhoneNumber", typeof(string));
+            dtbl.Columns.Add("MobilePhone", typeof(string));
+            dtbl.Columns.Add("ParamValue1", typeof(string));
+
+            string raw = (phoneOrLoyaltyNumber ?? "").Trim();
+            string digits = DigitsOnly(raw);
+            // Loyalty card numbers can be shorter than phone numbers (e.g. 6 digits).
+            if (string.IsNullOrWhiteSpace(digits) || digits.Length < 4)
+                return dtbl;
+
+            string matchKey = digits.Length > 10 ? digits.Substring(digits.Length - 10) : digits;
+
+            const string strSQLComm =
+                "SELECT ID, CustomerID, FirstName, LastName, Company, LoyaltyPhoneNumber, MobilePhone, ParamValue1, WorkPhone, HomePhone " +
+                "FROM Customer WHERE " +
+                "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(LoyaltyPhoneNumber,''),' ',''),'-',''),'(',''),')',''),'+','') LIKE '%' + @MatchKey " +
+                "OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(MobilePhone,''),' ',''),'-',''),'(',''),')',''),'+','') LIKE '%' + @MatchKey " +
+                "OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(ParamValue1,''),' ',''),'-',''),'(',''),')',''),'+','') LIKE '%' + @MatchKey " +
+                "OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(WorkPhone,''),' ',''),'-',''),'(',''),')',''),'+','') LIKE '%' + @MatchKey " +
+                "OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(HomePhone,''),' ',''),'-',''),'(',''),')',''),'+','') LIKE '%' + @MatchKey";
+
+            SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
+            objSQlComm.Parameters.AddWithValue("@MatchKey", matchKey);
+            SqlDataReader objSQLReader = null;
+
+            try
+            {
+                if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
+                objSQLReader = objSQlComm.ExecuteReader();
+                while (objSQLReader.Read())
+                {
+                    string storedLoyalty = objSQLReader["LoyaltyPhoneNumber"] != DBNull.Value ? objSQLReader["LoyaltyPhoneNumber"].ToString() : "";
+                    string storedMobile = objSQLReader["MobilePhone"] != DBNull.Value ? objSQLReader["MobilePhone"].ToString() : "";
+                    string storedParam = objSQLReader["ParamValue1"] != DBNull.Value ? objSQLReader["ParamValue1"].ToString() : "";
+                    string storedWork = objSQLReader["WorkPhone"] != DBNull.Value ? objSQLReader["WorkPhone"].ToString() : "";
+                    string storedHome = objSQLReader["HomePhone"] != DBNull.Value ? objSQLReader["HomePhone"].ToString() : "";
+
+                    bool matched =
+                        PhoneDigitsMatch(digits, storedLoyalty)
+                        || PhoneDigitsMatch(digits, storedMobile)
+                        || PhoneDigitsMatch(digits, storedParam)
+                        || PhoneDigitsMatch(digits, storedWork)
+                        || PhoneDigitsMatch(digits, storedHome)
+                        || string.Equals(DigitsOnly(storedParam), digits, StringComparison.Ordinal)
+                        || string.Equals(DigitsOnly(storedLoyalty), digits, StringComparison.Ordinal)
+                        || string.Equals((storedParam ?? "").Trim(), raw, StringComparison.OrdinalIgnoreCase)
+                        || string.Equals((storedLoyalty ?? "").Trim(), raw, StringComparison.OrdinalIgnoreCase);
+                    if (!matched)
+                        continue;
+
+                    dtbl.Rows.Add(
+                        Convert.ToInt32(objSQLReader["ID"]),
+                        objSQLReader["CustomerID"] != DBNull.Value ? objSQLReader["CustomerID"].ToString() : "",
+                        objSQLReader["FirstName"] != DBNull.Value ? objSQLReader["FirstName"].ToString() : "",
+                        objSQLReader["LastName"] != DBNull.Value ? objSQLReader["LastName"].ToString() : "",
+                        objSQLReader["Company"] != DBNull.Value ? objSQLReader["Company"].ToString() : "",
+                        storedLoyalty,
+                        storedMobile,
+                        storedParam);
+                }
+                objSQLReader.Close();
+                objSQlComm.Dispose();
+                return dtbl;
+            }
+            catch
+            {
+                try { if (objSQLReader != null && !objSQLReader.IsClosed) objSQLReader.Close(); } catch { }
+                try { objSQlComm.Dispose(); } catch { }
+                try { if (sqlConn.State == System.Data.ConnectionState.Open) sqlConn.Close(); } catch { }
+                return dtbl;
+            }
+        }
+
+        private static string DigitsOnly(string rawValue)
+        {
+            if (string.IsNullOrEmpty(rawValue)) return "";
+            var sb = new System.Text.StringBuilder(rawValue.Length);
+            foreach (char c in rawValue)
+            {
+                if (c >= '0' && c <= '9') sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
+        private static bool PhoneDigitsMatch(string left, string right)
+        {
+            string a = DigitsOnly(left);
+            string b = DigitsOnly(right);
+            if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return false;
+            if (string.Equals(a, b, StringComparison.Ordinal)) return true;
+            if (a.Length >= 7 && b.Length >= 7)
+            {
+                string aKey = a.Length > 10 ? a.Substring(a.Length - 10) : a;
+                string bKey = b.Length > 10 ? b.Substring(b.Length - 10) : b;
+                return string.Equals(aKey, bKey, StringComparison.Ordinal);
+            }
+            return false;
+        }
+
         public string PostDataFromPOS()
         {
             SaveTran = null;
@@ -4199,7 +4342,7 @@ namespace PosDataObject
                 Datefilter1 = " and i.RepairNotifiedDate between @DT1 and @DT2 ";
             }
 
-            strSQLComm = " select i.ID as InvoiceNo,i.TotalSale as Amount,c.LastName + ', ' + c.FirstName AS Customer,"
+            strSQLComm = " select " + PosDataObject.POS.ShownInvoiceNo("i") + " as InvoiceNo,i.TotalSale as Amount,c.LastName + ', ' + c.FirstName AS Customer,"
                        + " i.Status as Status,i.RepairAmount,i.RepairAdvanceAmount,i.RepairDueAmount,i.RepairStatus,i.RepairDateIn,"
                        + " i.RepairParentID,isnull(i.RepairItemName,'') as RItem,isnull(i.RepairItemSlNo,'') as RSl, "
                        + " i.CreatedOn as DeliveryDate from trans t left outer join invoice as i "
@@ -4841,7 +4984,7 @@ namespace PosDataObject
                                 + " FirstName,Spouse,Company,Salutation, "
                                 + " Address1,Address2,City,State,Country,"
                                 + " Zip,ShipAddress1,ShipAddress2,ShipCity,ShipState,"
-                                + " ShipCountry,ShipZip,WorkPhone,HomePhone,Fax,MobilePhone,"
+                                + " ShipCountry,ShipZip,WorkPhone,HomePhone,Fax,MobilePhone,LoyaltyPhoneNumber,"
                                 + " EMail,Discount,TaxExempt,TaxID,"
                                 + " Category,DiscountLevel,StoreCredit,"
                                 + " AmountLastPurchase,TotalPurchases,ARCreditLimit,CustomerPhoto,"
@@ -4852,7 +4995,7 @@ namespace PosDataObject
                                 + " @FirstName, @Spouse, @Company, @Salutation, "
                                 + " @Address1,@Address2,@City,@State,@Country,"
                                 + " @Zip,@ShipAddress1,@ShipAddress2,@ShipCity,@ShipState,"
-                                + " @ShipCountry,@ShipZip,@WorkPhone,@HomePhone,@Fax,@MobilePhone,"
+                                + " @ShipCountry,@ShipZip,@WorkPhone,@HomePhone,@Fax,@MobilePhone,@LoyaltyPhoneNumber,"
                                 + " @EMail,@Discount,@TaxExempt,@TaxID,"
                                 + " @Category,@DiscountLevel,@StoreCredit,"
                                 + " @AmountLastPurchase,@TotalPurchases,@ARCreditLimit,@CustomerPhoto,"
@@ -4890,6 +5033,7 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@HomePhone", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@Fax", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@MobilePhone", System.Data.SqlDbType.NVarChar));
+                objSQlComm.Parameters.Add(new SqlParameter("@LoyaltyPhoneNumber", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@EMail", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@Discount", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@TaxExempt", System.Data.SqlDbType.NVarChar));
@@ -4954,6 +5098,7 @@ namespace PosDataObject
                 objSQlComm.Parameters["@HomePhone"].Value = strHomePhone;
                 objSQlComm.Parameters["@Fax"].Value = strFax;
                 objSQlComm.Parameters["@MobilePhone"].Value = strMobilePhone;
+                objSQlComm.Parameters["@LoyaltyPhoneNumber"].Value = strLoyaltyPhoneNumber ?? "";
                 objSQlComm.Parameters["@EMail"].Value = strEMail;
                 objSQlComm.Parameters["@Discount"].Value = strDiscount;
                 objSQlComm.Parameters["@TaxExempt"].Value = strTaxExempt;
@@ -5043,6 +5188,7 @@ namespace PosDataObject
                                 + " Zip=@Zip,ShipAddress1=@ShipAddress1,ShipAddress2=@ShipAddress2, "
                                 + " ShipCity=@ShipCity,ShipState=@ShipState,ShipCountry=@ShipCountry, "
                                 + " ShipZip=@ShipZip,WorkPhone=@WorkPhone,HomePhone=@HomePhone,Fax=@Fax,MobilePhone=@MobilePhone,"
+                                + " LoyaltyPhoneNumber=@LoyaltyPhoneNumber,"
                                 + " EMail=@EMail,Discount=@Discount,TaxExempt=@TaxExempt,TaxID=@TaxID, "
                                 + " Category=@Category,DiscountLevel=@DiscountLevel,StoreCredit=@StoreCredit,"
                                 + " AmountLastPurchase=@AmountLastPurchase,TotalPurchases=@TotalPurchases,ARCreditLimit=@ARCreditLimit,"
@@ -5081,6 +5227,7 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@HomePhone", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@Fax", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@MobilePhone", System.Data.SqlDbType.NVarChar));
+                objSQlComm.Parameters.Add(new SqlParameter("@LoyaltyPhoneNumber", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@EMail", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@Discount", System.Data.SqlDbType.NVarChar));
                 objSQlComm.Parameters.Add(new SqlParameter("@TaxExempt", System.Data.SqlDbType.Char));
@@ -5141,6 +5288,7 @@ namespace PosDataObject
                 objSQlComm.Parameters["@HomePhone"].Value = strHomePhone;
                 objSQlComm.Parameters["@Fax"].Value = strFax;
                 objSQlComm.Parameters["@MobilePhone"].Value = strMobilePhone;
+                objSQlComm.Parameters["@LoyaltyPhoneNumber"].Value = strLoyaltyPhoneNumber ?? "";
                 objSQlComm.Parameters["@EMail"].Value = strEMail;
                 objSQlComm.Parameters["@Discount"].Value = strDiscount;
                 objSQlComm.Parameters["@TaxExempt"].Value = strTaxExempt;

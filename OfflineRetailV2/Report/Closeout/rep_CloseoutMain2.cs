@@ -73,6 +73,16 @@ namespace OfflineRetailV2.Report.Closeout
             FormatDouble(xrTableCell39);
         }
 
+        private void xrTableCellConsignorPayoutValue_PrintOnPage(object sender, PrintOnPageEventArgs e)
+        {
+            FormatDouble(xrTableCellConsignorPayoutValue);
+        }
+
+        private void xrTableCellConsignorRentValue_PrintOnPage(object sender, PrintOnPageEventArgs e)
+        {
+            FormatDouble(xrTableCellConsignorRentValue);
+        }
+
         private void xrTableCell44_PrintOnPage(object sender, PrintOnPageEventArgs e)
         {
             FormatDouble(xrTableCell44);

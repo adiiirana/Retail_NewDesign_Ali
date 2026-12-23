@@ -35,7 +35,47 @@ namespace OfflineRetailV2.Report.Closeout
         public repCloseoutMain1_tx()
         {
             InitializeComponent();
+            AddConsignorPayableRow();
             ////Translation.SetMultilingualTextInXtraReport(this);
+        }
+
+        private void AddConsignorPayableRow()
+        {
+            if (xrTable1 == null || xrTableRow14 == null) return;
+
+            XRTableRow row = new XRTableRow();
+            row.Weight = xrTableRow14.Weight;
+
+            XRTableCell lbl = new XRTableCell();
+            lbl.Text = "Consignor Payable";
+            lbl.Font = new DevExpress.Drawing.DXFont("Arial", 9.75F);
+            lbl.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            lbl.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
+            lbl.Weight = xrTableCell31.Weight;
+
+            XRTableCell blank1 = new XRTableCell();
+            blank1.Weight = xrpntx.Weight;
+
+            XRTableCell blank2 = new XRTableCell();
+            blank2.Weight = xrptx.Weight;
+
+            XRTableCell val = new XRTableCell();
+            val.ExpressionBindings.Add(new ExpressionBinding("BeforePrint", "Text", "[Header.ConsignorPayable]"));
+            val.Font = new DevExpress.Drawing.DXFont("Arial", 9.75F);
+            val.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            val.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopRight;
+            val.Weight = xrTableCell33.Weight;
+            val.PrintOnPage += (s, e) => FormatDoubleHeader(s);
+
+            row.Cells.AddRange(new XRTableCell[] { lbl, blank1, blank2, val });
+
+            int idx = xrTable1.Rows.IndexOf(xrTableRow14);
+            if (idx >= 0)
+                xrTable1.Rows.Insert(idx + 1, row);
+            else
+                xrTable1.Rows.Add(row);
+
+            xrTable1.SizeF = new System.Drawing.SizeF(xrTable1.SizeF.Width, xrTable1.SizeF.Height + 14F);
         }
         protected override BandPresenter CreateBandPresenter()
         {

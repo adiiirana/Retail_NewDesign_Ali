@@ -1,21 +1,10 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
-using OfflineRetailV2.Data;
 using System.Data;
-using System.Data.SqlClient;
+using System.Windows;
+using System.Windows.Input;
+using OfflineRetailV2.Data;
 using DevExpress.Xpf.Grid;
-using DevExpress.Xpf.Grid.LookUp;
+using DevExpress.Xpf.Editors;
 
 
 namespace OfflineRetailV2.UserControls.POSSection
@@ -27,6 +16,20 @@ namespace OfflineRetailV2.UserControls.POSSection
     {
         NumKeyboard nkybrd;
         bool IsAboutNumKybrdOpen = false;
+        FullKeyboard fkybrd;
+        bool IsAboutFullKybrdOpen = false;
+
+        private string strITMFAMILY;
+        private int intITMID;
+        private string strITMTXT;
+        private string strITMSKU;
+        private double dblITMPRICE;
+
+        private bool boolOK;
+        private bool boolLoading = false;
+        private bool boolSelecting = false;
+        private DataTable dtblLookup;
+
         public frm_SaleSetDlg()
         {
             InitializeComponent();
@@ -38,16 +41,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             CloseKeyboards();
             Close();
         }
-        private GridControl grdInTemplate;
-        private string strITMFAMILY;
-        private int intITMID;
-        private string strITMTXT;
-        private string strITMSKU;
-        private double dblITMPRICE;
-        private bool boolControlChanged;
 
-        private bool boolOK;
-        private bool boolLoading = false;
         public bool OK
         {
             get { return boolOK; }
@@ -84,15 +78,18 @@ namespace OfflineRetailV2.UserControls.POSSection
             set { strITMTXT = value; }
         }
 
+        private bool IsItemMode
+        {
+            get { return rgTypeI.IsChecked == true; }
+        }
+
         public void populatebrand()
         {
             PosDataObject.Discounts objCategory = new PosDataObject.Discounts();
             objCategory.Connection = SystemVariables.Conn;
-            DataTable dbtblCat = new DataTable();
-            dbtblCat = objCategory.LookupBrand();
+            DataTable dbtblCat = objCategory.LookupBrand();
 
             byte[] strip = GeneralFunctions.GetImageAsByteArray();
-
             DataTable dtblTemp = dbtblCat.DefaultView.ToTable();
             DataColumn column = new DataColumn("Image");
             column.DataType = System.Type.GetType("System.Byte[]");
@@ -105,20 +102,16 @@ namespace OfflineRetailV2.UserControls.POSSection
                 dr["Image"] = strip;
             }
 
-            cmbFamily.ItemsSource = dtblTemp;
-            cmbFamily.EditValue = null;
+            BindLookup(dtblTemp, "BrandID", "BrandDescription");
         }
-
 
         public void populatelkup()
         {
             PosDataObject.Discounts objCategory = new PosDataObject.Discounts();
             objCategory.Connection = SystemVariables.Conn;
-            DataTable dbtblCat = new DataTable();
-            dbtblCat = objCategory.LookupProduct();
+            DataTable dbtblCat = objCategory.LookupProduct();
 
             byte[] strip = GeneralFunctions.GetImageAsByteArray();
-
             DataTable dtblTemp = dbtblCat.DefaultView.ToTable();
             DataColumn column = new DataColumn("Image");
             column.DataType = System.Type.GetType("System.Byte[]");
@@ -131,8 +124,30 @@ namespace OfflineRetailV2.UserControls.POSSection
                 dr["Image"] = strip;
             }
 
-            cmbItem.ItemsSource = dtblTemp;
-            cmbItem.EditValue = null;
+            BindLookup(dtblTemp, "SKU", "Description");
+        }
+
+        private void BindLookup(DataTable source, string codeField, string descField)
+        {
+            dtblLookup = source;
+            colCode.FieldName = codeField;
+            colCode.Header = IsItemMode ? "SKU" : "Code";
+            colCode.Visible = true;
+            colCode.Width = 150;
+            colCode.FixedWidth = true;
+
+            colDesc.FieldName = descField;
+            colDesc.Header = "Description";
+            colDesc.Visible = true;
+            colDesc.VisibleIndex = 1;
+
+            boolSelecting = true;
+            grdLookup.ItemsSource = null;
+            grdLookup.ItemsSource = dtblLookup;
+            viewLookup.FocusedRowHandle = DataControlBase.InvalidRowHandle;
+            boolSelecting = false;
+
+            ApplySearchFilter(txtSearch.Text);
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -140,128 +155,167 @@ namespace OfflineRetailV2.UserControls.POSSection
             nkybrd = new NumKeyboard();
             Title.Text = Properties.Resources.Set_Sale_Price;
 
-            label2.Visibility = label3.Visibility = label4.Visibility = Visibility.Hidden;
-            numA.Visibility = numB.Visibility = numC.Visibility = Visibility.Hidden;
-            label5.Visibility = numSale.Visibility = Visibility.Hidden;
+            HidePriceFields();
 
             if (strITMFAMILY == "I")
             {
                 rgTypeI.IsChecked = true;
+                lbText.Text = Properties.Resources.Select_Item;
                 populatelkup();
             }
-            if (strITMFAMILY == "F")
+            else if (strITMFAMILY == "F")
             {
                 rgTypeF.IsChecked = true;
+                lbText.Text = Properties.Resources.Select_Family;
                 populatebrand();
             }
-            if (intITMID > 0)
+            else
             {
-                label2.Visibility = label3.Visibility = label4.Visibility = Visibility.Visible;
-                numA.Visibility = numB.Visibility = numC.Visibility = Visibility.Visible;
-                label5.Visibility = numSale.Visibility = Visibility.Visible;
-
-                numSale.Text = dblITMPRICE.ToString("f2");
-                if (strITMFAMILY == "I") cmbItem.EditValue = intITMID.ToString();
-                if (strITMFAMILY == "F") cmbFamily.EditValue = intITMID.ToString();
-
-                if (rgTypeI.IsChecked == true)
-                {
-                    lbText.Text = Properties.Resources.Select_Item;
-                    cmbItem.Visibility = Visibility.Visible;
-                    cmbFamily.Visibility = Visibility.Hidden;
-
-                    PosDataObject.Product objp = new PosDataObject.Product();
-                    objp.Connection = SystemVariables.Conn;
-                    DataTable dtbl = objp.ShowRecord(GeneralFunctions.fnInt32(cmbItem.EditValue));
-                    foreach (DataRow dr in dtbl.Rows)
-                    {
-                        numA.Text = GeneralFunctions.fnDouble(dr["PriceA"].ToString()).ToString("f2");
-                        numB.Text = GeneralFunctions.fnDouble(dr["PriceB"].ToString()).ToString("f2");
-                        numC.Text = GeneralFunctions.fnDouble(dr["PriceC"].ToString()).ToString("f2");
-                        break;
-                    }
-                    dtbl.Dispose();
-
-                }
-                else
-                {
-                    lbText.Text = Properties.Resources.Select_Family;
-                    cmbItem.Visibility = Visibility.Hidden;
-                    cmbFamily.Visibility = Visibility.Visible;
-
-                    PosDataObject.Product objp = new PosDataObject.Product();
-                    objp.Connection = SystemVariables.Conn;
-                    DataTable dtbl = objp.ShowRecordOfFamily(GeneralFunctions.fnInt32(cmbFamily.EditValue));
-                    foreach (DataRow dr in dtbl.Rows)
-                    {
-                        numA.Text = GeneralFunctions.fnDouble(dr["PriceA"].ToString()).ToString("f2");
-                        numB.Text = GeneralFunctions.fnDouble(dr["PriceB"].ToString()).ToString("f2");
-                        numC.Text = GeneralFunctions.fnDouble(dr["PriceC"].ToString()).ToString("f2");
-                        break;
-                    }
-                    dtbl.Dispose();
-                }
+                lbText.Text = Properties.Resources.Select_Item;
+                populatelkup();
             }
 
-
-
-           
+            if (intITMID > 0)
+            {
+                SelectLookupRowById(intITMID);
+                numSale.Text = dblITMPRICE.ToString("f2");
+                LoadPricesForSelected();
+            }
 
             boolLoading = true;
-            
+        }
+
+        private void HidePriceFields()
+        {
+            label2.Visibility = label3.Visibility = label4.Visibility = Visibility.Hidden;
+            numA.Visibility = numB.Visibility = numC.Visibility = Visibility.Hidden;
+            label5.Visibility = numSale.Visibility = Visibility.Hidden;
+        }
+
+        private void ShowPriceFields()
+        {
+            label2.Visibility = label3.Visibility = label4.Visibility = Visibility.Visible;
+            numA.Visibility = numB.Visibility = numC.Visibility = Visibility.Visible;
+            label5.Visibility = numSale.Visibility = Visibility.Visible;
         }
 
         private void RgTypeI_Checked(object sender, RoutedEventArgs e)
         {
+            CloseKeyboards();
             if (!boolLoading) return;
-            label2.Visibility = label3.Visibility = label4.Visibility = Visibility.Hidden;
-            numA.Visibility = numB.Visibility = numC.Visibility = Visibility.Hidden;
-            label5.Visibility = numSale.Visibility = Visibility.Hidden;
 
-            if (rgTypeI.IsChecked == true)
+            HidePriceFields();
+            txtSearch.Text = "";
+            intITMID = 0;
+            strITMTXT = "";
+            strITMSKU = "";
+
+            if (IsItemMode)
             {
                 lbText.Text = Properties.Resources.Select_Item;
-                cmbItem.Visibility = Visibility.Visible;
-                cmbFamily.Visibility = Visibility.Hidden;
-
                 populatelkup();
-
             }
             else
             {
                 lbText.Text = Properties.Resources.Select_Family;
-                cmbItem.Visibility = Visibility.Hidden;
-                cmbFamily.Visibility = Visibility.Visible;
                 populatebrand();
             }
         }
 
-        private void RgTypeF_Checked(object sender, RoutedEventArgs e)
+        private void TxtSearch_EditValueChanged(object sender, EditValueChangedEventArgs e)
         {
-            label2.Visibility = label3.Visibility = label4.Visibility = Visibility.Hidden;
-            numA.Visibility = numB.Visibility = numC.Visibility = Visibility.Hidden;
-            label5.Visibility = numSale.Visibility = Visibility.Hidden;
+            ApplySearchFilter(txtSearch.Text);
+        }
 
-            if (rgTypeI.IsChecked == true)
+        private void ApplySearchFilter(string text)
+        {
+            if (dtblLookup == null)
             {
-                lbText.Text = Properties.Resources.Select_Item;
-                cmbItem.Visibility = Visibility.Visible;
-                cmbFamily.Visibility = Visibility.Hidden;
+                grdLookup.ItemsSource = null;
+                return;
+            }
 
+            string filter = (text ?? "").Trim();
+            DataView view = dtblLookup.DefaultView;
+            if (string.IsNullOrEmpty(filter))
+            {
+                view.RowFilter = "";
             }
             else
             {
-                lbText.Text = Properties.Resources.Select_Family;
-                cmbItem.Visibility = Visibility.Hidden;
-                cmbFamily.Visibility = Visibility.Visible;
+                string escaped = filter.Replace("'", "''");
+                string codeField = colCode.FieldName;
+                string descField = colDesc.FieldName;
+                view.RowFilter = string.Format(
+                    "Convert([{0}], 'System.String') LIKE '%{2}%' OR Convert([{1}], 'System.String') LIKE '%{2}%'",
+                    codeField, descField, escaped);
+            }
+
+            boolSelecting = true;
+            grdLookup.ItemsSource = view;
+            viewLookup.FocusedRowHandle = DataControlBase.InvalidRowHandle;
+            boolSelecting = false;
+        }
+
+        private void ViewLookup_FocusedRowChanged(object sender, FocusedRowChangedEventArgs e)
+        {
+            if (boolSelecting) return;
+            if (viewLookup.FocusedRowHandle < 0) return;
+            LoadPricesForSelected();
+        }
+
+        private void GrdLookup_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (viewLookup.FocusedRowHandle < 0) return;
+            LoadPricesForSelected();
+        }
+
+        private int GetSelectedLookupId()
+        {
+            if (viewLookup.FocusedRowHandle < 0) return 0;
+            object val = grdLookup.GetCellValue(viewLookup.FocusedRowHandle, "ID");
+            return GeneralFunctions.fnInt32(val);
+        }
+
+        private string GetSelectedLookupText()
+        {
+            if (viewLookup.FocusedRowHandle < 0) return "";
+            object val = grdLookup.GetCellValue(viewLookup.FocusedRowHandle, colDesc.FieldName);
+            return val == null ? "" : val.ToString();
+        }
+
+        private void SelectLookupRowById(int id)
+        {
+            if (dtblLookup == null || id <= 0) return;
+
+            ApplySearchFilter("");
+            for (int i = 0; i < grdLookup.VisibleRowCount; i++)
+            {
+                int rowHandle = grdLookup.GetRowHandleByVisibleIndex(i);
+                if (GeneralFunctions.fnInt32(grdLookup.GetCellValue(rowHandle, "ID")) == id)
+                {
+                    boolSelecting = true;
+                    viewLookup.FocusedRowHandle = rowHandle;
+                    boolSelecting = false;
+
+                    object desc = grdLookup.GetCellValue(rowHandle, colDesc.FieldName);
+                    txtSearch.Text = desc == null ? "" : desc.ToString();
+                    return;
+                }
             }
         }
 
-        private void CmbItem_EditValueChanged(object sender, DevExpress.Xpf.Editors.EditValueChangedEventArgs e)
+        private void LoadPricesForSelected()
         {
+            int id = GetSelectedLookupId();
+            if (id <= 0) return;
+
             PosDataObject.Product objp = new PosDataObject.Product();
             objp.Connection = SystemVariables.Conn;
-            DataTable dtbl = objp.ShowRecord(GeneralFunctions.fnInt32(cmbItem.EditValue));
+            DataTable dtbl = IsItemMode
+                ? objp.ShowRecord(id)
+                : objp.ShowRecordOfFamily(id);
+
             foreach (DataRow dr in dtbl.Rows)
             {
                 numA.Text = GeneralFunctions.fnDouble(dr["PriceA"].ToString()).ToString("f2");
@@ -270,64 +324,27 @@ namespace OfflineRetailV2.UserControls.POSSection
                 break;
             }
             dtbl.Dispose();
-
-            if (cmbItem.EditValue != null)
-            {
-                label2.Visibility = label3.Visibility = label4.Visibility = Visibility.Visible;
-                numA.Visibility = numB.Visibility = numC.Visibility = Visibility.Visible;
-                label5.Visibility = numSale.Visibility = Visibility.Visible;
-            }
-        }
-
-        private void CmbFamily_EditValueChanged(object sender, DevExpress.Xpf.Editors.EditValueChangedEventArgs e)
-        {
-            PosDataObject.Product objp = new PosDataObject.Product();
-            objp.Connection = SystemVariables.Conn;
-            DataTable dtbl = objp.ShowRecordOfFamily(GeneralFunctions.fnInt32(cmbFamily.EditValue));
-            foreach (DataRow dr in dtbl.Rows)
-            {
-                numA.Text = GeneralFunctions.fnDouble(dr["PriceA"].ToString()).ToString("f2");
-                numB.Text = GeneralFunctions.fnDouble(dr["PriceB"].ToString()).ToString("f2");
-                numC.Text = GeneralFunctions.fnDouble(dr["PriceC"].ToString()).ToString("f2");
-                break;
-            }
-            dtbl.Dispose();
-
-            if (cmbFamily.EditValue != null)
-            {
-                label2.Visibility = label3.Visibility = label4.Visibility = Visibility.Visible;
-                numA.Visibility = numB.Visibility = numC.Visibility = Visibility.Visible;
-                label5.Visibility = numSale.Visibility = Visibility.Visible;
-            }
+            ShowPriceFields();
         }
 
         private void BtnLogin_Click(object sender, RoutedEventArgs e)
         {
-            int iEditValue = 0;
-            if (rgTypeI.IsChecked == true)
+            int iEditValue = GetSelectedLookupId();
+            if (iEditValue <= 0) return;
+
+            if (GeneralFunctions.fnDouble(numSale.Text) == 0)
             {
-                if (cmbItem.EditValue != null) iEditValue = GeneralFunctions.fnInt32(cmbItem.EditValue);
-                
+                if (DocMessage.MsgConfirmation(Properties.Resources.You_have_set_sale_price_to + " 0.00." + "\n" + Properties.Resources.Do_you_want_to_continue_) == MessageBoxResult.No) return;
             }
-            if (rgTypeF.IsChecked == true)
-            {
-                if (cmbFamily.EditValue != null) iEditValue = GeneralFunctions.fnInt32(cmbFamily.EditValue);
-            }
-            if (iEditValue > 0)
-            {
-                if (GeneralFunctions.fnDouble(numSale.Text) == 0)
-                {
-                    if (DocMessage.MsgConfirmation(Properties.Resources.You_have_set_sale_price_to + " 0.00." + "\n" + Properties.Resources.Do_you_want_to_continue_) == MessageBoxResult.No) return;
-                }
-                intITMID = iEditValue;
-                strITMTXT = rgTypeI.IsChecked == true ? cmbItem.Text : cmbFamily.Text;
-                strITMFAMILY = rgTypeI.IsChecked == true ? "I" : "F";
-                strITMSKU = GetSKUorBrandCode(strITMFAMILY, iEditValue);
-                dblITMPRICE = GeneralFunctions.fnDouble(numSale.Text);
-                boolOK = true;
-                CloseKeyboards();
-                Close();
-            }
+
+            intITMID = iEditValue;
+            strITMTXT = GetSelectedLookupText();
+            strITMFAMILY = IsItemMode ? "I" : "F";
+            strITMSKU = GetSKUorBrandCode(strITMFAMILY, iEditValue);
+            dblITMPRICE = GeneralFunctions.fnDouble(numSale.Text);
+            boolOK = true;
+            CloseKeyboards();
+            Close();
         }
 
         private string GetSKUorBrandCode(string GetType, int RefID)
@@ -339,7 +356,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 PosDataObject.Brand objp = new PosDataObject.Brand();
                 objp.Connection = SystemVariables.Conn;
                 dtbl = objp.ShowRecord(RefID);
-                foreach(DataRow dr in dtbl.Rows)
+                foreach (DataRow dr in dtbl.Rows)
                 {
                     val = dr["BrandID"].ToString();
                     break;
@@ -349,7 +366,6 @@ namespace OfflineRetailV2.UserControls.POSSection
 
             if (GetType == "I")
             {
-                DataTable dtbl = new DataTable();
                 PosDataObject.Product objp = new PosDataObject.Product();
                 objp.Connection = SystemVariables.Conn;
                 val = objp.GetProductSKU(RefID);
@@ -365,48 +381,81 @@ namespace OfflineRetailV2.UserControls.POSSection
             Close();
         }
 
-        private void CmbFamily_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            DevExpress.Xpf.Editors.LookUpEditBase editor = sender as DevExpress.Xpf.Editors.LookUpEditBase;
-
-            if (editor != null)
-            {
-                editor.IsPopupOpen = true;
-                editor.ShowPopup();
-                e.Handled = true;
-            }
-        }
-
-        private void CmbItem_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            DevExpress.Xpf.Editors.LookUpEditBase editor = sender as DevExpress.Xpf.Editors.LookUpEditBase;
-
-            if (editor != null)
-            {
-                editor.IsPopupOpen = true;
-                editor.ShowPopup();
-                e.Handled = true;
-            }
-        }
-
-        private void CmbItem_PopupOpened(object sender, RoutedEventArgs e)
-        {
-            /*LookUpEdit edt = (LookUpEdit)sender;
-            Dispatcher.BeginInvoke((Action)(() =>
-            {
-                GridControl t = edt.GetGridControl();
-                if (rgTypeI.IsChecked == true)
-                {
-                    t.Columns[1].Header = "Rajib";
-                }
-                if (rgTypeF.IsChecked == true)
-                {
-                    t.Columns[1].Header = "Adi";
-                }
-            }), System.Windows.Threading.DispatcherPriority.Input);*/
-        }
-
         private void CloseKeyboards()
+        {
+            if (fkybrd != null && IsAboutFullKybrdOpen)
+            {
+                fkybrd.Close();
+            }
+            if (nkybrd != null && IsAboutNumKybrdOpen)
+            {
+                nkybrd.Close();
+            }
+        }
+
+        private void Full_LostFocus(object sender, RoutedEventArgs e)
+        {
+            // Keep keyboard open while typing; close only when leaving search field.
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!txtSearch.IsKeyboardFocusWithin)
+                {
+                    CloseKeyboards();
+                }
+            }), System.Windows.Threading.DispatcherPriority.Background);
+        }
+
+        private void TxtSearch_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            // Re-open keyboard even when the search box already has focus.
+            TextEdit editor = sender as TextEdit;
+            if (editor != null && !editor.IsKeyboardFocusWithin)
+            {
+                editor.Focus();
+            }
+            ShowSearchKeyboard();
+        }
+
+        private void Full_GotFocus(object sender, RoutedEventArgs e)
+        {
+            ShowSearchKeyboard();
+        }
+
+        private void ShowSearchKeyboard()
+        {
+            if (Settings.UseTouchKeyboardInAdmin == "N") return;
+
+            if (IsAboutFullKybrdOpen && fkybrd != null)
+            {
+                fkybrd.Topmost = true;
+                return;
+            }
+
+            if (nkybrd != null && IsAboutNumKybrdOpen)
+            {
+                nkybrd.Close();
+            }
+
+            fkybrd = new FullKeyboard();
+            fkybrd.Width = 800;
+            fkybrd.Height = 320;
+            fkybrd.Left = GeneralFunctions.fnInt32((SystemParameters.WorkArea.Width - fkybrd.Width) / 2);
+            fkybrd.Top = SystemParameters.WorkArea.Height - fkybrd.Height;
+            fkybrd.IsWindow = true;
+            fkybrd.calledform = this;
+            fkybrd.Closing += new System.ComponentModel.CancelEventHandler(FKybrd_Closing);
+            IsAboutFullKybrdOpen = true;
+            fkybrd.Show();
+        }
+
+        private void FKybrd_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            IsAboutFullKybrdOpen = false;
+            e.Cancel = false;
+            fkybrd = null;
+        }
+
+        private void Num_LostFocus(object sender, RoutedEventArgs e)
         {
             if (nkybrd != null)
             {
@@ -414,27 +463,20 @@ namespace OfflineRetailV2.UserControls.POSSection
             }
         }
 
-        private void Num_LostFocus(object sender, RoutedEventArgs e)
-        {
-            CloseKeyboards();
-        }
-
         private void Num_GotFocus(object sender, RoutedEventArgs e)
         {
-
             if (Settings.UseTouchKeyboardInAdmin == "N") return;
             CloseKeyboards();
 
-            Dispatcher.BeginInvoke(new Action(() => (sender as DevExpress.Xpf.Editors.TextEdit).SelectAll()));
-
+            Dispatcher.BeginInvoke(new Action(() => (sender as TextEdit).SelectAll()));
 
             if (!IsAboutNumKybrdOpen)
             {
                 nkybrd = new NumKeyboard();
 
-                var location = (sender as DevExpress.Xpf.Editors.TextEdit).PointToScreen(new Point(0, 0));
-                nkybrd.Left = location.X + 385 <= System.Windows.SystemParameters.WorkArea.Width ? location.X : location.X - (location.X + 385 - System.Windows.SystemParameters.WorkArea.Width);
-                if (location.Y + 35 + 270 > System.Windows.SystemParameters.WorkArea.Height)
+                var location = (sender as TextEdit).PointToScreen(new Point(0, 0));
+                nkybrd.Left = location.X + 385 <= SystemParameters.WorkArea.Width ? location.X : location.X - (location.X + 385 - SystemParameters.WorkArea.Width);
+                if (location.Y + 35 + 270 > SystemParameters.WorkArea.Height)
                 {
                     nkybrd.Top = location.Y - 270;
                 }
@@ -464,14 +506,6 @@ namespace OfflineRetailV2.UserControls.POSSection
                 IsAboutNumKybrdOpen = false;
                 e.Cancel = false;
             }
-        }
-
-        private void gen_PopupOpened(object sender, RoutedEventArgs e)
-        {
-            var editor = (DevExpress.Xpf.Grid.LookUp.LookUpEdit)sender;
-            var grid = editor.GetGridControl();
-            var view = (DevExpress.Xpf.Grid.TableView)grid.View;
-            view.BestFitColumns();
         }
     }
 }

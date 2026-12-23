@@ -42,6 +42,9 @@ namespace PosDataObject
         private int    intDepartmentID;
         private int    intCategoryID;
         private int intBrandID;
+        private int intConsignorID = 0;
+        private double? dblConsignorCommissionPercent = null;
+        private bool blUpdateConsignorFields = false;
         private string strPrintBarCode;
         private string strNoPriceOnLabel;
         private string strAux;
@@ -210,6 +213,7 @@ namespace PosDataObject
         }
 
         private byte[] bytProductPhoto; //change for wpf
+        private bool? blShowOnlyPhoto;
 
         #endregion
 
@@ -242,6 +246,12 @@ namespace PosDataObject
         {
             get { return bytProductPhoto; }
             set { bytProductPhoto = value; }
+        }
+
+        public bool ShowOnlyPhoto
+        {
+            get { return blShowOnlyPhoto == true; }
+            set { blShowOnlyPhoto = value; }
         }
 
         // 19-10-2016
@@ -456,6 +466,27 @@ namespace PosDataObject
         {
             get { return intBrandID; }
             set { intBrandID = value; }
+        }
+
+        // Consignor assignment (0 = none). Commission is NULL when the consignor's default rate applies.
+        public int ConsignorID
+        {
+            get { return intConsignorID; }
+            set { intConsignorID = value; }
+        }
+
+        public double? ConsignorCommissionPercent
+        {
+            get { return dblConsignorCommissionPercent; }
+            set { dblConsignorCommissionPercent = value; }
+        }
+
+        // UPDATE statements only touch ConsignorID/ConsignorCommissionPercent when this is true,
+        // so other product editors that do not load these values never wipe an existing assignment.
+        public bool UpdateConsignorFields
+        {
+            get { return blUpdateConsignorFields; }
+            set { blUpdateConsignorFields = value; }
         }
 
         public string PrintBarCode
@@ -994,7 +1025,7 @@ namespace PosDataObject
                            + " POSBackground,POSScreenStyle,POSScreenColor,POSFontType,POSFontSize,POSFontColor,IsBold,IsItalics,"
                            + " ScaleBackground,ScaleScreenStyle,ScaleScreenColor,ScaleFontType,ScaleFontSize,ScaleFontColor,ScaleIsBold,ScaleIsItalics,"
                            + " DecimalPlace,ProductStatus,CreatedBy,CreatedOn,LastChangedBy,LastChangedOn,"
-                           + " TaggedInInvoice,BrandID,Season,CaseUPC,CaseQty,UPC,LinkSKU,BreakPackRatio,"
+                           + " TaggedInInvoice,BrandID,ConsignorID,ConsignorCommissionPercent,Season,CaseUPC,CaseQty,UPC,LinkSKU,BreakPackRatio,"
                            + " RentalPerMinute,RentalPerHour,RentalPerHalfDay,RentalPerDay,RentalPerWeek,RentalPerMonth,"
                            + " RentalDeposit,MinimumServiceTime,RepairCharge,RentalMinHour,RentalMinAmount,RentalPrompt,RepairPromptForCharge,"
                            + " RepairPromptForTag,ExpFlag,POSDisplayOrder,NonDiscountable,Tare,AddToScaleScreen,Notes2,Tare2,SplitWeight,AddToPOSCategoryScreen )"
@@ -1007,7 +1038,7 @@ namespace PosDataObject
                            + " @POSBackground, @POSScreenStyle, @POSScreenColor,@POSFontType,@POSFontSize,@POSFontColor,@IsBold,@IsItalics,"
                            + " @ScaleBackground, @ScaleScreenStyle, @ScaleScreenColor,@ScaleFontType,@ScaleFontSize,@ScaleFontColor,@ScaleIsBold,@ScaleIsItalics,"
                            + " @DecimalPlace,@ProductStatus,@CreatedBy,@CreatedOn,@LastChangedBy,@LastChangedOn,"
-                           + " @TaggedInInvoice,@BrandID,@Season,@CaseUPC,@CaseQty,@UPC,@LinkSKU,@BreakPackRatio, "
+                           + " @TaggedInInvoice,@BrandID,@ConsignorID,@ConsignorCommissionPercent,@Season,@CaseUPC,@CaseQty,@UPC,@LinkSKU,@BreakPackRatio, "
                            + " @RentalPerMinute,@RentalPerHour,@RentalPerHalfDay,@RentalPerDay,@RentalPerWeek,@RentalPerMonth,"
                            + " @RentalDeposit,@MinimumServiceTime,@RepairCharge,@RentalMinHour,@RentalMinAmount,@RentalPrompt,@RepairPromptForCharge,"
                            + " @RepairPromptForTag,'N',@POSDisplayOrder,@NonDiscountable,@Tare,@AddToScaleScreen,@Notes2,@Tare2,@SplitWeight,@AddToPOSCategoryScreen )"
@@ -1022,7 +1053,7 @@ namespace PosDataObject
                             + " POSBackground,POSScreenStyle,POSScreenColor,POSFontType,POSFontSize,POSFontColor,IsBold,IsItalics,"
                             + " ScaleBackground,ScaleScreenStyle,ScaleScreenColor,ScaleFontType,ScaleFontSize,ScaleFontColor,ScaleIsBold,ScaleIsItalics,"
                             + " DecimalPlace,ProductStatus,CreatedBy,CreatedOn,LastChangedBy,LastChangedOn,TaggedInInvoice,"
-                            + " BrandID,Season,CaseUPC,CaseQty,UPC,LinkSKU,BreakPackRatio, "
+                            + " BrandID,ConsignorID,ConsignorCommissionPercent,Season,CaseUPC,CaseQty,UPC,LinkSKU,BreakPackRatio, "
                             + " RentalPerMinute,RentalPerHour,RentalPerHalfDay,RentalPerDay,RentalPerWeek,RentalPerMonth,"
                             + " RentalDeposit,MinimumServiceTime,RepairCharge,RentalMinHour,RentalMinAmount,RentalPrompt,RepairPromptForCharge,"
                             + " RepairPromptForTag,ExpFlag,POSDisplayOrder,NonDiscountable,Tare,AddToScaleScreen,Notes2,Tare2,SplitWeight,AddToPOSCategoryScreen )"
@@ -1034,7 +1065,7 @@ namespace PosDataObject
                             + " @POSBackground,@POSScreenStyle,@POSScreenColor,@POSFontType,@POSFontSize,@POSFontColor,@IsBold,@IsItalics,"
                             + " @ScaleBackground, @ScaleScreenStyle, @ScaleScreenColor,@ScaleFontType,@ScaleFontSize,@ScaleFontColor,@ScaleIsBold,@ScaleIsItalics,"
                             + " @DecimalPlace,@ProductStatus,@CreatedBy,@CreatedOn,@LastChangedBy,@LastChangedOn,"
-                            + " @TaggedInInvoice,@BrandID,@Season,@CaseUPC,@CaseQty,@UPC,@LinkSKU,@BreakPackRatio, "
+                            + " @TaggedInInvoice,@BrandID,@ConsignorID,@ConsignorCommissionPercent,@Season,@CaseUPC,@CaseQty,@UPC,@LinkSKU,@BreakPackRatio, "
                             + " @RentalPerMinute,@RentalPerHour,@RentalPerHalfDay,@RentalPerDay,@RentalPerWeek,@RentalPerMonth,"
                             + " @RentalDeposit,@MinimumServiceTime,@RepairCharge,@RentalMinHour,@RentalMinAmount,@RentalPrompt,@RepairPromptForCharge,"
                             + " @RepairPromptForTag,'N',@POSDisplayOrder,@NonDiscountable,@Tare,@AddToScaleScreen,@Notes2,@Tare2,@SplitWeight,@AddToPOSCategoryScreen )"
@@ -1174,6 +1205,10 @@ namespace PosDataObject
                 objSQlComm.Parameters["@NormalQty"].Value = dblNormalQty;
                 objSQlComm.Parameters["@PrimaryVendorID"].Value = strPrimaryVendorID;
                 objSQlComm.Parameters["@BrandID"].Value = intBrandID;
+                objSQlComm.Parameters.Add(new SqlParameter("@ConsignorID", System.Data.SqlDbType.Int));
+                objSQlComm.Parameters["@ConsignorID"].Value = intConsignorID > 0 ? (object)intConsignorID : Convert.DBNull;
+                objSQlComm.Parameters.Add(new SqlParameter("@ConsignorCommissionPercent", System.Data.SqlDbType.Decimal));
+                objSQlComm.Parameters["@ConsignorCommissionPercent"].Value = (intConsignorID > 0 && dblConsignorCommissionPercent.HasValue) ? (object)dblConsignorCommissionPercent.Value : Convert.DBNull;
                 objSQlComm.Parameters["@DepartmentID"].Value = intDepartmentID;
                 objSQlComm.Parameters["@CategoryID"].Value = intCategoryID;
                 objSQlComm.Parameters["@PrintBarCode"].Value = strPrintBarCode;
@@ -1636,7 +1671,7 @@ namespace PosDataObject
                            + " ProductType=@ProductType,PriceA=@PriceA,PriceB=@PriceB,PriceC=@PriceC, "
                            + " PromptForPrice=@PromptForPrice,LastCost=@LastCost,Cost=@Cost,"
                            + " QtyOnHand=@QtyOnHand,QtyOnLayaway=@QtyOnLayaway,ReorderQty=@ReorderQty, "
-                           + " NormalQty=@NormalQty,PrimaryVendorID=@PrimaryVendorID,BrandID=@BrandID, "
+                           + " NormalQty=@NormalQty,PrimaryVendorID=@PrimaryVendorID,BrandID=@BrandID, " + (blUpdateConsignorFields ? "ConsignorID=@ConsignorID,ConsignorCommissionPercent=@ConsignorCommissionPercent, " : "")
                            + " DepartmentID=@DepartmentID,CategoryID=@CategoryID, Points = @Points, "
                            + " AllowZeroStock=@AllowZeroStock,DisplayStockinPOS=@DisplayStockinPOS, "
                            + " PrintBarCode=@PrintBarCode,NoPriceOnLabel=@NoPriceOnLabel,MinimumAge=@MinimumAge, "
@@ -1663,7 +1698,7 @@ namespace PosDataObject
                            + " ProductType=@ProductType,PriceA=@PriceA,PriceB=@PriceB,PriceC=@PriceC, "
                            + " PromptForPrice=@PromptForPrice,LastCost=@LastCost,Cost=@Cost,"
                            + " QtyOnHand=@QtyOnHand,QtyOnLayaway=@QtyOnLayaway,ReorderQty=@ReorderQty, "
-                           + " NormalQty=@NormalQty,PrimaryVendorID=@PrimaryVendorID,BrandID=@BrandID, "
+                           + " NormalQty=@NormalQty,PrimaryVendorID=@PrimaryVendorID,BrandID=@BrandID, " + (blUpdateConsignorFields ? "ConsignorID=@ConsignorID,ConsignorCommissionPercent=@ConsignorCommissionPercent, " : "")
                            + " DepartmentID=@DepartmentID,CategoryID=@CategoryID, Points = @Points, "
                            + " AllowZeroStock=@AllowZeroStock,DisplayStockinPOS=@DisplayStockinPOS,"
                            + " PrintBarCode=@PrintBarCode,NoPriceOnLabel=@NoPriceOnLabel,MinimumAge=@MinimumAge, "
@@ -1814,6 +1849,13 @@ namespace PosDataObject
                 objSQlComm.Parameters["@NormalQty"].Value = dblNormalQty;
                 objSQlComm.Parameters["@PrimaryVendorID"].Value = strPrimaryVendorID;
                 objSQlComm.Parameters["@BrandID"].Value = intBrandID;
+                if (blUpdateConsignorFields)
+                {
+                    objSQlComm.Parameters.Add(new SqlParameter("@ConsignorID", System.Data.SqlDbType.Int));
+                    objSQlComm.Parameters["@ConsignorID"].Value = intConsignorID > 0 ? (object)intConsignorID : Convert.DBNull;
+                    objSQlComm.Parameters.Add(new SqlParameter("@ConsignorCommissionPercent", System.Data.SqlDbType.Decimal));
+                    objSQlComm.Parameters["@ConsignorCommissionPercent"].Value = (intConsignorID > 0 && dblConsignorCommissionPercent.HasValue) ? (object)dblConsignorCommissionPercent.Value : Convert.DBNull;
+                }
                 objSQlComm.Parameters["@DepartmentID"].Value = intDepartmentID;
                 objSQlComm.Parameters["@CategoryID"].Value = intCategoryID;
                 objSQlComm.Parameters["@Points"].Value = intPoints;
@@ -2254,6 +2296,10 @@ namespace PosDataObject
                     {
                         ptype = "Matrix";
                     }
+                    else if (objSQLReader["ProductType"].ToString() == "V")
+                    {
+                        ptype = "Variant";
+                    }
                     else if (objSQLReader["ProductType"].ToString() == "E")
                     {
                         ptype = "Serialized";
@@ -2417,6 +2463,10 @@ namespace PosDataObject
                     else if (objSQLReader["ProductType"].ToString() == "M")
                     {
                         ptype = "Matrix";
+                    }
+                    else if (objSQLReader["ProductType"].ToString() == "V")
+                    {
+                        ptype = "Variant";
                     }
                     else if (objSQLReader["ProductType"].ToString() == "E")
                     {
@@ -2584,6 +2634,10 @@ namespace PosDataObject
                     {
                         ptype = "Matrix";
                     }
+                    else if (objSQLReader["ProductType"].ToString() == "V")
+                    {
+                        ptype = "Variant";
+                    }
                     else if (objSQLReader["ProductType"].ToString() == "E")
                     {
                         ptype = "Serialized";
@@ -2736,6 +2790,10 @@ namespace PosDataObject
                     else if (objSQLReader["ProductType"].ToString() == "M")
                     {
                         ptype = "Matrix";
+                    }
+                    else if (objSQLReader["ProductType"].ToString() == "V")
+                    {
+                        ptype = "Variant";
                     }
                     else if (objSQLReader["ProductType"].ToString() == "E")
                     {
@@ -3001,9 +3059,28 @@ namespace PosDataObject
                 dtbl.Columns.Add("ShopifyImageExportFlag", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("DiscountedCost", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("ExpiryDate", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("ShowOnlyPhoto", System.Type.GetType("System.Boolean"));
+                dtbl.Columns.Add("ConsignorID", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("ConsignorCommissionPercent", System.Type.GetType("System.String"));
+
+                bool hasConsignorId = false;
+                bool hasConsignorComm = false;
+                for (int fi = 0; fi < objSQLReader.FieldCount; fi++)
+                {
+                    string fname = objSQLReader.GetName(fi);
+                    if (string.Equals(fname, "ConsignorID", StringComparison.OrdinalIgnoreCase)) hasConsignorId = true;
+                    if (string.Equals(fname, "ConsignorCommissionPercent", StringComparison.OrdinalIgnoreCase)) hasConsignorComm = true;
+                }
 
                 while (objSQLReader.Read())
                 {
+                    string consignIdVal = "0";
+                    string consignCommVal = "";
+                    if (hasConsignorId && objSQLReader["ConsignorID"] != DBNull.Value)
+                        consignIdVal = objSQLReader["ConsignorID"].ToString();
+                    if (hasConsignorComm && objSQLReader["ConsignorCommissionPercent"] != DBNull.Value)
+                        consignCommVal = objSQLReader["ConsignorCommissionPercent"].ToString();
+
                     dtbl.Rows.Add(new object[] {objSQLReader["ID"].ToString(),
 												objSQLReader["SKU"].ToString(),
                                                 objSQLReader["SKU2"].ToString(),
@@ -3087,7 +3164,10 @@ namespace PosDataObject
                                                 objSQLReader["UOM"].ToString(),
                                                 objSQLReader["ShopifyImageExportFlag"].ToString(),
                                                 objSQLReader["DiscountedCost"].ToString(),
-                                                objSQLReader["ExpiryDate"].ToString()
+                                                objSQLReader["ExpiryDate"].ToString(),
+                                                objSQLReader["ShowOnlyPhoto"] != DBNull.Value && Convert.ToBoolean(objSQLReader["ShowOnlyPhoto"]),
+                                                consignIdVal,
+                                                consignCommVal
                                                 });
                 }
                 objSQLReader.Close();
@@ -3688,6 +3768,10 @@ namespace PosDataObject
                     else if (strProductType == "M")
                     {
                         strProductType = "Matrix";
+                    }
+                    else if (strProductType == "V")
+                    {
+                        strProductType = "Variant";
                     }
                     else if (strProductType == "E")
                     {
@@ -4511,6 +4595,48 @@ namespace PosDataObject
                 sqlConn.Close();
                 objSQlComm.Dispose();
                 objSQLTran.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Active, non-deleted products whose SKU / SKU2 / SKU3 / UPC equals the entered code
+        /// (used by the consignment till to detect ambiguous codes across providers).
+        /// </summary>
+        public DataTable FetchProductsByAnyCode(string code)
+        {
+            DataTable dtbl = new DataTable();
+            if (code == null || code.Trim() == "") return dtbl;
+
+            string strSQLComm = " select p.ID, p.SKU, p.Description, ISNULL(p.QtyOnHand,0) as QtyOnHand, "
+                              + " ISNULL(p.ConsignorID,0) as ConsignorID, ISNULL(c.Name,'') as ConsignorName, p.ProductStatus "
+                              + " from Product p left outer join Consignor c on c.ID = p.ConsignorID "
+                              + " where ISNULL(p.IsDeleted,0) = 0 and ISNULL(p.ProductStatus,'Y') = 'Y' "
+                              + " and (p.SKU = @Code or p.SKU2 = @Code or p.SKU3 = @Code or p.UPC = @Code) "
+                              + " order by p.SKU ";
+
+            SqlCommand objSQlComm = null;
+            SqlDataReader objsqlReader = null;
+            try
+            {
+                objSQlComm = new SqlCommand(strSQLComm, Connection);
+                objSQlComm.Parameters.Add(new SqlParameter("@Code", System.Data.SqlDbType.NVarChar));
+                objSQlComm.Parameters["@Code"].Value = code.Trim();
+
+                if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
+
+                objsqlReader = objSQlComm.ExecuteReader();
+                dtbl.Load(objsqlReader);
+                objsqlReader.Close();
+                objSQlComm.Dispose();
+                sqlConn.Close();
+                return dtbl;
+            }
+            catch
+            {
+                try { if (objsqlReader != null && !objsqlReader.IsClosed) objsqlReader.Close(); } catch { }
+                try { if (objSQlComm != null) objSQlComm.Dispose(); } catch { }
+                try { sqlConn.Close(); } catch { }
+                return new DataTable();
             }
         }
 
@@ -7583,6 +7709,10 @@ namespace PosDataObject
                     else if (objSQLReader["ProductType"].ToString().Trim() == "M")
                     {
                         strPtype = "Matrix";
+                    }
+                    else if (objSQLReader["ProductType"].ToString().Trim() == "V")
+                    {
+                        strPtype = "Variant";
                     }
                     else if (objSQLReader["ProductType"].ToString().Trim() == "E")
                     {
@@ -15934,11 +16064,11 @@ namespace PosDataObject
                             + " POSBackground,POSScreenStyle,POSScreenColor,POSFontType,POSFontSize,POSFontColor,IsBold,IsItalics,"
                             + " ScaleBackground,ScaleScreenStyle,ScaleScreenColor,ScaleFontType,ScaleFontSize,ScaleFontColor,ScaleIsBold,ScaleIsItalics,"
                             + " DecimalPlace,ProductStatus,CreatedBy,CreatedOn,LastChangedBy,LastChangedOn,TaggedInInvoice,"
-                            + " BrandID,Season,CaseUPC,CaseQty,UPC,LinkSKU,BreakPackRatio, "
+                            + " BrandID,ConsignorID,ConsignorCommissionPercent,Season,CaseUPC,CaseQty,UPC,LinkSKU,BreakPackRatio, "
                             + " RentalPerMinute,RentalPerHour,RentalPerHalfDay,RentalPerDay,RentalPerWeek,RentalPerMonth,"
                             + " RentalDeposit,MinimumServiceTime,RepairCharge,RentalMinHour,RentalMinAmount,RentalPrompt,RepairPromptForCharge,"
                             + " RepairPromptForTag,ExpFlag,POSDisplayOrder,NonDiscountable,Tare,AddToScaleScreen,Notes2,Tare2,SplitWeight,UOM,ShopifyImageExportFlag,"
-                            + " ImportFrom, ImportDate, BookerProductID, AddToPOSCategoryScreen,DiscountedCost,ExpiryDate)"
+                            + " ImportFrom, ImportDate, BookerProductID, AddToPOSCategoryScreen,DiscountedCost,ExpiryDate,ShowOnlyPhoto)"
 
                             + " values ( @SKU,@SKU2,@SKU3,@Description,@BinLocation,@ProductType,@PriceA,@PriceB,@PriceC,"
                             + " @PromptForPrice,@AddtoPOSScreen,@ScaleBarCode,@LastCost,@Cost,@QtyOnHand,@QtyOnLayaway,@ReorderQty,"
@@ -15947,11 +16077,11 @@ namespace PosDataObject
                             + " @POSBackground,@POSScreenStyle,@POSScreenColor,@POSFontType,@POSFontSize,@POSFontColor,@IsBold,@IsItalics,"
                             + " @ScaleBackground, @ScaleScreenStyle, @ScaleScreenColor,@ScaleFontType,@ScaleFontSize,@ScaleFontColor,@ScaleIsBold,@ScaleIsItalics,"
                             + " @DecimalPlace,@ProductStatus,@CreatedBy,@CreatedOn,@LastChangedBy,@LastChangedOn,"
-                            + " @TaggedInInvoice,@BrandID,@Season,@CaseUPC,@CaseQty,@UPC,@LinkSKU,@BreakPackRatio, "
+                            + " @TaggedInInvoice,@BrandID,@ConsignorID,@ConsignorCommissionPercent,@Season,@CaseUPC,@CaseQty,@UPC,@LinkSKU,@BreakPackRatio, "
                             + " @RentalPerMinute,@RentalPerHour,@RentalPerHalfDay,@RentalPerDay,@RentalPerWeek,@RentalPerMonth,"
                             + " @RentalDeposit,@MinimumServiceTime,@RepairCharge,@RentalMinHour,@RentalMinAmount,@RentalPrompt,@RepairPromptForCharge,"
                             + " @RepairPromptForTag,'N',@POSDisplayOrder,@NonDiscountable,@Tare,@AddToScaleScreen,@Notes2,@Tare2,@SplitWeight,@UOM,@ShopifyImageExportFlag, "
-                            + " @ImportFrom, @ImportDate, @BookerProductID, @AddToPOSCategoryScreen,@DiscountedCost,@ExpiryDate)"
+                            + " @ImportFrom, @ImportDate, @BookerProductID, @AddToPOSCategoryScreen,@DiscountedCost,@ExpiryDate,@ShowOnlyPhoto)"
                             + " select @@IDENTITY as ID ";
 
 
@@ -16099,6 +16229,10 @@ namespace PosDataObject
                 objSQlComm.Parameters["@NormalQty"].Value = dblNormalQty;
                 objSQlComm.Parameters["@PrimaryVendorID"].Value = strPrimaryVendorID;
                 objSQlComm.Parameters["@BrandID"].Value = intBrandID;
+                objSQlComm.Parameters.Add(new SqlParameter("@ConsignorID", System.Data.SqlDbType.Int));
+                objSQlComm.Parameters["@ConsignorID"].Value = intConsignorID > 0 ? (object)intConsignorID : Convert.DBNull;
+                objSQlComm.Parameters.Add(new SqlParameter("@ConsignorCommissionPercent", System.Data.SqlDbType.Decimal));
+                objSQlComm.Parameters["@ConsignorCommissionPercent"].Value = (intConsignorID > 0 && dblConsignorCommissionPercent.HasValue) ? (object)dblConsignorCommissionPercent.Value : Convert.DBNull;
                 objSQlComm.Parameters["@DepartmentID"].Value = intDepartmentID;
                 objSQlComm.Parameters["@CategoryID"].Value = intCategoryID;
                 objSQlComm.Parameters["@PrintBarCode"].Value = strPrintBarCode;
@@ -16201,6 +16335,9 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@AddToPOSCategoryScreen", System.Data.SqlDbType.Char));
                 objSQlComm.Parameters["@AddToPOSCategoryScreen"].Value = strAddtoPOSCategoryScreen;
 
+                objSQlComm.Parameters.Add(new SqlParameter("@ShowOnlyPhoto", System.Data.SqlDbType.Bit));
+                objSQlComm.Parameters["@ShowOnlyPhoto"].Value = blShowOnlyPhoto == true;
+
 
                 objsqlReader = objSQlComm.ExecuteReader();
                 if (objsqlReader.Read())
@@ -16233,7 +16370,7 @@ namespace PosDataObject
                            + " ProductType=@ProductType,PriceA=@PriceA,PriceB=@PriceB,PriceC=@PriceC, "
                            + " PromptForPrice=@PromptForPrice,LastCost=@LastCost,Cost=@Cost,"
                            + " QtyOnHand=@QtyOnHand,QtyOnLayaway=@QtyOnLayaway,ReorderQty=@ReorderQty, "
-                           + " NormalQty=@NormalQty,PrimaryVendorID=@PrimaryVendorID,BrandID=@BrandID, "
+                           + " NormalQty=@NormalQty,PrimaryVendorID=@PrimaryVendorID,BrandID=@BrandID, " + (blUpdateConsignorFields ? "ConsignorID=@ConsignorID,ConsignorCommissionPercent=@ConsignorCommissionPercent, " : "")
                            + " DepartmentID=@DepartmentID,CategoryID=@CategoryID, Points = @Points, "
                            + " AllowZeroStock=@AllowZeroStock,DisplayStockinPOS=@DisplayStockinPOS,"
                            + " PrintBarCode=@PrintBarCode,NoPriceOnLabel=@NoPriceOnLabel,MinimumAge=@MinimumAge, "
@@ -16252,7 +16389,9 @@ namespace PosDataObject
                            + " RentalPrompt=@RentalPrompt,RepairPromptForCharge=@RepairPromptForCharge,Tare2=@Tare2,"
                            + " RepairPromptForTag=@RepairPromptForTag,NonDiscountable=@NonDiscountable,Tare=@Tare,AddToScaleScreen=@AddToScaleScreen,"
                            + " Notes2=@Notes2,SplitWeight=@SplitWeight, BookingExpFlag=@BookingExpFlag, UOM=@UOM, "
-                           + " ShopifyImageExportFlag=@ShopifyImageExportFlag, AddToPOSCategoryScreen = @AddToPOSCategoryScreen,DiscountedCost=@DiscountedCost,ExpiryDate=@ExpiryDate, isUpdated = 1, UpdatedDate = GETDATE() where ID = @ID";
+                           + " ShopifyImageExportFlag=@ShopifyImageExportFlag, AddToPOSCategoryScreen = @AddToPOSCategoryScreen,DiscountedCost=@DiscountedCost,ExpiryDate=@ExpiryDate"
+                           + (blShowOnlyPhoto.HasValue ? ", ShowOnlyPhoto=@ShowOnlyPhoto" : "")
+                           + ", isUpdated = 1, UpdatedDate = GETDATE() where ID = @ID";
 
             try
             {
@@ -16402,6 +16541,13 @@ namespace PosDataObject
                 objSQlComm.Parameters["@NormalQty"].Value = dblNormalQty;
                 objSQlComm.Parameters["@PrimaryVendorID"].Value = strPrimaryVendorID;
                 objSQlComm.Parameters["@BrandID"].Value = intBrandID;
+                if (blUpdateConsignorFields)
+                {
+                    objSQlComm.Parameters.Add(new SqlParameter("@ConsignorID", System.Data.SqlDbType.Int));
+                    objSQlComm.Parameters["@ConsignorID"].Value = intConsignorID > 0 ? (object)intConsignorID : Convert.DBNull;
+                    objSQlComm.Parameters.Add(new SqlParameter("@ConsignorCommissionPercent", System.Data.SqlDbType.Decimal));
+                    objSQlComm.Parameters["@ConsignorCommissionPercent"].Value = (intConsignorID > 0 && dblConsignorCommissionPercent.HasValue) ? (object)dblConsignorCommissionPercent.Value : Convert.DBNull;
+                }
                 objSQlComm.Parameters["@DepartmentID"].Value = intDepartmentID;
                 objSQlComm.Parameters["@CategoryID"].Value = intCategoryID;
                 objSQlComm.Parameters["@Points"].Value = intPoints;
@@ -16470,6 +16616,12 @@ namespace PosDataObject
 
                 objSQlComm.Parameters.Add(new SqlParameter("@AddToPOSCategoryScreen", System.Data.SqlDbType.Char));
                 objSQlComm.Parameters["@AddToPOSCategoryScreen"].Value = strAddtoPOSCategoryScreen;
+
+                if (blShowOnlyPhoto.HasValue)
+                {
+                    objSQlComm.Parameters.Add(new SqlParameter("@ShowOnlyPhoto", System.Data.SqlDbType.Bit));
+                    objSQlComm.Parameters["@ShowOnlyPhoto"].Value = blShowOnlyPhoto.Value;
+                }
 
                 objSQlComm.ExecuteNonQuery();
                 return "";
@@ -16551,6 +16703,7 @@ namespace PosDataObject
                         string ptype = "";
                         if (objsqlReader["ProductType"].ToString() == "P") ptype = "Product";
                         if (objsqlReader["ProductType"].ToString() == "M") ptype = "Matrix";
+                        if (objsqlReader["ProductType"].ToString() == "V") ptype = "Variant";
                         if (objsqlReader["ProductType"].ToString() == "U") ptype = "Unit Of Measure";
                         if (objsqlReader["ProductType"].ToString() == "K") ptype = "Kit";
                         if (objsqlReader["ProductType"].ToString() == "E") ptype = "Serialized";

@@ -3,10 +3,14 @@
 */
 
 using System;
+using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Data.OleDb;
 using System.Data;
+using System.Globalization;
 using System.IO;
+using System.Linq;
+using OfflineRetailV2.Data;
 
 namespace PosDataObject
 {
@@ -253,7 +257,7 @@ namespace PosDataObject
                            + " left outer join  Product p on a.ProductID = p.ID "
                            + " left outer join  BrandMaster br on p.BrandID = br.ID "
                            + " where (1 = 1) and a.Qty is not null and a.Cost is not null "
-                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X' and p.ProductStatus = 'Y' " + strSQL1 + strSQLDate
+                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X' and (p.ProductStatus = 'Y' or a.ProductType = 'B') " + strSQL1 + strSQLDate
                            + " Order by FilterDesc " + sortby + ",Qty desc, a.SKU, a.Description ";
             }
 
@@ -269,7 +273,7 @@ namespace PosDataObject
                            + " left outer join  Product p on a.ProductID = p.ID "
                            + " left outer join  BrandMaster br on p.BrandID = br.ID "
                            + " where (1 = 1) and a.Qty is not null and a.Cost is not null "
-                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X'  and p.ProductStatus = 'Y' " + strSQL1 + strSQLDate
+                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X'  and (p.ProductStatus = 'Y' or a.ProductType = 'B') " + strSQL1 + strSQLDate
                            + " Order by FilterDesc " + sortby + ",Qty desc, a.SKU, a.Description ";
             }
 
@@ -284,7 +288,7 @@ namespace PosDataObject
                            + " left outer join  Product p on a.ProductID = p.ID "
                            + " left outer join  BrandMaster br on p.BrandID = br.ID "
                            + " where (1 = 1) and a.Qty is not null and a.Cost is not null "
-                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X'  and p.ProductStatus = 'Y' " + strSQL1 + strSQLDate
+                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X'  and (p.ProductStatus = 'Y' or a.ProductType = 'B') " + strSQL1 + strSQLDate
                            + " Order by FilterDesc " + sortby + ",Qty desc, a.SKU, a.Description ";
             }
 
@@ -298,7 +302,7 @@ namespace PosDataObject
                            + " left outer join  Product p on a.ProductID = p.ID "
                            + " left outer join  BrandMaster br on p.BrandID = br.ID "
                            + " where (1 = 1) and a.Qty is not null and a.Cost is not null "
-                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X'  and p.ProductStatus = 'Y' " + strSQL1 + strSQLDate
+                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X'  and (p.ProductStatus = 'Y' or a.ProductType = 'B') " + strSQL1 + strSQLDate
                            + " Order by FilterDesc " + sortby + ",Qty desc, a.SKU, a.Description ";
             }
 
@@ -324,7 +328,7 @@ namespace PosDataObject
             try
             {
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
-                
+
 
                 objSQlComm.Parameters.Add(new SqlParameter("@SDT", System.Data.SqlDbType.DateTime));
                 objSQlComm.Parameters["@SDT"].Value = FormatStartDate;
@@ -346,7 +350,7 @@ namespace PosDataObject
                 dtbl.Columns.Add("DiscountedCost", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("FilterID", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("FilterDesc", System.Type.GetType("System.String"));
-                
+
                 while (objSQLReader.Read())
                 {
                     if ((objSQLReader["PT"].ToString() == "G") || (objSQLReader["PT"].ToString() == "A") || (objSQLReader["PT"].ToString() == "C")
@@ -355,12 +359,12 @@ namespace PosDataObject
 
                     dtbl.Rows.Add(new object[] {   objSQLReader["SKU"].ToString(),
                                                    objSQLReader["UPC"].ToString(),
-												   objSQLReader["Description"].ToString(),
+                                                   objSQLReader["Description"].ToString(),
                                                    objSQLReader["Brand"].ToString(),
                                                    objSQLReader["Season"].ToString(),
                                                    objSQLReader["Qty"].ToString(),
-                                                   objSQLReader["Price"].ToString(), 
-                                                   objSQLReader["Discount"].ToString(), 
+                                                   objSQLReader["Price"].ToString(),
+                                                   objSQLReader["Discount"].ToString(),
                                                    objSQLReader["Cost"].ToString(),
                                                    objSQLReader["DCost"].ToString(),
                                                    objSQLReader["FilterID"].ToString(),
@@ -533,16 +537,16 @@ namespace PosDataObject
             //strSQLProduct = " and a.Producttype in ('P','K','U','M','S','W','E','F','T','B')";
 
             strSQLComm =    " select a.ProductType as PT,isnull(a.Qty,0) as Qty,isnull(a.Price,0) as Price, isnull(a.Cost,0) as Cost, "
-                          + " isnull(a.Discount,0) as Discount,i.ID as InvoiceNo, t.TransDate as InvoiceDate, isnull(p.DiscountedCost,0) as DCost "
+                          + " isnull(a.Discount,0) as Discount," + PosDataObject.POS.ShownInvoiceNo("i") + " as InvoiceNo, t.TransDate as InvoiceDate, isnull(p.DiscountedCost,0) as DCost "
                           + " from Trans t left outer join Invoice i on t.ID = i.TransactionNo "
                           + " left outer join item a on a.InvoiceNo = i.ID or a.InvoiceNo = i.RepairParentID " + strSQLProduct
                           + " left outer join  Product p on a.ProductID = p.ID "
                           + " where (1 = 1) and a.Qty is not null and a.Cost is not null "
-                          + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X' and p.ProductStatus = 'Y' " + strSQL1 + strSQLDate
+                          + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X' and (p.ProductStatus = 'Y' or a.ProductType = 'B') " + strSQL1 + strSQLDate
                           + " Order by i.ID ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
-            objSQlComm.CommandTimeout = 500;
+                objSQlComm.CommandTimeout = 500;
             SqlDataReader objSQLReader = null;
 
             try
@@ -574,8 +578,8 @@ namespace PosDataObject
                     dtbl.Rows.Add(new object[] {   objSQLReader["InvoiceNo"].ToString(),
                                                    Functions.fnDate(objSQLReader["InvoiceDate"].ToString()).ToString(configDateFormat),
                                                    objSQLReader["Qty"].ToString(),
-                                                   objSQLReader["Price"].ToString(), 
-                                                   objSQLReader["Discount"].ToString(), 
+                                                   objSQLReader["Price"].ToString(),
+                                                   objSQLReader["Discount"].ToString(),
                                                    objSQLReader["Cost"].ToString(),
                                                    objSQLReader["DCost"].ToString()});
                 }
@@ -1171,15 +1175,15 @@ namespace PosDataObject
                     if (qty < 0) qty = -qty;
                     dtbl.Rows.Add(new object[] {   objSQLReader["SKU"].ToString(),
                                                    objSQLReader["UPC"].ToString(),
-												   objSQLReader["Description"].ToString(),
+                                                   objSQLReader["Description"].ToString(),
                                                    objSQLReader["Brand"].ToString(),
                                                    objSQLReader["Season"].ToString(),
                                                    qty.ToString(),
-                                                   objSQLReader["Price"].ToString(), 
-                                                   objSQLReader["Discount"].ToString(), 
+                                                   objSQLReader["Price"].ToString(),
+                                                   objSQLReader["Discount"].ToString(),
                                                    objSQLReader["Cost"].ToString(),
                                                    objSQLReader["DCost"].ToString(),
-                                                   objSQLReader["RA"].ToString(), 
+                                                   objSQLReader["RA"].ToString(),
                                                    objSQLReader["RD"].ToString(),
                                                    objSQLReader["FilterID"].ToString(),
                                                    objSQLReader["FilterDesc"].ToString()});
@@ -1337,15 +1341,15 @@ namespace PosDataObject
                     if (qty < 0) qty = -qty;
                     dtbl.Rows.Add(new object[] {   objSQLReader["SKU"].ToString(),
                                                    objSQLReader["UPC"].ToString(),
-												   objSQLReader["Description"].ToString(),
+                                                   objSQLReader["Description"].ToString(),
                                                    objSQLReader["Brand"].ToString(),
                                                    objSQLReader["Season"].ToString(),
                                                    qty.ToString(),
-                                                   objSQLReader["Price"].ToString(), 
-                                                   objSQLReader["Discount"].ToString(), 
+                                                   objSQLReader["Price"].ToString(),
+                                                   objSQLReader["Discount"].ToString(),
                                                    objSQLReader["Cost"].ToString(),
                                                    objSQLReader["DCost"].ToString(),
-                                                   objSQLReader["RA"].ToString(), 
+                                                   objSQLReader["RA"].ToString(),
                                                    objSQLReader["RD"].ToString(),
                                                    objSQLReader["FilterID"].ToString(),
                                                    objSQLReader["FilterDesc"].ToString()});
@@ -1410,16 +1414,16 @@ namespace PosDataObject
                 dtbl.Columns.Add("WorkPhone", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Total", System.Type.GetType("System.String"));
 
-                
+
                 while (objSQLReader.Read())
                 {
-                    
+
                     dtbl.Rows.Add(new object[] {   objSQLReader["ID"].ToString(),
-												   objSQLReader["CustomerID"].ToString(),
+                                                   objSQLReader["CustomerID"].ToString(),
                                                    objSQLReader["Company"].ToString(),
-                                                   objSQLReader["LastName"].ToString(), 
+                                                   objSQLReader["LastName"].ToString(),
                                                    objSQLReader["CustName"].ToString(),
-                                                   objSQLReader["WorkPhone"].ToString(), 
+                                                   objSQLReader["WorkPhone"].ToString(),
                                                    objSQLReader["TS"].ToString()});
                 }
                 objSQLReader.Close();
@@ -1483,11 +1487,11 @@ namespace PosDataObject
                 {
 
                     dtbl.Rows.Add(new object[] {   objSQLReader["ID"].ToString(),
-												   objSQLReader["CustomerID"].ToString(),
+                                                   objSQLReader["CustomerID"].ToString(),
                                                    objSQLReader["Company"].ToString(),
-                                                   objSQLReader["LastName"].ToString(), 
+                                                   objSQLReader["LastName"].ToString(),
                                                    objSQLReader["CustName"].ToString(),
-                                                   objSQLReader["WorkPhone"].ToString(), 
+                                                   objSQLReader["WorkPhone"].ToString(),
                                                    objSQLReader["TS"].ToString()});
                 }
                 objSQLReader.Close();
@@ -1603,7 +1607,7 @@ namespace PosDataObject
                        + " isnull(p.UPC,'') as UPC,isnull(p.Season,'') as Season,isnull(br.BrandDescription,'') as Brand, "
                        + " c.Company,c.Address1,c.Address2,c.City,c.State,c.Zip,c.HomePhone,c.Email,isnull(p.DiscountedCost,0) as DCost "
                        + " from Trans t LEFT OUTER JOIN Invoice i ON t.ID = i.TransactionNo "
-                     //+ " and t.TransType in (1,4) and i.status = 3 " 
+                       //+ " and t.TransType in (1,4) and i.status = 3 " 
                        + " left outer join item a ON a.InvoiceNo = i.ID or a.InvoiceNo = i.RepairParentID " + strSQLProduct
                        + " left outer join Customer AS c ON c.ID = t.CustomerID "
                        + " left outer join Dept AS b ON a.DepartmentID = b.ID "
@@ -1677,7 +1681,7 @@ namespace PosDataObject
 
                     if (strCompany != "") addr = strCompany + "\r\n";
                     if (strAddress1 != "") addr = addr + strAddress1 + "\r\n";
-                   
+
                     if (strAddress2 != null)
                     {
                         if (strAddress2 != "") addr = addr + strAddress2 + "\r\n";
@@ -1715,7 +1719,7 @@ namespace PosDataObject
                         addr = addr + "Email : " + objSQLReader["Email"].ToString();
                     }
                     dtbl.Rows.Add(new object[] {   objSQLReader["SKU"].ToString(),
-												   objSQLReader["Description"].ToString(),
+                                                   objSQLReader["Description"].ToString(),
                                                    objSQLReader["Brand"].ToString(),
                                                    objSQLReader["UPC"].ToString(),
                                                    objSQLReader["Season"].ToString(),
@@ -1731,7 +1735,7 @@ namespace PosDataObject
                                                    objSQLReader["Company"].ToString(),
                                                    objSQLReader["Customer"].ToString(),
                                                    addr,
-                                                   objSQLReader["InvoiceNo"].ToString(), 
+                                                   objSQLReader["InvoiceNo"].ToString(),
                                                    Functions.fnDate(objSQLReader["TransDate"].ToString()).ToShortDateString()});
                 }
                 objSQLReader.Close();
@@ -1832,12 +1836,12 @@ namespace PosDataObject
                          || (objSQLReader["PT"].ToString() == "H")) continue;
                     if (objSQLReader["SKU"].ToString() == "") continue;
                     dtbl.Rows.Add(new object[] {   objSQLReader["SKU"].ToString(),
-												   objSQLReader["Description"].ToString(),
+                                                   objSQLReader["Description"].ToString(),
                                                    objSQLReader["Brand"].ToString(),
                                                    objSQLReader["UPC"].ToString(),
                                                    objSQLReader["Season"].ToString(),
                                                    objSQLReader["Qty"].ToString(),
-                                                   objSQLReader["Price"].ToString(), 
+                                                   objSQLReader["Price"].ToString(),
                                                    objSQLReader["Discount"].ToString(),
                                                    objSQLReader["Cost"].ToString(),
                                                    objSQLReader["DeptID"].ToString(),
@@ -1845,7 +1849,7 @@ namespace PosDataObject
                                                    objSQLReader["CustID"].ToString(),
                                                    objSQLReader["Company"].ToString(),
                                                    objSQLReader["Customer"].ToString(),
-                                                   objSQLReader["InvoiceNo"].ToString(), 
+                                                   objSQLReader["InvoiceNo"].ToString(),
                                                    objSQLReader["TransDate"].ToString()});
                 }
                 objSQLReader.Close();
@@ -1867,6 +1871,182 @@ namespace PosDataObject
         #endregion
 
         #region Fetch Data For Vendor Sale Report
+
+        #region Consignor reports
+
+        private const string ConsignorReportFrom =
+              " from Item i "
+            + " inner join Invoice inv on inv.ID = i.InvoiceNo "
+            + " inner join Trans t on t.ID = inv.TransactionNo "
+            + " inner join Consignor c on c.ID = i.ConsignorID "
+            + " where t.TransType in (1,4,18) and i.ConsignorID is not null and i.ConsignorID > 0 "
+            + " and ISNULL(i.ProductType,'') <> 'N' "
+            + " and inv.ID not in (select InvoiceNo from VoidInv) "
+            + " and t.TransDate between @SDT and @TDT ";
+
+        /// <summary>Detail lines (sales positive, returns negative) with consignor share per line.</summary>
+        public DataTable FetchConsignorPayoutReportData(int consignId, DateTime from, DateTime to)
+        {
+            DateTime FormatStartDate = new DateTime(from.Year, from.Month, from.Day, 0, 0, 0);
+            DateTime FormatEndDate = new DateTime(to.Year, to.Month, to.Day, 23, 59, 59);
+
+            DataTable dtbl = new DataTable();
+            string strSQLComm = " select CAST(c.ID as nvarchar(20)) as ConsignorKey, c.Name as ConsignorName, c.ConsignorID as ConsignorCode, "
+                              + " t.TransDate, " + PosDataObject.POS.ShownInvoiceNo("inv") + " as InvoiceNo, i.SKU, i.Description, i.Qty, "
+                              + " (ISNULL(i.ConsignorAmount,0) + ISNULL(i.ConsignorCommissionAmount,0)) as NetSale, "
+                              + " ISNULL(i.ConsignorCommissionRate,0) as ConsignorCommissionRate, "
+                              + " ISNULL(i.ConsignorCommissionAmount,0) as ConsignorCommissionAmount, "
+                              + " ISNULL(i.ConsignorAmount,0) as ConsignorAmount "
+                              + ConsignorReportFrom
+                              + (consignId > 0 ? " and i.ConsignorID = @CID " : "")
+                              + " order by c.Name, c.ID, t.TransDate, inv.ID, i.ID ";
+
+            SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
+            objSQlComm.CommandTimeout = 500;
+            SqlDataReader objSQLReader = null;
+            try
+            {
+                if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
+                objSQlComm.Parameters.Add(new SqlParameter("@SDT", System.Data.SqlDbType.DateTime)).Value = FormatStartDate;
+                objSQlComm.Parameters.Add(new SqlParameter("@TDT", System.Data.SqlDbType.DateTime)).Value = FormatEndDate;
+                if (consignId > 0)
+                    objSQlComm.Parameters.Add(new SqlParameter("@CID", System.Data.SqlDbType.Int)).Value = consignId;
+
+                objSQLReader = objSQlComm.ExecuteReader();
+
+                dtbl.Columns.Add("ConsignorKey", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("ConsignorName", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("ConsignorID", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("TransDate", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("InvoiceNo", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("SKU", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("Description", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("Qty", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("NetSale", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("ConsignorCommissionRate", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("ConsignorCommissionAmount", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("ConsignorAmount", System.Type.GetType("System.String"));
+
+                while (objSQLReader.Read())
+                {
+                    string transDateText = "";
+                    object td = objSQLReader["TransDate"];
+                    if (td != null && td != DBNull.Value)
+                    {
+                        DateTime parsed;
+                        if (td is DateTime) transDateText = ((DateTime)td).ToString("d");
+                        else if (DateTime.TryParse(td.ToString(), out parsed)) transDateText = parsed.ToString("d");
+                        else transDateText = td.ToString();
+                    }
+                    dtbl.Rows.Add(new object[] {
+                        objSQLReader["ConsignorKey"].ToString(),
+                        objSQLReader["ConsignorName"].ToString(),
+                        objSQLReader["ConsignorCode"].ToString(),
+                        transDateText,
+                        objSQLReader["InvoiceNo"].ToString(),
+                        objSQLReader["SKU"].ToString(),
+                        objSQLReader["Description"].ToString(),
+                        objSQLReader["Qty"].ToString(),
+                        objSQLReader["NetSale"].ToString(),
+                        objSQLReader["ConsignorCommissionRate"].ToString(),
+                        objSQLReader["ConsignorCommissionAmount"].ToString(),
+                        objSQLReader["ConsignorAmount"].ToString() });
+                }
+                objSQLReader.Close();
+                objSQlComm.Dispose();
+                sqlConn.Close();
+                return dtbl;
+            }
+            catch (Exception)
+            {
+                if (objSQLReader != null) { try { objSQLReader.Close(); } catch { } }
+                try { sqlConn.Close(); } catch { }
+                if (objSQlComm != null) { try { objSQlComm.Dispose(); } catch { } }
+                return null;
+            }
+        }
+
+        /// <summary>One row per consignor: sale lines, net sales, store commission and payable for the period.</summary>
+        public DataTable FetchConsignorSalesSummaryData(int consignId, DateTime from, DateTime to)
+        {
+            DateTime FormatStartDate = new DateTime(from.Year, from.Month, from.Day, 0, 0, 0);
+            DateTime FormatEndDate = new DateTime(to.Year, to.Month, to.Day, 23, 59, 59);
+
+            DataTable dtbl = new DataTable();
+            string strSQLComm = " select c.ConsignorID as ConsignorCode, c.Name as ConsignorName, "
+                              + " COUNT(i.ID) as SaleLines, "
+                              + " SUM(ISNULL(i.ConsignorAmount,0) + ISNULL(i.ConsignorCommissionAmount,0)) as NetSales, "
+                              + " SUM(ISNULL(i.ConsignorCommissionAmount,0)) as StoreCommission, "
+                              + " SUM(ISNULL(i.ConsignorAmount,0)) as Payable "
+                              + ConsignorReportFrom
+                              + (consignId > 0 ? " and i.ConsignorID = @CID " : "")
+                              + " group by c.ID, c.ConsignorID, c.Name "
+                              + " order by c.Name, c.ConsignorID ";
+
+            SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
+            objSQlComm.CommandTimeout = 500;
+            SqlDataReader objSQLReader = null;
+            try
+            {
+                if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
+                objSQlComm.Parameters.Add(new SqlParameter("@SDT", System.Data.SqlDbType.DateTime)).Value = FormatStartDate;
+                objSQlComm.Parameters.Add(new SqlParameter("@TDT", System.Data.SqlDbType.DateTime)).Value = FormatEndDate;
+                if (consignId > 0)
+                    objSQlComm.Parameters.Add(new SqlParameter("@CID", System.Data.SqlDbType.Int)).Value = consignId;
+
+                objSQLReader = objSQlComm.ExecuteReader();
+
+                dtbl.Columns.Add("ConsignorID", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("ConsignorName", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("SaleLines", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("NetSales", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("StoreCommission", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("Payable", System.Type.GetType("System.String"));
+
+                while (objSQLReader.Read())
+                {
+                    dtbl.Rows.Add(new object[] {
+                        objSQLReader["ConsignorCode"].ToString(),
+                        objSQLReader["ConsignorName"].ToString(),
+                        objSQLReader["SaleLines"].ToString(),
+                        objSQLReader["NetSales"].ToString(),
+                        objSQLReader["StoreCommission"].ToString(),
+                        objSQLReader["Payable"].ToString() });
+                }
+                objSQLReader.Close();
+                objSQlComm.Dispose();
+                sqlConn.Close();
+                return dtbl;
+            }
+            catch (SqlException)
+            {
+                if (objSQLReader != null) objSQLReader.Close();
+                sqlConn.Close();
+                objSQlComm.Dispose();
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Consignor statement: ledger entries unioned with labels - sales (S), rent charges (R), payouts (P) -
+        /// with an opening balance row and running payable (S - P - R; negative = consignor owes the shop).
+        /// consignId = 0 returns all consignors with activity or an opening balance.
+        /// </summary>
+        public DataTable FetchConsignorStatementData(int consignId, DateTime from, DateTime to)
+        {
+            PosDataObject.Consignor objConsignor = new PosDataObject.Consignor();
+            objConsignor.Connection = sqlConn;
+            return objConsignor.FetchConsignorStatementData(consignId, from, to);
+        }
+
+        public DataTable FetchConsignorRentPaymentsData(int consignId, DateTime from, DateTime to)
+        {
+            PosDataObject.Consignor objConsignor = new PosDataObject.Consignor();
+            objConsignor.Connection = sqlConn;
+            return objConsignor.FetchConsignorRentPaymentsData(consignId, from, to);
+        }
+
+        #endregion
 
         public DataTable FetchVendorSaleReportData(DataTable refdtbl, DateTime pStart, DateTime pEnd, string psort)
         {
@@ -1958,10 +2138,10 @@ namespace PosDataObject
                         || (objSQLReader["PT"].ToString() == "H")) continue;
 
                     dtbl.Rows.Add(new object[] {   objSQLReader["SKU"].ToString(),
-												   objSQLReader["Description"].ToString(),
+                                                   objSQLReader["Description"].ToString(),
                                                    objSQLReader["Qty"].ToString(),
-                                                   objSQLReader["Price"].ToString(), 
-                                                   objSQLReader["Discount"].ToString(), 
+                                                   objSQLReader["Price"].ToString(),
+                                                   objSQLReader["Discount"].ToString(),
                                                    objSQLReader["PCost"].ToString(),
                                                    objSQLReader["FilterID"].ToString(),
                                                    objSQLReader["FilterDesc"].ToString(),
@@ -2133,7 +2313,7 @@ namespace PosDataObject
                        + " from Trans t LEFT OUTER JOIN Invoice i ON t.ID = i.TransactionNo "
                        + " left outer join item m On m.invoiceno = i.id "
                        + " where (1 = 1) and t.TransType in( 1,4,18 ) and i.status in(3,18) and m.Tagged <> 'X' " + strSQL1 + strSQLDate
-                         //+ " Group by DatePart(Weekday,t.TransDate) "
+                       //+ " Group by DatePart(Weekday,t.TransDate) "
                        + " order by DatePart(Weekday,t.TransDate) ";
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
@@ -2158,7 +2338,7 @@ namespace PosDataObject
 
                 int intwkno = 0;
                 string strwkday = "";
-                
+
                 while (objSQLReader.Read())
                 {
                     intwkno = 0;
@@ -2377,7 +2557,7 @@ namespace PosDataObject
                     else if (intwkno == 6) strwkday = "Friday";
                     else strwkday = "Saturday";
                     dtbl.Rows.Add(new object[] {   strwkday,
-												   Functions.fnDouble(Functions.fnDouble(objSQLReader["TotSale"].ToString()).ToString("f2"))});
+                                                   Functions.fnDouble(Functions.fnDouble(objSQLReader["TotSale"].ToString()).ToString("f2"))});
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -2715,7 +2895,7 @@ namespace PosDataObject
                     else strmn = "Dec";
 
                     dtbl.Rows.Add(new object[] {   strmn+intyr.ToString().Substring(2,2),
-												   Functions.fnDouble(Functions.fnDouble(objSQLReader["TotSale"].ToString()).ToString("f2"))});
+                                                   Functions.fnDouble(Functions.fnDouble(objSQLReader["TotSale"].ToString()).ToString("f2"))});
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -2805,21 +2985,21 @@ namespace PosDataObject
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {   objSQLReader["CID"].ToString(),
-												   objSQLReader["CustID"].ToString(),
+                                                   objSQLReader["CustID"].ToString(),
                                                    objSQLReader["Company"].ToString(),
-                                                   objSQLReader["Customer"].ToString(), 
+                                                   objSQLReader["Customer"].ToString(),
                                                    objSQLReader["Address1"].ToString(),
                                                    objSQLReader["City"].ToString(),
                                                    objSQLReader["State"].ToString(),
                                                    objSQLReader["Zip"].ToString(),
                                                    objSQLReader["WorkPhone"].ToString(),
                                                    objSQLReader["TotalPurchases"].ToString(),
-                                                   objSQLReader["DateLastPurchase"].ToString(), 
+                                                   objSQLReader["DateLastPurchase"].ToString(),
                                                    objSQLReader["AmountLastPurchase"].ToString(),
                                                    objSQLReader["Email"].ToString() ,
                                                    objSQLReader["CustGroup"].ToString(),
                                                    objSQLReader["CustClass"].ToString()});
-                    
+
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -2871,10 +3051,10 @@ namespace PosDataObject
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {   objSQLReader["CID"].ToString(),
-												   objSQLReader["CustID"].ToString(),
+                                                   objSQLReader["CustID"].ToString(),
                                                    objSQLReader["Company"].ToString(),
-                                                   objSQLReader["Customer"].ToString(), 
-                                                   objSQLReader["Email"].ToString(), 
+                                                   objSQLReader["Customer"].ToString(),
+                                                   objSQLReader["Email"].ToString(),
                                                    objSQLReader["Balance"].ToString()});
 
                 }
@@ -3148,16 +3328,16 @@ namespace PosDataObject
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {   objSQLReader["CID"].ToString(),
-												   objSQLReader["CustID"].ToString(),
+                                                   objSQLReader["CustID"].ToString(),
                                                    objSQLReader["Company"].ToString(),
-                                                   objSQLReader["Customer"].ToString(), 
+                                                   objSQLReader["Customer"].ToString(),
                                                    objSQLReader["Address1"].ToString(),
                                                    objSQLReader["City"].ToString(),
                                                    objSQLReader["State"].ToString(),
                                                    objSQLReader["Zip"].ToString(),
                                                    objSQLReader["WorkPhone"].ToString(),
                                                    objSQLReader["TS"].ToString(),
-                                                   objSQLReader["DateLastPurchase"].ToString(), 
+                                                   objSQLReader["DateLastPurchase"].ToString(),
                                                    objSQLReader["AmountLastPurchase"].ToString(),
                                                    objSQLReader["Email"].ToString(),
                     objSQLReader["CustGroup"].ToString(),
@@ -3245,16 +3425,16 @@ namespace PosDataObject
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {   objSQLReader["CID"].ToString(),
-												   objSQLReader["CustID"].ToString(),
+                                                   objSQLReader["CustID"].ToString(),
                                                    objSQLReader["Company"].ToString(),
-                                                   objSQLReader["Customer"].ToString(), 
+                                                   objSQLReader["Customer"].ToString(),
                                                    objSQLReader["Address1"].ToString(),
                                                    objSQLReader["City"].ToString(),
                                                    objSQLReader["State"].ToString(),
                                                    objSQLReader["Zip"].ToString(),
                                                    objSQLReader["WorkPhone"].ToString(),
                                                    objSQLReader["TS"].ToString(),
-                                                   objSQLReader["DateLastPurchase"].ToString(), 
+                                                   objSQLReader["DateLastPurchase"].ToString(),
                                                    objSQLReader["AmountLastPurchase"].ToString(),
                                                    objSQLReader["Email"].ToString(),
                     objSQLReader["CustGroup"].ToString(),
@@ -3342,16 +3522,16 @@ namespace PosDataObject
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {   objSQLReader["CID"].ToString(),
-												   objSQLReader["CustID"].ToString(),
+                                                   objSQLReader["CustID"].ToString(),
                                                    objSQLReader["Company"].ToString(),
-                                                   objSQLReader["Customer"].ToString(), 
+                                                   objSQLReader["Customer"].ToString(),
                                                    objSQLReader["Address1"].ToString(),
                                                    objSQLReader["City"].ToString(),
                                                    objSQLReader["State"].ToString(),
                                                    objSQLReader["Zip"].ToString(),
                                                    objSQLReader["WorkPhone"].ToString(),
                                                    objSQLReader["TS"].ToString(),
-                                                   objSQLReader["DateLastPurchase"].ToString(), 
+                                                   objSQLReader["DateLastPurchase"].ToString(),
                                                    objSQLReader["AmountLastPurchase"].ToString(),
                                                    objSQLReader["Email"].ToString(),
                     objSQLReader["CustGroup"].ToString(),
@@ -3412,7 +3592,7 @@ namespace PosDataObject
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {   objSQLReader["CID"].ToString(),
-												   objSQLReader["TP"].ToString()});
+                                                   objSQLReader["TP"].ToString()});
 
                 }
                 objSQLReader.Close();
@@ -3469,9 +3649,9 @@ namespace PosDataObject
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {   objSQLReader["CID"].ToString(),
-												   objSQLReader["CustID"].ToString(),
+                                                   objSQLReader["CustID"].ToString(),
                                                    objSQLReader["Company"].ToString(),
-                                                   objSQLReader["Customer"].ToString(), 
+                                                   objSQLReader["Customer"].ToString(),
                                                    objSQLReader["Address1"].ToString(),
                                                    objSQLReader["City"].ToString(),
                                                    objSQLReader["State"].ToString(),
@@ -3512,10 +3692,10 @@ namespace PosDataObject
             string strSQLCustomer = "";
             string strSQL1 = "";
             string strSQLOrder = "";
-            
+
             strSQLDate = " and t.TransDate between @SDT and @TDT ";
             strSQLProduct = " and a.Producttype in ('P','K','U','M','S','W','E','F','G','T','X')";
-            
+
             strSQLComm =  " select t.ID as TranID, t.TransDate ,isnull(iv.ID,'') as InvoiceNo, "
                         + " isnull(iv.Tax,0) as Tax,isnull(iv.Tax1,0) as Tax1,isnull(iv.Tax2,0) as Tax2,isnull(iv.Tax3,0) as Tax3,"
                         + " isnull(iv.Discount,0) as Discount,isnull(iv.TotalSale,0) as TotalSale,isnull(iv.LayawayNo,0) as LayawayNo, "
@@ -3576,11 +3756,11 @@ namespace PosDataObject
                 dtbl.Columns.Add("ItemDiscount", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Coupon", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("CouponPerc", System.Type.GetType("System.String"));
-                
+
                 dtbl.Columns.Add("TaxType1", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TaxType2", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TaxType3", System.Type.GetType("System.String"));
-                
+
                 dtbl.Columns.Add("TaxTotal1", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TaxTotal2", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TaxTotal3", System.Type.GetType("System.String"));
@@ -3594,22 +3774,22 @@ namespace PosDataObject
                 dtbl.Columns.Add("I_ProductID", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("I_SKU", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("I_Description", System.Type.GetType("System.String"));
-                
+
 
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {   objSQLReader["TranID"].ToString(),
                                                    objSQLReader["TransDate"].ToString(),
-												   objSQLReader["InvoiceNo"].ToString(),
+                                                   objSQLReader["InvoiceNo"].ToString(),
                                                    objSQLReader["Tax"].ToString(),
-                                                   objSQLReader["Tax1"].ToString(), 
+                                                   objSQLReader["Tax1"].ToString(),
                                                    objSQLReader["Tax2"].ToString(),
                                                    objSQLReader["Tax3"].ToString(),
                                                    objSQLReader["Discount"].ToString(),
                                                    objSQLReader["TotalSale"].ToString(),
                                                    objSQLReader["LayawayNo"].ToString(),
                                                    objSQLReader["ProductType"].ToString(),
-                                                   objSQLReader["Price"].ToString(), 
+                                                   objSQLReader["Price"].ToString(),
                                                    objSQLReader["NormalPrice"].ToString(),
                                                    objSQLReader["Qty"].ToString(),
                                                    objSQLReader["Cost"].ToString(),
@@ -3751,19 +3931,19 @@ namespace PosDataObject
 
                 while (objSQLReader.Read())
                 {
-                    dtbl.Rows.Add(new object[] {   
+                    dtbl.Rows.Add(new object[] {
                                                    objSQLReader["TranID"].ToString(),
                                                    objSQLReader["TransDate"].ToString(),
-												   objSQLReader["InvoiceNo"].ToString(),
+                                                   objSQLReader["InvoiceNo"].ToString(),
                                                    objSQLReader["Tax"].ToString(),
-                                                   objSQLReader["Tax1"].ToString(), 
+                                                   objSQLReader["Tax1"].ToString(),
                                                    objSQLReader["Tax2"].ToString(),
                                                    objSQLReader["Tax3"].ToString(),
                                                    objSQLReader["Discount"].ToString(),
                                                    objSQLReader["TotalSale"].ToString(),
                                                    objSQLReader["LayawayNo"].ToString(),
                                                    objSQLReader["ProductType"].ToString(),
-                                                   objSQLReader["Price"].ToString(), 
+                                                   objSQLReader["Price"].ToString(),
                                                    objSQLReader["NormalPrice"].ToString(),
                                                    objSQLReader["Qty"].ToString(),
                                                    objSQLReader["Cost"].ToString(),
@@ -4009,22 +4189,22 @@ namespace PosDataObject
 
                 dtbl.Columns.Add("FSTender", System.Type.GetType("System.String"));
 
-                
+
 
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {   objSQLReader["TranID"].ToString(),
                                                    objSQLReader["TransDate"].ToString(),
-												   objSQLReader["InvoiceNo"].ToString(),
+                                                   objSQLReader["InvoiceNo"].ToString(),
                                                    objSQLReader["Tax"].ToString(),
-                                                   objSQLReader["Tax1"].ToString(), 
+                                                   objSQLReader["Tax1"].ToString(),
                                                    objSQLReader["Tax2"].ToString(),
                                                    objSQLReader["Tax3"].ToString(),
                                                    objSQLReader["Discount"].ToString(),
                                                    objSQLReader["TotalSale"].ToString(),
                                                    objSQLReader["LayawayNo"].ToString(),
                                                    objSQLReader["ProductType"].ToString(),
-                                                   objSQLReader["Price"].ToString(), 
+                                                   objSQLReader["Price"].ToString(),
                                                    objSQLReader["NormalPrice"].ToString(),
                                                    objSQLReader["Qty"].ToString(),
                                                    objSQLReader["Cost"].ToString(),
@@ -4176,7 +4356,7 @@ namespace PosDataObject
                 sqlfilter = " and t.TransType = 18 and iv.status = 18 ";
             }
 
-            strSQLComm =  " select distinct iv.ID as InvoiceNo,t.employeeID,t.TransDate,e.lastname + ', ' + e.firstname as Emp,"
+            strSQLComm =  " select distinct " + PosDataObject.POS.ShownInvoiceNo("iv") + " as InvoiceNo,t.employeeID,t.TransDate,e.lastname + ', ' + e.firstname as Emp,"
                         + " iv.Tax,iv.Discount,iv.TotalSale,iv.RepairAmount from Trans t left outer join Invoice iv "
                         + " on t.ID = iv.TransactionNo left outer join employee e on t.EmployeeID = e.ID  "
                         + " where (1 = 1) " + sqlfilter + " and t.CustomerID = @CustID order by iv.ID ";
@@ -4196,7 +4376,7 @@ namespace PosDataObject
                 objSQLReader = objSQlComm.ExecuteReader();
 
                 dtbl.Columns.Add("TransDate", System.Type.GetType("System.String"));
-                dtbl.Columns.Add("InvNo", System.Type.GetType("System.Int32"));
+                dtbl.Columns.Add("InvNo", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Tax", System.Type.GetType("System.Double"));
                 dtbl.Columns.Add("Discount", System.Type.GetType("System.Double"));
                 dtbl.Columns.Add("TotalSale", System.Type.GetType("System.Double"));
@@ -4232,7 +4412,7 @@ namespace PosDataObject
                     }
 
                     dtbl.Rows.Add(new object[] {   objSQLReader["TransDate"].ToString(),
-												   Functions.fnInt32(objSQLReader["InvoiceNo"].ToString()),
+                                                   objSQLReader["InvoiceNo"].ToString(),
                                                    Functions.fnDouble(objSQLReader["Tax"].ToString()),
                                                    Functions.fnDouble(objSQLReader["Discount"].ToString()),
                                                    T,subT,stremp
@@ -4289,7 +4469,7 @@ namespace PosDataObject
                 dtbl.Columns.Add("Date", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Description", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Amount", System.Type.GetType("System.Double"));
-                
+
 
                 string strtran = "";
                 while (objSQLReader.Read())
@@ -4302,7 +4482,7 @@ namespace PosDataObject
                     if (objSQLReader["TranType"].ToString() == "5") strtran = "Account Payment with purchase/return";
 
                     dtbl.Rows.Add(new object[] {   objSQLReader["InvoiceNo"].ToString(),
-												   Functions.fnDate(objSQLReader["Date"].ToString()).ToShortDateString(),
+                                                   Functions.fnDate(objSQLReader["Date"].ToString()).ToShortDateString(),
                                                    strtran,
                                                    Functions.fnDouble(objSQLReader["Amount"].ToString())
                                                    });
@@ -4322,13 +4502,13 @@ namespace PosDataObject
                 return null;
             }
         }
-        
+
         public DataTable FetchCustomerPurchaseRecord(int CustID)
         {
             DataTable dtbl = new DataTable();
             string strSQLComm = "";
 
-            strSQLComm =  " select t.TransDate ,iv.ID as InvoiceNo,iv.Tax,iv.Discount,iv.TotalSale, "
+            strSQLComm =  " select t.TransDate ," + PosDataObject.POS.ShownInvoiceNo("iv") + " as InvoiceNo,iv.Tax,iv.Discount,iv.TotalSale, "
                         + " i.ProductType,i.SKU, i.Description,i.Price,i.NormalPrice,i.Qty,i.Cost "
                         + " from Trans t left outer join Invoice iv on t.ID = iv.TransactionNo "
                         + " and iv.Status = 3 left outer join Item i on iv.ID = i.InvoiceNo "
@@ -4364,12 +4544,12 @@ namespace PosDataObject
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {   objSQLReader["TransDate"].ToString(),
-												   objSQLReader["InvoiceNo"].ToString(),
+                                                   objSQLReader["InvoiceNo"].ToString(),
                                                    objSQLReader["Tax"].ToString(),
                                                    objSQLReader["Discount"].ToString(),
                                                    objSQLReader["TotalSale"].ToString(),
                                                    objSQLReader["ProductType"].ToString(),
-                                                   objSQLReader["Price"].ToString(), 
+                                                   objSQLReader["Price"].ToString(),
                                                    objSQLReader["NormalPrice"].ToString(),
                                                    objSQLReader["Qty"].ToString(),
                                                    objSQLReader["Cost"].ToString(),
@@ -4424,7 +4604,7 @@ namespace PosDataObject
                         + " left outer join item i on v.ID = i.InvoiceNo where i.ProductID = @PID and t.Transtype in (1,4) "
                         + " and v.Status = 3 and i.Tagged <> 'X' and i.Producttype in ('P','K','U','M','S','W','E','F','T') "
                         + SQLdate;
-                        
+
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
             objSQlComm.CommandTimeout = 500;
             SqlDataReader objSQLReader = null;
@@ -4453,7 +4633,7 @@ namespace PosDataObject
 
                 while (objSQLReader.Read())
                 {
-                   dblSum =Functions.fnDouble(objSQLReader["CountQty"].ToString());
+                    dblSum =Functions.fnDouble(objSQLReader["CountQty"].ToString());
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -4858,7 +5038,7 @@ namespace PosDataObject
 
             strSQLComm = " select t.CustomerID,cs.ActiveStatus, count(*) as VisitCount from trans t left outer join customer cs on cs.ID = t.customerid where (1 = 1) " + strSQLDate +
                          " and t.customerID > 0 and t.customerid in (select c.id from customer c where c.issuestore = '" + strOperateStore
-                         + "') and transtype not in (5,6) group by t.customerID,cs.ActiveStatus " +  
+                         + "') and transtype not in (5,6) group by t.customerID,cs.ActiveStatus " +
                          " UNION "
                        + " select t.CustomerID,cs.ActiveStatus, count(distinct InvoiceNo) as VisitCount from suspnded t left outer join customer cs on cs.ID = t.customerid "
                        + " where (1 = 1)  " + strSQLDate1 + "and t.customerID > 0 and t.customerid in (select c1.id from customer c1 where c1.issuestore = '" + strOperateStore
@@ -4888,12 +5068,12 @@ namespace PosDataObject
                 dtbl.Columns.Add("CustomerID", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("ActiveStatus", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Visit", System.Type.GetType("System.String"));
-                
+
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {   objSQLReader["CustomerID"].ToString(),
                                                    objSQLReader["ActiveStatus"].ToString(),
-												   objSQLReader["VisitCount"].ToString()});
+                                                   objSQLReader["VisitCount"].ToString()});
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -4918,7 +5098,7 @@ namespace PosDataObject
             string strSQLComm = "";
 
             strSQLComm = " select *, FirstName + ' ' + LastName as CustomerName from customer where IssueStore = '" + strOperateStore + "' ";
-                        
+
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
             SqlDataReader objSQLReader = null;
 
@@ -4926,7 +5106,7 @@ namespace PosDataObject
             {
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
 
-                
+
 
                 objSQLReader = objSQlComm.ExecuteReader();
 
@@ -5076,10 +5256,10 @@ namespace PosDataObject
                     }
 
                     dtbl.Rows.Add(new object[] {    objSQLReader["ID"].ToString(),
-												    objSQLReader["CustomerID"].ToString(),
+                                                    objSQLReader["CustomerID"].ToString(),
                                                     objSQLReader["CustomerName"].ToString(),
                                                     strMailAddress,
-                                                    strShipAddress,  
+                                                    strShipAddress,
                                                     objSQLReader["Company"].ToString(),
                                                     objSQLReader["Salutation"].ToString(),
                                                     objSQLReader["FirstName"].ToString(),
@@ -5298,10 +5478,10 @@ namespace PosDataObject
                     }
 
                     dtbl.Rows.Add(new object[] {    objSQLReader["ID"].ToString(),
-												    objSQLReader["CustomerID"].ToString(),
+                                                    objSQLReader["CustomerID"].ToString(),
                                                     objSQLReader["CustomerName"].ToString(),
                                                     strMailAddress,
-                                                    strShipAddress,  
+                                                    strShipAddress,
                                                     objSQLReader["Company"].ToString(),
                                                     objSQLReader["Salutation"].ToString(),
                                                     objSQLReader["FirstName"].ToString(),
@@ -5336,7 +5516,7 @@ namespace PosDataObject
                 return null;
             }
         }
-        
+
         public DataTable FetchCRMByPointReportData(DateTime pStart, DateTime pEnd)
         {
             DateTime FormatStartDate = new DateTime(pStart.Year, pStart.Month, pStart.Day, 0, 0, 1);
@@ -5397,12 +5577,12 @@ namespace PosDataObject
                         || (objSQLReader["PT"].ToString() == "H")) continue;
 
                     dtbl.Rows.Add(new object[] { objSQLReader["CustomerID"].ToString(),
-												 objSQLReader["ProductID"].ToString(),
+                                                 objSQLReader["ProductID"].ToString(),
                                                  objSQLReader["PQty"].ToString(),
-                                                 objSQLReader["Points"].ToString(), 
+                                                 objSQLReader["Points"].ToString(),
                                                  Functions.fnInt32(Math.Ceiling(Math.Round(Functions.fnDouble(objSQLReader["TPoints"].ToString())))),
                                                  objSQLReader["ActiveStatus"].ToString() });
-                                                 
+
                 }
                 objSQLReader.Close();
                 objSQlComm.Dispose();
@@ -5422,7 +5602,7 @@ namespace PosDataObject
 
         #endregion
 
-        public DataTable FetchAllGiftCertIssueAmount(string CustOption, string BalOption, double BalAmount, 
+        public DataTable FetchAllGiftCertIssueAmount(string CustOption, string BalOption, double BalAmount,
                                                      string CentralFlag, string StoreCode)
         {
             DataTable dtbl = new DataTable();
@@ -5461,7 +5641,7 @@ namespace PosDataObject
 
 
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
-            
+
             objSQlComm.CommandTimeout = 500;
             SqlDataReader objSQLReader = null;
 
@@ -5474,7 +5654,7 @@ namespace PosDataObject
                 dtbl.Columns.Add("GC", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("AMOUNT", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("CUSTOMER", System.Type.GetType("System.String"));
-                
+
                 string strcust = "";
                 while (objSQLReader.Read())
                 {
@@ -5482,7 +5662,7 @@ namespace PosDataObject
                     if (objSQLReader["CustomerID"].ToString() == "0") strcust = "";
                     else strcust = objSQLReader["FirstName"].ToString() + " " + objSQLReader["LastName"].ToString();
                     dtbl.Rows.Add(new object[] {   objSQLReader["GiftCertID"].ToString(),
-												   objSQLReader["IssueAmt"].ToString(),
+                                                   objSQLReader["IssueAmt"].ToString(),
                                                    strcust});
 
                 }
@@ -5560,7 +5740,7 @@ namespace PosDataObject
                     if (objSQLReader["CustomerID"].ToString() == "0") strcust = "";
                     else strcust = objSQLReader["FirstName"].ToString() + " " + objSQLReader["LastName"].ToString();
                     dtbl.Rows.Add(new object[] {   objSQLReader["GiftCertID"].ToString(),
-												   objSQLReader["IssueAmt"].ToString(),
+                                                   objSQLReader["IssueAmt"].ToString(),
                                                    strcust});
 
                 }
@@ -5602,12 +5782,12 @@ namespace PosDataObject
             }
 
             if (CentralF == "N")
-                strSQLComm =  " select t.TransDate ,iv.ID as InvoiceNo, g.GiftCertID , g.Amount, '-' as Type  "
+                strSQLComm =  " select t.TransDate ," + PosDataObject.POS.ShownInvoiceNo("iv") + " as InvoiceNo, g.GiftCertID , g.Amount, '-' as Type  "
                             + " from Trans t left outer join Invoice iv on t.ID = iv.TransactionNo "
                             + " left outer join tender td on td.TransactionNo = t.ID "
                             + " left outer join GiftCert g on g.TenderNo = td.ID  "
                             + " Where (1 = 1) and g.TenderNo > 0 " + strSQLDate + strSQLProduct
-                            + " union select t.TransDate ,iv.ID as InvoiceNo, g.GiftCertID , g.Amount, '+' as Type "
+                            + " union select t.TransDate ," + PosDataObject.POS.ShownInvoiceNo("iv") + " as InvoiceNo, g.GiftCertID , g.Amount, '+' as Type "
                             + " from Trans t left outer join Invoice iv on t.ID = iv.TransactionNo "
                             + " left outer join item i on i.InvoiceNo = iv.ID "
                             + " left outer join GiftCert g on g.ItemID = i.ID  "
@@ -5615,12 +5795,12 @@ namespace PosDataObject
                             + " order by g.GiftCertID, t.TransDate ";
 
             if (CentralF == "Y")
-                strSQLComm = " select t.TransDate ,iv.ID as InvoiceNo, g.GiftCertID , g.Amount, '-' as Type  "
+                strSQLComm = " select t.TransDate ," + PosDataObject.POS.ShownInvoiceNo("iv") + " as InvoiceNo, g.GiftCertID , g.Amount, '-' as Type  "
                             + " from Trans t left outer join Invoice iv on t.ID = iv.TransactionNo "
                             + " left outer join tender td on td.TransactionNo = t.ID "
                             + " left outer join GiftCert g on g.TenderNo = td.ID  "
                             + " Where (1 = 1) and g.TenderNo > 0 and g.issuestore = '" + storec  + "'" + strSQLDate + strSQLProduct
-                            + " union select t.TransDate ,iv.ID as InvoiceNo, g.GiftCertID , g.Amount, '+' as Type "
+                            + " union select t.TransDate ," + PosDataObject.POS.ShownInvoiceNo("iv") + " as InvoiceNo, g.GiftCertID , g.Amount, '+' as Type "
                             + " from Trans t left outer join Invoice iv on t.ID = iv.TransactionNo "
                             + " left outer join item i on i.InvoiceNo = iv.ID "
                             + " left outer join GiftCert g on g.ItemID = i.ID  "
@@ -5661,7 +5841,7 @@ namespace PosDataObject
                 dtbl.Columns.Add("TransDate", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("GiftCertID", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TenderAmount", System.Type.GetType("System.String"));
-                
+
                 while (objSQLReader.Read())
                 {
                     double dblamt = 0;
@@ -5675,7 +5855,7 @@ namespace PosDataObject
                     }
                     dtbl.Rows.Add(new object[] {   objSQLReader["InvoiceNo"].ToString(),
                                                    objSQLReader["TransDate"].ToString(),
-												   objSQLReader["GiftCertID"].ToString(),
+                                                   objSQLReader["GiftCertID"].ToString(),
                                                    dblamt.ToString()});
                 }
 
@@ -5750,12 +5930,12 @@ namespace PosDataObject
 
                 while (objSQLReader.Read())
                 {
-                    dtbl.Rows.Add(new object[] {   
+                    dtbl.Rows.Add(new object[] {
                                                    Functions.fnInt32(objSQLReader["HID"].ToString()),
                                                    objSQLReader["CID"].ToString(),
-												   objSQLReader["CustID"].ToString(),
+                                                   objSQLReader["CustID"].ToString(),
                                                    objSQLReader["Company"].ToString(),
-                                                   objSQLReader["Customer"].ToString(), 
+                                                   objSQLReader["Customer"].ToString(),
                                                    objSQLReader["Address1"].ToString(),
                                                    objSQLReader["Address2"].ToString(),
                                                    objSQLReader["City"].ToString(),
@@ -5844,9 +6024,9 @@ namespace PosDataObject
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {   objSQLReader["InvoiceNo"].ToString(),
-												   objSQLReader["SKU"].ToString(),
+                                                   objSQLReader["SKU"].ToString(),
                                                    objSQLReader["Description"].ToString(),
-                                                   objSQLReader["Qty"].ToString(), 
+                                                   objSQLReader["Qty"].ToString(),
                                                    objSQLReader["Price"].ToString(),
                                                    objSQLReader["ExtPrice"].ToString(),
                                                    objSQLReader["Tax1"].ToString(),
@@ -5923,7 +6103,7 @@ namespace PosDataObject
 
             strSQLComm =   " select c.CustomerID as CustID,c.LastName + ', ' + c.FirstName as Customer,c.Email, "
                          + " c.Company,c.Address1,c.Address2,c.City,c.State,c.Zip,c.HomePhone, "
-                         + " t.TransDate, i.ID as InvoiceNo,i.LayawayNo,it.SKU, it.Description, it.Qty, i.TotalSale, l.DateDue "
+                         + " t.TransDate, " + PosDataObject.POS.ShownInvoiceNo("i") + " as InvoiceNo,i.LayawayNo,it.SKU, it.Description, it.Qty, i.TotalSale, l.DateDue "
                          + " from trans t left outer join invoice i on i.transactionno = t.ID "
                          + " left outer join item it on it.invoiceno = i.ID "
                          + " left outer join layaway l on i.LayawayNo = l.ID "
@@ -6102,7 +6282,7 @@ namespace PosDataObject
             {
                 if (sqlConn.State == System.Data.ConnectionState.Closed) { sqlConn.Open(); }
 
-                
+
                 objSQLReader = objSQlComm.ExecuteReader();
 
                 dtbl.Columns.Add("InvoiceNo", System.Type.GetType("System.String"));
@@ -6114,9 +6294,9 @@ namespace PosDataObject
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {   objSQLReader["InvoiceNo"].ToString(),
-												   objSQLReader["TransactionNo"].ToString(),
+                                                   objSQLReader["TransactionNo"].ToString(),
                                                    objSQLReader["CreatedOn"].ToString(),
-                                                   objSQLReader["Payment"].ToString(), 
+                                                   objSQLReader["Payment"].ToString(),
                                                    objSQLReader["name"].ToString()
                     });
 
@@ -6136,14 +6316,14 @@ namespace PosDataObject
                 return null;
             }
         }
-        
+
         public DataTable FetchProductLayawayData()
         {
             DataTable dtbl = new DataTable();
             string strSQLComm = "";
 
             strSQLComm = " select c.CustomerID as CustID,c.FirstName + ' ' + c.LastName as Customer,c.Email, "
-                         + " it.SKU,it.Description,isnull(sum(it.Qty),0) as Qty,d.Description as Dept, " 
+                         + " it.SKU,it.Description,isnull(sum(it.Qty),0) as Qty,d.Description as Dept, "
                          + " p.PriceA,p.QtyOnHand,p.QtyOnLayaway,p.QtyOnHand - p.QtyOnLayaway as AdjQty "
                          + " from invoice i "
                          + " left outer join item it on it.invoiceno = i.ID "
@@ -6177,10 +6357,10 @@ namespace PosDataObject
 
                 while (objSQLReader.Read())
                 {
-                    dtbl.Rows.Add(new object[] {   
-												   objSQLReader["CustID"].ToString(),
-                                                   objSQLReader["Customer"].ToString(), 
-                                                   objSQLReader["Email"].ToString(), 
+                    dtbl.Rows.Add(new object[] {
+                                                   objSQLReader["CustID"].ToString(),
+                                                   objSQLReader["Customer"].ToString(),
+                                                   objSQLReader["Email"].ToString(),
                                                    objSQLReader["SKU"].ToString(),
                                                    objSQLReader["Description"].ToString(),
                                                    objSQLReader["Qty"].ToString(),
@@ -6236,8 +6416,8 @@ namespace PosDataObject
                            + " where  t.TransType in( 1,4,18 ) and i.status in (3,18) and a.Tagged <> 'X' "
                            + " and t.TransDate between @SDT and @TDT "
                            + " group by a.SKU,a.Description,t.CustomerID,c.FirstName + ' ' + c.LastName,c.Email order by a.SKU,a.Description,c.FirstName + ' ' + c.LastName ";
-                           
-                         
+
+
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
             objSQlComm.CommandTimeout = 500;
             SqlDataReader objSQLReader = null;
@@ -6265,9 +6445,9 @@ namespace PosDataObject
                 {
                     if (objSQLReader["SKU"].ToString() == "") continue;
                     dtbl.Rows.Add(new object[] {   objSQLReader["SKU"].ToString(),
-												   objSQLReader["Description"].ToString(),
+                                                   objSQLReader["Description"].ToString(),
                                                    objSQLReader["SoldQty"].ToString(),
-                                                   objSQLReader["CustomerID"].ToString(), 
+                                                   objSQLReader["CustomerID"].ToString(),
                                                    objSQLReader["CustName"].ToString(),
                                                    objSQLReader["Email"].ToString() });
                 }
@@ -6335,7 +6515,7 @@ namespace PosDataObject
                 dtbl.Columns.Add("InvoiceDate", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TDiscount", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("FilterDate", System.Type.GetType("System.String"));
-                
+
                 while (objSQLReader.Read())
                 {
                     if ((objSQLReader["PT"].ToString() == "G") || (objSQLReader["PT"].ToString() == "A") || (objSQLReader["PT"].ToString() == "C")
@@ -6343,12 +6523,12 @@ namespace PosDataObject
                         || (objSQLReader["PT"].ToString() == "H")) continue;
 
                     dtbl.Rows.Add(new object[] {   objSQLReader["SKU"].ToString(),
-												   objSQLReader["Description"].ToString(),
-                                                   objSQLReader["Discount"].ToString(), 
-                                                   objSQLReader["DiscountText"].ToString().Trim(), 
+                                                   objSQLReader["Description"].ToString(),
+                                                   objSQLReader["Discount"].ToString(),
+                                                   objSQLReader["DiscountText"].ToString().Trim(),
                                                    objSQLReader["ID"].ToString(),
                                                    objSQLReader["TransDate"].ToString(),
-                                                   objSQLReader["TDiscount"].ToString(), 
+                                                   objSQLReader["TDiscount"].ToString(),
                                                    objSQLReader["FilterDate"].ToString()});
                 }
                 objSQLReader.Close();
@@ -6405,7 +6585,7 @@ namespace PosDataObject
                 objSQlComm.Parameters["@TDT"].Value = FormatEndDate;
 
                 objSQLReader = objSQlComm.ExecuteReader();
-                
+
                 dtbl.Columns.Add("FilterDate", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("Discount", System.Type.GetType("System.String"));
                 while (objSQLReader.Read())
@@ -6474,12 +6654,12 @@ namespace PosDataObject
 
                 while (objSQLReader.Read())
                 {
-                    dtbl.Rows.Add(new object[] {   
-												   objSQLReader["Description"].ToString().Trim(),
-                                                   objSQLReader["Discount"].ToString(), 
+                    dtbl.Rows.Add(new object[] {
+                                                   objSQLReader["Description"].ToString().Trim(),
+                                                   objSQLReader["Discount"].ToString(),
                                                    objSQLReader["ID"].ToString(),
                                                    objSQLReader["TransDate"].ToString(),
-                                                   objSQLReader["TDiscount"].ToString(), 
+                                                   objSQLReader["TDiscount"].ToString(),
                                                    objSQLReader["FilterDate"].ToString()});
                 }
                 objSQLReader.Close();
@@ -6585,7 +6765,7 @@ namespace PosDataObject
 
             foreach (DataRow dr in refdtbl1.Rows)
             {
-                if (Convert.ToBoolean(dr["Check"].ToString())) 
+                if (Convert.ToBoolean(dr["Check"].ToString()))
                 {
                     if (getdtblID1 == "") getdtblID1 = dr["ID"].ToString(); else getdtblID1 = getdtblID1 + "," + dr["ID"].ToString();
                 }
@@ -6809,17 +6989,17 @@ namespace PosDataObject
 
                     dtbl.Rows.Add(new object[] {   objSQLReader["CID"].ToString(),
                                                    objSQLReader["SKU"].ToString(),
-												   objSQLReader["Description"].ToString(),
+                                                   objSQLReader["Description"].ToString(),
                                                    objSQLReader["Qty"].ToString(),
-                                                   objSQLReader["Price"].ToString(), 
-                                                   objSQLReader["Discount"].ToString(), 
+                                                   objSQLReader["Price"].ToString(),
+                                                   objSQLReader["Discount"].ToString(),
                                                    objSQLReader["Cost"].ToString(),
                                                     objSQLReader["DCost"].ToString(),
                                                    objSQLReader["DeptID"].ToString(),
                                                    objSQLReader["DeptName"].ToString(),
                                                    objSQLReader["CatID"].ToString(),
                                                    objSQLReader["CatName"].ToString(),
-                                                   
+
                                                    objSQLReader["CustomerID"].ToString(),
                                                    objSQLReader["CustomerName"].ToString(),
                                                    strMailAddress,strShipAddress,
@@ -6898,7 +7078,7 @@ namespace PosDataObject
                            + " left outer join  Product p on a.ProductID = p.ID "
                            + " left outer join  BrandMaster br on p.BrandID = br.ID "
                            + " where (1 = 1) and a.Qty is not null and a.Cost is not null "
-                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X' and p.ProductStatus = 'Y' " + strSQL1 + strSQLDate
+                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X' and (p.ProductStatus = 'Y' or a.ProductType = 'B') " + strSQL1 + strSQLDate
                            + " group by CONVERT(VARCHAR, t.TransDate, 101), a.ProductType,t.TransDate "
                            + " Order by t.TransDate ";
             }
@@ -6916,11 +7096,11 @@ namespace PosDataObject
                            + " left outer join  Product p on a.ProductID = p.ID "
                            + " left outer join  BrandMaster br on p.BrandID = br.ID "
                            + " where (1 = 1) and a.Qty is not null and a.Cost is not null "
-                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X' and p.ProductStatus = 'Y' " + strSQL1 + strSQLDate
+                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X' and (p.ProductStatus = 'Y' or a.ProductType = 'B') " + strSQL1 + strSQLDate
                            + " group by Convert(varchar, DateAdd(dd, -(DatePart(dw, t.TransDate) - 1), t.TransDate), 101) + '  -  ' + Convert(varchar, DateAdd(dd, (7 - DatePart(dw, t.TransDate)), t.TransDate), 101) , CONVERT(VARCHAR, t.TransDate, 101), a.ProductType,t.TransDate "
                            + " Order by t.TransDate ";
             }
-            
+
             if (PeriodIndex == 3) // Monthly Report
             {
                 strSQLComm = " select CONVERT(CHAR(4), t.TransDate, 100) + CONVERT(CHAR(4), t.TransDate, 120) as Group1, "
@@ -6933,7 +7113,7 @@ namespace PosDataObject
                            + " left outer join  Product p on a.ProductID = p.ID "
                            + " left outer join  BrandMaster br on p.BrandID = br.ID "
                            + " where (1 = 1) and a.Qty is not null and a.Cost is not null "
-                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X' and p.ProductStatus = 'Y' " + strSQL1 + strSQLDate
+                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X' and (p.ProductStatus = 'Y' or a.ProductType = 'B') " + strSQL1 + strSQLDate
                            + " group by CONVERT(CHAR(4), t.TransDate, 100) + CONVERT(CHAR(4), t.TransDate, 120), CONVERT(VARCHAR, t.TransDate, 101), a.ProductType,t.TransDate "
                            + " Order by t.TransDate ";
             }
@@ -6950,7 +7130,7 @@ namespace PosDataObject
                            + " left outer join  Product p on a.ProductID = p.ID "
                            + " left outer join  BrandMaster br on p.BrandID = br.ID "
                            + " where (1 = 1) and a.Qty is not null and a.Cost is not null "
-                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X' and p.ProductStatus = 'Y' " + strSQL1 + strSQLDate
+                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X' and (p.ProductStatus = 'Y' or a.ProductType = 'B') " + strSQL1 + strSQLDate
                            + " group by CONVERT(CHAR(4), t.TransDate, 120), CONVERT(CHAR(4), t.TransDate, 100),  a.ProductType, datepart(YEAR,t.TransDate),datepart(MONTH,t.TransDate) "
                            + " Order by datepart(YEAR,t.TransDate),datepart(MONTH,t.TransDate) ";
             }
@@ -6967,12 +7147,12 @@ namespace PosDataObject
                            + " left outer join  Product p on a.ProductID = p.ID "
                            + " left outer join  BrandMaster br on p.BrandID = br.ID "
                            + " where (1 = 1) and a.Qty is not null and a.Cost is not null "
-                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X' and p.ProductStatus = 'Y' " + strSQL1 + strSQLDate
+                           + " and t.TransType in( 1,4,18) and i.status in (3,18) and a.Tagged <> 'X' and (p.ProductStatus = 'Y' or a.ProductType = 'B') " + strSQL1 + strSQLDate
                            + " group by CONVERT(VARCHAR, t.TransDate, 101),  datepart(HOUR,t.TransDate), a.ProductType,t.TransDate "
                            + " Order by t.TransDate, datepart(HOUR,t.TransDate) ";
             }
 
-            
+
             SqlCommand objSQlComm = new SqlCommand(strSQLComm, sqlConn);
             objSQlComm.CommandTimeout = 500;
             SqlDataReader objSQLReader = null;
@@ -7038,7 +7218,7 @@ namespace PosDataObject
                     {
                         grp2 = objSQLReader["Group2"].ToString();
                     }
-                    
+
                     dtbl.Rows.Add(new object[] {   objSQLReader["Group1"].ToString(),
                                                    grp2,
                                                    pTaxInclude == "N" ? objSQLReader["Price"].ToString() : objSQLReader["PriceI"].ToString(),
@@ -7359,7 +7539,7 @@ namespace PosDataObject
 
         public DataTable FetchSalesSummaryData(string Teml)
         {
-            
+
             DataTable dtbl = new DataTable();
             string strSQLComm = "";
             string strSQLDate = "";
@@ -7458,35 +7638,35 @@ namespace PosDataObject
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {   objSQLReader["ProductSales"].ToString(),
-												   objSQLReader["ServiceSales"].ToString(),
-                                                   objSQLReader["OtherSales"].ToString(), 
-                                                   objSQLReader["TaxName1_Sales"].ToString().Trim(), 
+                                                   objSQLReader["ServiceSales"].ToString(),
+                                                   objSQLReader["OtherSales"].ToString(),
+                                                   objSQLReader["TaxName1_Sales"].ToString().Trim(),
                                                    objSQLReader["TaxName2_Sales"].ToString(),
                                                    objSQLReader["TaxName3_Sales"].ToString(),
-                                                   objSQLReader["Tax1_Sales"].ToString(), 
+                                                   objSQLReader["Tax1_Sales"].ToString(),
                                                    objSQLReader["Tax2_Sales"].ToString(),
                                                    objSQLReader["Tax3_Sales"].ToString(),
-												   objSQLReader["TaxableSales_1"].ToString(),
-                                                   objSQLReader["TaxableSales_2"].ToString(), 
-                                                   objSQLReader["TaxableSales_3"].ToString().Trim(), 
+                                                   objSQLReader["TaxableSales_1"].ToString(),
+                                                   objSQLReader["TaxableSales_2"].ToString(),
+                                                   objSQLReader["TaxableSales_3"].ToString().Trim(),
                                                    objSQLReader["NonTaxableSales"].ToString(),
                                                    objSQLReader["TaxableSales_Info_1"].ToString(),
-                                                   objSQLReader["TaxableSales_Info_2"].ToString(), 
+                                                   objSQLReader["TaxableSales_Info_2"].ToString(),
                                                    objSQLReader["TaxableSales_Info_3"].ToString(),
                                                    objSQLReader["DestinationTax"].ToString(),
-												   objSQLReader["Fees_Sales"].ToString(),
-                                                   objSQLReader["TaxOnFees_Sales"].ToString(), 
-                                                   objSQLReader["ProductDiscount"].ToString().Trim(), 
+                                                   objSQLReader["Fees_Sales"].ToString(),
+                                                   objSQLReader["TaxOnFees_Sales"].ToString(),
+                                                   objSQLReader["ProductDiscount"].ToString().Trim(),
                                                    objSQLReader["ServiceDiscount"].ToString(),
                                                    objSQLReader["OtherDiscount"].ToString(),
-                                                   objSQLReader["TicketDiscount_Sales"].ToString(), 
+                                                   objSQLReader["TicketDiscount_Sales"].ToString(),
                                                    objSQLReader["FS_Tender"].ToString(),
                                                    objSQLReader["Layaway_Sales"].ToString(),
-												   objSQLReader["GC_Sales"].ToString(),
-                                                   objSQLReader["MGC_Sales"].ToString(), 
-                                                   objSQLReader["PGC_Sales"].ToString(), 
-                                                   objSQLReader["DGC_Sales"].ToString().Trim(), 
-                                                   objSQLReader["PLGC_Sales"].ToString().Trim(), 
+                                                   objSQLReader["GC_Sales"].ToString(),
+                                                   objSQLReader["MGC_Sales"].ToString(),
+                                                   objSQLReader["PGC_Sales"].ToString(),
+                                                   objSQLReader["DGC_Sales"].ToString().Trim(),
+                                                   objSQLReader["PLGC_Sales"].ToString().Trim(),
                                                    objSQLReader["CostOfGoods"].ToString(),
                                                    objSQLReader["BootleRefund"].ToString(),
                                                    objSQLReader["P_Tax1"].ToString(),
@@ -7498,29 +7678,29 @@ namespace PosDataObject
                                                    objSQLReader["B_Tax1"].ToString(),
                                                    objSQLReader["B_Tax2"].ToString(),
                                                    objSQLReader["B_Tax3"].ToString(),
-                                                   objSQLReader["RentExist"].ToString(), 
+                                                   objSQLReader["RentExist"].ToString(),
                                                    objSQLReader["RentSales"].ToString(),
                                                    objSQLReader["TaxName1_Rent"].ToString(),
-												   objSQLReader["TaxName2_Rent"].ToString(),
-                                                   objSQLReader["TaxName3_Rent"].ToString(), 
-                                                   objSQLReader["Tax1_Rent"].ToString().Trim(), 
+                                                   objSQLReader["TaxName2_Rent"].ToString(),
+                                                   objSQLReader["TaxName3_Rent"].ToString(),
+                                                   objSQLReader["Tax1_Rent"].ToString().Trim(),
                                                    objSQLReader["Tax2_Rent"].ToString(),
                                                    objSQLReader["Tax3_Rent"].ToString(),
-                                                   objSQLReader["TicketDiscount_Rent"].ToString(), 
+                                                   objSQLReader["TicketDiscount_Rent"].ToString(),
                                                    objSQLReader["Fees_Rent"].ToString(),
-                                                   objSQLReader["TaxOnFees_Rent"].ToString(), 
+                                                   objSQLReader["TaxOnFees_Rent"].ToString(),
 
                                                    objSQLReader["RepairExist"].ToString(),
                                                    objSQLReader["RepairSales"].ToString(),
-												   objSQLReader["TaxName1_Repair"].ToString(),
-                                                   objSQLReader["TaxName2_Repair"].ToString(), 
-                                                   objSQLReader["TaxName3_Repair"].ToString().Trim(), 
+                                                   objSQLReader["TaxName1_Repair"].ToString(),
+                                                   objSQLReader["TaxName2_Repair"].ToString(),
+                                                   objSQLReader["TaxName3_Repair"].ToString().Trim(),
                                                    objSQLReader["Tax1_Repair"].ToString(),
                                                    objSQLReader["Tax2_Repair"].ToString(),
-                                                   objSQLReader["Tax3_Repair"].ToString(), 
+                                                   objSQLReader["Tax3_Repair"].ToString(),
                                                    objSQLReader["RepairDiscount"].ToString(),
                                                    objSQLReader["TicketDiscount_Repair"].ToString(),
-                                                   objSQLReader["Fees_Repair"].ToString(), 
+                                                   objSQLReader["Fees_Repair"].ToString(),
                                                    objSQLReader["TaxOnFees_Repair"].ToString(),
                                                    objSQLReader["Repair_Deposit"].ToString(),
                                                    objSQLReader["Free_Qty"].ToString(),
@@ -7574,7 +7754,7 @@ namespace PosDataObject
 
                 dtbl.Columns.Add("TenderName", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("TenderAmount", System.Type.GetType("System.String"));
-                
+
 
                 while (objSQLReader.Read())
                 {
@@ -7761,6 +7941,212 @@ namespace PosDataObject
 
 
 
+        public double[] FetchChargedInclusiveSales(DateTime fromDate, DateTime toDate)
+        {
+            DateTime start = new DateTime(fromDate.Year, fromDate.Month, fromDate.Day, 0, 0, 1);
+            DateTime end = new DateTime(toDate.Year, toDate.Month, toDate.Day, 23, 59, 59);
+            string sql = " select isnull(inv.Coupon,0), "
+                + " isnull(sum(case when i.ProductType = 'S' then round(isnull(i.TaxIncludePrice,0),2) else 0 end),0), "
+                + " isnull(sum(case when i.ProductType = 'B' then round(isnull(i.TaxIncludePrice,0),2) else 0 end),0), "
+                + " isnull(sum(case when i.ProductType not in ('S','B','A','G','C','X','Z','H','I','O') then round(isnull(i.TaxIncludePrice,0),2) else 0 end),0) "
+                + " from item i "
+                + " inner join invoice inv on i.InvoiceNo = inv.ID "
+                + " inner join trans t on t.ID = inv.TransactionNo "
+                + " where t.TransDate between @SDT and @TDT "
+                + " and inv.Status = 3 and i.ServiceType = 'Sales' "
+                + " and isnull(i.Tagged,'') <> 'X' "
+                + " group by inv.ID, inv.Coupon ";
+
+            SqlCommand cmd = new SqlCommand(sql, sqlConn);
+            cmd.CommandTimeout = 500;
+            SqlDataReader reader = null;
+            try
+            {
+                if (sqlConn.State == System.Data.ConnectionState.Closed) sqlConn.Open();
+                cmd.Parameters.Add(new SqlParameter("@SDT", SqlDbType.DateTime)).Value = start;
+                cmd.Parameters.Add(new SqlParameter("@TDT", SqlDbType.DateTime)).Value = end;
+                reader = cmd.ExecuteReader();
+                double service = 0;
+                double other = 0;
+                double product = 0;
+                while (reader.Read())
+                {
+                    double[] parts = new double[] {
+                        Convert.ToDouble(reader.GetValue(1)),
+                        Convert.ToDouble(reader.GetValue(2)),
+                        Convert.ToDouble(reader.GetValue(3))
+                    };
+                    GeneralFunctions.SubtractProportional(parts, Convert.ToDouble(reader.GetValue(0)));
+                    service += parts[0];
+                    other += parts[1];
+                    product += parts[2];
+                }
+                return new double[] { service, other, product };
+            }
+            catch (SqlException)
+            {
+                return null;
+            }
+            finally
+            {
+                if (reader != null) reader.Close();
+                cmd.Dispose();
+                if (sqlConn.State == System.Data.ConnectionState.Open) sqlConn.Close();
+            }
+        }
+
+        public void AlignDashboardSalesAmounts(DataTable dtbl, DateTime fromDate, DateTime toDate, string taxInclusive)
+        {
+            if (dtbl == null) return;
+
+            DateTime start = new DateTime(fromDate.Year, fromDate.Month, fromDate.Day, 0, 0, 1);
+            DateTime end = new DateTime(toDate.Year, toDate.Month, toDate.Day, 23, 59, 59);
+            string lineAmount = taxInclusive == "Y"
+                ? "round(isnull(i.TaxIncludePrice,0), 2)"
+                : "round(isnull(i.Price,0) * isnull(i.Qty,0) - isnull(i.Discount,0), 2)";
+
+            string sql = " select inv.ID as InvID, isnull(inv.Coupon,0) as Coupon, datepart(hour, t.TransDate) as Hr, "
+                + " isnull(i.CategoryID,0) as CatID, "
+                + " case when isnull(c.Description,'') = '' then 'Other' else c.Description end as CatName, "
+                + " isnull(i.DepartmentID,0) as DeptID, "
+                + " case when isnull(d.Description,'') = '' then 'Other' else d.Description end as DeptName, "
+                + lineAmount + " as LineNet "
+                + " from item i "
+                + " inner join invoice inv on i.InvoiceNo = inv.ID "
+                + " inner join trans t on t.ID = inv.TransactionNo "
+                + " left join category c on c.ID = i.CategoryID "
+                + " left join dept d on d.ID = i.DepartmentID "
+                + " where t.TransDate between @SDT and @TDT "
+                + " and inv.Status = 3 and i.ServiceType = 'Sales' "
+                + " and isnull(i.Tagged,'') <> 'X' "
+                + " and i.ProductType not in ('A','G','C','X','Z','H') ";
+
+            SqlCommand cmd = new SqlCommand(sql, sqlConn);
+            cmd.CommandTimeout = 500;
+            SqlDataReader reader = null;
+            try
+            {
+                if (sqlConn.State == System.Data.ConnectionState.Closed) sqlConn.Open();
+                cmd.Parameters.Add(new SqlParameter("@SDT", SqlDbType.DateTime)).Value = start;
+                cmd.Parameters.Add(new SqlParameter("@TDT", SqlDbType.DateTime)).Value = end;
+                reader = cmd.ExecuteReader();
+
+                List<DashboardSaleLine> lines = new List<DashboardSaleLine>();
+                while (reader.Read())
+                {
+                    lines.Add(new DashboardSaleLine
+                    {
+                        InvoiceID = Convert.ToInt32(reader["InvID"]),
+                        Coupon = Convert.ToDecimal(reader["Coupon"]),
+                        Hour = Convert.ToInt32(reader["Hr"]),
+                        CategoryID = Convert.ToInt32(reader["CatID"]),
+                        Category = reader["CatName"].ToString(),
+                        DepartmentID = Convert.ToInt32(reader["DeptID"]),
+                        Department = reader["DeptName"].ToString(),
+                        Net = Convert.ToDecimal(reader["LineNet"])
+                    });
+                }
+                reader.Close();
+                reader = null;
+
+                decimal invoiceDiscount = 0;
+                if (taxInclusive == "Y")
+                {
+                    invoiceDiscount = lines.GroupBy(line => line.InvoiceID)
+                        .Sum(group => Math.Round(group.First().Coupon, 2, MidpointRounding.AwayFromZero));
+                }
+
+                for (int i = dtbl.Rows.Count - 1; i >= 0; i--)
+                {
+                    string recordType = dtbl.Rows[i]["RecordType"].ToString();
+                    if (recordType == "BY HOUR" || recordType == "BY CATEGORY" || recordType == "BY DEPARTMENT")
+                        dtbl.Rows.RemoveAt(i);
+                }
+
+                foreach (var hour in lines.GroupBy(line => line.Hour).OrderBy(group => group.Key))
+                {
+                    decimal amount = hour.Sum(line => line.Net);
+                    if (taxInclusive == "Y")
+                    {
+                        amount -= hour.GroupBy(line => line.InvoiceID)
+                            .Sum(group => Math.Round(group.First().Coupon, 2, MidpointRounding.AwayFromZero));
+                    }
+                    dtbl.Rows.Add(new object[] {
+                        "BY HOUR",
+                        (hour.Key + 1).ToString(CultureInfo.InvariantCulture),
+                        hour.Key.ToString(CultureInfo.InvariantCulture) + ":00",
+                        hour.Select(line => line.InvoiceID).Distinct().Count().ToString(CultureInfo.InvariantCulture),
+                        amount.ToString("0.00")
+                    });
+                }
+
+                foreach (var category in lines.GroupBy(line => new { line.CategoryID, line.Category }).OrderBy(group => group.Key.Category))
+                {
+                    decimal amount = category.Sum(line => line.Net);
+                    if (amount == 0) continue;
+                    dtbl.Rows.Add(new object[] {
+                        "BY CATEGORY",
+                        category.Key.CategoryID.ToString(CultureInfo.InvariantCulture),
+                        category.Key.Category,
+                        "0",
+                        amount.ToString("0.00")
+                    });
+                }
+
+                if (invoiceDiscount != 0)
+                {
+                    dtbl.Rows.Add(new object[] {
+                        "BY CATEGORY",
+                        "0",
+                        "Invoice Discount",
+                        "0",
+                        (-invoiceDiscount).ToString("0.00")
+                    });
+                    dtbl.Rows.Add(new object[] {
+                        "BY DEPARTMENT",
+                        "0",
+                        "Invoice Discount",
+                        "0",
+                        (-invoiceDiscount).ToString("0.00")
+                    });
+                }
+
+                foreach (var department in lines.GroupBy(line => new { line.DepartmentID, line.Department }).OrderBy(group => group.Key.Department))
+                {
+                    decimal amount = department.Sum(line => line.Net);
+                    if (amount == 0) continue;
+                    dtbl.Rows.Add(new object[] {
+                        "BY DEPARTMENT",
+                        department.Key.DepartmentID.ToString(CultureInfo.InvariantCulture),
+                        department.Key.Department,
+                        "0",
+                        amount.ToString("0.00")
+                    });
+                }
+            }
+            catch (SqlException)
+            {
+            }
+            finally
+            {
+                if (reader != null) reader.Close();
+                cmd.Dispose();
+                if (sqlConn.State == System.Data.ConnectionState.Open) sqlConn.Close();
+            }
+        }
+
+        private class DashboardSaleLine
+        {
+            public int InvoiceID;
+            public decimal Coupon;
+            public int Hour;
+            public int CategoryID;
+            public string Category;
+            public int DepartmentID;
+            public string Department;
+            public decimal Net;
+        }
+
         public DataTable FetchDashboardReportData(string Teml)
         {
 
@@ -7788,14 +8174,14 @@ namespace PosDataObject
                 dtbl.Columns.Add("RecordDescription", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("RecordCount", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("RecordAmount", System.Type.GetType("System.String"));
-                
+
 
                 while (objSQLReader.Read())
                 {
                     dtbl.Rows.Add(new object[] {   objSQLReader["RecordType"].ToString(),
-												   objSQLReader["RecordSL"].ToString(),
-                                                   objSQLReader["RecordDescription"].ToString(), 
-                                                   objSQLReader["RecordCount"].ToString().Trim(), 
+                                                   objSQLReader["RecordSL"].ToString(),
+                                                   objSQLReader["RecordDescription"].ToString(),
+                                                   objSQLReader["RecordCount"].ToString().Trim(),
                                                    objSQLReader["RecordAmount"].ToString() });
                 }
                 objSQLReader.Close();

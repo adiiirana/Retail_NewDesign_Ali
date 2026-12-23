@@ -6,6 +6,7 @@
  *      "U" - Unit of Mesure Item 
  *      
  *      "M" - Matrix Item
+ *      "V" - Variant Item (own price and stock, not Matrix)
  *      "W" - Weighted Item
  *      "K" - Kit ItemLoad
  *      "E" - Serialized Item
@@ -18,6 +19,8 @@
  *      "X" - Mercury / Precidia / Datacap / POSLink Gift Card issue
  *      "B" - Blank Item Type ( Not stored in Database )
  *      "O" - Bottle Refund
+ *      "Q" - Consignor Payout (settled via Pay / tender)
+ *      "N" - Consignor Rent Cash (cash in via Pay / tender)
  *      "S" - Employee Service
  *      "Z" - Special Mix n Match
  *      "Y" - Buy 'n Get Free
@@ -141,6 +144,7 @@ namespace OfflineRetailV2.UserControls
         private bool blConvenienceTenderPending = false;
         private string strConvenienceAutoSelectTender = null;
         private System.Windows.Controls.Button btnConvExactCash = null;
+        private System.Windows.Controls.Primitives.Popup popupConvMoreTenders = null;
         private bool _posButtonsReloadQueued = false;
         private bool _isReloadingPosButtons = false;
         private bool blMiscScreenOpen = false;
@@ -367,6 +371,7 @@ namespace OfflineRetailV2.UserControls
             }
             else
             {
+                CloseConvenienceMoreTenderMenu();
                 // Keypad Toggle OFF (Old View)
                 if (colConvenienceKeypad != null) colConvenienceKeypad.Width = new GridLength(10);
                 if (pnlConvenienceKeypad != null) pnlConvenienceKeypad.Visibility = Visibility.Collapsed;
@@ -1044,6 +1049,39 @@ namespace OfflineRetailV2.UserControls
 
 
             dtblRepairInfo = new DataTable();
+            // Working tables first: InitializeScreen() (Exit / logout / after a sale) clears them, so they must
+            // exist even if a later step of Load() fails (was: NullReferenceException on dtblAppt).
+            dtblZeroStock = new DataTable();
+            dtblZeroStock.Columns.Add("ID", System.Type.GetType("System.String"));
+            dtblZeroStock.Columns.Add("PRODUCT", System.Type.GetType("System.String"));
+            dtblZeroStock.Columns.Add("PRODUCTTYPE", System.Type.GetType("System.String"));
+            dtblZeroStock.Columns.Add("MATRIXOID", System.Type.GetType("System.String"));
+            dtblZeroStock.Columns.Add("MATRIXOV1", System.Type.GetType("System.String"));
+            dtblZeroStock.Columns.Add("MATRIXOV2", System.Type.GetType("System.String"));
+            dtblZeroStock.Columns.Add("MATRIXOV3", System.Type.GetType("System.String"));
+
+            dtblCustNotes = new DataTable();
+            dtblCustNotes.Columns.Add("ID", System.Type.GetType("System.String"));
+            dtblCustNotes.Columns.Add("Note", System.Type.GetType("System.String"));
+            dtblCustNotes.Columns.Add("DateTime", System.Type.GetType("System.String"));
+            dtblCustNotes.Columns.Add("SpecialEvent", System.Type.GetType("System.String"));
+
+            dtblTender = new DataTable();
+            dtblTender.Columns.Add("ID", System.Type.GetType("System.String"));
+            dtblTender.Columns.Add("TENDER", System.Type.GetType("System.String"));
+            dtblTender.Columns.Add("AMOUNT", System.Type.GetType("System.Double"));
+            dtblTender.Columns.Add("GIFTCERTIFICATE", System.Type.GetType("System.String"));
+            dtblTender.Columns.Add("NEWGC", System.Type.GetType("System.String"));
+            dtblTender.Columns.Add("OLDGC", System.Type.GetType("System.String"));
+            dtblTender.Columns.Add("OLDGCAMT", System.Type.GetType("System.String"));
+            dtblTender.Columns.Add("CCTRANNO", System.Type.GetType("System.String"));
+            dtblTender.Columns.Add("GCSTORE", System.Type.GetType("System.String"));
+            dtblAppt = new DataTable();
+            dtblAppt.Columns.Add("ID", System.Type.GetType("System.String"));
+
+            cardidentity = new DataTable();
+            cardidentity.Columns.Add("CardID", System.Type.GetType("System.String"));
+
             //Mustafa
             dtblPOS = new DataTable();
             dtblPOS.Columns.Add("ID", System.Type.GetType("System.String"));//1
@@ -1170,6 +1208,9 @@ namespace OfflineRetailV2.UserControls
 
             dtblPOS.Columns.Add("PM", System.Type.GetType("System.String"));
 
+            // Consignment attribution (appended last so positional Rows.Add calls remain valid)
+            ConsignmentHelper.EnsureColumns(dtblPOS);
+
 
             dtblPOS.DefaultView.Sort = "ITEMINDEX asc";
             dtblPOS.DefaultView.ApplyDefaultSort = true;
@@ -1198,36 +1239,6 @@ namespace OfflineRetailV2.UserControls
                 WriteLog("LoadDummyData (cart UI warmup) Error: " + ex.Message);
             }
 
-            dtblZeroStock = new DataTable();
-            dtblZeroStock.Columns.Add("ID", System.Type.GetType("System.String"));
-            dtblZeroStock.Columns.Add("PRODUCT", System.Type.GetType("System.String"));
-            dtblZeroStock.Columns.Add("PRODUCTTYPE", System.Type.GetType("System.String"));
-            dtblZeroStock.Columns.Add("MATRIXOID", System.Type.GetType("System.String"));
-            dtblZeroStock.Columns.Add("MATRIXOV1", System.Type.GetType("System.String"));
-            dtblZeroStock.Columns.Add("MATRIXOV2", System.Type.GetType("System.String"));
-            dtblZeroStock.Columns.Add("MATRIXOV3", System.Type.GetType("System.String"));
-
-            dtblCustNotes = new DataTable();
-            dtblCustNotes.Columns.Add("ID", System.Type.GetType("System.String"));
-            dtblCustNotes.Columns.Add("Note", System.Type.GetType("System.String"));
-            dtblCustNotes.Columns.Add("DateTime", System.Type.GetType("System.String"));
-            dtblCustNotes.Columns.Add("SpecialEvent", System.Type.GetType("System.String"));
-
-            dtblTender = new DataTable();
-            dtblTender.Columns.Add("ID", System.Type.GetType("System.String"));
-            dtblTender.Columns.Add("TENDER", System.Type.GetType("System.String"));
-            dtblTender.Columns.Add("AMOUNT", System.Type.GetType("System.Double"));
-            dtblTender.Columns.Add("GIFTCERTIFICATE", System.Type.GetType("System.String"));
-            dtblTender.Columns.Add("NEWGC", System.Type.GetType("System.String"));
-            dtblTender.Columns.Add("OLDGC", System.Type.GetType("System.String"));
-            dtblTender.Columns.Add("OLDGCAMT", System.Type.GetType("System.String"));
-            dtblTender.Columns.Add("CCTRANNO", System.Type.GetType("System.String"));
-            dtblTender.Columns.Add("GCSTORE", System.Type.GetType("System.String"));
-            dtblAppt = new DataTable();
-            dtblAppt.Columns.Add("ID", System.Type.GetType("System.String"));
-
-            cardidentity = new DataTable();
-            cardidentity.Columns.Add("CardID", System.Type.GetType("System.String"));
 
 
             dtblFunctionButton = new DataTable();
@@ -1864,14 +1875,9 @@ namespace OfflineRetailV2.UserControls
             if (menuGrid.Visibility == Visibility.Visible) menuGrid.Visibility = Visibility.Collapsed;
             ChangeMenuButtonColor("Customer");
             tcPOS.SelectedIndex = 1;
-            if (cmbSaleType.SelectedIndex == 1)
-            {
-                FetchAllTradeCustomers();
-            }
-            else
-            {
-                FetchCustomerData();
-            }
+            // Always apply Customers/Consignors mode (SelectionChanged may not fire if already on this tab,
+            // and FetchCustomerData would wipe consignors while consignor columns stay visible).
+            InitCustConsignorModeCombo();
         }
 
         private void CloseKeyboards()
@@ -1953,7 +1959,7 @@ namespace OfflineRetailV2.UserControls
                             {
                                 if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
                                 || (dr["PRODUCTTYPE"].ToString() == "U") || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "W")
-                                || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                                || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                                 || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
 
                                 i++;
@@ -2008,7 +2014,7 @@ namespace OfflineRetailV2.UserControls
                             {
                                 if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
                                 || (dr["PRODUCTTYPE"].ToString() == "U") || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "W")
-                                || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                                || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                                 || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
 
                                 i++;
@@ -2062,7 +2068,7 @@ namespace OfflineRetailV2.UserControls
                         {
                             if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
                             || (dr["PRODUCTTYPE"].ToString() == "U") || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "W")
-                            || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                            || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                             || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
 
                             i++;
@@ -2660,7 +2666,7 @@ namespace OfflineRetailV2.UserControls
                     intCountCRow++;
                     if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "H")
                         || (dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "Z") || (dr["PRODUCTTYPE"].ToString() == "X")
-                        || (dr["PRODUCTTYPE"].ToString() == "O")) continue;
+                        || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N")) continue;
 
                     int intPID = GeneralFunctions.fnInt32(dr["ID"].ToString());
                     double dblPrice = GeneralFunctions.FormatDouble(GeneralFunctions.fnDouble(Settings.TaxInclusive == "N" ? dr["PRICE"].ToString() : dr["GPRICE"].ToString()));
@@ -3073,7 +3079,7 @@ namespace OfflineRetailV2.UserControls
             dblCouponPerc = 0;
             dblCouponApplicableTotal = 0;
             blExistCoupon = false;
-            dtblAppt.Rows.Clear();
+            if (dtblAppt != null) dtblAppt.Rows.Clear();
             lbFStotal.Text = "";
 
             intCardTranID = 0;
@@ -3555,7 +3561,7 @@ namespace OfflineRetailV2.UserControls
                                 {
                                     if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
                                         || (dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "X")
-                                        || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                                        || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                                         || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
                                     // avoid gift certificate, account payment,bottle refund
                                     strId = dr["ID"].ToString();
@@ -3653,7 +3659,7 @@ namespace OfflineRetailV2.UserControls
                         frm_POSTenderDlg.StoreCr = dblStoreCr;
                         frm_POSTenderDlg.CustAcctLimit = dblCustAcctLimit;
                         frm_POSTenderDlg.CustAcctBalance = dblCustAcctBalance;
-                        frm_POSTenderDlg.POSDatatbl = dtblPOS;
+                        if (ConsignmentHelper.IsActive) ConsignmentHelper.EnrichBasket(dtblPOS); frm_POSTenderDlg.POSDatatbl = dtblPOS;
                         frm_POSTenderDlg.MaxInvNo = intMaxInvNo;
                         frm_POSTenderDlg.SuperUserID = intSuperUserID;
                         frm_POSTenderDlg.FunctionBtnAccess = blFunctionBtnAccess;
@@ -3685,7 +3691,7 @@ namespace OfflineRetailV2.UserControls
                                 foreach (DataRow dr in dtblForStockUpdate.Rows)
                                 {
                                     if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "H")
-                                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
+                                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
                                     // avoid gift certificate, account payment
                                     strId = dr["ID"].ToString();
                                     if (strId != "")
@@ -4149,6 +4155,78 @@ namespace OfflineRetailV2.UserControls
                                         iFeeID,sFeeLogic,dFeeVal,dFeeTxRate,dFee,dFeeTx,sFeeText,sFeeQty,
                                         iSalePriceID,
                                         idtxid,idtxtype,ddtxrate,ddtx,pEdit,pPrompt,pBuyID,pBuyCat,pBuyCaption,0,
+                                        dGRate,dGPrice,dr1["UOM"].ToString()});
+                    }
+                    else if (dr1["PRODUCTTYPE"].ToString() == "Q")              // Consignor Payout
+                    {
+                        dtblFinal.Rows.Add(new object[] {
+                                        dr1["ID"].ToString(),
+                                        dr1["PRODUCT"].ToString(),
+                                        dr1["PRODUCTTYPE"].ToString(),
+                                        dr1["ONHANDQTY"].ToString(),
+                                        dr1["NORMALQTY"].ToString(),
+                                        dr1["COST"].ToString(),
+                                        dr1["QTY"].ToString(),
+                                        dr1["RATE"].ToString(),
+                                        dr1["NRATE"].ToString(),
+                                        dr1["PRICE"].ToString(),
+                                        strTaxID1,strTaxID2,strTaxID3,pT1,pT2,pT3,strTaxRate1,strTaxRate2,strTaxRate3,
+                                        "CPAY",pDept,pCat,
+                                        dr1["UOMCOUNT"].ToString(),
+                                        dr1["UOMPRICE"].ToString(),
+                                        dr1["UOMDESC"].ToString(),
+                                        dr1["MATRIXOID"].ToString(),
+                                        dr1["MATRIXOV1"].ToString(),
+                                        dr1["MATRIXOV2"].ToString(),
+                                        dr1["MATRIXOV3"].ToString(),
+                                        "0","0","0","0","0","0","0","","0",
+                                        dr1["NOTES"].ToString(),"","0","0","0","","1",
+                                        iTaxType1,TaxVal1,iTaxType2,TaxVal2,iTaxType3,TaxVal3,
+                                        GeneralFunctions.fnInt32(dr1["MIXMATCHID"].ToString()),
+                                        dr1["MIXMATCHFLAG"].ToString(),
+                                        dr1["MIXMATCHTYPE"].ToString(),
+                                        GeneralFunctions.fnDouble(dr1["MIXMATCHVALUE"].ToString()),
+                                        GeneralFunctions.fnInt32(dr1["MIXMATCHQTY"].ToString()),
+                                        GeneralFunctions.fnInt32(dr1["MIXMATCHUNIQUE"].ToString()),
+                                        dr1["MIXMATCHLAST"].ToString(),
+                                        iFeeID,sFeeLogic,dFeeVal,dFeeTxRate,dFee,dFeeTx,sFeeText,sFeeQty,
+                                        iSalePriceID,idtxid,idtxtype,ddtxrate,ddtx,pEdit,pPrompt,pBuyID,pBuyCat,pBuyCaption,0,
+                                        dGRate,dGPrice,dr1["UOM"].ToString()});
+                    }
+                    else if (dr1["PRODUCTTYPE"].ToString() == "N")              // Consignor Rent Cash
+                    {
+                        dtblFinal.Rows.Add(new object[] {
+                                        dr1["ID"].ToString(),
+                                        dr1["PRODUCT"].ToString(),
+                                        dr1["PRODUCTTYPE"].ToString(),
+                                        dr1["ONHANDQTY"].ToString(),
+                                        dr1["NORMALQTY"].ToString(),
+                                        dr1["COST"].ToString(),
+                                        dr1["QTY"].ToString(),
+                                        dr1["RATE"].ToString(),
+                                        dr1["NRATE"].ToString(),
+                                        dr1["PRICE"].ToString(),
+                                        strTaxID1,strTaxID2,strTaxID3,pT1,pT2,pT3,strTaxRate1,strTaxRate2,strTaxRate3,
+                                        "CRENT",pDept,pCat,
+                                        dr1["UOMCOUNT"].ToString(),
+                                        dr1["UOMPRICE"].ToString(),
+                                        dr1["UOMDESC"].ToString(),
+                                        dr1["MATRIXOID"].ToString(),
+                                        dr1["MATRIXOV1"].ToString(),
+                                        dr1["MATRIXOV2"].ToString(),
+                                        dr1["MATRIXOV3"].ToString(),
+                                        "0","0","0","0","0","0","0","","0",
+                                        dr1["NOTES"].ToString(),"","0","0","0","","1",
+                                        iTaxType1,TaxVal1,iTaxType2,TaxVal2,iTaxType3,TaxVal3,
+                                        GeneralFunctions.fnInt32(dr1["MIXMATCHID"].ToString()),
+                                        dr1["MIXMATCHFLAG"].ToString(),
+                                        dr1["MIXMATCHTYPE"].ToString(),
+                                        GeneralFunctions.fnDouble(dr1["MIXMATCHVALUE"].ToString()),
+                                        GeneralFunctions.fnInt32(dr1["MIXMATCHQTY"].ToString()),
+                                        GeneralFunctions.fnInt32(dr1["MIXMATCHUNIQUE"].ToString()),
+                                        dr1["MIXMATCHLAST"].ToString(),
+                                        iFeeID,sFeeLogic,dFeeVal,dFeeTxRate,dFee,dFeeTx,sFeeText,sFeeQty,
+                                        iSalePriceID,idtxid,idtxtype,ddtxrate,ddtx,pEdit,pPrompt,pBuyID,pBuyCat,pBuyCaption,0,
                                         dGRate,dGPrice,dr1["UOM"].ToString()});
                     }
                     else if (dr1["PRODUCTTYPE"].ToString() == "O")              // Bottle Refund
@@ -4635,7 +4713,7 @@ namespace OfflineRetailV2.UserControls
                 {
                     intCountCRow++;
                     if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
-                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                         || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
 
                     int intPID = GeneralFunctions.fnInt32(dr["ID"].ToString());
@@ -6437,7 +6515,7 @@ namespace OfflineRetailV2.UserControls
                 if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
                     || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "C")
                     || (dr["PRODUCTTYPE"].ToString() == "Z") || (dr["PRODUCTTYPE"].ToString() == "H")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O")) continue;
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N")) continue;
 
                 if (GeneralFunctions.fnDouble(dr["QTY"].ToString()) == 0)
                 {
@@ -6466,6 +6544,17 @@ namespace OfflineRetailV2.UserControls
             objpos2.Connection = new SqlConnection(SystemVariables.ConnectionString);
             return objpos2.FetchMatrixAvailableStock(MOID, OV1, OV2, OV3);
         }
+        private double PrevVariantQty(int PID, string variantId)
+        {
+            double dbqty = 0;
+            foreach (DataRow dr in dtblPOS.Rows)
+            {
+                if (dr["PRODUCTTYPE"].ToString() == "V" && dr["ID"].ToString() == PID.ToString()
+                    && dr["MATRIXOID"].ToString() == variantId)
+                    dbqty = dbqty + GeneralFunctions.fnDouble(dr["QTY"].ToString());
+            }
+            return dbqty;
+        }
         private double PrevQty(int PID)
         {
             double dbqty = 0;
@@ -6492,7 +6581,7 @@ namespace OfflineRetailV2.UserControls
                 int inIndex = -1;
                 System.Collections.ArrayList CheckArray = new System.Collections.ArrayList();
                 if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "AR") || (dr["PRODUCTTYPE"].ToString() == "A")
-                    || (dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O")
+                    || (dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N")
                     || (dr["PRODUCTTYPE"].ToString() == "Z") || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
 
                 foreach (DataRow dr1 in dtblPOS.Rows)
@@ -6545,7 +6634,7 @@ namespace OfflineRetailV2.UserControls
                 if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
                     || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "C")
                     || (dr["PRODUCTTYPE"].ToString() == "Z") || (dr["PRODUCTTYPE"].ToString() == "H")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O")) continue;
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N")) continue;
                 if (GetFStamp(GeneralFunctions.fnInt32(dr["ID"].ToString())) != "Y") continue;
                 double rate = 0;
                 double qty = 1;
@@ -6600,7 +6689,7 @@ namespace OfflineRetailV2.UserControls
             foreach (DataRow dr in dtblPOS.Rows)
             {
                 if ((dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "H")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
                 if (dr["PRICE"].ToString() == "") continue;
                 if (dr["DISCOUNTID"].ToString() != "0") continue;
                 if (IsNonDiscountableItem(GeneralFunctions.fnInt32(dr["ID"].ToString()))) continue;
@@ -6619,7 +6708,7 @@ namespace OfflineRetailV2.UserControls
             foreach (DataRow dr in dtblPOS.Rows)
             {
                 if ((dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "H")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
                 if (dr["PRICE"].ToString() == "") continue;
                 if (dr["DISCOUNTID"].ToString() != "0") continue;
                 if (IsNonDiscountableItem(GeneralFunctions.fnInt32(dr["ID"].ToString()))) continue;
@@ -6633,7 +6722,7 @@ namespace OfflineRetailV2.UserControls
             foreach (DataRow dr in dtblPOS.Rows)
             {
                 if ((dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "H")
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "H")
                     || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
                 if (IsNonDiscountableItem(GeneralFunctions.fnInt32(dr["ID"].ToString()))) continue;
                 if (GetFStamp(GeneralFunctions.fnInt32(dr["ID"].ToString())) != "Y") continue;
@@ -6699,7 +6788,7 @@ namespace OfflineRetailV2.UserControls
             foreach (DataRow dr in dtblPOS.Rows)
             {
                 if ((dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "H")
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "H")
                     || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
                 if ((dr["BUYNGETFREECATEGORY"].ToString() == "B") || (dr["BUYNGETFREECATEGORY"].ToString() == "F")) continue;
                 if (IsNonDiscountableItem(GeneralFunctions.fnInt32(dr["ID"].ToString()))) continue;
@@ -6772,7 +6861,7 @@ namespace OfflineRetailV2.UserControls
             foreach (DataRow dr in dtblPOS.Rows)
             {
                 if ((dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                     || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
                 if (dr["PRICE"].ToString() == "") continue;
                 if (dr["DISCOUNTID"].ToString() != "0") continue;
@@ -6788,7 +6877,7 @@ namespace OfflineRetailV2.UserControls
             foreach (DataRow dr in dtblPOS.Rows)
             {
                 if ((dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                     || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
                 if (dr["PRICE"].ToString() == "") continue;
                 if (dr["FEESID"].ToString() != "0") continue;
@@ -6802,7 +6891,7 @@ namespace OfflineRetailV2.UserControls
             foreach (DataRow dr in dtblPOS.Rows)
             {
                 if ((dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                     || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
                 if (dr["PRICE"].ToString() == "") continue;
                 if (dr["DISCOUNTID"].ToString() != "0") continue;
@@ -6954,7 +7043,7 @@ namespace OfflineRetailV2.UserControls
             foreach (DataRow dr in dtblPOS.Rows)
             {
                 if ((dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "H")
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "H")
                     || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
                 TotAmount = TotAmount + GeneralFunctions.fnDouble(dr["PRICE"].ToString());
             }
@@ -7117,7 +7206,7 @@ namespace OfflineRetailV2.UserControls
             foreach (DataRow dr in dtblPOS.Rows)
             {
                 if ((dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                     || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
                 if (dr["PRICE"].ToString() == "") continue;
                 if (dr["FEESID"].ToString() != "0") continue;
@@ -7174,6 +7263,9 @@ namespace OfflineRetailV2.UserControls
 
         private void GetTotal()
         {
+            // Consignment: keep consignor / commission / payable current as the basket changes
+            if (ConsignmentHelper.IsActive && dtblPOS != null) ConsignmentHelper.EnrichBasket(dtblPOS);
+
             if (Settings.ShowFoodStampTotal == "Y")
             {
                 double val = GetFoodStampAmount();
@@ -7720,7 +7812,7 @@ namespace OfflineRetailV2.UserControls
                 if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
                     || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "C")
                     || (dr["PRODUCTTYPE"].ToString() == "Z") || (dr["PRODUCTTYPE"].ToString() == "H")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O")) continue;
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N")) continue;
                 int PID = GeneralFunctions.fnInt32(dr["ID"].ToString());
                 bool blExists = false;
                 string cPType = "";
@@ -7749,15 +7841,27 @@ namespace OfflineRetailV2.UserControls
                                dr["MATRIXOV1"].ToString(), dr["MATRIXOV2"].ToString(), dr["MATRIXOV3"].ToString());
                         mxid = dr["MATRIXOID"].ToString();
                     }
+                    else if (cPType == "V")
+                    {
+                        cQty = PosDataObject.ProductVariant.FetchQty(new SqlConnection(SystemVariables.ConnectionString), GeneralFunctions.fnInt32(dr["MATRIXOID"].ToString()));
+                        mxid = dr["MATRIXOID"].ToString();
+                    }
 
-                    AddQty = PrevQty(PID);
+                    if (cPType == "V") AddQty = PrevVariantQty(PID, dr["MATRIXOID"].ToString());
+                    else AddQty = PrevQty(PID);
                     if (cQty - AddQty < 0)
                     {
                         foreach (DataRow dr1 in dtblZeroStock.Rows)
                         {
                             if (dr1["ID"].ToString() == PID.ToString())
                             {
-                                if (dr1["PRODUCTTYPE"].ToString() != "M")
+                                if (dr1["PRODUCTTYPE"].ToString() == "V")
+                                {
+                                    if (dr1["MATRIXOID"].ToString() == mxid)
+                                        blExists = true;
+                                    break;
+                                }
+                                else if (dr1["PRODUCTTYPE"].ToString() != "M")
                                 {
                                     blExists = true;
                                     break;
@@ -7775,7 +7879,13 @@ namespace OfflineRetailV2.UserControls
                         {
                             intLine++;
 
-                            if (dr["PRODUCTTYPE"].ToString() != "M")
+                            if (dr["PRODUCTTYPE"].ToString() == "V")
+                            {
+                                dtblZeroStock.Rows.Add(new object[] {  dr["ID"].ToString(),
+                                              intLine.ToString() + ". " + dr["PRODUCT"].ToString() + "   " + dr["MATRIXOV2"].ToString() + ": " + dr["MATRIXOV1"].ToString(),
+                                              dr["PRODUCTTYPE"].ToString(),mxid,dr["MATRIXOV1"].ToString(),dr["MATRIXOV2"].ToString(),dr["MATRIXOV3"].ToString()});
+                            }
+                            else if (dr["PRODUCTTYPE"].ToString() != "M")
                             {
                                 dtblZeroStock.Rows.Add(new object[] {  dr["ID"].ToString(),
                                               intLine.ToString() + ". " + dr["PRODUCT"].ToString(),dr["PRODUCTTYPE"].ToString(),"","","","","N"});
@@ -8910,7 +9020,7 @@ namespace OfflineRetailV2.UserControls
                             ref refRentPrompt, ref refRepairAmt, ref refRepairPromptAmt, ref refRepairPromptTag, ref refUOM, ref refExpiry);
 
             if ((refType == "P") || (refType == "M") || (refType == "K") || (refType == "U")
-                        || (refType == "W") || (refType == "E") || (refType == "F") || (refType == "S") || (refType == "T"))
+                        || (refType == "W") || (refType == "E") || (refType == "F") || (refType == "S") || (refType == "T") || (refType == "V"))
             {
                 if (strCurrentServiceType == "Sales")
                 {
@@ -9034,6 +9144,12 @@ namespace OfflineRetailV2.UserControls
                 if (blExit) return;
             }
 
+            if (refType == "V")
+            {
+                if (!PickVariantIntoCart(GeneralFunctions.fnInt32(strID), strDesc, ref refPrice, ref refNPrice, ref refCost, ref refPrompt, ref strMatxOID, ref strMatxOV1, ref strMatxOV2, ref strMatxOV3))
+                    return;
+            }
+
             if (refType == "E")
             {
                 frm_POSProductAddnDlg frm_POSProductAddnDlg = new frm_POSProductAddnDlg();
@@ -9116,7 +9232,7 @@ namespace OfflineRetailV2.UserControls
                 if (SaleID > 0)
                 {
                     refPrompt = "N";
-                    refPrice = SalePrice.ToString();
+                    if (refType != "V") refPrice = SalePrice.ToString();
                     if (refType == "U") strUOMPrice = SalePrice.ToString();
                 }
 
@@ -9322,7 +9438,7 @@ namespace OfflineRetailV2.UserControls
                                 DisplayPoleText(2, "N", "N", line1, line2);
                             }
                         }
-                        else if (refType == "M")
+                        else if (refType == "M" || refType == "V")
                         {
                             if (refPrompt == "Y")
                             {
@@ -10841,7 +10957,7 @@ namespace OfflineRetailV2.UserControls
 
                             }
                         }
-                        else if (refType == "M")
+                        else if (refType == "M" || refType == "V")
                         {
                             if (refPrompt == "Y")
                             {
@@ -11522,7 +11638,7 @@ namespace OfflineRetailV2.UserControls
                             DisplayPoleText(2, "N", "N", line1, line2);
                         }
                     }
-                    else if (refType == "M")
+                    else if (refType == "M" || refType == "V")
                     {
                         if (refRentPrompt == "Y")
                         {
@@ -11748,7 +11864,7 @@ namespace OfflineRetailV2.UserControls
                             DisplayPoleText(2, "N", "N", line1, line2);
                         }
                     }
-                    else if (refType == "M")
+                    else if (refType == "M" || refType == "V")
                     {
                         if (refRepairPromptAmt == "Y")
                         {
@@ -11928,7 +12044,39 @@ namespace OfflineRetailV2.UserControls
                     }
                 }
 
-                if (IfExistsSKU(txtSKU.Text.Trim()) == 1)
+                // Consignment: never silently pick a product when the code matches several products (SKU/SKU2/SKU3/UPC)
+                bool blConsignResolved = false;
+                if (ConsignmentHelper.IsActive)
+                {
+                    PosDataObject.Product objProdMatch = new PosDataObject.Product();
+                    objProdMatch.Connection = new SqlConnection(SystemVariables.ConnectionString);
+                    DataTable dtblMatches = objProdMatch.FetchProductsByAnyCode(txtSKU.Text.Trim());
+                    if (dtblMatches != null && dtblMatches.Rows.Count == 1)
+                    {
+                        SKU = dtblMatches.Rows[0]["SKU"].ToString();
+                        blConsignResolved = true;
+                    }
+                    else if (dtblMatches != null && dtblMatches.Rows.Count > 1)
+                    {
+                        frm_POSConsignorProductPickDlg pickDlg = new frm_POSConsignorProductPickDlg();
+                        pickDlg.Products = dtblMatches;
+                        pickDlg.Owner = Window.GetWindow(this);
+                        if (pickDlg.ShowDialog() != true || pickDlg.SelectedSKU == "")
+                        {
+                            ResetQty();
+                            return; // cancelled: nothing added
+                        }
+                        SKU = pickDlg.SelectedSKU;
+                        blConsignResolved = true;
+                    }
+                    // 0 matches: fall through to the existing lookup / not-found handling
+                }
+
+                if (blConsignResolved)
+                {
+                    blFindBySKU = true;
+                }
+                else if (IfExistsSKU(txtSKU.Text.Trim()) == 1)
                 {
                     blFindBySKU = true;
                     SKU = txtSKU.Text.Trim();
@@ -12498,7 +12646,7 @@ namespace OfflineRetailV2.UserControls
                             ref refRentPrompt, ref refRepairAmt, ref refRepairPromptAmt, ref refRepairPromptTag, ref refUOM, ref refExpiry);
 
             if ((refType == "P") || (refType == "M") || (refType == "K") || (refType == "U")
-                        || (refType == "W") || (refType == "E") || (refType == "F") || (refType == "S") || (refType == "T"))
+                        || (refType == "W") || (refType == "E") || (refType == "F") || (refType == "S") || (refType == "T") || (refType == "V"))
             {
                 if (strCurrentServiceType == "Sales")
                 {
@@ -12642,6 +12790,12 @@ namespace OfflineRetailV2.UserControls
                 if (blExit) return;
             }
 
+            if (refType == "V")
+            {
+                if (!PickVariantIntoCart(GeneralFunctions.fnInt32(strID), strDesc, ref refPrice, ref refNPrice, ref refCost, ref refPrompt, ref strMatxOID, ref strMatxOV1, ref strMatxOV2, ref strMatxOV3))
+                    return;
+            }
+
             if (refType == "E")
             {
                 frm_POSProductAddnDlg frm_POSProductAddnDlg = new frm_POSProductAddnDlg();
@@ -12724,7 +12878,7 @@ namespace OfflineRetailV2.UserControls
                 if (SaleID > 0)
                 {
                     refPrompt = "N";
-                    refPrice = SalePrice.ToString();
+                    if (refType != "V") refPrice = SalePrice.ToString();
                     if (refType == "U") strUOMPrice = SalePrice.ToString();
                 }
 
@@ -13033,7 +13187,7 @@ namespace OfflineRetailV2.UserControls
                                 DisplayPoleText(2, "N", "N", line1, line2);
                             }
                         }
-                        else if (refType == "M")
+                        else if (refType == "M" || refType == "V")
                         {
                             if (refPrompt == "Y")
                             {
@@ -14578,7 +14732,7 @@ namespace OfflineRetailV2.UserControls
                             DisplayPoleText(2, "N", "N", line1, line2);
                         }
                     }
-                    else if (refType == "M")
+                    else if (refType == "M" || refType == "V")
                     {
                         if (refRentPrompt == "Y")
                         {
@@ -14804,7 +14958,7 @@ namespace OfflineRetailV2.UserControls
                             DisplayPoleText(2, "N", "N", line1, line2);
                         }
                     }
-                    else if (refType == "M")
+                    else if (refType == "M" || refType == "V")
                     {
                         if (refRepairPromptAmt == "Y")
                         {
@@ -15588,7 +15742,7 @@ namespace OfflineRetailV2.UserControls
                         ref refRepairPromptAmt, ref refRepairPromptTag, ref refUOM, ref refExpiry);
 
             if ((refType == "P") || (refType == "M") || (refType == "K") || (refType == "U") || (refType == "W") || (refType == "E")
-                        || (refType == "F") || (refType == "S") || (refType == "T"))
+                        || (refType == "F") || (refType == "S") || (refType == "T") || (refType == "V"))
             {
                 if (strCurrentServiceType == "Sales")
                 {
@@ -15675,6 +15829,12 @@ namespace OfflineRetailV2.UserControls
                 {
                 }
                 if (blExit) return;
+            }
+
+            if (refType == "V")
+            {
+                if (!PickVariantIntoCart(intRowID, RecordDesc, ref refPrice, ref refNPrice, ref refCost, ref refPrompt, ref strMatxOID, ref strMatxOV1, ref strMatxOV2, ref strMatxOV3))
+                    return;
             }
 
             if (refType == "E")
@@ -15765,7 +15925,7 @@ namespace OfflineRetailV2.UserControls
                     if (SaleID > 0)
                     {
                         refPrompt = "N";
-                        refPrice = SalePrice.ToString();
+                        if (refType != "V") refPrice = SalePrice.ToString();
                         if (refType == "U") strUOMPrice = SalePrice.ToString();
                     }
 
@@ -15968,7 +16128,7 @@ namespace OfflineRetailV2.UserControls
                             DisplayPoleText(2, "N", "N", line1, line2);
                         }
                     }
-                    else if (refType == "M")
+                    else if (refType == "M" || refType == "V")
                     {
                         if (refPrompt == "Y")
                         {
@@ -17216,6 +17376,30 @@ namespace OfflineRetailV2.UserControls
 
         }
 
+        private bool PickVariantIntoCart(int productId, string description, ref string refPrice, ref string refNPrice, ref string refCost, ref string refPrompt,
+            ref string matrixOid, ref string matrixOv1, ref string matrixOv2, ref string matrixOv3)
+        {
+            frm_VariantPick dlg = new frm_VariantPick();
+            dlg.ProductID = productId;
+            dlg.HeadingText = description;
+            dlg.FallbackPrice = GeneralFunctions.fnDouble(refPrice);
+            dlg.FallbackCost = GeneralFunctions.fnDouble(refCost);
+            dlg.Owner = Window.GetWindow(this);
+            blurGrid.Visibility = Visibility.Visible;
+            bool? picked = dlg.ShowDialog();
+            blurGrid.Visibility = Visibility.Collapsed;
+            if (picked != true) return false;
+            matrixOid = dlg.VariantID.ToString();
+            matrixOv1 = dlg.VariantName;
+            matrixOv2 = dlg.OptionName;
+            matrixOv3 = "";
+            refPrice = dlg.SalePrice.ToString();
+            refNPrice = refPrice;
+            refCost = dlg.Cost.ToString();
+            refPrompt = "N";
+            return true;
+        }
+
         private bool CheckStock(int PID, double dbcurrQty, string MOID, string OV1, string OV2, string OV3)
         {
 
@@ -17239,6 +17423,13 @@ namespace OfflineRetailV2.UserControls
             else
             {
                 if (cPType == "M") cQty = GetMartixStock(GeneralFunctions.fnInt32(MOID), OV1, OV2, OV3);
+                if (cPType == "V")
+                {
+                    cQty = PosDataObject.ProductVariant.FetchQty(new SqlConnection(SystemVariables.ConnectionString), GeneralFunctions.fnInt32(MOID));
+                    AddQty = PrevVariantQty(PID, MOID) + dbcurrQty;
+                    if (cQty - AddQty < 0) return false;
+                    return true;
+                }
                 AddQty = PrevQty(PID) + dbcurrQty;
 
                 if (cQty - AddQty < 0) return false;
@@ -17502,7 +17693,7 @@ namespace OfflineRetailV2.UserControls
                 if (SaleID > 0)
                 {
                     refPrompt = "N";
-                    refPrice = SalePrice.ToString();
+                    if (refType != "V") refPrice = SalePrice.ToString();
                 }
 
                 if (refPrompt == "Y")
@@ -17990,7 +18181,7 @@ namespace OfflineRetailV2.UserControls
                 {
                     if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
                         || (dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "X")
-                        || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "H")
+                        || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "H")
                         || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
                     if (dr["PRICE"].ToString() == "") continue;
                     TotalItem++;
@@ -18202,7 +18393,7 @@ namespace OfflineRetailV2.UserControls
                 if (SaleID > 0)
                 {
                     refPrompt = "N";
-                    refPrice = SalePrice.ToString();
+                    if (refType != "V") refPrice = SalePrice.ToString();
                 }
 
                 if (GeneralFunctions.fnDouble(weightstring) - Tare > 0)
@@ -18323,7 +18514,7 @@ namespace OfflineRetailV2.UserControls
                 {
                     if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
                         || (dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "X")
-                        || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "H")
+                        || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "H")
                         || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
                     if (dr["PRICE"].ToString() == "") continue;
                     TotalItem++;
@@ -19293,7 +19484,7 @@ namespace OfflineRetailV2.UserControls
 
                             if (blFindImage)
                             {
-                                ApplyProductPhotoDisplay(btn, PosItem, img.Source, tb, vwbx1, box, ref ApproxHeight, ref boxHeight);
+                                bool photoOnly = ApplyProductPhotoDisplay(btn, PosItem, img.Source, tb, vwbx1, box, ref ApproxHeight, ref boxHeight);
                                 btn.BorderThickness = new Thickness(0);
                                 btn.Margin = new Thickness(0, 0, 0, 0);
 
@@ -19310,12 +19501,13 @@ namespace OfflineRetailV2.UserControls
 
                                 btn.BorderBrush = new System.Windows.Media.SolidColorBrush(((System.Windows.Media.SolidColorBrush)btn.BorderBrush).Color) { Opacity = 0.1 };
 
+                                string photoAlign = photoOnly ? "Stretch" : "Center";
                                 string template =
                                     "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'" +
                                     " TargetType =\"Button\">" +
                                     "<Grid>" +
                                     "<Border Name=\"bb\" Background=\"" + bgcolor + "\" CornerRadius=\"5\">" +
-                                    "<ContentPresenter HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\"/>" +
+                                    "<ContentPresenter HorizontalAlignment=\"" + photoAlign + "\" VerticalAlignment=\"" + photoAlign + "\"/>" +
                                     "</Border>" +
                                     "</Grid>" +
                                     "</ControlTemplate>";
@@ -19487,7 +19679,7 @@ namespace OfflineRetailV2.UserControls
 
                             if (blFindImage)
                             {
-                                ApplyProductPhotoDisplay(btn, PosItem, img.Source, tb, vwbx1, box, ref ApproxHeight, ref boxHeight);
+                                bool photoOnly = ApplyProductPhotoDisplay(btn, PosItem, img.Source, tb, vwbx1, box, ref ApproxHeight, ref boxHeight);
                                 btn.BorderThickness = new Thickness(0);
                                 btn.Margin = new Thickness(0, 0, 0, 0);
 
@@ -19504,12 +19696,13 @@ namespace OfflineRetailV2.UserControls
 
                                 btn.BorderBrush = new System.Windows.Media.SolidColorBrush(((System.Windows.Media.SolidColorBrush)btn.BorderBrush).Color) { Opacity = 0.1 };
 
+                                string photoAlign = photoOnly ? "Stretch" : "Center";
                                 string template =
                                     "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'" +
                                     " TargetType =\"Button\">" +
                                     "<Grid>" +
                                     "<Border Name=\"bb\" Background=\"" + bgcolor + "\" CornerRadius=\"5\">" +
-                                    "<ContentPresenter HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\"/>" +
+                                    "<ContentPresenter HorizontalAlignment=\"" + photoAlign + "\" VerticalAlignment=\"" + photoAlign + "\"/>" +
                                     "</Border>" +
                                     "</Grid>" +
                                     "</ControlTemplate>";
@@ -19707,7 +19900,7 @@ namespace OfflineRetailV2.UserControls
 
                             if (blFindImage)
                             {
-                                ApplyProductPhotoDisplay(btn, PosItem, img.Source, tb, vwbx1, box, ref ApproxHeight, ref boxHeight);
+                                bool photoOnly = ApplyProductPhotoDisplay(btn, PosItem, img.Source, tb, vwbx1, box, ref ApproxHeight, ref boxHeight);
                                 btn.BorderThickness = new Thickness(0);
                                 btn.Margin = new Thickness(0, 0, 0, 0);
 
@@ -19724,12 +19917,13 @@ namespace OfflineRetailV2.UserControls
 
                                 btn.BorderBrush = new System.Windows.Media.SolidColorBrush(((System.Windows.Media.SolidColorBrush)btn.BorderBrush).Color) { Opacity = 0.1 };
 
+                                string photoAlign = photoOnly ? "Stretch" : "Center";
                                 string template =
                                     "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'" +
                                     " TargetType =\"Button\">" +
                                     "<Grid>" +
                                     "<Border Name=\"bb\" Background=\"" + bgcolor + "\" CornerRadius=\"5\">" +
-                                    "<ContentPresenter HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\"/>" +
+                                    "<ContentPresenter HorizontalAlignment=\"" + photoAlign + "\" VerticalAlignment=\"" + photoAlign + "\"/>" +
                                     "</Border>" +
                                     "</Grid>" +
                                     "</ControlTemplate>";
@@ -19925,7 +20119,7 @@ namespace OfflineRetailV2.UserControls
 
                             if (blFindImage)
                             {
-                                ApplyProductPhotoDisplay(btn, PosItem, img.Source, tb, vwbx1, box, ref ApproxHeight, ref boxHeight);
+                                bool photoOnly = ApplyProductPhotoDisplay(btn, PosItem, img.Source, tb, vwbx1, box, ref ApproxHeight, ref boxHeight);
                                 btn.BorderThickness = new Thickness(0);
                                 btn.Margin = new Thickness(0, 0, 0, 0);
 
@@ -19942,12 +20136,13 @@ namespace OfflineRetailV2.UserControls
 
                                 btn.BorderBrush = new System.Windows.Media.SolidColorBrush(((System.Windows.Media.SolidColorBrush)btn.BorderBrush).Color) { Opacity = 0.1 };
 
+                                string photoAlign = photoOnly ? "Stretch" : "Center";
                                 string template =
                                     "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'" +
                                     " TargetType =\"Button\">" +
                                     "<Grid>" +
                                     "<Border Name=\"bb\" Background=\"" + bgcolor + "\" CornerRadius=\"5\">" +
-                                    "<ContentPresenter HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\"/>" +
+                                    "<ContentPresenter HorizontalAlignment=\"" + photoAlign + "\" VerticalAlignment=\"" + photoAlign + "\"/>" +
                                     "</Border>" +
                                     "</Grid>" +
                                     "</ControlTemplate>";
@@ -20117,7 +20312,7 @@ namespace OfflineRetailV2.UserControls
 
                             if (blFindImage)
                             {
-                                ApplyProductPhotoDisplay(btn, PosItem, img.Source, tb, vwbx1, box, ref ApproxHeight, ref boxHeight);
+                                bool photoOnly = ApplyProductPhotoDisplay(btn, PosItem, img.Source, tb, vwbx1, box, ref ApproxHeight, ref boxHeight);
                                 btn.BorderThickness = new Thickness(0);
                                 btn.Margin = new Thickness(0, 0, 0, 0);
 
@@ -20134,12 +20329,13 @@ namespace OfflineRetailV2.UserControls
 
                                 btn.BorderBrush = new System.Windows.Media.SolidColorBrush(((System.Windows.Media.SolidColorBrush)btn.BorderBrush).Color) { Opacity = 0.1 };
 
+                                string photoAlign = photoOnly ? "Stretch" : "Center";
                                 string template =
                                     "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'" +
                                     " TargetType =\"Button\">" +
                                     "<Grid>" +
                                     "<Border Name=\"bb\" Background=\"" + bgcolor + "\" CornerRadius=\"5\">" +
-                                    "<ContentPresenter HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\"/>" +
+                                    "<ContentPresenter HorizontalAlignment=\"" + photoAlign + "\" VerticalAlignment=\"" + photoAlign + "\"/>" +
                                     "</Border>" +
                                     "</Grid>" +
                                     "</ControlTemplate>";
@@ -21131,11 +21327,11 @@ namespace OfflineRetailV2.UserControls
                 bool onlyPhotoFullSize = false;
                 if (isDepartmentPhoto)
                 {
-                    onlyPhotoFullSize = DepartmentDisplaySettings.IsOnlyPhotoFullSize(PosCategory.CategoryID);
+                    onlyPhotoFullSize = IsShowOnlyPhoto("Department", PosCategory.CategoryID);
                 }
                 else if (isLower == false && PosCategory.CategoryID > 0)
                 {
-                    onlyPhotoFullSize = CategoryDisplaySettings.IsOnlyPhotoFullSize(PosCategory.CategoryID);
+                    onlyPhotoFullSize = IsShowOnlyPhoto("Category", PosCategory.CategoryID);
                 }
 
                 if (onlyPhotoFullSize)
@@ -21350,7 +21546,7 @@ namespace OfflineRetailV2.UserControls
 
                     if (blFindImage)
                     {
-                        ApplyProductPhotoDisplay(btn, PosItem, img.Source, tb, vwbx1, null, ref ApproxHeight, ref gboxHeight);
+                        bool photoOnly = ApplyProductPhotoDisplay(btn, PosItem, img.Source, tb, vwbx1, null, ref ApproxHeight, ref gboxHeight);
                         btn.BorderThickness = new Thickness(5);
                         btn.Margin = new Thickness(0, 8, 0, 0); // Increased spacing
 
@@ -21370,12 +21566,13 @@ namespace OfflineRetailV2.UserControls
 
                         btn.BorderBrush = new SolidColorBrush(((SolidColorBrush)gbox.BorderBrush).Color) { Opacity = 0.1 };
 
+                        string photoAlign = photoOnly ? "Stretch" : "Center";
                         string template1 =
                             "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'" +
                             " TargetType =\"Button\">" +
                             "<Grid>" +
                             "<Border Name=\"bb\" Background=\"" + bgcolor + "\" CornerRadius=\"5\">" +
-                            "<ContentPresenter HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\"/>" +
+                            "<ContentPresenter HorizontalAlignment=\"" + photoAlign + "\" VerticalAlignment=\"" + photoAlign + "\"/>" +
                             "</Border>" +
                             "</Grid>" +
                             "</ControlTemplate>";
@@ -21614,7 +21811,34 @@ namespace OfflineRetailV2.UserControls
             return compositeGrid;
         }
 
-        private void ApplyProductPhotoDisplay(
+        private bool IsShowOnlyPhoto(string source, int id)
+        {
+            if (id <= 0) return false;
+
+            string table;
+            if (source == "Department") table = "Dept";
+            else if (source == "Category") table = "Category";
+            else if (source == "Product") table = "Product";
+            else return false;
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(SystemVariables.ConnectionString))
+                using (SqlCommand cmd = new SqlCommand("SELECT CAST(ISNULL(ShowOnlyPhoto, 0) AS bit) FROM dbo.[" + table + "] WHERE ID = @ID", conn))
+                {
+                    cmd.Parameters.Add("@ID", SqlDbType.Int).Value = id;
+                    conn.Open();
+                    object value = cmd.ExecuteScalar();
+                    return value != null && value != DBNull.Value && Convert.ToBoolean(value);
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private bool ApplyProductPhotoDisplay(
             System.Windows.Controls.Button btn,
             POSControls.POSItem posItem,
             ImageSource imgSource,
@@ -21624,7 +21848,7 @@ namespace OfflineRetailV2.UserControls
             ref double btnHeight,
             ref double totalHeight)
         {
-            bool onlyPhotoFullSize = ProductDisplaySettings.IsOnlyPhotoFullSize(posItem.ItemID);
+            bool onlyPhotoFullSize = IsShowOnlyPhoto("Product", posItem.ItemID);
 
             if (onlyPhotoFullSize)
             {
@@ -21660,6 +21884,7 @@ namespace OfflineRetailV2.UserControls
                     "</Grid>" +
                     "</ControlTemplate>";
                 btn.Template = (ControlTemplate)XamlReader.Parse(template);
+                return true;
             }
             else
             {
@@ -21695,6 +21920,7 @@ namespace OfflineRetailV2.UserControls
                     "</Grid>" +
                     "</ControlTemplate>";
                 btn.Template = (ControlTemplate)XamlReader.Parse(template);
+                return false;
             }
         }
 
@@ -21913,7 +22139,7 @@ namespace OfflineRetailV2.UserControls
 
                         if (blFindImage)
                         {
-                            ApplyProductPhotoDisplay(btn, PosItem, img.Source, tb, vwbx1, box, ref ApproxHeight, ref boxHeight);
+                            bool photoOnly = ApplyProductPhotoDisplay(btn, PosItem, img.Source, tb, vwbx1, box, ref ApproxHeight, ref boxHeight);
                             btn.BorderThickness = new Thickness(0);
                             btn.Margin = new Thickness(0, 0, 0, 0);
 
@@ -21930,12 +22156,13 @@ namespace OfflineRetailV2.UserControls
 
                             btn.BorderBrush = new System.Windows.Media.SolidColorBrush(((System.Windows.Media.SolidColorBrush)btn.BorderBrush).Color) { Opacity = 0.1 };
 
+                            string photoAlign = photoOnly ? "Stretch" : "Center";
                             string template =
                                 "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'" +
                                 " TargetType =\"Button\">" +
                                 "<Grid>" +
                                 "<Border Name=\"bb\" Background=\"" + bgcolor + "\" CornerRadius=\"5\">" +
-                                "<ContentPresenter HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\"/>" +
+                                "<ContentPresenter HorizontalAlignment=\"" + photoAlign + "\" VerticalAlignment=\"" + photoAlign + "\"/>" +
                                 "</Border>" +
                                 "</Grid>" +
                                 "</ControlTemplate>";
@@ -22475,7 +22702,7 @@ namespace OfflineRetailV2.UserControls
                 else
                 {
                     if ((refType == "P") || (refType == "M") || (refType == "K") || (refType == "U") || (refType == "W") || (refType == "E")
-                            || (refType == "F") || (refType == "S") || (refType == "T"))
+                            || (refType == "F") || (refType == "S") || (refType == "T") || (refType == "V"))
                     {
                         if (strCurrentServiceType == "Sales")
                         {
@@ -22569,6 +22796,12 @@ namespace OfflineRetailV2.UserControls
                         if (blExit) return;
                     }
 
+                    if (refType == "V")
+                    {
+                        if (!PickVariantIntoCart(intRowID, (sender as POSControls.POSItem).ItemName, ref refPrice, ref refNPrice, ref refCost, ref refPrompt, ref strMatxOID, ref strMatxOV1, ref strMatxOV2, ref strMatxOV3))
+                            return;
+                    }
+
                     if ((sender as POSControls.POSItem).ItemType == "E")
                     {
                         frm_POSProductAddnDlg frm_POSProductAddnDlg = new frm_POSProductAddnDlg();
@@ -22655,7 +22888,7 @@ namespace OfflineRetailV2.UserControls
                             if (SaleID > 0)
                             {
                                 refPrompt = "N";
-                                refPrice = SalePrice.ToString();
+                                if (refType != "V") refPrice = SalePrice.ToString();
                                 if (refType == "U") strUOMPrice = SalePrice.ToString();
                             }
                             if (refType == "D")
@@ -22957,7 +23190,7 @@ namespace OfflineRetailV2.UserControls
                                     DisplayPoleText(2, "N", "N", line1, line2);
                                 }
                             }
-                            else if (refType == "M")
+                            else if (refType == "M" || refType == "V")
                             {
                                 if (refPrompt == "Y")
                                 {
@@ -24562,7 +24795,7 @@ namespace OfflineRetailV2.UserControls
                                     DisplayPoleText(2, "N", "N", line1, line2);
                                 }
                             }
-                            else if (refType == "M")
+                            else if (refType == "M" || refType == "V")
                             {
                                 if (refRentPrompt == "Y")
                                 {
@@ -24808,7 +25041,7 @@ namespace OfflineRetailV2.UserControls
                                     DisplayPoleText(2, "N", "N", line1, line2);
                                 }
                             }
-                            else if (refType == "M")
+                            else if (refType == "M" || refType == "V")
                             {
                                 if (refRepairPromptAmt == "Y")
                                 {
@@ -25383,6 +25616,12 @@ namespace OfflineRetailV2.UserControls
                 if (blExit) return;
             }
 
+            if (refType == "V")
+            {
+                if (!PickVariantIntoCart(intRowID, RecordDesc, ref refPrice, ref refNPrice, ref refCost, ref refPrompt, ref strMatxOID, ref strMatxOV1, ref strMatxOV2, ref strMatxOV3))
+                    return;
+            }
+
             if (refType == "E")
             {
                 frm_POSProductAddnDlg frm_POSProductAddnDlg = new frm_POSProductAddnDlg();
@@ -25433,7 +25672,7 @@ namespace OfflineRetailV2.UserControls
             if (SaleID > 0)
             {
                 refPrompt = "N";
-                refPrice = SalePrice.ToString();
+                if (refType != "V") refPrice = SalePrice.ToString();
                 if (refType == "U") strUOMPrice = SalePrice.ToString();
             }
 
@@ -25492,7 +25731,7 @@ namespace OfflineRetailV2.UserControls
                     DisplayPoleText(2, "N", "N", line1, line2);
                 }
             }
-            else if (refType == "M")
+            else if (refType == "M" || refType == "V")
             {
                 if (refPrompt == "Y")
                 {
@@ -26798,12 +27037,16 @@ namespace OfflineRetailV2.UserControls
         private void NdGridView_Click(object sender, RoutedEventArgs e) { _ndListMode = false; NdRefreshList(); }
         private void NdListView_Click(object sender, RoutedEventArgs e) { _ndListMode = true; NdRefreshList(); }
 
-        /// <summary>The fixed 5-column canvases get too narrow on 1024/1280 wide screens: re-flow the tiles there.</summary>
+        /// <summary>
+        /// New design: tiles are always shown as an even row-by-row grid (re-flowed from the legacy
+        /// 5-column canvases). Previously this only applied to narrow (1024/1280) screens; on wide
+        /// screens the canvases kept their saved per-tile positions, which left columns staggered
+        /// and cut off at the top.
+        /// </summary>
         private bool NdUseFlow()
         {
             if (Settings.IsConvenienceViewEnabled == 1 || pnlCat1 == null) return false;
-            double w = pnlCat1.Width;
-            return !double.IsNaN(w) && w > 0 && w < 150;
+            return true;
         }
 
         /// <summary>Tile boxes in reading order: canvases are columns, boxes stack down each column.</summary>
@@ -27309,6 +27552,11 @@ namespace OfflineRetailV2.UserControls
                     btn.Click += btnNoSaleClick;
                 }
 
+                if (dr["NAME"].ToString() == "Loyalty Check")
+                {
+                    btn.Click += btnLoyaltyCheckClick;
+                }
+
                 if (dr["NAME"].ToString() == "Fast Cash")
                 {
                     btn.Click += btnFastCashClick;
@@ -27771,70 +28019,16 @@ namespace OfflineRetailV2.UserControls
             }
             else if (tcPOS.SelectedIndex == 1)//Customers
             {
-                if (grdCustomer.ItemsSource != null)
+                InitCustConsignorModeCombo();
+                blfetchCustomer = true;
+
+                if (grdCustomer.ItemsSource != null && !IsConsignorSelectMode())
                 {
                     foreach (DataRow dr in (grdCustomer.ItemsSource as DataTable).Rows)
                     {
-                        dr["CustomC"] = "X";
+                        if (dr.Table.Columns.Contains("CustomC"))
+                            dr["CustomC"] = "X";
                     }
-                }
-
-                //if (!blfetchCustomer)
-                //{
-                //    /*frm_CustomerBrw = new frm_CustomerBrwUC();
-                //    frm_CustomerBrw.bPOS = true;
-                //    //frm_CustomerBrw.GetCustomerGridDimensions();
-                //    frm_CustomerBrw.bar1.Visibility = Visibility.Collapsed;
-                //    frm_CustomerBrw.line1.Visibility = Visibility.Collapsed;
-                //    frm_CustomerBrw.line2.Visibility = Visibility.Collapsed;
-                //    pnlCustMain.Children.Add(frm_CustomerBrw);
-                //    frm_CustomerBrw.storecd = cmbStore.Text;
-                //    frm_CustomerBrw.PopulateCustomerStatus();
-                //    frm_CustomerBrw.cmbFilter.EditValue = "Active Customers";
-                //    frm_CustomerBrw.cmbFilter.Visibility = Visibility.Collapsed;
-                //    frm_CustomerBrw.line1.Visibility = Visibility.Collapsed;
-                //    frm_CustomerBrw.line2.Visibility = Visibility.Collapsed;
-                //    frm_CustomerBrw.FetchData(frm_CustomerBrw.cmbFilter.EditValue.ToString());*/
-                //    FetchCustomerData();
-                //    blfetchCustomer = true;
-                //    /// Set UP/Down Button to move cursor through Cart Item
-                //    //EnableDisableButton(btnUpCust, btnDownCust, frm_CustomerBrw.grdCustomer);
-                //}
-                if (!blfetchCustomer)
-                {
-
-                    /*
-                    frm_CustomerBrw = new frm_CustomerBrwUC();
-                    frm_CustomerBrw.bPOS = true;
-                    frm_CustomerBrw.bar1.Visibility = Visibility.Collapsed;
-                    frm_CustomerBrw.line1.Visibility = Visibility.Collapsed;
-                    frm_CustomerBrw.line2.Visibility = Visibility.Collapsed;
-                    pnlCustMain.Children.Add(frm_CustomerBrw);
-                    frm_CustomerBrw.storecd = cmbStore.Text;
-                    frm_CustomerBrw.PopulateCustomerStatus();
-                    frm_CustomerBrw.cmbFilter.EditValue = "Active Customers";
-                    frm_CustomerBrw.cmbFilter.Visibility = Visibility.Collapsed;
-                    frm_CustomerBrw.line1.Visibility = Visibility.Collapsed;
-                    frm_CustomerBrw.line2.Visibility = Visibility.Collapsed;
-                    frm_CustomerBrw.FetchData(frm_CustomerBrw.cmbFilter.EditValue.ToString());
-                    */
-
-                    // Logic to call the correct function based on the ComboBox selection
-                    if (cmbSaleType.SelectedIndex == 1)
-                    {
-                        FetchAllTradeCustomers();
-                    }
-                    else
-                    {
-                        FetchCustomerData();
-                    }
-
-                    blfetchCustomer = true;
-
-                }
-                else
-                {
-                    //frm_CustomerBrw.GetCustomerGridDimensions();
                 }
             }
             else if (tcPOS.SelectedIndex == 2)//Items
@@ -28399,6 +28593,7 @@ namespace OfflineRetailV2.UserControls
         private int VisibleServiceButton = 0;
         private int VisibleFunctionButton = 0;
         internal bool blfetchCustomer = false;
+        private bool blCustConsignorModeChanging = false;
         private bool blfetchProduct = false;
         private bool blfetchReports = false;
         private bool blfetchSetup = false;
@@ -30822,6 +31017,60 @@ namespace OfflineRetailV2.UserControls
                                         iSalePriceID,idtxid,idtxtype,ddtxrate,ddtx,pEdit,pnt,pPrompt,pBuyID,pBuyCat,pBuyCaption,0,
                                         dGRate,dGPrice,dr1["UOM"].ToString()});
                 }
+                else if (dr1["PRODUCTTYPE"].ToString() == "Q") // Consignor Payout
+                {
+                    dtblFinal.Rows.Add(new object[] {
+                                        dr1["ID"].ToString(),
+                                        dr1["PRODUCT"].ToString(),
+                                        dr1["PRODUCTTYPE"].ToString(),
+                                        dr1["COST"].ToString(),
+                                        dr1["QTY"].ToString(),
+                                        "0","0","0",
+                                        dr1["RATE"].ToString(),
+                                        "0",
+                                        strTaxID1,strTaxID2,strTaxID3,pT1,pT2,pT3,strTaxRate1,strTaxRate2,strTaxRate3,
+                                        "CPAY",pDept,pCat,
+                                        dr1["UOMCOUNT"].ToString(),
+                                        dr1["UOMPRICE"].ToString(),
+                                        dr1["UOMDESC"].ToString(),
+                                        dr1["MATRIXOID"].ToString(),
+                                        dr1["MATRIXOV1"].ToString(),
+                                        dr1["MATRIXOV2"].ToString(),
+                                        dr1["MATRIXOV3"].ToString(),
+                                        dr1["ID"].ToString(),pDL,"Y","","0","0","0","","1",
+                                        iTaxType1,TaxVal1,iTaxType2,TaxVal2,iTaxType3,TaxVal3,
+                                        iMixID,sMixFlag,sMixType,dMixVal,iMixQty,iMixUnique,sMixLast,
+                                        iFeeID,sFeesLogic,dFeesValue,dFeesTaxRate,dFees,dFeesTax,sFeesText,sFeesQty,
+                                        iSalePriceID,idtxid,idtxtype,ddtxrate,ddtx,pEdit,pnt,pPrompt,pBuyID,pBuyCat,pBuyCaption,0,dGRate,dGPrice
+                                        ,dr1["UOM"].ToString()});
+                }
+                else if (dr1["PRODUCTTYPE"].ToString() == "N") // Consignor Rent Cash
+                {
+                    dtblFinal.Rows.Add(new object[] {
+                                        dr1["ID"].ToString(),
+                                        dr1["PRODUCT"].ToString(),
+                                        dr1["PRODUCTTYPE"].ToString(),
+                                        dr1["COST"].ToString(),
+                                        dr1["QTY"].ToString(),
+                                        "0","0","0",
+                                        dr1["RATE"].ToString(),
+                                        "0",
+                                        strTaxID1,strTaxID2,strTaxID3,pT1,pT2,pT3,strTaxRate1,strTaxRate2,strTaxRate3,
+                                        "CRENT",pDept,pCat,
+                                        dr1["UOMCOUNT"].ToString(),
+                                        dr1["UOMPRICE"].ToString(),
+                                        dr1["UOMDESC"].ToString(),
+                                        dr1["MATRIXOID"].ToString(),
+                                        dr1["MATRIXOV1"].ToString(),
+                                        dr1["MATRIXOV2"].ToString(),
+                                        dr1["MATRIXOV3"].ToString(),
+                                        dr1["ID"].ToString(),pDL,"Y","","0","0","0","","1",
+                                        iTaxType1,TaxVal1,iTaxType2,TaxVal2,iTaxType3,TaxVal3,
+                                        iMixID,sMixFlag,sMixType,dMixVal,iMixQty,iMixUnique,sMixLast,
+                                        iFeeID,sFeesLogic,dFeesValue,dFeesTaxRate,dFees,dFeesTax,sFeesText,sFeesQty,
+                                        iSalePriceID,idtxid,idtxtype,ddtxrate,ddtx,pEdit,pnt,pPrompt,pBuyID,pBuyCat,pBuyCaption,0,dGRate,dGPrice
+                                        ,dr1["UOM"].ToString()});
+                }
                 else if (dr1["PRODUCTTYPE"].ToString() == "O") // Bottle Refund
                 {
                     dtblFinal.Rows.Add(new object[] {
@@ -31456,7 +31705,7 @@ namespace OfflineRetailV2.UserControls
                 frm_POSTenderDlg.StoreCr = dblStoreCr;
                 frm_POSTenderDlg.CustAcctLimit = dblCustAcctLimit;
                 frm_POSTenderDlg.CustAcctBalance = dblCustAcctBalance;
-                frm_POSTenderDlg.POSDatatbl = dtblPOS;
+                if (ConsignmentHelper.IsActive) ConsignmentHelper.EnrichBasket(dtblPOS); frm_POSTenderDlg.POSDatatbl = dtblPOS;
                 frm_POSTenderDlg.MaxInvNo = intMaxInvNo;
                 frm_POSTenderDlg.SuperUserID = intSuperUserID;
                 frm_POSTenderDlg.FunctionBtnAccess = blFunctionBtnAccess;
@@ -31536,7 +31785,7 @@ namespace OfflineRetailV2.UserControls
                         foreach (DataRow dr in dtblForStockUpdate.Rows)
                         {
                             if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
-                                || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                                || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                                 || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
                             // avoid gift certificate, account payment, bottle refund
                             strId = dr["ID"].ToString();
@@ -32513,6 +32762,319 @@ namespace OfflineRetailV2.UserControls
             dbtbl.Dispose();
 
         }
+
+        private bool IsConsignorSelectMode()
+        {
+            return cmbCustConsignorMode != null
+                && cmbCustConsignorMode.Visibility == Visibility.Visible
+                && cmbCustConsignorMode.SelectedIndex == 1;
+        }
+
+        private void InitCustConsignorModeCombo()
+        {
+            if (cmbCustConsignorMode == null) return;
+            blCustConsignorModeChanging = true;
+            try
+            {
+                if (Settings.IsConsignmentActive == 1)
+                {
+                    cmbCustConsignorMode.Visibility = Visibility.Visible;
+                    if (cmbCustConsignorMode.SelectedIndex < 0)
+                        cmbCustConsignorMode.SelectedIndex = 0;
+                }
+                else
+                {
+                    cmbCustConsignorMode.SelectedIndex = 0;
+                    cmbCustConsignorMode.Visibility = Visibility.Collapsed;
+                }
+            }
+            finally
+            {
+                blCustConsignorModeChanging = false;
+            }
+            ApplyCustConsignorMode();
+        }
+
+        private void CmbCustConsignorMode_SelectedIndexChanged(object sender, RoutedEventArgs e)
+        {
+            if (blCustConsignorModeChanging) return;
+            ApplyCustConsignorMode();
+        }
+
+        private void ApplyCustConsignorMode()
+        {
+            bool consignorMode = IsConsignorSelectMode();
+            grdCustomer.FilterString = "";
+
+            // Customer columns
+            colCustomerID.Visible = !consignorMode;
+            colFirstName.Visible = !consignorMode;
+            colLastName.Visible = !consignorMode;
+            colCompany.Visible = !consignorMode;
+            colWorkPhone.Visible = !consignorMode;
+            colAddress1.Visible = !consignorMode && cmbSaleType.SelectedIndex != 1;
+            colCity.Visible = !consignorMode && cmbSaleType.SelectedIndex != 1;
+            colSalutation.Visible = !consignorMode && cmbSaleType.SelectedIndex != 1;
+            if (!consignorMode)
+            {
+                colCreditAmount.Visible = cmbSaleType.SelectedIndex == 1;
+                colAvailableCredit.Visible = cmbSaleType.SelectedIndex == 1;
+            }
+            else
+            {
+                colCreditAmount.Visible = false;
+                colAvailableCredit.Visible = false;
+            }
+
+            // Consignor columns
+            colCGConsignorID.Visible = consignorMode;
+            colCGName.Visible = consignorMode;
+            colCGType.Visible = consignorMode;
+            colCGPhone.Visible = consignorMode;
+            colCGOpenBalance.Visible = consignorMode;
+            colSalutation.Visible = consignorMode ? false : colSalutation.Visible;
+
+            btnAddCustNew.Visibility = consignorMode ? Visibility.Collapsed : Visibility.Visible;
+            btnEditCustNew.Visibility = consignorMode ? Visibility.Collapsed : Visibility.Visible;
+
+            if (tcPOS != null && tcPOS.SelectedIndex == 1)
+            {
+                if (consignorMode)
+                {
+                    txtSearch.InfoText = "Search Consignors";
+                    FetchConsignorDataForPOS();
+                }
+                else
+                {
+                    txtSearch.InfoText = "Search Customers";
+                    if (cmbSaleType.SelectedIndex == 1)
+                        FetchAllTradeCustomers();
+                    else
+                        FetchCustomerData();
+                }
+            }
+        }
+
+        public void FetchConsignorDataForPOS()
+        {
+            PosDataObject.Consignor obj = new PosDataObject.Consignor();
+            obj.Connection = SystemVariables.Conn;
+            DataTable dbtbl = obj.FetchData();
+            if (dbtbl == null)
+            {
+                grdCustomer.ItemsSource = null;
+                return;
+            }
+
+            if (!dbtbl.Columns.Contains("OpenBalance"))
+                dbtbl.Columns.Add("OpenBalance", typeof(double));
+            if (!dbtbl.Columns.Contains("CustomC"))
+                dbtbl.Columns.Add("CustomC", typeof(string));
+
+            DataTable dtActive = dbtbl.Clone();
+            foreach (DataRow dr in dbtbl.Rows)
+            {
+                string active = dr["IsActive"] != null ? dr["IsActive"].ToString() : "Y";
+                if (active == "N" || active == "0" || active.Equals("False", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                int cid = GeneralFunctions.fnInt32(dr["ID"].ToString());
+                obj.Connection = SystemVariables.Conn;
+                double bal = obj.GetOpenBalance(cid);
+
+                DataRow nr = dtActive.NewRow();
+                nr.ItemArray = (object[])dr.ItemArray.Clone();
+                nr["OpenBalance"] = bal;
+                nr["CustomC"] = "X";
+                dtActive.Rows.Add(nr);
+            }
+
+            grdCustomer.ItemsSource = dtActive;
+            dbtbl.Dispose();
+        }
+
+        private async Task PaySelectedConsignorFromGridAsync()
+        {
+            if (CgridView1.FocusedRowHandle < 0) return;
+            if (!ConsignmentHelper.IsActive)
+            {
+                DocMessage.MsgInformation("Consignment is not active.");
+                return;
+            }
+
+            if (strCurrentServiceType != "Sales")
+            {
+                DocMessage.MsgInformation("Consignor actions are only available during Sales.");
+                return;
+            }
+            if (blReturnItem)
+            {
+                DocMessage.MsgInformation("Finish or cancel the return before continuing with a consignor.");
+                return;
+            }
+
+            int consignId = GeneralFunctions.fnInt32(await GeneralFunctions.GetCellValue1(CgridView1.FocusedRowHandle, grdCustomer, colCMID));
+            if (consignId <= 0) return;
+
+            string consignName = "";
+            try
+            {
+                consignName = await GeneralFunctions.GetCellValue1(CgridView1.FocusedRowHandle, grdCustomer, colCGName);
+            }
+            catch
+            {
+                consignName = "";
+            }
+
+            blurGrid.Visibility = Visibility.Visible;
+            try
+            {
+                frm_POSConsignorActionDlg actionDlg = new frm_POSConsignorActionDlg();
+                actionDlg.ConsignorName = consignName ?? "";
+                bool? actionRes = actionDlg.ShowDialog();
+                if (actionRes != true || actionDlg.SelectedAction == frm_POSConsignorActionDlg.ConsignorAction.None)
+                    return;
+
+                if (actionDlg.SelectedAction == frm_POSConsignorActionDlg.ConsignorAction.PayConsignor)
+                {
+                    frm_POSConsignorPayDlg dlg = new frm_POSConsignorPayDlg();
+                    dlg.ConsignorID = consignId;
+                    dlg.ConsignorName = consignName ?? "";
+                    dlg.PostToLedgerOnOk = false;
+                    bool? res = dlg.ShowDialog();
+                    if (res == true && dlg.Payment > 0)
+                    {
+                        if (!CanAddConsignorCartLine("Q")) return;
+                        AddConsignorPayoutToCart(consignId, consignName ?? "", dlg.Payment);
+                        tcPOS.SelectedIndex = 0;
+                    }
+                }
+                else if (actionDlg.SelectedAction == frm_POSConsignorActionDlg.ConsignorAction.ReceiveRent)
+                {
+                    frm_POSConsignorRentDlg rentDlg = new frm_POSConsignorRentDlg();
+                    rentDlg.ConsignorID = consignId;
+                    rentDlg.ConsignorName = consignName ?? "";
+                    bool? rentRes = rentDlg.ShowDialog();
+                    if (rentRes != true || rentDlg.Amount <= 0) return;
+
+                    if (rentDlg.Method == frm_POSConsignorRentDlg.RentPayMethod.DeductFromBalance)
+                    {
+                        FetchConsignorDataForPOS();
+                        DocMessage.MsgInformation("Rent of " + rentDlg.Amount.ToString("f" + Settings.DecimalPlace)
+                            + " was deducted from the consignor balance.");
+                    }
+                    else
+                    {
+                        if (!CanAddConsignorCartLine("N")) return;
+                        AddConsignorRentCashToCart(consignId, consignName ?? "", rentDlg.Amount);
+                        tcPOS.SelectedIndex = 0;
+                    }
+                }
+            }
+            finally
+            {
+                blurGrid.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        /// <summary>Block mixing payout (Q) and rent cash (N) on the same ticket, and block duplicate Q/N lines.</summary>
+        private bool CanAddConsignorCartLine(string productType)
+        {
+            if (dtblPOS == null) return true;
+            if (productType != "Q" && productType != "N") return true;
+
+            foreach (DataRow dr in dtblPOS.Rows)
+            {
+                if (dr.RowState == DataRowState.Deleted || dr.RowState == DataRowState.Detached) continue;
+                if (!dr.Table.Columns.Contains("PRODUCTTYPE")) continue;
+
+                string pt = dr["PRODUCTTYPE"] == null || dr["PRODUCTTYPE"] == DBNull.Value
+                    ? "" : dr["PRODUCTTYPE"].ToString();
+
+                if (productType == "Q" && (pt == "N" || pt == "Q"))
+                {
+                    DocMessage.MsgInformation(pt == "N"
+                        ? "Finish or remove the consignor rent line before adding a payout."
+                        : "A consignor payout is already on this ticket.");
+                    return false;
+                }
+                if (productType == "N" && (pt == "Q" || pt == "N"))
+                {
+                    DocMessage.MsgInformation(pt == "Q"
+                        ? "Finish or remove the consignor payout before receiving rent."
+                        : "A consignor rent line is already on this ticket.");
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Adds a consignor payout as cart type "Q" (negative line total, like bottle refund) so Pay settles cash out.
+        /// </summary>
+        private void AddConsignorPayoutToCart(int consignId, string consignName, double payAmount)
+        {
+            if (consignId <= 0 || payAmount <= 0) return;
+
+            string refDP = Settings.DecimalPlace == 3 ? "3" : "2";
+            string displayName = string.IsNullOrWhiteSpace(consignName) ? "Consignor Payout" : ("Consignor Payout: " + consignName);
+            double lineTotal = -payAmount;
+
+            // Same shape as Bottle Refund (negative PRICE = cash out); ID holds ConsignorID for finalize
+            dtblPOS.Rows.Add(new object[] {
+                consignId.ToString(), displayName, "Q", "0", "0", "0", "1",
+                payAmount.ToString(), "0", lineTotal.ToString(), "0", "0", "0", "", "", "", "",
+                GetUniqueString(), refDP, "", "", "0", "0", "0", "", "1",
+                "0", "0", "0", "", "", "", "0", "0", "0", "N", "N", "N", "Sales", "NA", "0", "0", "0", "", "", "", 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                0, "", "", 0, 0, 0, "", "0", "", "0", "0", "0", "0", "", "N", 0, 0, 0, 0, 0, "N", "N", "0", "X", ++CartSL, "", 0,
+                payAmount.ToString(), lineTotal.ToString(), "", "", "", "", "", "N" });
+
+            ApplyConsignorCartLineExtras(consignId, consignName);
+        }
+
+        /// <summary>
+        /// Adds consignor rent cash as cart type "N" (positive line total) so Pay settles cash into the till.
+        /// </summary>
+        private void AddConsignorRentCashToCart(int consignId, string consignName, double rentAmount)
+        {
+            if (consignId <= 0 || rentAmount <= 0) return;
+
+            string refDP = Settings.DecimalPlace == 3 ? "3" : "2";
+            string displayName = string.IsNullOrWhiteSpace(consignName) ? "Consignor Rent" : ("Consignor Rent: " + consignName);
+            double lineTotal = rentAmount;
+
+            dtblPOS.Rows.Add(new object[] {
+                consignId.ToString(), displayName, "N", "0", "0", "0", "1",
+                rentAmount.ToString(), "0", lineTotal.ToString(), "0", "0", "0", "", "", "", "",
+                GetUniqueString(), refDP, "", "", "0", "0", "0", "", "1",
+                "0", "0", "0", "", "", "", "0", "0", "0", "N", "N", "N", "Sales", "NA", "0", "0", "0", "", "", "", 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                0, "", "", 0, 0, 0, "", "0", "", "0", "0", "0", "0", "", "N", 0, 0, 0, 0, 0, "N", "N", "0", "X", ++CartSL, "", 0,
+                rentAmount.ToString(), lineTotal.ToString(), "", "", "", "", "", "N" });
+
+            ApplyConsignorCartLineExtras(consignId, consignName);
+        }
+
+        private void ApplyConsignorCartLineExtras(int consignId, string consignName)
+        {
+            ConsignmentHelper.EnsureColumns(dtblPOS);
+            DataRow added = dtblPOS.Rows[dtblPOS.Rows.Count - 1];
+            added["CONSIGNORID"] = consignId.ToString();
+            added["CONSIGNORNAME"] = consignName ?? "";
+            added["CONSIGNORCOMMISSIONRATE"] = "0";
+            added["CONSIGNORCOMMISSIONAMOUNT"] = "0";
+            added["CONSIGNORAMOUNT"] = "0";
+
+            SetCartDisplay();
+            gridControl1.ItemsSource = dtblPOS;
+            ToggleWithEmptyCart();
+            gridView1.FocusedRowHandle = dtblPOS.Rows.Count - 1;
+            EnableDisableButton(btnUP, btnDown, gridControl1);
+            GetTotal();
+            ShowTax();
+            ResetQty();
+            GeneralFunctions.SetFocus(txtSKU);
+        }
+
         private void CmbSaleType_SelectedIndexChanged(object sender, RoutedEventArgs e)
         {
             if (isRevertingSelection) return;
@@ -32552,6 +33114,9 @@ namespace OfflineRetailV2.UserControls
             }
             if (tcPOS != null && tcPOS.SelectedIndex == 1)
             {
+                if (IsConsignorSelectMode())
+                    return;
+
                 blfetchCustomer = false;
 
                 if (cmbSaleType.SelectedIndex == 1)
@@ -34990,7 +35555,7 @@ namespace OfflineRetailV2.UserControls
             foreach (DataRow dr in dtblPOS.Rows)
             {
                 if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "X")
-                    || (dr["PRODUCTTYPE"].ToString() == "O"))
+                    || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N"))
                 {
                     blF = true;
                     break;
@@ -35539,6 +36104,12 @@ namespace OfflineRetailV2.UserControls
 
         private async void btnCustSelect_ClickNew(object sender, RoutedEventArgs e)
         {
+            if (IsConsignorSelectMode())
+            {
+                await PaySelectedConsignorFromGridAsync();
+                return;
+            }
+
             bool flag;
             bool flag1;
             if (this.CgridView1.FocusedRowHandle > -1)
@@ -35705,7 +36276,7 @@ namespace OfflineRetailV2.UserControls
                     {
                         if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
                         || (dr["PRODUCTTYPE"].ToString() == "U") || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "W")
-                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                             || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
 
                         i++;
@@ -35980,7 +36551,7 @@ namespace OfflineRetailV2.UserControls
                     if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
                         || (dr["PRODUCTTYPE"].ToString() == "Z") || (dr["PRODUCTTYPE"].ToString() == "H")
                         || (dr["PRODUCTTYPE"].ToString() == "U") || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "W")
-                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O")) continue;
+                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N")) continue;
 
                     if (dr["PROMPTPRICE"].ToString() == "Y") continue;
                     if (GeneralFunctions.fnInt32(dr["BUYNGETFREEHEADERID"].ToString()) > 0) continue;
@@ -36771,7 +37342,7 @@ namespace OfflineRetailV2.UserControls
                 foreach (DataRow dr in dtblPOS.Rows)
                 {
                     if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
-                        || (dr["PRODUCTTYPE"].ToString() == "U") || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O")
+                        || (dr["PRODUCTTYPE"].ToString() == "U") || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N")
                         || (dr["PRODUCTTYPE"].ToString() == "Z") || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
 
                     if (GeneralFunctions.fnInt32(dr["ID"].ToString()) != PID) continue;
@@ -37123,7 +37694,7 @@ namespace OfflineRetailV2.UserControls
                             {
                                 if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
                                     || (dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "X")
-                                    || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                                    || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                                     || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
                                 // avoid gift certificate, account payment
                                 strId = dr["ID"].ToString();
@@ -37570,6 +38141,13 @@ namespace OfflineRetailV2.UserControls
                         strMatxOV2 = dr["OptionValue2"].ToString();
                         strMatxOV3 = dr["OptionValue3"].ToString();
                     }
+                    else if (dr["ProductType"].ToString() == "V")
+                    {
+                        strMatxOID = dr["MatrixOptionID"].ToString();
+                        strMatxOV1 = dr["OptionValue1"].ToString();
+                        strMatxOV2 = dr["OptionValue2"].ToString();
+                        strMatxOV3 = dr["OptionValue3"].ToString();
+                    }
 
                     strselectid = dr["ProductID"].ToString();
 
@@ -37581,6 +38159,11 @@ namespace OfflineRetailV2.UserControls
                                     ref refRentMinAmt, ref refRentPrompt, ref refRepairAmt, ref refRepairPromptAmt, ref refRepairPromptTag, ref refUOM, ref refExpiry);
 
                     if (GeneralFunctions.fnDouble(dr["NewPrice"].ToString()) > 0) refPrice = dr["NewPrice"].ToString();
+                    if (dr["ProductType"].ToString() == "V")
+                    {
+                        refNPrice = refPrice;
+                        if (GeneralFunctions.fnDouble(dr["Cost"].ToString()) > 0) refCost = dr["Cost"].ToString();
+                    }
 
                     intQty = GeneralFunctions.fnDouble(dr["Qty"].ToString());
                     dblPrice = GeneralFunctions.fnDouble(refPrice);
@@ -37642,7 +38225,7 @@ namespace OfflineRetailV2.UserControls
                                               GeneralFunctions.fnDouble(dr["GPrice"].ToString()),
                                               dr["UOM"].ToString(),"","","","","N"});
                     }
-                    else if (refType == "M")
+                    else if (refType == "M" || refType == "V")
                     {
                         if (dr["DiscountID"].ToString() != "0")
                             tempprice = (intQty * GeneralFunctions.fnDouble(refPrice)) - GeneralFunctions.fnDouble(dr["Discount"].ToString());
@@ -38345,7 +38928,7 @@ namespace OfflineRetailV2.UserControls
                 {
                     if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
                         || (dr["PRODUCTTYPE"].ToString() == "Z") || (dr["PRODUCTTYPE"].ToString() == "H")
-                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O")) continue;
+                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N")) continue;
 
                     if (dr["PRICE"].ToString() == "") continue;
                     TotalItem++;
@@ -38406,7 +38989,7 @@ namespace OfflineRetailV2.UserControls
                 {
                     if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
                         || (dr["PRODUCTTYPE"].ToString() == "Z") || (dr["PRODUCTTYPE"].ToString() == "H")
-                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O")) continue;
+                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N")) continue;
 
                     if (dr["PRICE"].ToString() == "") continue;
                     TotalItem++;
@@ -39011,7 +39594,7 @@ namespace OfflineRetailV2.UserControls
                                 {
                                     if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "H")
                                         || (dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "X")
-                                        || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
+                                        || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
                                     // avoid gift certificate, account payment,bottle refund
                                     strId = dr["ID"].ToString();
                                     if (strId != "")
@@ -39105,7 +39688,7 @@ namespace OfflineRetailV2.UserControls
                         frm_POSTenderDlg.StoreCr = dblStoreCr;
                         frm_POSTenderDlg.CustAcctLimit = dblCustAcctLimit;
                         frm_POSTenderDlg.CustAcctBalance = dblCustAcctBalance;
-                        frm_POSTenderDlg.POSDatatbl = dtblPOS;
+                        if (ConsignmentHelper.IsActive) ConsignmentHelper.EnrichBasket(dtblPOS); frm_POSTenderDlg.POSDatatbl = dtblPOS;
                         frm_POSTenderDlg.MaxInvNo = intMaxInvNo;
                         frm_POSTenderDlg.SuperUserID = intSuperUserID;
                         frm_POSTenderDlg.FunctionBtnAccess = blFunctionBtnAccess;
@@ -39135,7 +39718,7 @@ namespace OfflineRetailV2.UserControls
                                 foreach (DataRow dr in dtblForStockUpdate.Rows)
                                 {
                                     if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "H")
-                                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
+                                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
                                     // avoid gift certificate, account payment
                                     strId = dr["ID"].ToString();
                                     if (strId != "")
@@ -40336,7 +40919,7 @@ namespace OfflineRetailV2.UserControls
                 frm_POSApptBookBrw.ShowDialog();
                 if (frm_POSApptBookBrw.DialogResult == true)
                 {
-                    dtblAppt = frm_POSApptBookBrw.RecallTbl;
+                    if (frm_POSApptBookBrw.RecallTbl != null) dtblAppt = frm_POSApptBookBrw.RecallTbl;
                     await AddServicesToCart();
 
                 }
@@ -41262,7 +41845,7 @@ namespace OfflineRetailV2.UserControls
                             {
                                 if ((dr["ProductType"].ToString() == "G") || (dr["ProductType"].ToString() == "A")
                                     || (dr["ProductType"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "X")
-                                    || (dr["PRODUCTTYPE"].ToString() == "O")) continue;
+                                    || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N")) continue;
                                 // avoid gift certificate, account payment
                                 strId = dr["ProductID"].ToString();
                                 if (strId != "")
@@ -41629,7 +42212,7 @@ namespace OfflineRetailV2.UserControls
                 foreach (DataRow dr in dtblPOS.Rows)
                 {
                     if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
-                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O")
+                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N")
                         || (dr["PRODUCTTYPE"].ToString() == "Z") || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
                     if (dr["PRODUCTTYPE"].ToString() == "C") tempcoupon = tempcoupon + GeneralFunctions.fnDouble(dr["DISCOUNT"]);
                     else tempdiscount = tempdiscount + GeneralFunctions.fnDouble(dr["DISCOUNT"]);
@@ -41902,6 +42485,13 @@ namespace OfflineRetailV2.UserControls
                         strMatxOV2 = dr["OptionValue2"].ToString();
                         strMatxOV3 = dr["OptionValue3"].ToString();
                     }
+                    else if (dr["ProductType"].ToString() == "V")
+                    {
+                        strMatxOID = dr["VariantID"].ToString();
+                        strMatxOV1 = dr["VariantName"].ToString();
+                        strMatxOV2 = dr["OptionName"].ToString();
+                        strMatxOV3 = "";
+                    }
 
                     strselectid = dr["ProductID"].ToString();
 
@@ -41916,8 +42506,13 @@ namespace OfflineRetailV2.UserControls
                                     ref refRentMN, ref refRentDeposit, ref refRentMinHR, ref refRentMinAmt, ref refRentPrompt,
                                     ref refRepairAmt, ref refRepairPromptAmt, ref refRepairPromptTag, ref refUOM, ref refExpiry);
 
-                    //if (GeneralFunctions.fnDouble(dr["NewPrice"].ToString()) > 0) 
+                    //if (GeneralFunctions.fnDouble(dr["NewPrice"].ToString()) > 0)
                     refPrice = dr["NewPrice"].ToString();
+                    if (dr["ProductType"].ToString() == "V")
+                    {
+                        refNPrice = refPrice;
+                        if (GeneralFunctions.fnDouble(dr["Cost"].ToString()) > 0) refCost = dr["Cost"].ToString();
+                    }
 
                     intQty = GeneralFunctions.fnDouble(dr["Qty"].ToString());
                     dblPrice = GeneralFunctions.fnDouble(refPrice);
@@ -41992,7 +42587,7 @@ namespace OfflineRetailV2.UserControls
                                               GeneralFunctions.fnDouble(dr["GPrice"].ToString()),
                                               dr["UOM"].ToString(),"","","","","N"});
                     }
-                    else if (refType == "M")
+                    else if (refType == "M" || refType == "V")
                     {
                         if (dr["DiscountID"].ToString() != "0")
                             tempprice = (intQty * GeneralFunctions.fnDouble(refPrice)) - GeneralFunctions.fnDouble(dr["Discount"].ToString());
@@ -44350,7 +44945,7 @@ namespace OfflineRetailV2.UserControls
                                 frm_POSTenderDlg.StoreCr = dblStoreCr;
                                 frm_POSTenderDlg.CustAcctLimit = dblCustAcctLimit;
                                 frm_POSTenderDlg.CustAcctBalance = dblCustAcctBalance;
-                                frm_POSTenderDlg.POSDatatbl = dtblPOS;
+                                if (ConsignmentHelper.IsActive) ConsignmentHelper.EnrichBasket(dtblPOS); frm_POSTenderDlg.POSDatatbl = dtblPOS;
                                 frm_POSTenderDlg.MaxInvNo = intMaxInvNo;
                                 frm_POSTenderDlg.SuperUserID = intSuperUserID;
                                 frm_POSTenderDlg.FunctionBtnAccess = blFunctionBtnAccess;
@@ -47749,7 +48344,7 @@ namespace OfflineRetailV2.UserControls
                     intCountCRow++;
                     if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
                         || (dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "X")
-                        || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                        || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                         || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
 
 
@@ -48064,7 +48659,7 @@ namespace OfflineRetailV2.UserControls
             foreach (DataRow dr in dtblPOSDatatblQT.Rows)
             {
                 if ((dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                     || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
                 if ((dr["BUYNGETFREECATEGORY"].ToString() == "B") || (dr["BUYNGETFREECATEGORY"].ToString() == "F")) continue;
                 if (IsNonDiscountableItem(GeneralFunctions.fnInt32(dr["ID"].ToString()))) continue;
@@ -48128,7 +48723,7 @@ namespace OfflineRetailV2.UserControls
             foreach (DataRow dr in dtblPOSDatatblQT.Rows)
             {
                 if ((dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                     || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
                 if (dr["PRICE"].ToString() == "") continue;
                 if (dr["DISCOUNTID"].ToString() != "0") continue;
@@ -48151,7 +48746,7 @@ namespace OfflineRetailV2.UserControls
             foreach (DataRow dr in dtblPOSDatatblQT.Rows)
             {
                 if ((dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                     || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
                 if (dr["PRICE"].ToString() == "") continue;
                 if (dr["DISCOUNTID"].ToString() != "0") continue;
@@ -48181,7 +48776,7 @@ namespace OfflineRetailV2.UserControls
             {
                 if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A")
                     || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "Z")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
                 if (GetFStamp(GeneralFunctions.fnInt32(dr["ID"].ToString())) != "Y") continue;
 
                 double rate = 0;
@@ -55264,7 +55859,7 @@ namespace OfflineRetailV2.UserControls
                 if (SaleID > 0)
                 {
                     refPrompt = "N";
-                    refPrice = SalePrice.ToString();
+                    if (refType != "V") refPrice = SalePrice.ToString();
                 }
 
                 if (refPrompt == "Y")
@@ -55947,7 +56542,7 @@ namespace OfflineRetailV2.UserControls
                         {
                             if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
                             || (dr["PRODUCTTYPE"].ToString() == "U") || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "W")
-                            || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                            || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                             || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
 
                             i++;
@@ -56002,7 +56597,7 @@ namespace OfflineRetailV2.UserControls
                         {
                             if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
                             || (dr["PRODUCTTYPE"].ToString() == "U") || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "W")
-                            || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                            || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                             || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
 
                             i++;
@@ -56056,7 +56651,7 @@ namespace OfflineRetailV2.UserControls
                     {
                         if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
                         || (dr["PRODUCTTYPE"].ToString() == "U") || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "W")
-                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                         || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
 
                         i++;
@@ -56195,7 +56790,7 @@ namespace OfflineRetailV2.UserControls
 
 
             if ((refType == "P") || (refType == "M") || (refType == "K") || (refType == "U")
-                             || (refType == "W") || (refType == "E") || (refType == "F") || (refType == "S") || (refType == "T"))
+                             || (refType == "W") || (refType == "E") || (refType == "F") || (refType == "S") || (refType == "T") || (refType == "V"))
             {
                 if (strCurrentServiceType == "Sales")
                 {
@@ -56273,6 +56868,13 @@ namespace OfflineRetailV2.UserControls
                 {
                     return;
                 }
+            }
+
+            if (refType == "V")
+            {
+                string variantDesc = await GeneralFunctions.GetCellValue1(PgridView1.FocusedRowHandle, grdProduct, colIMDesc);
+                if (!PickVariantIntoCart(GeneralFunctions.fnInt32(strselectid), variantDesc, ref refPrice, ref refNPrice, ref refCost, ref refPrompt, ref strMatxOID, ref strMatxOV1, ref strMatxOV2, ref strMatxOV3))
+                    return;
             }
 
             if (await GeneralFunctions.GetCellValue1(PgridView1.FocusedRowHandle, grdProduct, colIMType) == "Matrix")
@@ -56391,7 +56993,7 @@ namespace OfflineRetailV2.UserControls
             if (SaleID > 0)
             {
                 refPrompt = "N";
-                refPrice = SalePrice.ToString();
+                if (refType != "V") refPrice = SalePrice.ToString();
                 if (refType == "U") strUOMPrice = SalePrice.ToString();
             }
 
@@ -56793,7 +57395,7 @@ namespace OfflineRetailV2.UserControls
                         DisplayPoleText(2, "N", "N", line1, line2);*/
                     }
                 }
-                else if (refType == "M")
+                else if (refType == "M" || refType == "V")
                 {
                     if (refPrompt == "Y")
                     {
@@ -58024,7 +58626,7 @@ namespace OfflineRetailV2.UserControls
                 {
 
                     if ((refType == "P") || (refType == "M") || (refType == "K") || (refType == "U")
-                                || (refType == "W") || (refType == "E") || (refType == "F") || (refType == "S") || (refType == "T"))
+                                || (refType == "W") || (refType == "E") || (refType == "F") || (refType == "S") || (refType == "T") || (refType == "V"))
                     {
                         if (strCurrentServiceType == "Sales")
                         {
@@ -58103,6 +58705,13 @@ namespace OfflineRetailV2.UserControls
                         {
                             return;
                         }
+                    }
+
+                    if (refType == "V")
+                    {
+                        string variantDesc = await GeneralFunctions.GetCellValue1(PgridView1.FocusedRowHandle, grdProduct, colIMDesc);
+                        if (!PickVariantIntoCart(GeneralFunctions.fnInt32(strselectid), variantDesc, ref refPrice, ref refNPrice, ref refCost, ref refPrompt, ref strMatxOID, ref strMatxOV1, ref strMatxOV2, ref strMatxOV3))
+                            return;
                     }
 
                     if (await GeneralFunctions.GetCellValue1(PgridView1.FocusedRowHandle, grdProduct, colIMType) == "Matrix")
@@ -58224,7 +58833,7 @@ namespace OfflineRetailV2.UserControls
                         if (SaleID > 0)
                         {
                             refPrompt = "N";
-                            refPrice = SalePrice.ToString();
+                            if (refType != "V") refPrice = SalePrice.ToString();
                             if (refType == "U") strUOMPrice = SalePrice.ToString();
                         }
 
@@ -58638,7 +59247,7 @@ namespace OfflineRetailV2.UserControls
                                     DisplayPoleText(2, "N", "N", line1, line2);*/
                                 }
                             }
-                            else if (refType == "M")
+                            else if (refType == "M" || refType == "V")
                             {
                                 if (refPrompt == "Y")
                                 {
@@ -59851,7 +60460,7 @@ namespace OfflineRetailV2.UserControls
                                 }
                             }
 
-                            else if (refType == "M")
+                            else if (refType == "M" || refType == "V")
                             {
                                 if (refRentPrompt == "Y")
                                 {
@@ -60074,7 +60683,7 @@ namespace OfflineRetailV2.UserControls
                                 }
                             }
 
-                            else if (refType == "M")
+                            else if (refType == "M" || refType == "V")
                             {
                                 if (refRepairPromptAmt == "Y")
                                 {
@@ -60230,8 +60839,25 @@ namespace OfflineRetailV2.UserControls
                 intCartWarmupEditorsLoaded++;
         }
 
+        /// <summary>
+        /// Consignment: small provider subtitle line shown under the item name on the till basket.
+        /// Returns an empty string when consignment is off or the line has no consignor.
+        /// </summary>
+        private string GetConsignorSubtitleHtml(DataRow dr, string color)
+        {
+            if (!ConsignmentHelper.IsActive || dr == null || !dr.Table.Columns.Contains("CONSIGNORNAME")) return "";
+            string consignorName = dr["CONSIGNORNAME"] == null ? "" : dr["CONSIGNORNAME"].ToString().Trim();
+            if (consignorName == "") return "";
+            return "<br/><font size='1' face='Open Sans' color='" + color + "'><i>"
+                + consignorName.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;") + "</i></font>";
+        }
+
         private void SetCartDisplay()
         {
+            if (ConsignmentHelper.IsActive && dtblPOS != null)
+            {
+                try { ConsignmentHelper.EnrichBasket(dtblPOS); } catch { }
+            }
 
             foreach (DataRow dr in dtblPOS.Rows)
             {
@@ -60324,6 +60950,11 @@ namespace OfflineRetailV2.UserControls
                     {
                         displayitem = "<font size='2' face='Open Sans' color='white'>" + proddesc + "</font>";
                     }
+                    if (prodtype == "V" && (dr["MATRIXOV1"].ToString() != "" || dr["MATRIXOV2"].ToString() != ""))
+                    {
+                        displayitem = displayitem + "<br/><font size='1' face='Open Sans' color='#B0C4DE'>" + dr["MATRIXOV2"].ToString() + ": " + dr["MATRIXOV1"].ToString() + "</font>";
+                    }
+                    displayitem = displayitem + GetConsignorSubtitleHtml(dr, "#B39DDB");
                     if (buygetC == "B")
                     {
                         displayitem = displayitem + "<br/><font size='1' face='Open Sans' color='deeppink'><i>" + buygetN + "</i></font>";
@@ -60489,6 +61120,11 @@ namespace OfflineRetailV2.UserControls
                     {
                         displayitem = "<font size='2' face='Open Sans' color='#686868'>" + proddesc + "</font>";
                     }
+                    if (prodtype == "V" && (dr["MATRIXOV1"].ToString() != "" || dr["MATRIXOV2"].ToString() != ""))
+                    {
+                        displayitem = displayitem + "<br/><font size='1' face='Open Sans' color='#808080'>" + dr["MATRIXOV2"].ToString() + ": " + dr["MATRIXOV1"].ToString() + "</font>";
+                    }
+                    displayitem = displayitem + GetConsignorSubtitleHtml(dr, "#6B5B95");
                     if (buygetC == "B")
                     {
                         displayitem = displayitem + "<br/><font size='1' face='Open Sans' color='deeppink'><i>" + buygetN + "</i></font>";
@@ -62547,7 +63183,7 @@ namespace OfflineRetailV2.UserControls
                 {
                     if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
                     || (dr["PRODUCTTYPE"].ToString() == "U") || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "W")
-                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                    || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                     || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
 
                     i++;
@@ -62941,7 +63577,7 @@ namespace OfflineRetailV2.UserControls
 
             if (selectaction == "Customer")
             {
-                txtSearch.InfoText = "Search Customers";
+                txtSearch.InfoText = IsConsignorSelectMode() ? "Search Consignors" : "Search Customers";
                 bmCustomer.Style = this.FindResource("POSCustomerS") as Style;
                 bmCustomerD.Style = this.FindResource("POSCustomerS") as Style;
             }
@@ -62984,6 +63620,7 @@ namespace OfflineRetailV2.UserControls
             ChangeMenuButtonColor("Customer");
             tcPOS.SelectedIndex = 1;
             txtSearch.Text = "";
+            InitCustConsignorModeCombo();
         }
 
         private void MnuItem_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -63669,7 +64306,7 @@ namespace OfflineRetailV2.UserControls
             {
                 if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
                 || (dr["PRODUCTTYPE"].ToString() == "U") || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "W")
-                || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                     || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
 
                 i++;
@@ -63704,6 +64341,12 @@ namespace OfflineRetailV2.UserControls
 
         private async void CgridView1_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
+            if (IsConsignorSelectMode())
+            {
+                await PaySelectedConsignorFromGridAsync();
+                return;
+            }
+
             lbTradeInvoiceId.Visibility = Visibility.Collapsed;
             lbTradeInvoiceId.Text = "";
 
@@ -63771,7 +64414,7 @@ namespace OfflineRetailV2.UserControls
                     {
                         if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
                         || (dr["PRODUCTTYPE"].ToString() == "U") || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "W")
-                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                             || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
 
                         i++;
@@ -63824,7 +64467,7 @@ namespace OfflineRetailV2.UserControls
 
             if (tcPOS.SelectedIndex == 1)
             {
-                if (txtSearch.InfoText == "Search Customers")
+                if (txtSearch.InfoText == "Search Customers" || txtSearch.InfoText == "Search Consignors")
                 {
                     txtSearch.Text = "";
                 }
@@ -63855,7 +64498,7 @@ namespace OfflineRetailV2.UserControls
             {
                 if (txtSearch.Text == "")
                 {
-                    txtSearch.InfoText = "Search Customers";
+                    txtSearch.InfoText = IsConsignorSelectMode() ? "Search Consignors" : "Search Customers";
                 }
             }
 
@@ -63872,16 +64515,19 @@ namespace OfflineRetailV2.UserControls
         {
             if (tcPOS.SelectedIndex == 1)
             {
-                if (txtSearch.Text == "Search Customers") return;
+                if (txtSearch.Text == "Search Customers" || txtSearch.Text == "Search Consignors") return;
                 if (txtSearch.Text == "")
                 {
                     grdCustomer.FilterString = "";
                     return;
                 }
-                string filterValue = txtSearch.Text;
+                string filterValue = (txtSearch.Text ?? "").Replace("'", "''");
                 if (!String.IsNullOrEmpty(filterValue))
                 {
-                    grdCustomer.FilterString = "([CustomerID] LIKE '%" + filterValue + "%' OR [FirstName] LIKE '" + filterValue + "%'  OR [LastName] LIKE '" + filterValue + "%'  OR [Company] LIKE '%" + filterValue + "%' OR [WorkPhone] LIKE '%" + filterValue + "%')";
+                    if (IsConsignorSelectMode())
+                        grdCustomer.FilterString = "([ConsignorID] LIKE '%" + filterValue + "%' OR [Name] LIKE '%" + filterValue + "%' OR [Phone] LIKE '%" + filterValue + "%' OR [Address1] LIKE '%" + filterValue + "%' OR [City] LIKE '%" + filterValue + "%')";
+                    else
+                        grdCustomer.FilterString = "([CustomerID] LIKE '%" + filterValue + "%' OR [FirstName] LIKE '" + filterValue + "%'  OR [LastName] LIKE '" + filterValue + "%'  OR [Company] LIKE '%" + filterValue + "%' OR [WorkPhone] LIKE '%" + filterValue + "%')";
                 }
             }
 
@@ -64110,7 +64756,7 @@ namespace OfflineRetailV2.UserControls
                         {
 
                             if ((refType == "P") || (refType == "M") || (refType == "K") || (refType == "U")
-                                        || (refType == "W") || (refType == "E") || (refType == "F") || (refType == "S") || (refType == "T"))
+                                        || (refType == "W") || (refType == "E") || (refType == "F") || (refType == "S") || (refType == "T") || (refType == "V"))
                             {
                                 if (strCurrentServiceType == "Sales")
                                 {
@@ -64190,6 +64836,13 @@ namespace OfflineRetailV2.UserControls
                                 {
                                     return;
                                 }
+                            }
+
+                            if (refType == "V")
+                            {
+                                string variantDesc = await GeneralFunctions.GetCellValue1(PgridView1.FocusedRowHandle, grdProduct, colIMDesc);
+                                if (!PickVariantIntoCart(GeneralFunctions.fnInt32(strselectid), variantDesc, ref refPrice, ref refNPrice, ref refCost, ref refPrompt, ref strMatxOID, ref strMatxOV1, ref strMatxOV2, ref strMatxOV3))
+                                    return;
                             }
 
                             if (await GeneralFunctions.GetCellValue1(PgridView1.FocusedRowHandle, grdProduct, colIMType) == "Matrix")
@@ -64311,7 +64964,7 @@ namespace OfflineRetailV2.UserControls
                                 if (SaleID > 0)
                                 {
                                     refPrompt = "N";
-                                    refPrice = SalePrice.ToString();
+                                    if (refType != "V") refPrice = SalePrice.ToString();
                                     if (refType == "U") strUOMPrice = SalePrice.ToString();
                                 }
 
@@ -64725,7 +65378,7 @@ namespace OfflineRetailV2.UserControls
                                             DisplayPoleText(2, "N", "N", line1, line2);*/
                                         }
                                     }
-                                    else if (refType == "M")
+                                    else if (refType == "M" || refType == "V")
                                     {
                                         if (refPrompt == "Y")
                                         {
@@ -65939,7 +66592,7 @@ namespace OfflineRetailV2.UserControls
                                         }
                                     }
 
-                                    else if (refType == "M")
+                                    else if (refType == "M" || refType == "V")
                                     {
                                         if (refRentPrompt == "Y")
                                         {
@@ -66162,7 +66815,7 @@ namespace OfflineRetailV2.UserControls
                                         }
                                     }
 
-                                    else if (refType == "M")
+                                    else if (refType == "M" || refType == "V")
                                     {
                                         if (refRepairPromptAmt == "Y")
                                         {
@@ -66446,7 +67099,7 @@ namespace OfflineRetailV2.UserControls
                             {
                                 if ((dr["PRODUCTTYPE"].ToString() == "G") || (dr["PRODUCTTYPE"].ToString() == "A") || (dr["PRODUCTTYPE"].ToString() == "C")
                                 || (dr["PRODUCTTYPE"].ToString() == "U") || (dr["PRODUCTTYPE"].ToString() == "B") || (dr["PRODUCTTYPE"].ToString() == "W")
-                                || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Z")
+                                || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "Z")
                                     || (dr["PRODUCTTYPE"].ToString() == "H")) continue;
 
                                 i++;
@@ -66813,7 +67466,7 @@ namespace OfflineRetailV2.UserControls
                                 {
 
                                     if ((refType == "P") || (refType == "M") || (refType == "K") || (refType == "U")
-                                                || (refType == "W") || (refType == "E") || (refType == "F") || (refType == "S") || (refType == "T"))
+                                                || (refType == "W") || (refType == "E") || (refType == "F") || (refType == "S") || (refType == "T") || (refType == "V"))
                                     {
                                         if (strCurrentServiceType == "Sales")
                                         {
@@ -66892,6 +67545,13 @@ namespace OfflineRetailV2.UserControls
                                         {
                                             return;
                                         }
+                                    }
+
+                                    if (refType == "V")
+                                    {
+                                        string variantDesc = await GeneralFunctions.GetCellValue1(PgridView1.FocusedRowHandle, grdProduct, colIMDesc);
+                                        if (!PickVariantIntoCart(GeneralFunctions.fnInt32(strselectid), variantDesc, ref refPrice, ref refNPrice, ref refCost, ref refPrompt, ref strMatxOID, ref strMatxOV1, ref strMatxOV2, ref strMatxOV3))
+                                            return;
                                     }
 
                                     if (await GeneralFunctions.GetCellValue1(PgridView1.FocusedRowHandle, grdProduct, colIMType) == "Matrix")
@@ -67013,7 +67673,7 @@ namespace OfflineRetailV2.UserControls
                                         if (SaleID > 0)
                                         {
                                             refPrompt = "N";
-                                            refPrice = SalePrice.ToString();
+                                            if (refType != "V") refPrice = SalePrice.ToString();
                                             if (refType == "U") strUOMPrice = SalePrice.ToString();
                                         }
 
@@ -67427,7 +68087,7 @@ namespace OfflineRetailV2.UserControls
                                                     DisplayPoleText(2, "N", "N", line1, line2);*/
                                                 }
                                             }
-                                            else if (refType == "M")
+                                            else if (refType == "M" || refType == "V")
                                             {
                                                 if (refPrompt == "Y")
                                                 {
@@ -68638,7 +69298,7 @@ namespace OfflineRetailV2.UserControls
                                                 }
                                             }
 
-                                            else if (refType == "M")
+                                            else if (refType == "M" || refType == "V")
                                             {
                                                 if (refRentPrompt == "Y")
                                                 {
@@ -68861,7 +69521,7 @@ namespace OfflineRetailV2.UserControls
                                                 }
                                             }
 
-                                            else if (refType == "M")
+                                            else if (refType == "M" || refType == "V")
                                             {
                                                 if (refRepairPromptAmt == "Y")
                                                 {
@@ -69021,7 +69681,8 @@ namespace OfflineRetailV2.UserControls
             int otherentrycnt = 0;
             foreach (DataRow dr in dtblPOS.Rows)
             {
-                if ((dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "C")) continue;
+                string pt = dr["PRODUCTTYPE"].ToString();
+                if (pt == "Q" || pt == "N" || pt == "C") continue;
                 else otherentrycnt++;
 
             }
@@ -69031,14 +69692,19 @@ namespace OfflineRetailV2.UserControls
         private bool ValidCartMixedWithEntryTicket()
         {
             int tktentrycnt = 0;
+            int payoutCnt = 0;
+            int rentCashCnt = 0;
             int cpnentrycnt = 0;
             int otherentrycnt = 0;
             foreach (DataRow dr in dtblPOS.Rows)
             {
-                if (dr["PRODUCTTYPE"].ToString() == "Q") tktentrycnt++;
-                else if (dr["PRODUCTTYPE"].ToString() == "C") cpnentrycnt++;
+                string pt = dr["PRODUCTTYPE"].ToString();
+                if (pt == "Q") { tktentrycnt++; payoutCnt++; }
+                else if (pt == "N") { tktentrycnt++; rentCashCnt++; }
+                else if (pt == "C") cpnentrycnt++;
                 else otherentrycnt++;
             }
+            if (payoutCnt > 0 && rentCashCnt > 0) return false;
             if (tktentrycnt == 0) return true;
             else
             {
@@ -69096,11 +69762,11 @@ namespace OfflineRetailV2.UserControls
 
                 foreach (DataRow dr in dtblPOS.Rows)
                 {
-                    if ((dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "G")
+                    if ((dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N") || (dr["PRODUCTTYPE"].ToString() == "G")
                         || (dr["PRODUCTTYPE"].ToString() == "D")
                         || (dr["PRODUCTTYPE"].ToString() == "C") || (dr["PRODUCTTYPE"].ToString() == "Z")
                         || (dr["PRODUCTTYPE"].ToString() == "S") || (dr["PRODUCTTYPE"].ToString() == "A")
-                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O")
+                        || (dr["PRODUCTTYPE"].ToString() == "X") || (dr["PRODUCTTYPE"].ToString() == "O") || (dr["PRODUCTTYPE"].ToString() == "Q") || (dr["PRODUCTTYPE"].ToString() == "N")
                         || (dr["PRODUCTTYPE"].ToString() == "H") || (dr["PRODUCTTYPE"].ToString() == "Z")) continue;
 
                     if (GeneralFunctions.fnInt32(dr["ID"].ToString()) == ProductID)
@@ -71191,10 +71857,11 @@ namespace OfflineRetailV2.UserControls
             Style btnStyle = pnlConvQuickCashButtons.TryFindResource("ConvQuickCashBtnStyle") as Style;
 
             if (totalCount <= 2) pnlConvQuickCashButtons.Columns = totalCount;
-            else if (totalCount == 3) pnlConvQuickCashButtons.Columns = 3;
-            else if (totalCount == 4) pnlConvQuickCashButtons.Columns = 4;
-            else if (totalCount <= 6) pnlConvQuickCashButtons.Columns = 3;
-            else pnlConvQuickCashButtons.Columns = 4;
+            else pnlConvQuickCashButtons.Columns = 3;
+
+            int quickCashRows = Math.Max(1, (int)Math.Ceiling(totalCount / (double)Math.Max(pnlConvQuickCashButtons.Columns, 1)));
+            if (rowConvQuickCashButtons != null)
+                rowConvQuickCashButtons.Height = new GridLength(0.7 * quickCashRows, GridUnitType.Star);
 
             for (int i = 0; i < denomCount; i++)
             {
@@ -71202,10 +71869,8 @@ namespace OfflineRetailV2.UserControls
                 System.Windows.Controls.Button btn = new System.Windows.Controls.Button();
                 btn.Content = dr["CurrencyName"].ToString();
                 btn.Tag = dr["CurrencyValue"].ToString();
-                btn.MinHeight = 40;
-                btn.MaxHeight = 46;
                 btn.HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch;
-                btn.VerticalAlignment = System.Windows.VerticalAlignment.Center;
+                btn.VerticalAlignment = System.Windows.VerticalAlignment.Stretch;
                 if (btnStyle != null) btn.Style = btnStyle;
                 btn.Click += ConvQuickCash_Click;
                 pnlConvQuickCashButtons.Children.Add(btn);
@@ -71216,10 +71881,8 @@ namespace OfflineRetailV2.UserControls
                 exactTotal = GeneralFunctions.fnDouble(numTotal.Text);
             btnConvExactCash = new System.Windows.Controls.Button();
             btnConvExactCash.Content = SystemVariables.CurrencySymbol + exactTotal.ToString("f2");
-            btnConvExactCash.MinHeight = 40;
-            btnConvExactCash.MaxHeight = 46;
             btnConvExactCash.HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch;
-            btnConvExactCash.VerticalAlignment = System.Windows.VerticalAlignment.Center;
+            btnConvExactCash.VerticalAlignment = System.Windows.VerticalAlignment.Stretch;
             Style exactBtnStyle = pnlConvQuickCashButtons.TryFindResource("ConvExactCashBtnStyle") as Style;
             if (exactBtnStyle != null)
                 btnConvExactCash.Style = exactBtnStyle;
@@ -71257,59 +71920,39 @@ namespace OfflineRetailV2.UserControls
         {
             if (pnlConvPaymentMethods == null) return;
 
+            CloseConvenienceMoreTenderMenu();
             pnlConvPaymentMethods.Children.Clear();
 
             DataTable dtbl = FetchEnabledTenderTypesForConvenience();
             if (dtbl == null) dtbl = new DataTable();
             dtbl = GeneralFunctions.ApplyConvenienceTenderOrder(dtbl);
 
-            // Collect first 5 tenders for POS slots
-            List<DataRow> slotRows = new List<DataRow>();
+            List<DataRow> allRows = new List<DataRow>();
             foreach (DataRow dr in dtbl.Rows)
-            {
-                slotRows.Add(dr);
-                if (slotRows.Count >= 5) break;
-            }
+                allRows.Add(dr);
 
             // Slot #1 → green primary button
-            BindConveniencePrimaryTenderButton(slotRows.Count > 0 ? slotRows[0] : null);
+            BindConveniencePrimaryTenderButton(allRows.Count > 0 ? allRows[0] : null);
 
             Style btnStyle = pnlConvPaymentMethods.TryFindResource("ConvPaymentBtnStyle") as Style;
+            bool showMore = allRows.Count > 5;
+            int directCount = showMore ? 3 : Math.Max(0, allRows.Count - 1);
             int added = 0;
 
-            // Slots #2–#5 → 2×2 grid (up to 4 buttons)
-            for (int i = 1; i < slotRows.Count; i++)
+            // Slots #2–#4, or #2–#5 when there is no overflow
+            for (int i = 1; i <= directCount && i < allRows.Count; i++)
             {
-                DataRow dr = slotRows[i];
-                string tenderName = dr["Name"].ToString();
-                string displayAs = dr["DisplayAs"].ToString();
-                if (string.IsNullOrWhiteSpace(displayAs)) displayAs = tenderName;
+                pnlConvPaymentMethods.Children.Add(CreateConvenienceTenderButton(allRows[i], btnStyle));
+                added++;
+            }
 
-                System.Windows.Controls.Button btn = new System.Windows.Controls.Button();
-                btn.Height = 52;
-                btn.MinHeight = 48;
-                btn.Margin = new Thickness(4);
-                btn.Tag = dr["ID"].ToString() + "|" + tenderName;
-                if (btnStyle != null) btn.Style = btnStyle;
+            if (showMore)
+            {
+                List<DataRow> overflow = new List<DataRow>();
+                for (int i = 4; i < allRows.Count; i++)
+                    overflow.Add(allRows[i]);
 
-                TextBlock tb = new TextBlock
-                {
-                    Text = displayAs,
-                    TextWrapping = TextWrapping.Wrap,
-                    TextAlignment = TextAlignment.Center,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                    FontSize = 13,
-                    FontWeight = FontWeights.SemiBold,
-                    MaxHeight = 44,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    Margin = new Thickness(4, 2, 4, 2)
-                };
-                tb.SetResourceReference(TextBlock.ForegroundProperty, "ControlForeground");
-                tb.SetResourceReference(TextBlock.FontFamilyProperty, "OSSemiBold");
-                btn.Content = tb;
-                btn.Click += ConvPaymentMethod_Click;
-
-                pnlConvPaymentMethods.Children.Add(btn);
+                pnlConvPaymentMethods.Children.Add(CreateConvenienceMoreButton(btnStyle, overflow));
                 added++;
             }
 
@@ -71323,6 +71966,136 @@ namespace OfflineRetailV2.UserControls
                 pnlConvPaymentMethods.Columns = 2;
                 pnlConvPaymentMethods.Rows = 2;
             }
+        }
+
+        private System.Windows.Controls.Button CreateConvenienceTenderButton(DataRow dr, Style btnStyle)
+        {
+            string tenderName = dr["Name"].ToString();
+            string displayAs = dr["DisplayAs"].ToString();
+            if (string.IsNullOrWhiteSpace(displayAs)) displayAs = tenderName;
+
+            System.Windows.Controls.Button btn = new System.Windows.Controls.Button();
+            btn.Height = 52;
+            btn.MinHeight = 48;
+            btn.Margin = new Thickness(4);
+            btn.Tag = dr["ID"].ToString() + "|" + tenderName;
+            if (btnStyle != null) btn.Style = btnStyle;
+            btn.Content = CreateConvenienceTenderLabel(displayAs);
+            btn.Click += ConvPaymentMethod_Click;
+            return btn;
+        }
+
+        private TextBlock CreateConvenienceTenderLabel(string displayAs)
+        {
+            TextBlock tb = new TextBlock
+            {
+                Text = displayAs,
+                TextWrapping = TextWrapping.Wrap,
+                TextAlignment = TextAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                FontSize = 13,
+                FontWeight = FontWeights.SemiBold,
+                MaxHeight = 44,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(4, 2, 4, 2)
+            };
+            tb.SetResourceReference(TextBlock.ForegroundProperty, "ControlForeground");
+            tb.SetResourceReference(TextBlock.FontFamilyProperty, "OSSemiBold");
+            return tb;
+        }
+
+        private System.Windows.Controls.Button CreateConvenienceMoreButton(Style btnStyle, List<DataRow> overflow)
+        {
+            System.Windows.Controls.Button btn = new System.Windows.Controls.Button();
+            btn.Height = 52;
+            btn.MinHeight = 48;
+            btn.Margin = new Thickness(4);
+            btn.Tag = overflow;
+            if (btnStyle != null) btn.Style = btnStyle;
+            btn.Content = CreateConvenienceTenderLabel("More");
+            btn.Click += ConvMoreTenders_Click;
+            return btn;
+        }
+
+        private void ConvMoreTenders_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(sender is System.Windows.Controls.Button btn)) return;
+            if (!(btn.Tag is List<DataRow> overflow) || overflow.Count == 0) return;
+
+            if (popupConvMoreTenders != null && popupConvMoreTenders.IsOpen && popupConvMoreTenders.PlacementTarget == btn)
+            {
+                CloseConvenienceMoreTenderMenu();
+                return;
+            }
+
+            CloseConvenienceMoreTenderMenu();
+
+            Style btnStyle = btn.Style;
+            StackPanel panel = new StackPanel { Margin = new Thickness(6) };
+            foreach (DataRow dr in overflow)
+            {
+                string tenderName = dr["Name"].ToString();
+                string displayAs = dr["DisplayAs"].ToString();
+                if (string.IsNullOrWhiteSpace(displayAs)) displayAs = tenderName;
+
+                System.Windows.Controls.Button item = new System.Windows.Controls.Button();
+                item.Height = 44;
+                item.MinWidth = 190;
+                item.Margin = new Thickness(0, 2, 0, 2);
+                item.Cursor = System.Windows.Input.Cursors.Hand;
+                item.Tag = dr["ID"].ToString() + "|" + tenderName;
+                if (btnStyle != null) item.Style = btnStyle;
+                item.Content = CreateConvenienceTenderLabel(displayAs);
+                item.PreviewMouseLeftButtonDown += ConvMoreTenderItem_MouseDown;
+                panel.Children.Add(item);
+            }
+
+            Border shell = new Border
+            {
+                Margin = new Thickness(10),
+                CornerRadius = new CornerRadius(8),
+                Padding = new Thickness(4),
+                BorderThickness = new Thickness(1),
+                Child = new ScrollViewer
+                {
+                    MaxHeight = 280,
+                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                    Content = panel
+                },
+                Effect = new DropShadowEffect
+                {
+                    BlurRadius = 12,
+                    ShadowDepth = 2,
+                    Opacity = 0.28
+                }
+            };
+            shell.SetResourceReference(Border.BackgroundProperty, "scPanelBackgroundBrush");
+            shell.SetResourceReference(Border.BorderBrushProperty, "DividerColor");
+
+            popupConvMoreTenders = new System.Windows.Controls.Primitives.Popup
+            {
+                PlacementTarget = btn,
+                Placement = System.Windows.Controls.Primitives.PlacementMode.Top,
+                StaysOpen = false,
+                AllowsTransparency = true,
+                PopupAnimation = System.Windows.Controls.Primitives.PopupAnimation.Fade,
+                Child = shell
+            };
+            popupConvMoreTenders.IsOpen = true;
+        }
+
+        private void ConvMoreTenderItem_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            e.Handled = true;
+            CloseConvenienceMoreTenderMenu();
+            ConvPaymentMethod_Click(sender, e);
+        }
+
+        private void CloseConvenienceMoreTenderMenu()
+        {
+            if (popupConvMoreTenders == null) return;
+            popupConvMoreTenders.IsOpen = false;
+            popupConvMoreTenders = null;
         }
 
         private void BindConveniencePrimaryTenderButton(DataRow primaryRow)
@@ -71607,9 +72380,34 @@ namespace OfflineRetailV2.UserControls
             // Exact always pays as Cash
             ProcessConvenienceCashPayment(btnTenderCash, e);
         }
+
+        public void btnLoyaltyCheckClick(object sender, EventArgs e)
+        {
+            if (strCurrentServiceType != "Sales") return;
+            if (blReturnItem) return;
+            blurGrid.Visibility = Visibility.Visible;
+            var dlg = new OfflineRetailV2.UserControls.POSSection.frm_LoyaltyCheckDlg();
+            int selectedCustomerId = 0;
+            try
+            {
+                bool? result = dlg.ShowDialog();
+                if (result == true && dlg.SelectCustomerRequested && dlg.SelectedCustomerID > 0)
+                    selectedCustomerId = dlg.SelectedCustomerID;
+            }
+            finally
+            {
+                try { dlg.Close(); } catch { }
+                blurGrid.Visibility = Visibility.Collapsed;
+            }
+
+            if (selectedCustomerId > 0)
+                SetNewlyEnteredCustomer(selectedCustomerId);
+
+            txtSKU.Focus();
+            CloseMoreFunctions();
+        }
+
     }
-
-
 
     public static class VisualTreeHelperExt
     {
@@ -71648,8 +72446,8 @@ namespace OfflineRetailV2.UserControls
             }
             return VisualTreeHelper.GetParent(child);
         }
-    }
 
+    }
     public class TouchScrolling : DependencyObject
     {
         public static bool GetIsEnabled(DependencyObject obj)
@@ -71773,6 +72571,23 @@ namespace OfflineRetailV2.UserControls
     }
 
 
+    public class CartVariantLabelConverter : IMultiValueConverter
+    {
+        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+        {
+            string option = values != null && values.Length > 0 && values[0] != null ? values[0].ToString().Trim() : "";
+            string name = values != null && values.Length > 1 && values[1] != null ? values[1].ToString().Trim() : "";
+            if (name == "") return "";
+            if (option == "") option = "Variant";
+            return option + ": " + name;
+        }
+
+        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
+        {
+            return null;
+        }
+    }
+
     public class CartQtyDisplayConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -71814,6 +72629,8 @@ namespace OfflineRetailV2.UserControls
         {
             return value;
         }
+
+
     }
 
 

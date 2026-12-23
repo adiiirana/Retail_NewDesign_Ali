@@ -86,14 +86,14 @@
   <ItemGroup>
     <Reference Include="alabel, Version=3.0.0.1, Culture=neutral, PublicKeyToken=d531470845f8eb5a, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\..\..\Refs\alabel.DLL</HintPath>
+      <HintPath>Refs\alabel.DLL</HintPath>
     </Reference>
     <Reference Include="AxInterop.WMPLib, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\..\..\Refs\AxInterop.WMPLib.dll</HintPath>
+      <HintPath>Refs\AxInterop.WMPLib.DLL</HintPath>
     </Reference>
     <Reference Include="BookersIntegration">
-      <HintPath>bin\Debug\BookersIntegration.dll</HintPath>
+      <HintPath>Refs\BookersIntegration.dll</HintPath>
     </Reference>
     <Reference Include="Dapper, Version=2.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Dapper.2.0.30\lib\net461\Dapper.dll</HintPath>
@@ -234,10 +234,10 @@
     <Reference Include="DevExpress.XtraScheduler.v24.1.Core, Version=24.1.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL" />
     <Reference Include="DocManagerControls, Version=1.0.7758.19423, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>bin\Debug\DocManagerControls.DLL</HintPath>
+      <HintPath>Refs\DocManagerControls.DLL</HintPath>
     </Reference>
     <Reference Include="Interop.WMPLib">
-      <HintPath>..\..\..\Refs\Interop.WMPLib.dll</HintPath>
+      <HintPath>Refs\Interop.WMPLib.dll</HintPath>
       <EmbedInteropTypes>True</EmbedInteropTypes>
     </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
@@ -278,7 +278,7 @@
     </Reference>
     <Reference Include="ReachFramework" />
     <Reference Include="Seagull.BarTender.Print, Version=9.40.3.1, Culture=neutral, PublicKeyToken=109ff779a1b4cbc7, processorArchitecture=x86">
-      <HintPath>bin\Debug\Seagull.BarTender.Print.DLL</HintPath>
+      <HintPath>Refs\Seagull.BarTender.Print.DLL</HintPath>
       <SpecificVersion>False</SpecificVersion>
       <EmbedInteropTypes>False</EmbedInteropTypes>
     </Reference>
@@ -407,7 +407,7 @@
     </Reference>
     <Reference Include="TaskScheduler, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>bin\Debug\TaskScheduler.DLL</HintPath>
+      <HintPath>Refs\TaskScheduler.DLL</HintPath>
     </Reference>
     <Reference Include="UIAutomationProvider" />
     <Reference Include="WebSocket4Net, Version=0.15.2.11, Culture=neutral, PublicKeyToken=eb4e154b696bf72a, processorArchitecture=MSIL">
@@ -454,6 +454,9 @@
     <Compile Include="Data\BcbpModels.cs" />
     <Compile Include="Data\BcBpParser.cs" />
     <Compile Include="Data\ConfigSettings.cs" />
+    <Compile Include="Data\ConsignmentHelper.cs" />
+    <Compile Include="Data\LoyaltyTillApiClient.cs" />
+    <Compile Include="Data\LoyaltyPhoneLookupHelper.cs" />
     <Compile Include="Data\DbDefination.cs" />
     <Compile Include="Data\DocMessage.cs" />
     <Compile Include="Data\FormAccessor.cs" />
@@ -539,13 +542,6 @@
     <Compile Include="SumUp\SumUpPayDialog.cs" />
     <Compile Include="SumUp\SumUpPaymentStore.cs" />
     <Compile Include="SumUp\SumUpReaderPayDialog.cs" />
-    <Compile Include="SumUp\SumUpRefund.cs" />
-    <Compile Include="SumUp\frm_SumUpCardDetailsDlg.xaml.cs">
-      <DependentUpon>frm_SumUpCardDetailsDlg.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="SumUp\frm_SumUpTransaction.xaml.cs">
-      <DependentUpon>frm_SumUpTransaction.xaml</DependentUpon>
-    </Compile>
     <Compile Include="UserControls\Administrator\CloudSyncStatusHelper.cs" />
     <Compile Include="UserControls\Administrator\frm_PrinterTemplateActivationDlg.xaml.cs">
       <DependentUpon>frm_PrinterTemplateActivationDlg.xaml</DependentUpon>
@@ -744,6 +740,7 @@
     <Compile Include="PosDataObject\clsCentral.cs" />
     <Compile Include="PosDataObject\clsClass.cs" />
     <Compile Include="PosDataObject\clsCloseout.cs" />
+    <Compile Include="PosDataObject\clsConsignor.cs" />
     <Compile Include="PosDataObject\clsCustomer.cs" />
     <Compile Include="PosDataObject\clsDepartment.cs" />
     <Compile Include="PosDataObject\clsDiscounts.cs" />
@@ -758,6 +755,7 @@
     <Compile Include="PosDataObject\clsLogin.cs" />
     <Compile Include="PosDataObject\clsLookup.cs" />
     <Compile Include="PosDataObject\clsMatrix.cs" />
+    <Compile Include="PosDataObject\clsProductVariant.cs" />
     <Compile Include="PosDataObject\clsMessages.cs" />
     <Compile Include="PosDataObject\clsNotes.cs" />
     <Compile Include="PosDataObject\clsPO.cs" />
@@ -897,6 +895,30 @@
     </Compile>
     <Compile Include="Report\Closeout\rep_TenderOverShort.Designer.cs">
       <DependentUpon>rep_TenderOverShort.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Report\Consignor\rep_ConsignorPayout.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Report\Consignor\rep_ConsignorPayout.Designer.cs">
+      <DependentUpon>rep_ConsignorPayout.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Report\Consignor\rep_ConsignorStatement.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Report\Consignor\rep_ConsignorStatement.Designer.cs">
+      <DependentUpon>rep_ConsignorStatement.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Report\Consignor\rep_ConsignorSalesSummary.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Report\Consignor\rep_ConsignorSalesSummary.Designer.cs">
+      <DependentUpon>rep_ConsignorSalesSummary.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Report\Consignor\rep_ConsignorRentPayments.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Report\Consignor\rep_ConsignorRentPayments.Designer.cs">
+      <DependentUpon>rep_ConsignorRentPayments.cs</DependentUpon>
     </Compile>
     <Compile Include="Report\CRM\rep_CRMparam.cs">
       <SubType>Component</SubType>
@@ -2054,6 +2076,9 @@
     <Compile Include="UserControls\Administrator\frm_SMHostBrwUC.xaml.cs">
       <DependentUpon>frm_SMHostBrwUC.xaml</DependentUpon>
     </Compile>
+    <Compile Include="UserControls\Administrator\NdAdminUI.cs" />
+    <Compile Include="UserControls\Administrator\NdListDecorator.cs" />
+    <Compile Include="UserControls\Administrator\NdFormFlow.cs" />
     <Compile Include="UserControls\Administrator\frm_SMItemBrwUC.xaml.cs">
       <DependentUpon>frm_SMItemBrwUC.xaml</DependentUpon>
     </Compile>
@@ -2149,6 +2174,18 @@
     </Compile>
     <Compile Include="UserControls\frm_CloseoutReprintDlg.xaml.cs">
       <DependentUpon>frm_CloseoutReprintDlg.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\frm_ConsignorBrwUC.xaml.cs">
+      <DependentUpon>frm_ConsignorBrwUC.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\frm_ConsignorDlg.xaml.cs">
+      <DependentUpon>frm_ConsignorDlg.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\frm_ConsignorRentalDlg.xaml.cs">
+      <DependentUpon>frm_ConsignorRentalDlg.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\frm_ConsignorRentChargeDlg.xaml.cs">
+      <DependentUpon>frm_ConsignorRentChargeDlg.xaml</DependentUpon>
     </Compile>
     <Compile Include="UserControls\frm_DashboardDlg_SalesSnapshot.xaml.cs">
       <DependentUpon>frm_DashboardDlg_SalesSnapshot.xaml</DependentUpon>
@@ -2447,6 +2484,12 @@
     <Compile Include="UserControls\POSSection\frm_MatrixValue.xaml.cs">
       <DependentUpon>frm_MatrixValue.xaml</DependentUpon>
     </Compile>
+    <Compile Include="UserControls\POSSection\frm_VariantPick.xaml.cs">
+      <DependentUpon>frm_VariantPick.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\POSSection\frm_VariantProduct.xaml.cs">
+      <DependentUpon>frm_VariantProduct.xaml</DependentUpon>
+    </Compile>
     <Compile Include="UserControls\POSSection\frm_POBrw.xaml.cs">
       <DependentUpon>frm_POBrw.xaml</DependentUpon>
     </Compile>
@@ -2488,6 +2531,18 @@
     </Compile>
     <Compile Include="UserControls\POSSection\frm_POSCCInfo.xaml.cs">
       <DependentUpon>frm_POSCCInfo.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\POSSection\frm_POSConsignorActionDlg.xaml.cs">
+      <DependentUpon>frm_POSConsignorActionDlg.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\POSSection\frm_POSConsignorPayDlg.xaml.cs">
+      <DependentUpon>frm_POSConsignorPayDlg.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\POSSection\frm_POSConsignorProductPickDlg.xaml.cs">
+      <DependentUpon>frm_POSConsignorProductPickDlg.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\POSSection\frm_POSConsignorRentDlg.xaml.cs">
+      <DependentUpon>frm_POSConsignorRentDlg.xaml</DependentUpon>
     </Compile>
     <Compile Include="UserControls\POSSection\frm_POSCouponDlg.xaml.cs">
       <DependentUpon>frm_POSCouponDlg.xaml</DependentUpon>
@@ -2590,6 +2645,15 @@
     </Compile>
     <Compile Include="UserControls\POSSection\frm_POSReturnReprintDlg.xaml.cs">
       <DependentUpon>frm_POSReturnReprintDlg.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\POSSection\frm_POSTenderLoyaltyRedeemDlg.xaml.cs">
+      <DependentUpon>frm_POSTenderLoyaltyRedeemDlg.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\POSSection\frm_LoyaltyCustomerPickDlg.xaml.cs">
+      <DependentUpon>frm_LoyaltyCustomerPickDlg.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\POSSection\frm_LoyaltyCheckDlg.xaml.cs">
+      <DependentUpon>frm_LoyaltyCheckDlg.xaml</DependentUpon>
     </Compile>
     <Compile Include="UserControls\POSSection\frm_POSSafeDropDlg.xaml.cs">
       <DependentUpon>frm_POSSafeDropDlg.xaml</DependentUpon>
@@ -2710,6 +2774,9 @@
     </Compile>
     <Compile Include="UserControls\Report\frm_CloseoutReprintDlg.xaml.cs">
       <DependentUpon>frm_CloseoutReprintDlg.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\Report\frm_ConsignorReportDlg.xaml.cs">
+      <DependentUpon>frm_ConsignorReportDlg.xaml</DependentUpon>
     </Compile>
     <Compile Include="UserControls\Report\frm_CRMParamDlg.xaml.cs">
       <DependentUpon>frm_CRMParamDlg.xaml</DependentUpon>
@@ -3067,6 +3134,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Resources\NdBackOffice.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Resources\NewDesignDialogOverrides.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -3396,6 +3467,22 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="UserControls\frm_CloseoutReprintDlg.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="UserControls\frm_ConsignorBrwUC.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="UserControls\frm_ConsignorDlg.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="UserControls\frm_ConsignorRentalDlg.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="UserControls\frm_ConsignorRentChargeDlg.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -3839,6 +3926,14 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="UserControls\POSSection\frm_VariantPick.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="UserControls\POSSection\frm_VariantProduct.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="UserControls\POSSection\frm_MiscItemCalculator_Dlg.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -3900,6 +3995,22 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="UserControls\POSSection\frm_POSCCInfo.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="UserControls\POSSection\frm_POSConsignorActionDlg.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="UserControls\POSSection\frm_POSConsignorPayDlg.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="UserControls\POSSection\frm_POSConsignorProductPickDlg.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="UserControls\POSSection\frm_POSConsignorRentDlg.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -4052,6 +4163,18 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="UserControls\POSSection\frm_POSReturnReprintDlg.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="UserControls\POSSection\frm_POSTenderLoyaltyRedeemDlg.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="UserControls\POSSection\frm_LoyaltyCustomerPickDlg.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="UserControls\POSSection\frm_LoyaltyCheckDlg.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -4232,6 +4355,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="UserControls\Report\frm_CRMPointsDlg.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="UserControls\Report\frm_ConsignorReportDlg.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -4447,14 +4574,6 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="SumUp\frm_SumUpCardDetailsDlg.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="SumUp\frm_SumUpTransaction.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
     <Page Include="XeposExternal\frm_EvoTransaction.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -4566,6 +4685,18 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Report\Closeout\rep_TenderOverShort.resx">
       <DependentUpon>rep_TenderOverShort.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Report\Consignor\rep_ConsignorPayout.resx">
+      <DependentUpon>rep_ConsignorPayout.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Report\Consignor\rep_ConsignorStatement.resx">
+      <DependentUpon>rep_ConsignorStatement.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Report\Consignor\rep_ConsignorSalesSummary.resx">
+      <DependentUpon>rep_ConsignorSalesSummary.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Report\Consignor\rep_ConsignorRentPayments.resx">
+      <DependentUpon>rep_ConsignorRentPayments.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Report\CRM\rep_CRMparam.resx">
       <DependentUpon>rep_CRMparam.cs</DependentUpon>
@@ -5136,6 +5267,7 @@
     <Resource Include="Resources\Icons\LeftArrow.png" />
   </ItemGroup>
   <ItemGroup>
+    <Resource Include="UserControls\POSSection\frm_PODlg.xaml.cs.txt" />
     <Resource Include="Resources\Images\TickSign.png" />
     <Resource Include="Resources\Images\XEPOS.png" />
     <Resource Include="Resources\Images\hand-card-terminal.png" />
@@ -5314,6 +5446,9 @@
     <Resource Include="Resources\Icons\AddProduct\PiggyCyan.png" />
     <Resource Include="Resources\Icons\AddProduct\UploadGold.png" />
     <Resource Include="txt.txt" />
+    <Content Include="Config\LoyaltyCountryFormats.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Refs\alabel.DLL" />
     <Content Include="Refs\AxInterop.WMPLib.DLL" />
     <Content Include="Refs\DevExpress.Charts.v19.2.Core.dll" />
@@ -5356,4 +5491,4 @@
   </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-</Project>
+</Project>

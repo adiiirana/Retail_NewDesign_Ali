@@ -401,6 +401,7 @@
             </ControlTemplate>-->
 
             <local:CartQtyDisplayConverter x:Key="CartQtyDisplayConverter"/>
+            <local:CartVariantLabelConverter x:Key="CartVariantLabelConverter"/>
             <local:CartHtmlToTextConverter x:Key="CartHtmlToTextConverter"/>
 
             <Style x:Key="ConvCartCircleBtnStyle" TargetType="Button">
@@ -1071,6 +1072,16 @@
                                             <dxe:ComboBoxEdit Grid.Column="6" Width="172" Height="30"  BorderThickness="2" Visibility="Collapsed"/>
                                         </Grid>
 
+                                        <!-- Consignment: Customers / Consignors switch (shown in code when consignment is enabled) -->
+                                        <dxe:ComboBoxEdit Grid.Column="3" x:Name="cmbCustConsignorMode" Width="150" Height="44" Margin="0,0,12,0"
+                                                          HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="15"
+                                                          IsTextEditable="False" Visibility="Collapsed"
+                                                          SelectedIndexChanged="CmbCustConsignorMode_SelectedIndexChanged"
+                                                          PreviewMouseLeftButtonDown="CmbStore_PreviewMouseLeftButtonDown">
+                                            <dxe:ComboBoxEditItem>Customers</dxe:ComboBoxEditItem>
+                                            <dxe:ComboBoxEditItem>Consignors</dxe:ComboBoxEditItem>
+                                        </dxe:ComboBoxEdit>
+
                                         <Grid Grid.Column="4" x:Name="pnlcuststore1">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
@@ -1194,6 +1205,17 @@
                                             <dxg:GridColumn FieldName="WorkPhone" Header="Work Phone" Width="*" x:Name="colWorkPhone"/>
                                             <dxg:GridColumn FieldName="Address1" Header="Address" Width="*" x:Name="colAddress1"/>
                                             <dxg:GridColumn FieldName="City" Header="City" Width="*" x:Name="colCity"/>
+                                            <!-- Consignor mode columns (toggled in code) -->
+                                            <dxg:GridColumn FieldName="ConsignorID" Header="Consignor ID" Width="*" x:Name="colCGConsignorID" Visible="False"/>
+                                            <dxg:GridColumn FieldName="Name" Header="Name" Width="*" x:Name="colCGName" Visible="False"/>
+                                            <dxg:GridColumn FieldName="ConsignorTypeDisplay" Header="Type" Width="100" x:Name="colCGType" Visible="False"/>
+                                            <dxg:GridColumn FieldName="Phone" Header="Phone" Width="*" x:Name="colCGPhone" Visible="False"/>
+                                            <dxg:GridColumn FieldName="OpenBalance" Header="Open Balance" Width="120" x:Name="colCGOpenBalance" Visible="False"
+                                                            HorizontalHeaderContentAlignment="Left">
+                                                <dxg:GridColumn.EditSettings>
+                                                    <dxe:TextEditSettings DisplayFormat="f2" MaskType="Numeric" HorizontalContentAlignment="Left"/>
+                                                </dxg:GridColumn.EditSettings>
+                                            </dxg:GridColumn>
                                             <dxg:GridColumn FieldName="CustomC" Header="Salutation" Width="*" x:Name="colSalutation">
                                                 <dxg:GridColumn.CellTemplate>
                                                     <DataTemplate>
@@ -2088,6 +2110,10 @@
                                         <dxg:GridColumn x:Name="colUOM" FieldName="UOM" Header="Age" Width="*" HorizontalHeaderContentAlignment="Center"
                                         Visible="False"/>
 
+                                        <!-- Consignment: provider name is shown as a subtitle inside DISPLAY_ITEM; raw column kept hidden for data binding -->
+                                        <dxg:GridColumn x:Name="colConsignorName" FieldName="CONSIGNORNAME" Header="Provider" Width="*"
+                                        Visible="False" AllowEditing="False"/>
+
                                         <dxg:GridColumn  FieldName="DISPLAY_ITEM" x:Name="colDispItem" Header="Item" Width="4*" >
 
                                             <dxg:GridColumn.CellDisplayTemplate>
@@ -2279,13 +2305,14 @@
                                         <!-- Convenience View cart columns -->
                                         <dxg:GridColumn FieldName="PRODUCT" x:Name="colConvProduct" Header="Product" Width="*" MinWidth="70" Visible="False"
                                                     HorizontalHeaderContentAlignment="Left">
-                                            <dxg:GridColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <Border BorderBrush="{DynamicResource ConvCartBorderBrush}" BorderThickness="0,0,0,1" Padding="2,0,2,0" Background="Transparent">
+                                        <dxg:GridColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="{DynamicResource ConvCartBorderBrush}" BorderThickness="0,0,0,1" Padding="2,0,2,0" Background="Transparent">
+                                                    <StackPanel VerticalAlignment="Center">
                                                         <TextBlock FontFamily="{StaticResource OSSemiBold}" FontSize="12" FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource ConvCartTextBrush}"
-                                                               VerticalAlignment="Center" TextWrapping="NoWrap"
-                                                               TextTrimming="CharacterEllipsis">
+                                                                   Foreground="{DynamicResource ConvCartTextBrush}"
+                                                                   VerticalAlignment="Center" TextWrapping="NoWrap"
+                                                                   TextTrimming="CharacterEllipsis">
                                                             <TextBlock.Text>
                                                                 <PriorityBinding>
                                                                     <Binding Path="Data.PRODUCT"/>
@@ -2294,10 +2321,26 @@
                                                                 </PriorityBinding>
                                                             </TextBlock.Text>
                                                         </TextBlock>
-                                                    </Border>
-                                                </DataTemplate>
-                                            </dxg:GridColumn.CellTemplate>
-                                        </dxg:GridColumn>
+                                                        <TextBlock x:Name="tbConvVariant" FontFamily="{StaticResource OSRegular}" FontSize="10"
+                                                                   Foreground="{DynamicResource ConvCartTextBrush}" Opacity="0.75"
+                                                                   TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Visibility="Collapsed">
+                                                            <TextBlock.Text>
+                                                                <MultiBinding Converter="{StaticResource CartVariantLabelConverter}">
+                                                                    <Binding Path="Data.MATRIXOV2"/>
+                                                                    <Binding Path="Data.MATRIXOV1"/>
+                                                                </MultiBinding>
+                                                            </TextBlock.Text>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </Border>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Data.PRODUCTTYPE}" Value="V">
+                                                        <Setter TargetName="tbConvVariant" Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </dxg:GridColumn.CellTemplate>
+                                    </dxg:GridColumn>
 
                                         <dxg:GridColumn FieldName="QTY" x:Name="colConvQty" Header="Qty" Width="112" MinWidth="112" FixedWidth="True" Visible="False"
                                                     HorizontalHeaderContentAlignment="Center">
@@ -2889,7 +2932,7 @@
                                 <!-- Bksp C Barcode -->
                                 <RowDefinition Height="Auto"/>
                                 <!-- QUICK CASH -->
-                                <RowDefinition Height="1.5*" MinHeight="56"/>
+                                <RowDefinition x:Name="rowConvQuickCashButtons" Height="1.4*"/>
                                 <!-- Quick Cash Buttons -->
                                 <RowDefinition Height="8"/>
                                 <!-- Spacer -->
@@ -2933,10 +2976,8 @@
                                 <Style x:Key="ConvQuickCashBtnStyle" BasedOn="{StaticResource ConvNumPadBtnStyle}" TargetType="Button">
                                     <Setter Property="FontSize" Value="17"/>
                                     <Setter Property="FontWeight" Value="Bold"/>
-                                    <Setter Property="MinHeight" Value="40"/>
-                                    <Setter Property="MaxHeight" Value="46"/>
-                                    <Setter Property="Margin" Value="4"/>
-                                    <Setter Property="Padding" Value="2"/>
+                                    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                                    <Setter Property="VerticalAlignment" Value="Stretch"/>
                                 </Style>
 
                                 <Style x:Key="ConvExactCashBtnStyle" TargetType="Button">
@@ -2946,7 +2987,9 @@
                                     <Setter Property="FontFamily" Value="{DynamicResource OSBold}"/>
                                     <Setter Property="FontWeight" Value="Bold"/>
                                     <Setter Property="BorderThickness" Value="0"/>
-                                    <Setter Property="Margin" Value="4"/>
+                                    <Setter Property="Margin" Value="2"/>
+                                    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                                    <Setter Property="VerticalAlignment" Value="Stretch"/>
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate TargetType="Button">

@@ -49,6 +49,7 @@ namespace OfflineRetailV2.UserControls
         UserControls.POSSection.frm_FuturePriceBrwUC frm_FuturePriceBrwUC = null;
         UserControls.POSSection.frm_POBrwUC frm_POBrwUC = null;
         UserControls.frm_VendorBrwUC frm_VendorBrwUC = null;
+        UserControls.frm_ConsignorBrwUC frm_ConsignorBrwUC = null;
         UserControls.frm_ReceivingBrwUC frm_ReceivingBrwUC = null;
         UserControls.frm_TransferBrwUC frm_TransferBrwUC = null;
         UserControls.frm_DiscountBrwUC frm_DiscountBrwUC = null;
@@ -76,9 +77,14 @@ namespace OfflineRetailV2.UserControls
         UserControls.Administrator.frm_SMInvoiceBrwUC frm_SMInvoiceBrwUC = null;
         UserControls.frm_UnpaidInvoicesBrwUC frm_UnpaidInvoicesBrwUC = null;
 
+        /// <summary>The admin shell on screen (full Add/Edit forms open inside its page area: NdFormFlow).</summary>
+        internal static frm_MainAdmin NdActive;
+
         public frm_MainAdmin()
         {
             InitializeComponent();
+            NdActive = this;
+            Administrator.NdFormFlow.Register();
 
         }
 
@@ -104,6 +110,7 @@ namespace OfflineRetailV2.UserControls
 
         private void HideAllBrowseForm(string VisibleControlName)
         {
+            NdUpdatePageHeader(VisibleControlName);
             foreach (UserControl uc in pnlBody.Children)
             {
                 if (uc.Name == VisibleControlName)
@@ -119,6 +126,7 @@ namespace OfflineRetailV2.UserControls
 
         private void HideAllBrowseForm()
         {
+            NdUpdatePageHeader(null);
             foreach (UserControl uc in pnlBody.Children)
             {
                 uc.Visibility = Visibility.Collapsed;
@@ -266,19 +274,26 @@ namespace OfflineRetailV2.UserControls
         {
 
             (Window.GetWindow(this) as MainWindow).btnFrontOffice.PreviewMouseLeftButtonDown += BtnFrontOffice_PreviewMouseLeftButtonDown;
-            pnlMenuHeader.Width = 140.0;
+            pnlMenuHeader.Width = NdMenuWide;
             imghide.Visibility = Visibility.Visible;
             imgshow.Visibility = Visibility.Collapsed;
             lbShowHideH.Text = "Hide";
-            btnECHeader.SetValue(Canvas.LeftProperty, 80.0);
+            btnECHeader.SetValue(Canvas.LeftProperty, 70.0);
+            NdSyncEdgeTab();
             //HideAllGroupItems();
             HideAllGroupItems1();
             //SetCustomNavBar();
             SetCustomNavBar1();
 
-            if (SelectedDocPanel != null)
+            // New design: land on the Admin Overview, except where setup forces a screen
+            // (first-run store setup / the built-in support login).
+            if (SelectedDocPanel != null && (SystemVariables.CurrentUserID == -1 || (SelectedDocPanel == mnuSettings && GeneralFunctions.GetRecordCount("StoreInfo") == 0)))
             {
                 SetItemsPanelFromSelectedGroup(SelectedDocPanel);
+            }
+            else
+            {
+                NdShowOverviewPage();
             }
 
 
@@ -395,7 +410,7 @@ namespace OfflineRetailV2.UserControls
         {
             bool boolProccedChanged = true;
             DockPanel dp = sender as DockPanel;
-            foreach (UIElement uI in MenuPanel.Children)
+            foreach (UIElement uI in NdMenuRows())
             {
                 if ((uI as DockPanel).Tag.ToString() == "99") continue; // Do not consider Exit
                 if ((uI as DockPanel).Tag.ToString() == "1")
@@ -417,6 +432,214 @@ namespace OfflineRetailV2.UserControls
 
 
 
+        // New design: admin side menu colours (selected row / other rows on the navy menu).
+        private static readonly SolidColorBrush NdMenuSelectedBrush = new SolidColorBrush(Colors.Transparent); // look: NdMenuRow style (Tag="1")
+        private static readonly SolidColorBrush NdMenuIdleBrush = new SolidColorBrush(Colors.Transparent);
+
+        // ---------------- New design: Admin Overview ----------------
+        private const double NdMenuWide = 258.0;
+        private const double NdMenuNarrow = 74.0;
+
+        /// <summary>All sidebar rows: the main list (MenuPanel) and the Tools section (MenuPanel2).</summary>
+        private System.Collections.Generic.List<UIElement> NdMenuRows()
+        {
+            System.Collections.Generic.List<UIElement> rows = new System.Collections.Generic.List<UIElement>();
+            // menu rows only: the page lists (subItem, ...) sit between them
+            foreach (UIElement u in MenuPanel.Children) if (u is DockPanel) rows.Add(u);
+            foreach (UIElement u in MenuPanel2.Children) if (u is DockPanel) rows.Add(u);
+            return rows;
+        }
+
+        private void NdSyncEdgeTab()
+        {
+            bool wide = pnlMenuHeader.Width > NdMenuNarrow;
+            pthEdgeHide.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
+            pthEdgeShow.Visibility = wide ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private void NdToggleOverview(bool show)
+        {
+            pnlOverview.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            pnlBody.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+            // overview: light panel behind white cards; screens: one white page (approved back-office pattern)
+            bdPage.Background = show ? new SolidColorBrush(Color.FromRgb(0xF5, 0xF7, 0xFB)) : Brushes.White;
+        }
+
+        // ---------------- New design: pages listed under the open area in the sidebar ----------------
+        private StackPanel NdSubPanelFor(DockPanel dp)
+        {
+            if (dp == mnuItem) return subItem;
+            if (dp == mnuCustomer) return subCustomer;
+            if (dp == mnuOrdering) return subOrdering;
+            if (dp == mnuInvoice) return subInvoice;
+            if (dp == mnuEmployee) return subEmployee;
+            if (dp == mnuDiscounts) return subDiscounts;
+            if (dp == mnuSettings) return subSettings;
+            return null;
+        }
+
+        private DockPanel NdRowForSubPanel(StackPanel sp)
+        {
+            foreach (DockPanel dp in new DockPanel[] { mnuItem, mnuCustomer, mnuOrdering, mnuInvoice, mnuEmployee, mnuDiscounts, mnuSettings })
+                if (NdSubPanelFor(dp) == sp) return dp;
+            return null;
+        }
+
+        private static string NdMainMenuFor(DockPanel dp, frm_MainAdmin f)
+        {
+            if (dp == f.mnuItem) return "Items";
+            if (dp == f.mnuCustomer) return "Customers";
+            if (dp == f.mnuOrdering) return "Ordering";
+            if (dp == f.mnuInvoice) return "Invoice";
+            if (dp == f.mnuEmployee) return "Employee";
+            if (dp == f.mnuDiscounts) return "Discounts";
+            if (dp == f.mnuSettings) return "Administrator";
+            return null;
+        }
+
+        /// <summary>Opens the selected area in the sidebar: its pages appear under it, every other area closes.</summary>
+        private void NdExpandSubMenu(DockPanel dp)
+        {
+            foreach (StackPanel sp in new StackPanel[] { subItem, subCustomer, subOrdering, subInvoice, subEmployee, subDiscounts, subSettings })
+                sp.Visibility = Visibility.Collapsed;
+
+            StackPanel panel = NdSubPanelFor(dp);
+            string mainMenu = NdMainMenuFor(dp, this);
+            if (panel == null || mainMenu == null || SystemVariables.Menu == null) return;
+
+            panel.Children.Clear();
+            foreach (System.Data.DataRow dr in SystemVariables.Menu.Rows)
+            {
+                if (dr["MainMenu"].ToString() != mainMenu) continue;
+                if (dr["Visible"].ToString() == "N") continue;
+                string name = dr["SubMenu"].ToString();
+
+                Grid g = new Grid();
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                System.Windows.Shapes.Path icon = new System.Windows.Shapes.Path
+                {
+                    Data = TryFindResource("ND.Icon." + Administrator.NdAdminUI.IconFor(name)) as Geometry,
+                    Style = TryFindResource("ND.IconPath") as Style,
+                    Width = 15,
+                    Height = 15,
+                    HorizontalAlignment = HorizontalAlignment.Left
+                };
+                icon.SetBinding(System.Windows.Shapes.Shape.StrokeProperty, new System.Windows.Data.Binding("Foreground") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.FindAncestor, typeof(Button), 1) });
+                g.Children.Add(icon);
+                TextBlock tb = new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+                // follow the button (white, navy + bold when selected): the theme's TextBlock style would grey it out
+                System.Windows.Data.RelativeSource btnSrc = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.FindAncestor, typeof(Button), 1);
+                tb.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding("Foreground") { RelativeSource = btnSrc });
+                tb.SetBinding(TextBlock.FontWeightProperty, new System.Windows.Data.Binding("FontWeight") { RelativeSource = btnSrc });
+                tb.SetBinding(TextBlock.FontSizeProperty, new System.Windows.Data.Binding("FontSize") { RelativeSource = btnSrc });
+                tb.SetBinding(TextBlock.FontFamilyProperty, new System.Windows.Data.Binding("FontFamily") { RelativeSource = btnSrc });
+                Grid.SetColumn(tb, 1);
+                g.Children.Add(tb);
+
+                Button b = new Button { Style = TryFindResource("NdSubItem") as Style, Content = g, Uid = name };
+                b.Click += (s, e) => ExecuteClickFromSubMenu(name);
+                panel.Children.Add(b);
+            }
+            panel.Visibility = Visibility.Visible;
+        }
+
+        // last page opened from the sidebar / section cards: names the list screen's title
+        private string _ndLastSub = "";
+
+        /// <summary>
+        /// Title + subtitle above the list screens (approved back-office pattern). Items and Customers carry
+        /// their own title row; overview, section pages and reports have none.
+        /// </summary>
+        private void NdUpdatePageHeader(string visibleName)
+        {
+            bool list = visibleName != null && visibleName.EndsWith("BrwUC") && !visibleName.StartsWith("frm_SM")
+                        && visibleName != "frmProductBrwUC" && visibleName != "frm_CustomerBrwUC" && visibleName != "frm_DummyBrwUC";
+            string t = _ndLastSub;
+            if (string.IsNullOrEmpty(t) || t.StartsWith("nb")) t = (lbHeading.Text ?? "").Replace("List of ", "").Trim();
+            pnlNdHeader.Visibility = list && t.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            tbNdTitle.Text = t;
+            tbNdSub.Text = t.Length > 0 ? "Manage and organize all your " + t.ToLower() + "." : "";
+
+            // approved list pattern (title row, row Edit/Delete, pager) for the list screen being opened
+            bool own = visibleName == "frmProductBrwUC" || visibleName == "frm_CustomerBrwUC";
+            if (list || own)
+            {
+                foreach (UIElement el in pnlBody.Children)
+                {
+                    UserControl uc = el as UserControl;
+                    if (uc == null || uc.Name != visibleName) continue;
+                    Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,
+                        new Action(() => Administrator.NdListDecorator.Decorate(uc, own, pnlNdHeader)));
+                    break;
+                }
+            }
+        }
+
+        /// <summary>Highlights the open page in the sidebar (called for sidebar clicks and section-card clicks).</summary>
+        private void NdMarkSubItem(string clickitem)
+        {
+            _ndLastSub = clickitem ?? "";
+            foreach (StackPanel sp in new StackPanel[] { subItem, subCustomer, subOrdering, subInvoice, subEmployee, subDiscounts, subSettings })
+            {
+                if (sp.Visibility != Visibility.Visible) continue;
+                bool found = false;
+                foreach (UIElement u in sp.Children)
+                {
+                    Button b = u as Button;
+                    if (b == null) continue;
+                    bool sel = b.Uid == clickitem;
+                    b.Tag = sel ? "sel" : null;
+                    found |= sel;
+                }
+                if (found)
+                {
+                    DockPanel row = NdRowForSubPanel(sp);
+                    if (row != null) row.Tag = "2"; // area stays open, the page carries the highlight
+                }
+            }
+        }
+
+        private void MnuOverview_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            NdShowOverviewPage();
+        }
+
+        /// <summary>Selects "Overview" in the sidebar and shows the work-area cards.</summary>
+        public void NdShowOverviewPage()
+        {
+            SetItemsPanelFromSelectedGroup(mnuOverview);
+            NdBuildOverview();
+        }
+
+        private void NdBuildOverview()
+        {
+            ovCards.Children.Clear();
+            NdAddOverviewCard(mnuItem, "Items", "Products, departments, categories and labels", "Tag", "Items");
+            NdAddOverviewCard(mnuCustomer, "Customers", "Customer records, groups and classes", "Person", "Customers");
+            NdAddOverviewCard(mnuOrdering, "Warehouse", "Purchase orders, receiving, transfers and vendors", "Store", "Ordering");
+            NdAddOverviewCard(mnuReport, "Reports", "Sales, stock and business reports", "BarChart", null);
+            NdAddOverviewCard(mnuInvoice, "Invoice", "Account invoices and payments", "Wallet", "Invoice");
+            NdAddOverviewCard(mnuEmployee, "Employee", "Staff, shifts and holidays", "UserCog", "Employee");
+            NdAddOverviewCard(mnuDiscounts, "Discounts", "Sale prices, discounts and offers", "Percent", "Discounts");
+            NdAddOverviewCard(mnuSettings, "Administrator", "Settings, tax, tenders, security and printers", "Sliders", "Administrator");
+        }
+
+        private void NdAddOverviewCard(DockPanel menu, string title, string desc, string icon, string mainMenu)
+        {
+            if (menu.Visibility != Visibility.Visible) return;
+            string footer;
+            if (mainMenu == null) footer = "Open reports";
+            else
+            {
+                int n = Administrator.NdAdminUI.CountSections(mainMenu);
+                footer = n == 1 ? "1 section" : n + " sections";
+            }
+            Button card = Administrator.NdAdminUI.BuildCard(this, title, desc, icon, footer);
+            card.PreviewMouseLeftButtonDown += (s, e) => SetItemsPanelFromSelectedGroup(menu);
+            ovCards.Children.Add(card);
+        }
+
         private void HideAllGroupItems1()
         {
 
@@ -433,16 +656,18 @@ namespace OfflineRetailV2.UserControls
 
         private void SetItemsPanelFromSelectedGroup(DockPanel dp)
         {
+            NdToggleOverview(dp == mnuOverview);
+            NdExpandSubMenu(dp);
             HideAllGroupItems1();
 
-            foreach (UIElement uI in MenuPanel.Children)
+            foreach (UIElement uI in NdMenuRows())
             {
                 //if ((uI as DockPanel).Tag.ToString() == "99") continue;
                 if ((uI as DockPanel).Name == dp.Name)
                 {
                     (uI as DockPanel).Tag = "1";
-                    if (SystemVariables.SelectedTheme == "Dark") (uI as DockPanel).Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64C0D9"));
-                    if (SystemVariables.SelectedTheme == "Light") (uI as DockPanel).Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64C0D9"));
+                    if (SystemVariables.SelectedTheme == "Dark") (uI as DockPanel).Background = NdMenuSelectedBrush;
+                    if (SystemVariables.SelectedTheme == "Light") (uI as DockPanel).Background = NdMenuSelectedBrush;
 
                     if ((uI as DockPanel).Name == "mnuCustomer") imgMenu_C.Source = this.FindResource("CustomerMenuS") as ImageSource;
                     if ((uI as DockPanel).Name == "mnuItem") imgMenu_P.Source = this.FindResource("ItemMenuS") as ImageSource;
@@ -466,8 +691,8 @@ namespace OfflineRetailV2.UserControls
                 else
                 {
                     (uI as DockPanel).Tag = "0";
-                    if (SystemVariables.SelectedTheme == "Dark") (uI as DockPanel).Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
-                    if (SystemVariables.SelectedTheme == "Light") (uI as DockPanel).Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
+                    if (SystemVariables.SelectedTheme == "Dark") (uI as DockPanel).Background = NdMenuIdleBrush;
+                    if (SystemVariables.SelectedTheme == "Light") (uI as DockPanel).Background = NdMenuIdleBrush;
 
                     /*foreach (UIElement ulsub in (uI as DockPanel).Children)
                     {
@@ -652,7 +877,7 @@ namespace OfflineRetailV2.UserControls
                     {
                         HideAllBrowseForm("frm_DummyBrwUC");
                         frm_DummyBrwUC.ParentForm = this;
-                        frm_DummyBrwUC.MenuHeader = "Ordering";
+                        frm_DummyBrwUC.MenuHeader = "Warehouse";
                         lbHeading.Text = "Reorder Reports";
                         (Window.GetWindow(this) as MainWindow).blurGrid.Visibility = Visibility.Visible;
                         Report.frm_ReorderReportDlg frm_ = new Report.frm_ReorderReportDlg();
@@ -941,16 +1166,18 @@ namespace OfflineRetailV2.UserControls
 
         private void SetItemsPanelFromSelectedGroupSpl(DockPanel dp)
         {
+            NdToggleOverview(dp == mnuOverview);
+            NdExpandSubMenu(dp);
             HideAllGroupItems1();
 
-            foreach (UIElement uI in MenuPanel.Children)
+            foreach (UIElement uI in NdMenuRows())
             {
                 //if ((uI as DockPanel).Tag.ToString() == "99") continue;
                 if ((uI as DockPanel).Name == dp.Name)
                 {
                     (uI as DockPanel).Tag = "1";
-                    if (SystemVariables.SelectedTheme == "Dark") (uI as DockPanel).Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#6EC1DA"));
-                    if (SystemVariables.SelectedTheme == "Light") (uI as DockPanel).Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64C0D9"));
+                    if (SystemVariables.SelectedTheme == "Dark") (uI as DockPanel).Background = NdMenuSelectedBrush;
+                    if (SystemVariables.SelectedTheme == "Light") (uI as DockPanel).Background = NdMenuSelectedBrush;
                     /*
                     foreach (UIElement ulsub in (uI as DockPanel).Children)
                     {
@@ -964,8 +1191,8 @@ namespace OfflineRetailV2.UserControls
                 else
                 {
                     (uI as DockPanel).Tag = "0";
-                    if (SystemVariables.SelectedTheme == "Dark") (uI as DockPanel).Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#364A5D"));
-                    if (SystemVariables.SelectedTheme == "Light") (uI as DockPanel).Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F9DAD"));
+                    if (SystemVariables.SelectedTheme == "Dark") (uI as DockPanel).Background = NdMenuIdleBrush;
+                    if (SystemVariables.SelectedTheme == "Light") (uI as DockPanel).Background = NdMenuIdleBrush;
 
                     /*foreach (UIElement ulsub in (uI as DockPanel).Children)
                     {
@@ -1979,22 +2206,23 @@ namespace OfflineRetailV2.UserControls
 
         private void BtnECHeader_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (pnlMenuHeader.Width > 50.0)
+            if (pnlMenuHeader.Width > NdMenuNarrow)
             {
-                pnlMenuHeader.Width = 50.0;
+                pnlMenuHeader.Width = NdMenuNarrow;
                 imghide.Visibility = Visibility.Collapsed;
                 imgshow.Visibility = Visibility.Visible;
                 lbShowHideH.Text = "Show";
-                btnECHeader.SetValue(Canvas.LeftProperty, -10.0);
+                btnECHeader.SetValue(Canvas.LeftProperty, 0.0);
             }
             else
             {
-                pnlMenuHeader.Width = 140.0;
+                pnlMenuHeader.Width = NdMenuWide;
                 imghide.Visibility = Visibility.Visible;
                 imgshow.Visibility = Visibility.Collapsed;
                 lbShowHideH.Text = "Hide";
-                btnECHeader.SetValue(Canvas.LeftProperty, 80.0);
+                btnECHeader.SetValue(Canvas.LeftProperty, 70.0);
             }
+            NdSyncEdgeTab();
         }
 
         private void SetCustomNavBar1()
@@ -2055,6 +2283,11 @@ namespace OfflineRetailV2.UserControls
                 //tabSetup1.Height = tabSetup1.Height - 41;
             }
 
+            // Consignors (Items section): hide when consignment is off in settings
+            if (Settings.IsConsignmentActive != 1)
+                Settings.DisableSpecificSubMenu("Items", "Consignors");
+            else if (SystemVariables.CurrentUserID <= 0 || SecurityPermission.AccessConsignorScreen)
+                Settings.EnableSpecificSubMenu("Items", "Consignors");
 
             if (SystemVariables.CurrentUserID == -1)
             {
@@ -2165,6 +2398,10 @@ namespace OfflineRetailV2.UserControls
                         Settings.DisableSpecificSubMenu("Items", "Families");
                         //nbBrand2.Visibility = Visibility.Collapsed;
                         //tabItem1.Height = tabItem1.Height - 41;
+                    }
+                    if ((!SecurityPermission.AccessConsignorScreen) || (Settings.IsConsignmentActive != 1))
+                    {
+                        Settings.DisableSpecificSubMenu("Items", "Consignors");
                     }
                     if (!SecurityPermission.AccessDepartmentScreen)
                     {
@@ -2289,6 +2526,11 @@ namespace OfflineRetailV2.UserControls
                     {
                         if (intNavProduct == 0) intNavProduct = 1;
                         if (intSetNavBarProduct == 0) intSetNavBarProduct = 5;
+                    }
+                    if (SecurityPermission.AccessConsignorScreen && Settings.IsConsignmentActive == 1)
+                    {
+                        if (intNavProduct == 0) intNavProduct = 1;
+                        if (intSetNavBarProduct == 0) intSetNavBarProduct = 6;
                     }
                     if (intNavProduct == 1)
                     {
@@ -2658,6 +2900,7 @@ namespace OfflineRetailV2.UserControls
 
         public void ExecuteClickFromSubMenu(string clickitem)
         {
+            NdMarkSubItem(clickitem);
 
             if (clickitem == "Check New Version")
             {
@@ -2930,6 +3173,26 @@ namespace OfflineRetailV2.UserControls
                 frm_BrandBrwUC.ParentForm = this;
                 frm_BrandBrwUC.FetchData();
                 lbHeading.Text = Properties.Resources.List_Families;
+            }
+
+            if (clickitem == "Consignors")
+            {
+                if (Settings.IsConsignmentActive != 1)
+                {
+                    DocMessage.MsgInformation("Consignment is not active.");
+                    return;
+                }
+                if (frm_ConsignorBrwUC == null)
+                {
+                    frm_ConsignorBrwUC = new frm_ConsignorBrwUC();
+                    frm_ConsignorBrwUC.Name = "frm_ConsignorBrwUC";
+                    pnlBody.Children.Add(frm_ConsignorBrwUC);
+                }
+
+                HideAllBrowseForm("frm_ConsignorBrwUC");
+                frm_ConsignorBrwUC.ParentForm = this;
+                frm_ConsignorBrwUC.FetchData();
+                lbHeading.Text = "List of Consignors";
             }
 
             if (clickitem == "Departments")
@@ -3423,7 +3686,7 @@ namespace OfflineRetailV2.UserControls
             {
                 HideAllBrowseForm("frm_DummyBrwUC");
                 frm_DummyBrwUC.ParentForm = this;
-                frm_DummyBrwUC.MenuHeader = "Ordering";
+                frm_DummyBrwUC.MenuHeader = "Warehouse";
                 lbHeading.Text = "Reorder Reports";
 
                 (Window.GetWindow(this) as MainWindow).blurGrid.Visibility = Visibility.Visible;

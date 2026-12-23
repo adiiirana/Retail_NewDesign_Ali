@@ -398,6 +398,31 @@ namespace PosDataObject
                 objSQlComm.Parameters["@Sync"].Value = syncf;
 
                 objSQlComm.ExecuteNonQuery();
+
+                // Consignment: adjust ProductSales/Tx/NTx and set ConsignorPayable (X and Z), same transaction
+                if (Settings.IsConsignmentActive == 1)
+                {
+                    objSQlComm.Parameters.Clear();
+                    objSQlComm.CommandText = "sp_CloseoutAdjustConsignment";
+                    objSQlComm.CommandType = CommandType.StoredProcedure;
+                    objSQlComm.Parameters.Add(new SqlParameter("@tax_inclusive", System.Data.SqlDbType.Char)).Value = taxinclude;
+                    objSQlComm.Parameters.Add(new SqlParameter("@CloseoutType", System.Data.SqlDbType.Char)).Value = CType;
+                    objSQlComm.Parameters.Add(new SqlParameter("@CloseoutID", System.Data.SqlDbType.Int)).Value = CID;
+                    objSQlComm.Parameters.Add(new SqlParameter("@Terminal", System.Data.SqlDbType.NVarChar)).Value = Terminal;
+                    objSQlComm.Parameters.Add(new SqlParameter("@Sync", System.Data.SqlDbType.Char)).Value = syncf;
+                    objSQlComm.ExecuteNonQuery();
+                }
+
+                // Consignor cash payout (Q) / rent cash (N): header totals and exclude from ProductSales
+                objSQlComm.Parameters.Clear();
+                objSQlComm.CommandText = "sp_CloseoutAdjustConsignorCash";
+                objSQlComm.CommandType = CommandType.StoredProcedure;
+                objSQlComm.Parameters.Add(new SqlParameter("@tax_inclusive", System.Data.SqlDbType.Char)).Value = taxinclude;
+                objSQlComm.Parameters.Add(new SqlParameter("@CloseoutType", System.Data.SqlDbType.Char)).Value = CType;
+                objSQlComm.Parameters.Add(new SqlParameter("@CloseoutID", System.Data.SqlDbType.Int)).Value = CID;
+                objSQlComm.Parameters.Add(new SqlParameter("@Terminal", System.Data.SqlDbType.NVarChar)).Value = Terminal;
+                objSQlComm.Parameters.Add(new SqlParameter("@Sync", System.Data.SqlDbType.Char)).Value = syncf;
+                objSQlComm.ExecuteNonQuery();
                 
                 objSQLTran.Commit();
                 objSQLTran.Dispose();
@@ -1172,9 +1197,16 @@ WHERE H.ID = @ID";
                 dtbl.Columns.Add("FreeAmount", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("LottoPayout", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("GiftAid", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("ConsignorPayoutCash", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("ConsignorRentCash", System.Type.GetType("System.String"));
 
                 while (objSQLReader.Read())
                 {
+                    string consignPayoutCash = "0";
+                    string consignRentCash = "0";
+                    try { consignPayoutCash = objSQLReader["ConsignorPayoutCash"].ToString(); } catch { }
+                    try { consignRentCash = objSQLReader["ConsignorRentCash"].ToString(); } catch { }
+
                     dtbl.Rows.Add(new object[] {objSQLReader["TaxedSales"].ToString(),
 												objSQLReader["NonTaxedSales"].ToString(),
 												objSQLReader["Tax1Exist"].ToString(),
@@ -1282,7 +1314,9 @@ WHERE H.ID = @ID";
                                                 objSQLReader["Free_Qty"].ToString(),
                                                 Functions.fnDouble(objSQLReader["Free_Amount"].ToString()).ToString("f"),
                                                 Functions.fnDouble(objSQLReader["LottoPayout"].ToString()).ToString("f"),
-                                                Functions.fnDouble(objSQLReader["GiftAid"].ToString()).ToString("f")
+                                                Functions.fnDouble(objSQLReader["GiftAid"].ToString()).ToString("f"),
+                                                Functions.fnDouble(consignPayoutCash).ToString("f"),
+                                                Functions.fnDouble(consignRentCash).ToString("f")
                     });
                 }
                 
@@ -1290,6 +1324,9 @@ WHERE H.ID = @ID";
                 objSQLReader.Dispose();
                 objSQlComm.Dispose();
                 sqlConn.Close();
+
+                if (Settings.TaxInclusive == "Y")
+                    ApplyNetSalesToHeader(dtbl);
 
                 return dtbl;
             }
@@ -1305,6 +1342,100 @@ WHERE H.ID = @ID";
 
                 return null;
             }
+        }
+
+        private void ApplyNetSalesToHeader(DataTable dtbl)
+        {
+            foreach (DataRow row in dtbl.Rows)
+            {
+                int closeoutId = Functions.fnInt32(row["CloseoutID"].ToString());
+                if (closeoutId == 0) continue;
+
+                double[] charged = FetchChargedCloseoutSales(closeoutId, row["CloseoutType"].ToString());
+                if (charged == null) continue;
+
+                row["ProductSales"] = charged[2].ToString("f");
+                row["ServiceSales"] = charged[0].ToString("f");
+                row["OtherSales"] = charged[1].ToString("f");
+                SplitSalesPair(row, "ProductNTx", "ProductTx", charged[2]);
+                SplitSalesPair(row, "ServiceNTx", "ServiceTx", charged[0]);
+                SplitSalesPair(row, "OtherNTx", "OtherTx", charged[1]);
+            }
+        }
+
+        private double[] FetchChargedCloseoutSales(int closeoutId, string closeoutType)
+        {
+            string closeoutMatch = closeoutType == "C"
+                ? "t.CloseOutID in (select cls.ID from closeout cls where cls.ConsolidatedID = @ID)"
+                : "t.CloseOutID = @ID";
+            string sql = " select isnull(inv.Coupon,0), "
+                + " isnull(sum(case when i.ProductType = 'S' then round(isnull(i.TaxIncludePrice,0),2) else 0 end),0), "
+                + " isnull(sum(case when i.ProductType = 'B' then round(isnull(i.TaxIncludePrice,0),2) else 0 end),0), "
+                + " isnull(sum(case when i.ProductType not in ('S','B','A','G','C','X','Z','H','I','O') then round(isnull(i.TaxIncludePrice,0),2) else 0 end),0) "
+                + " from item i "
+                + " inner join invoice inv on i.InvoiceNo = inv.ID "
+                + " inner join trans t on t.ID = inv.TransactionNo "
+                + " where t.TransType = 1 and inv.Status = 3 and isnull(i.Tagged,'') <> 'X' "
+                + " and inv.ID not in (select invoiceno from VoidInv) and " + closeoutMatch
+                + " group by inv.ID, inv.Coupon ";
+
+            SqlCommand cmd = new SqlCommand(sql, sqlConn);
+            cmd.CommandTimeout = 500;
+            SqlDataReader reader = null;
+            try
+            {
+                if (sqlConn.State == System.Data.ConnectionState.Closed) sqlConn.Open();
+                cmd.Parameters.Add(new SqlParameter("@ID", SqlDbType.Int)).Value = closeoutId;
+                reader = cmd.ExecuteReader();
+                double service = 0;
+                double other = 0;
+                double product = 0;
+                while (reader.Read())
+                {
+                    double[] parts = new double[] {
+                        Convert.ToDouble(reader.GetValue(1)),
+                        Convert.ToDouble(reader.GetValue(2)),
+                        Convert.ToDouble(reader.GetValue(3))
+                    };
+                    GeneralFunctions.SubtractProportional(parts, Convert.ToDouble(reader.GetValue(0)));
+                    service += parts[0];
+                    other += parts[1];
+                    product += parts[2];
+                }
+                return new double[] { service, other, product };
+            }
+            catch (SqlException)
+            {
+                return null;
+            }
+            finally
+            {
+                if (reader != null) reader.Close();
+                cmd.Dispose();
+                if (sqlConn.State == System.Data.ConnectionState.Open) sqlConn.Close();
+            }
+        }
+
+        private void SplitSalesPair(DataRow row, string nontaxedColumn, string taxedColumn, double netTotal)
+        {
+            decimal nontaxed = (decimal)Functions.fnDouble(row[nontaxedColumn].ToString());
+            decimal taxed = (decimal)Functions.fnDouble(row[taxedColumn].ToString());
+            decimal oldTotal = nontaxed + taxed;
+            decimal target = Math.Round((decimal)netTotal, 2, MidpointRounding.AwayFromZero);
+            decimal newNontaxed;
+            decimal newTaxed;
+            if (oldTotal == 0)
+            {
+                newNontaxed = target;
+                newTaxed = 0;
+            }
+            else
+            {
+                newNontaxed = Math.Round(target * nontaxed / oldTotal, 2, MidpointRounding.AwayFromZero);
+                newTaxed = target - newNontaxed;
+            }
+            row[nontaxedColumn] = ((double)newNontaxed).ToString("f");
+            row[taxedColumn] = ((double)newTaxed).ToString("f");
         }
 
         #endregion

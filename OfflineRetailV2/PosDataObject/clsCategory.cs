@@ -62,6 +62,7 @@ namespace PosDataObject
         private string strBookerDeptID = "";
         private string strImportFrom = "";
         private byte[] bytCategoryPhoto;
+        private bool? blShowOnlyPhoto;
 
         #endregion
 
@@ -306,6 +307,12 @@ namespace PosDataObject
             set { bytCategoryPhoto = value; }
         }
 
+        public bool ShowOnlyPhoto
+        {
+            get { return blShowOnlyPhoto == true; }
+            set { blShowOnlyPhoto = value; }
+        }
+
         #endregion
 
         public int GetParentCategoryLevel(int gid)
@@ -520,12 +527,12 @@ namespace PosDataObject
                               + " POSScreenStyle, POSFontType, POSFontSize, POSFontColor, IsBold, IsItalics,MaxItemsforPOS, POSScreenColor,"
                               + " CreatedBy, CreatedOn, LastChangedBy, LastChangedOn,POSItemFontColor,AddToPOSScreen, "
                               + " PrintBarCode,NoPriceOnLabel,FoodStampEligibleForProduct,ScaleBarCode,AllowZeroStock,DisplayStockinPOS,"
-                              + " ProductStatus,RepairPromptForTag,NonDiscountable,QtyToPrint,LabelType,MinimumAge, BookerCategoryID, BookerDeptID, ImportFrom,ParentCategory,ParentCategoryLevel, CategoryPhoto) "
+                              + " ProductStatus,RepairPromptForTag,NonDiscountable,QtyToPrint,LabelType,MinimumAge, BookerCategoryID, BookerDeptID, ImportFrom,ParentCategory,ParentCategoryLevel, CategoryPhoto, ShowOnlyPhoto) "
                               + " values ( @CategoryID,@Description, @FoodStampEligible,@PosDisplayOrder,@POSBackground, @POSScreenStyle, "
                               + " @POSFontType, @POSFontSize, @POSFontColor, @IsBold, @IsItalics,@MaxItemsforPOS, @POSScreenColor,"
                               + " @CreatedBy, @CreatedOn, @LastChangedBy, @LastChangedOn,@POSItemFontColor,@AddToPOSScreen, "
                               + " @PrintBarCode,@NoPriceOnLabel,@FoodStampEligibleForProduct,@ScaleBarCode,@AllowZeroStock,@DisplayStockinPOS,"
-                              + " @ProductStatus,@RepairPromptForTag,@NonDiscountable,@QtyToPrint,@LabelType,@MinimumAge, @BookerCategoryID, @BookerDeptID, @ImportFrom,@ParentCategory,@ParentCategoryLevel, @CategoryPhoto) "
+                              + " @ProductStatus,@RepairPromptForTag,@NonDiscountable,@QtyToPrint,@LabelType,@MinimumAge, @BookerCategoryID, @BookerDeptID, @ImportFrom,@ParentCategory,@ParentCategoryLevel, @CategoryPhoto, @ShowOnlyPhoto) "
                               + " select @@IDENTITY as ID ";
 
             objSQlComm.Parameters.Clear();
@@ -576,6 +583,7 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@ParentCategoryLevel", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters["@ParentCategoryLevel"].Value = intParentCategoryLevel;
                 objSQlComm.Parameters.Add(new SqlParameter("@CategoryPhoto", System.Data.SqlDbType.Image));
+                objSQlComm.Parameters.Add(new SqlParameter("@ShowOnlyPhoto", System.Data.SqlDbType.Bit));
 
                 objSQlComm.Parameters["@PrintBarCode"].Value = strPrintBarCode;
                 objSQlComm.Parameters["@NoPriceOnLabel"].Value = strNoPriceOnLabel;
@@ -613,6 +621,7 @@ namespace PosDataObject
                 objSQlComm.Parameters["@BookerDeptID"].Value = strBookerDeptID;
                 objSQlComm.Parameters["@ImportFrom"].Value = strImportFrom;
                 objSQlComm.Parameters["@CategoryPhoto"].Value = bytCategoryPhoto == null ? Convert.DBNull : (object)bytCategoryPhoto;
+                objSQlComm.Parameters["@ShowOnlyPhoto"].Value = blShowOnlyPhoto == true;
 
 
                 objsqlReader = objSQlComm.ExecuteReader();
@@ -655,7 +664,9 @@ namespace PosDataObject
                               + " ScaleBarCode=@ScaleBarCode,AllowZeroStock=@AllowZeroStock,DisplayStockinPOS=@DisplayStockinPOS,"
                               + " ProductStatus=@ProductStatus,RepairPromptForTag=@RepairPromptForTag,NonDiscountable=@NonDiscountable,"
                               + " QtyToPrint=@QtyToPrint,LabelType=@LabelType,MinimumAge=@MinimumAge, "
-                              + " LastChangedBy=@LastChangedBy, LastChangedOn=@LastChangedOn,ParentCategory=@ParentCategory,ParentCategoryLevel=@ParentCategoryLevel ,isUpdated = 1, UpdatedDate = GETDATE(), CategoryPhoto=@CategoryPhoto  where ID = @ID";
+                              + " LastChangedBy=@LastChangedBy, LastChangedOn=@LastChangedOn,ParentCategory=@ParentCategory,ParentCategoryLevel=@ParentCategoryLevel ,isUpdated = 1, UpdatedDate = GETDATE(), CategoryPhoto=@CategoryPhoto"
+                              + (blShowOnlyPhoto.HasValue ? ", ShowOnlyPhoto=@ShowOnlyPhoto" : "")
+                              + "  where ID = @ID";
 
             objSQlComm.Parameters.Clear();
             try
@@ -701,6 +712,10 @@ namespace PosDataObject
                 objSQlComm.Parameters.Add(new SqlParameter("@ParentCategoryLevel", System.Data.SqlDbType.Int));
                 objSQlComm.Parameters["@ParentCategoryLevel"].Value = intParentCategoryLevel;
                 objSQlComm.Parameters.Add(new SqlParameter("@CategoryPhoto", System.Data.SqlDbType.Image));
+                if (blShowOnlyPhoto.HasValue)
+                {
+                    objSQlComm.Parameters.Add(new SqlParameter("@ShowOnlyPhoto", System.Data.SqlDbType.Bit));
+                }
 
                 objSQlComm.Parameters["@PrintBarCode"].Value = strPrintBarCode;
                 objSQlComm.Parameters["@NoPriceOnLabel"].Value = strNoPriceOnLabel;
@@ -734,6 +749,10 @@ namespace PosDataObject
                 objSQlComm.Parameters["@POSItemFontColor"].Value = strPOSItemFontColor;
                 objSQlComm.Parameters["@AddToPOSScreen"].Value = strAddToPOSScreen;
                 objSQlComm.Parameters["@CategoryPhoto"].Value = bytCategoryPhoto == null ? Convert.DBNull : (object)bytCategoryPhoto;
+                if (blShowOnlyPhoto.HasValue)
+                {
+                    objSQlComm.Parameters["@ShowOnlyPhoto"].Value = blShowOnlyPhoto.Value;
+                }
 
 
                 objSQlComm.ExecuteNonQuery();
@@ -1045,6 +1064,7 @@ namespace PosDataObject
                 dtbl.Columns.Add("LabelType", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("MinimumAge", System.Type.GetType("System.String"));
                 dtbl.Columns.Add("ParentCategory", System.Type.GetType("System.String"));
+                dtbl.Columns.Add("ShowOnlyPhoto", System.Type.GetType("System.Boolean"));
 
 
                 while (objSQLReader.Read())
@@ -1078,7 +1098,8 @@ namespace PosDataObject
                                                 objSQLReader["QtyToPrint"].ToString(),
                                                 objSQLReader["LabelType"].ToString(),
                                                 objSQLReader["MinimumAge"].ToString(),
-                                                objSQLReader["ParentCategory"].ToString()
+                                                objSQLReader["ParentCategory"].ToString(),
+                                                objSQLReader["ShowOnlyPhoto"] != DBNull.Value && Convert.ToBoolean(objSQLReader["ShowOnlyPhoto"])
                                                 });
                 }
 

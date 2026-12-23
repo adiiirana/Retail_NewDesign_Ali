@@ -13,6 +13,8 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using OfflineRetailV2.Data;
 using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
 using DevExpress.Xpf.Editors;
 
 
@@ -146,6 +148,7 @@ namespace OfflineRetailV2
             set { fcalledform = value; }
         }
 
+        public Action<string> LookupKeyHandler { get; set; }
 
 
         public PasswordBox EditControlP
@@ -309,6 +312,13 @@ namespace OfflineRetailV2
 
         private void WriteCharacter(string Ch, RoutedEventArgs e)
         {
+            if (LookupKeyHandler != null)
+            {
+                LookupKeyHandler(Ch);
+                if (e != null) e.Handled = true;
+                return;
+            }
+
             if (boolIsWindow)
             {
                 if (!bDirectKey)
@@ -1985,8 +1995,35 @@ namespace OfflineRetailV2
             }
         }
 
+        protected override void OnSourceInitialized(EventArgs e)
+        {
+            base.OnSourceInitialized(e);
+            if (LookupKeyHandler == null) return;
+
+            WindowInteropHelper helper = new WindowInteropHelper(this);
+            if (helper.Handle == IntPtr.Zero) return;
+            int exStyle = GetWindowLong(helper.Handle, GWL_EXSTYLE);
+            SetWindowLong(helper.Handle, GWL_EXSTYLE, exStyle | WS_EX_NOACTIVATE);
+        }
+
+        private const int GWL_EXSTYLE = -20;
+        private const int WS_EX_NOACTIVATE = 0x08000000;
+
+        [DllImport("user32.dll", EntryPoint = "GetWindowLong")]
+        private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+        [DllImport("user32.dll", EntryPoint = "SetWindowLong")]
+        private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            if (LookupKeyHandler != null)
+            {
+                btn4.Content = btn4.Content.ToString().Replace("$", SystemVariables.CurrencySymbol);
+                this.Topmost = true;
+                return;
+            }
+
             if (boolIsWindow)
             {
                 if (fcalledform == null)

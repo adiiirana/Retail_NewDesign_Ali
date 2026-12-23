@@ -41,6 +41,9 @@ namespace OfflineRetailV2.UserControls.POSSection
         private bool cardsReady;
         private bool isRendering;
         private bool surfaceReady;
+        private FullKeyboard fkybrd;
+        private bool IsAboutFullKybrdOpen;
+        private bool bOpenKeyBrd;
 
         public POSControl POSForm
         {
@@ -58,6 +61,7 @@ namespace OfflineRetailV2.UserControls.POSSection
 
         private void OnCloseCommand(object obj)
         {
+            CloseKeyboards();
             Close();
         }
 
@@ -87,6 +91,7 @@ namespace OfflineRetailV2.UserControls.POSSection
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            CloseKeyboards();
             if (tmrScale != null)
             {
                 tmrScale.Stop();
@@ -99,6 +104,69 @@ namespace OfflineRetailV2.UserControls.POSSection
             }
         }
 
+        private void CloseKeyboards()
+        {
+            if (fkybrd != null)
+            {
+                fkybrd.Closing -= FKybrd_Closing;
+                try { fkybrd.Close(); } catch { }
+                fkybrd = null;
+            }
+            IsAboutFullKybrdOpen = false;
+            bOpenKeyBrd = false;
+        }
+        private void FKybrd_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            IsAboutFullKybrdOpen = false;
+            bOpenKeyBrd = false;
+            fkybrd = null;
+            e.Cancel = false;
+        }
+        private void OpenTouchKeyboard(object sender)
+        {
+            if (Settings.UseTouchKeyboardInPOS == "N") return;
+            if (IsAboutFullKybrdOpen && fkybrd != null) return;
+
+            CloseKeyboards();
+
+            fkybrd = new FullKeyboard();
+            var tb = sender as TextBox;
+            var location = tb != null
+                ? tb.PointToScreen(new Point(0, 0))
+                : new Point(0, 0);
+            fkybrd.Left = GeneralFunctions.fnInt32((SystemParameters.WorkArea.Width - 800) / 2);
+            if (location.Y + 35 + 320 > SystemParameters.WorkArea.Height)
+                fkybrd.Top = location.Y - 35 - 320;
+            else
+                fkybrd.Top = location.Y + 35;
+
+            fkybrd.Height = 320;
+            fkybrd.Width = 800;
+            fkybrd.IsWindow = true;
+            fkybrd.calledform = this;
+            fkybrd.Closing += FKybrd_Closing;
+            fkybrd.Show();
+            IsAboutFullKybrdOpen = true;
+        }
+
+        private void TxtSearch_GotFocus(object sender, RoutedEventArgs e)
+        {
+            if (bOpenKeyBrd) return;
+            OpenTouchKeyboard(sender);
+        }
+        private void TxtSearch_LostFocus(object sender, RoutedEventArgs e)
+        {
+            if (fkybrd != null && fkybrd.IsActive) return;
+        }
+
+        private void TxtSearch_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (Settings.UseTouchKeyboardInPOS != "Y") return;
+            bOpenKeyBrd = true;
+            OpenTouchKeyboard(sender);
+            Dispatcher.BeginInvoke(new Action(() => { bOpenKeyBrd = false; }),
+                DispatcherPriority.Input);
+        }
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Escape)
@@ -115,6 +183,7 @@ namespace OfflineRetailV2.UserControls.POSSection
 
         private void BtnClose_Click(object sender, RoutedEventArgs e)
         {
+            CloseKeyboards();
             Close();
         }
 

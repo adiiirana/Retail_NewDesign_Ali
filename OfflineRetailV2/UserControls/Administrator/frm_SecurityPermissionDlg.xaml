@@ -86,7 +86,13 @@
                     <ColumnDefinition Width="*"></ColumnDefinition>
                     <ColumnDefinition Width="Auto"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Title"  x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- NdTitleTile: approved back-office header icon -->
+                    <Border Width="42" Height="42" CornerRadius="10" Background="#2E3A5C" Margin="6,0,0,0" VerticalAlignment="Center">
+                        <Path Data="M4,20 H8 L19,9 L15,5 L4,16 Z M13,7 L17,11" Stroke="#FFFFFF" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="17" Height="17"/>
+                    </Border>
+                    <TextBlock Text="Title"  x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
+                </StackPanel>
                 <Grid Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,20,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"></ColumnDefinition>
@@ -110,7 +116,7 @@
                 <dxe:ToggleSwitch ContentPlacement="Far" HorizontalAlignment="Right" UncheckedStateContent="Check / Uncheck All" CheckedStateContent="Check / Uncheck All"  x:Name="chkAll" Checked="ChkAll_Checked" Unchecked="ChkAll_Checked"/>
                 <dxg:GridControl Grid.Row="4" ShowBorder="False" AutoExpandAllGroups="False" x:Name="grdPermission" CustomRowFilter="GrdPermission_CustomRowFilter" AsyncOperationCompleted="GrdPermission_AsyncOperationCompleted" EndGrouping="GrdPermission_EndGrouping" CustomGroupDisplayText="GrdPermission_CustomGroupDisplayText">
                     <dxg:GridControl.View>
-                        <dxg:TableView  x:Name="gridView1" GroupRowStyle="{DynamicResource GroupStyle}" AllowGrouping="True" NavigationStyle="Cell" ShowColumnHeaders="False" LeftGroupAreaIndent="0" FadeSelectionOnLostFocus="False" CellValueChanging="GridView1_CellValueChanging" >
+                        <dxg:TableView  x:Name="gridView1" GroupRowStyle="{DynamicResource GroupStyle}" AllowGrouping="True" NavigationStyle="Cell" ShowColumnHeaders="False" LeftGroupAreaIndent="0" FadeSelectionOnLostFocus="False" CellValueChanging="GridView1_CellValueChanging" CellValueChanged="GridView1_CellValueChanged" >
                             
                             <dxg:TableView.GroupValueTemplate>
                                 <DataTemplate>

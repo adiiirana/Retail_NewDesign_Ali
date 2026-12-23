@@ -9,7 +9,7 @@
          xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
         xmlns:pcc="clr-namespace:POSControls"
         AllowsTransparency="True"  WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
-        Title="" Foreground="#0B1F4D"  Width="1000" Height="780" Loaded="frmPOSTenderDlg_Load"
+        Title="" Foreground="#0B1F4D"  Width="1000" Height="768" Loaded="frmPOSTenderDlg_Load"
         Closing="frmPOSTenderDlg_FormClosing">
     <Window.Resources>
         <ResourceDictionary>
@@ -435,7 +435,18 @@
                         <!-- invoice / clerk / time -->
                         <Border Grid.Row="0" Margin="0,0,0,10" Padding="0">
                         <StackPanel>
-                            <TextBlock Text="Invoice 11" x:Name="lbInvoice" FontFamily="{StaticResource ND.Font.Bold}" FontSize="19" Foreground="#0B1F4D"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Invoice 11" x:Name="lbInvoice" FontFamily="{StaticResource ND.Font.Bold}" FontSize="19" Foreground="#0B1F4D" VerticalAlignment="Center"/>
+                                <!-- Custom Invoice Number (General Settings > POS): letters and digits, up to 50 characters -->
+                                <dxe:TextEdit x:Name="txtCustomInvoiceNo" Visibility="Collapsed" Width="150" Height="30" Margin="6,0,0,0"
+                                              MaxLength="50"
+                                              FontFamily="{StaticResource ND.Font.Bold}" FontSize="15" Foreground="#0B1F4D" VerticalAlignment="Center"
+                                              GotFocus="CustomInvoiceNo_GotFocus" LostFocus="CustomInvoiceNo_LostFocus"
+                                              PreviewMouseLeftButtonDown="CustomInvoiceNo_PreviewMouseLeftButtonDown"
+                                              PreviewTextInput="CustomInvoiceNo_PreviewTextInput"
+                                              EditValueChanged="CustomInvoiceNo_EditValueChanged"
+                                              ToolTip="Invoice number: letters and digits, up to 50 characters, not already used"/>
+                            </StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
                                 <TextBlock Text="Clerk # ADMIN" x:Name="lbClerk" FontFamily="{StaticResource ND.Font.Regular}" FontSize="12.5" Foreground="#6B7389"/>
                                 <TextBlock Text="  ·  " FontSize="12.5" Foreground="#6B7389"/>

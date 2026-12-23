@@ -1352,7 +1352,7 @@
 
                                 <Border Grid.Row="0" Style="{DynamicResource PurpleBorder}">
                                     <TextBlock Style="{DynamicResource PurpleBorderInfo}" TextWrapping="Wrap"
-                                               Text="Set the order of payment buttons shown on the POS screen. The first five tenders will appear as payment options."/>
+                                               Text="Set order of payment buttons shown on POS screen. The first five appear as buttons. If there are more than five, fifth button becomes More and lists the rest."/>
                                 </Border>
 
                                 <Grid Grid.Row="2">
@@ -1888,6 +1888,8 @@
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="3"/>
                                             <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="3"/>
+                                            <RowDefinition Height="Auto"/>
 
                                         </Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions>
@@ -1942,7 +1944,11 @@ Unchecked="RgCustInfo_0_Checked"/>
                   x:Name="chkAllowCategorySale"
                   Checked="ChkAllowCategorySale_Checked"
                   Unchecked="ChkAllowCategorySale_Checked"/>
+                                        <dxe:ToggleSwitch FontSize="15" ContentPlacement="Far" HorizontalAlignment="Left" Grid.Row="26" Grid.Column="2"
+                                                          CheckedStateContent="Enable Consignment" UncheckedStateContent="Enable Consignment"
+                                                          x:Name="chkConsignmentMode" Checked="ChkConsignmentMode_Changed" Unchecked="ChkConsignmentMode_Changed"/>
                                         <dxe:ToggleSwitch FontSize="15" ContentPlacement="Far" HorizontalAlignment="Left" Grid.Row="26" Grid.Column="0" CheckedStateContent="Sub Total With Qty" UncheckedStateContent="Sub Total With Qty" x:Name="chkSubTotalWithQty" Checked="ChkPrintBlindDrop_Checked" Unchecked="ChkPrintBlindDrop_Checked"/>
+                                        <dxe:ToggleSwitch FontSize="15" ContentPlacement="Far" HorizontalAlignment="Left" Grid.Row="28" Grid.Column="0" CheckedStateContent="Custom Invoice Number" UncheckedStateContent="Custom Invoice Number" x:Name="chkCustomInvoiceNo" Checked="ChkPrintBlindDrop_Checked" Unchecked="ChkPrintBlindDrop_Checked"/>
 
                                         <dxe:ToggleSwitch FontSize="15" ContentPlacement="Far" HorizontalAlignment="Left" Grid.Row="8" Grid.Column="2" CheckedStateContent="Display Lane Closed" UncheckedStateContent="Display Lane Closed" x:Name="chkPOS120" Checked="ChkPrintBlindDrop_Checked" Unchecked="ChkPrintBlindDrop_Checked"/>
                                         
@@ -1972,6 +1978,9 @@ Unchecked="RgCustInfo_0_Checked"/>
                                                         <RowDefinition Height="3"/>
                                                         <RowDefinition Height="Auto"/>
                                                         <RowDefinition Height="3"/>
+                                                        <RowDefinition Height="Auto"/>
+                                                        <RowDefinition Height="3"/>
+                                                        <!-- Row 6: SumUp, under Teya (the last column has no width left) -->
                                                         <RowDefinition Height="Auto"/>
                                                     </Grid.RowDefinitions>
                                                     <Grid.ColumnDefinitions>
@@ -2011,7 +2020,7 @@ Unchecked="RgCustInfo_0_Checked"/>
 
                                                     <!-- Teya is now left-aligned perfectly in Column 6 underneath Live and Test Mode -->
                                                     <RadioButton FontSize="15.5" Grid.Row="4" Grid.Column="6" Content="Teya" x:Name="rgPaymentGateway_9" GroupName="15" Checked="RgPaymentGateway_0_Checked" Unchecked="RgPaymentGateway_0_Checked"/>
-                                                    <RadioButton FontSize="15.5" Grid.Row="4" Grid.Column="8" Content="SumUp" x:Name="rgPaymentGateway_10" GroupName="15" Checked="RgPaymentGateway_0_Checked" Unchecked="RgPaymentGateway_0_Checked"/>
+                                                    <RadioButton FontSize="15.5" Grid.Row="6" Grid.Column="6" Content="SumUp" x:Name="rgPaymentGateway_10" GroupName="15" Checked="RgPaymentGateway_0_Checked" Unchecked="RgPaymentGateway_0_Checked"/>
 
                                                     <dxe:ToggleSwitch FontSize="15" ContentPlacement="Far" HorizontalAlignment="Left" Grid.Row="4" Grid.Column="6" CheckedStateContent="Signature Required" UncheckedStateContent="Signature Required" x:Name="chkPrecidiaSign" Visibility="Hidden"/>
                                                 </Grid>
@@ -2423,6 +2432,7 @@ Unchecked="RgCustInfo_0_Checked"/>
                                                                 </Border>
                                                             </Grid>
                                                         </TabItem>
+
                                                         <TabItem x:Name="tp10" Header="SumUp">
                                                             <Grid>
                                                                 <Grid.RowDefinitions>
@@ -2470,8 +2480,8 @@ Unchecked="RgCustInfo_0_Checked"/>
                                                                 <TextBlock Grid.Row="6" Grid.Column="4" Text="Reader ID"/>
                                                                 <dxe:TextEdit Height="25" Grid.Row="6" Grid.Column="6" x:Name="txtSumUpReaderId" IsReadOnly="True"/>
 
-                                                                <dxe:ToggleSwitch ContentPlacement="Far" HorizontalAlignment="Left" Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="3" x:Name="chkSumUpCardForm" CheckedStateContent="Card details (sandbox test only)" UncheckedStateContent="Card details (sandbox test only)" ToolTip="Card details popup at the till. Only accepted for a SumUp sandbox account." IsChecked="True" Checked="ChkSumUpMethod_Checked" Unchecked="ChkSumUpMethod_Checked"/>
-                                                                <dxe:ToggleSwitch ContentPlacement="Far" HorizontalAlignment="Left" Grid.Row="8" Grid.Column="4" Grid.ColumnSpan="3" x:Name="chkSumUpSolo" CheckedStateContent="Solo card reader (till payments)" UncheckedStateContent="Solo card reader (till payments)" IsChecked="True" Checked="ChkSumUpMethod_Checked" Unchecked="ChkSumUpMethod_Checked"/>
+                                                                <dxe:ToggleSwitch ContentPlacement="Far" HorizontalAlignment="Left" Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="3" x:Name="chkSumUpCardForm" CheckedStateContent="Card details" UncheckedStateContent="Card details" IsChecked="True" Checked="ChkSumUpMethod_Checked" Unchecked="ChkSumUpMethod_Checked"/>
+                                                                <dxe:ToggleSwitch ContentPlacement="Far" HorizontalAlignment="Left" Grid.Row="8" Grid.Column="4" Grid.ColumnSpan="3" x:Name="chkSumUpSolo" CheckedStateContent="Solo card reader" UncheckedStateContent="Solo card reader" IsChecked="True" Checked="ChkSumUpMethod_Checked" Unchecked="ChkSumUpMethod_Checked"/>
 
                                                                 <Grid Grid.Row="10" Grid.ColumnSpan="7">
                                                                     <Grid.ColumnDefinitions>
@@ -4998,8 +5008,6 @@ Click on the  'Retrieve Tokens' button to retrieve Access Token and Refresh Toke
                             <StackPanel Grid.Row="2" Orientation="Horizontal">
                                 <Button Tag="Refresh / Re-check" Content="{StaticResource ND.Icon.Refresh}" Height="46" Padding="12,0" FontSize="15" x:Name="btnSumUpRefresh"
                     Style="{StaticResource GsAddButton}" Click="BtnSumUpRefresh_Click"/>
-                                <Button Tag="Refund Selected" Content="{StaticResource GsUndoIcon}" Height="46" Margin="8,0,0,0" Padding="12,0" FontSize="15" x:Name="btnSumUpRefundSelected"
-                    Style="{StaticResource GsDeleteButton}" Click="BtnSumUpRefundSelected_Click"/>
                                 <Button Tag="Open Payment Page" Content="{StaticResource GsExternalIcon}" Height="46" Margin="8,0,0,0" Padding="12,0" FontSize="15" x:Name="btnSumUpOpenPay"
                     Style="{StaticResource GsEditButton}" Click="BtnSumUpOpenPay_Click"/>
                                 <Button Tag="Pay Checkout (Sandbox Test)" Content="{StaticResource ND.Icon.Card}" Height="46" Margin="8,0,0,0" Padding="12,0" FontSize="15" x:Name="btnSumUpPayForm"
@@ -5032,8 +5040,6 @@ Click on the  'Retrieve Tokens' button to retrieve Access Token and Refresh Toke
                                 <dxg:GridColumn FieldName="Status" Header="Status" Width="90"/>
                                 <dxg:GridColumn FieldName="CheckoutId" Header="SumUp Checkout ID" Width="210"/>
                                 <dxg:GridColumn FieldName="TransactionCode" Header="Txn Code" Width="110"/>
-                                <dxg:GridColumn FieldName="CheckoutReference" Header="Reference" Width="190"/>
-                                <dxg:GridColumn FieldName="ClientTransactionId" Header="Reader / Original Txn ID" Width="290"/>
                                 <dxg:GridColumn FieldName="ErrorMessage" Header="Error" Width="300"/>
                                 <dxg:GridColumn FieldName="PayUrl" Header="Payment Page" Width="300"/>
                             </dxg:GridControl>
@@ -5061,4 +5067,3 @@ Click on the  'Retrieve Tokens' button to retrieve Access Token and Refresh Toke
         </Border>
     </Grid>
 </Window>
-

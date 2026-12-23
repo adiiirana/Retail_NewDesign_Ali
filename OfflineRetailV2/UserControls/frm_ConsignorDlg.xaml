@@ -1,0 +1,391 @@
+<Window x:Class="OfflineRetailV2.UserControls.frm_ConsignorDlg"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:OfflineRetailV2.UserControls"
+        mc:Ignorable="d"
+        xmlns:cc="clr-namespace:OfflineRetailV2.Controls"
+        xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+        xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+        xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+        AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
+        Title="" Foreground="White" Width="1024" Height="720" Loaded="Window_Loaded" Closing="Window_Closing">
+    <cc:ModalWindow x:Name="ModalWindow">
+        <Grid Margin="9">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"></ColumnDefinition>
+                    <ColumnDefinition Width="Auto"></ColumnDefinition>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- NdTitleTile: approved back-office header icon -->
+                    <Border Width="42" Height="42" CornerRadius="10" Background="#2E3A5C" Margin="6,0,0,0" VerticalAlignment="Center">
+                        <Path Data="M4,20 H8 L19,9 L15,5 L4,16 Z M13,7 L17,11" Stroke="#FFFFFF" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="17" Height="17"/>
+                    </Border>
+                    <TextBlock Text="Title" x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
+                </StackPanel>
+                <Grid Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,20,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"></ColumnDefinition>
+                        <ColumnDefinition Width="9"></ColumnDefinition>
+                        <ColumnDefinition Width="Auto"></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Content="CANCEL" Height="35" Width="120" FontFamily="{StaticResource OSSemiBold}" 
+                        Style="{DynamicResource CancelButtonStyle}" x:Name="btnCancel" Click="BtnCancel_Click" />
+                    <Button Grid.Column="2" Content="SAVE" Height="35" Width="120" FontFamily="{StaticResource OSSemiBold}" 
+                        Style="{DynamicResource SaveButtonStyle}" x:Name="btnLogin" Click="BtnLogin_Click"/>
+                </Grid>
+            </Grid>
+
+            <Grid Grid.Row="2" Margin="0,9,0,0">
+                <TabControl x:Name="tcConsignor" SelectionChanged="TcConsignor_SelectionChanged"
+                            Padding="2" Background="Transparent" Foreground="White"
+                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                            BorderThickness="0,1.5,0,0" OverridesDefaultStyle="True">
+                    <TabControl.BorderBrush>
+                        <SolidColorBrush Color="#4F9DAD" Opacity="0.49"/>
+                    </TabControl.BorderBrush>
+                    <TabControl.Template>
+                        <ControlTemplate TargetType="{x:Type TabControl}">
+                            <Grid x:Name="templateRoot" ClipToBounds="true" SnapsToDevicePixels="true" KeyboardNavigation.TabNavigation="Local">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <!-- UniformGrid keeps all tabs on one row (TabPanel wraps) -->
+                                <UniformGrid x:Name="headerPanel" Rows="1" Columns="5" Background="Transparent"
+                                             IsItemsHost="true" Margin="8,8,8,0" KeyboardNavigation.TabIndex="1" Panel.ZIndex="1"/>
+                                <Border x:Name="contentPanel" BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}"
+                                        KeyboardNavigation.DirectionalNavigation="Contained" Grid.Row="1"
+                                        KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local">
+                                    <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"
+                                                      SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                </Border>
+                            </Grid>
+                        </ControlTemplate>
+                    </TabControl.Template>
+                    <TabItem x:Name="tpGeneral" Style="{DynamicResource OuterPOSTabItemStyle}">
+                        <TabItem.Header>
+                            <TextBlock Text="General" Style="{DynamicResource TabItemText}"/>
+                        </TabItem.Header>
+                        <Grid Margin="9,6,9,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="2"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="2"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Column 1: Primary info + Address (one field per row) -->
+                            <StackPanel Grid.Column="0" Margin="4,0,8,0">
+                                <Border Style="{DynamicResource PurpleBorder}" Margin="0,0,0,4">
+                                    <TextBlock Style="{DynamicResource PurpleBorderInfo}" Text="Primary info."/>
+                                </Border>
+
+                                <TextBlock Text="Consignor ID *" Margin="0,0,0,1"/>
+                                <dxe:TextEdit x:Name="txtConsignorID" MaxLength="30" Height="28" Margin="0,0,0,4"
+                                              EditValueChanged="Txt_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+
+                                <TextBlock Text="Type" Margin="0,0,0,1"/>
+                                <dxe:ComboBoxEdit x:Name="cmbConsignorType" IsTextEditable="False" Height="28" Margin="0,0,0,4"
+                                                  EditValueChanged="CmbConsignorType_EditValueChanged"
+                                                  GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+
+                                <TextBlock x:Name="lblName" Text="Company Name *" Margin="0,0,0,1"/>
+                                <dxe:TextEdit x:Name="txtCompany" MaxLength="60" Height="28" Margin="0,0,0,4"
+                                              EditValueChanged="Txt_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+
+                                <TextBlock Text="Account No" Margin="0,0,0,1"/>
+                                <dxe:TextEdit x:Name="txtAccountNo" MaxLength="30" Height="28" Margin="0,0,0,8"
+                                              EditValueChanged="Txt_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+
+                                <Border Style="{DynamicResource GreenBorder}" Margin="0,0,0,4">
+                                    <TextBlock Style="{DynamicResource GreenBorderInfo}" Text="Address"/>
+                                </Border>
+                                <TextBlock Text="Address 1" Margin="0,0,0,1"/>
+                                <dxe:TextEdit x:Name="txtBadd1" MaxLength="60" Height="28" Margin="0,0,0,4"
+                                              EditValueChanged="Txt_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                                <TextBlock Text="Address 2" Margin="0,0,0,1"/>
+                                <dxe:TextEdit x:Name="txtBadd2" MaxLength="60" Height="28" Margin="0,0,0,4"
+                                              EditValueChanged="Txt_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                                <TextBlock Text="City" Margin="0,0,0,1"/>
+                                <dxe:TextEdit x:Name="txtBcity" MaxLength="30" Height="28" Margin="0,0,0,4"
+                                              EditValueChanged="Txt_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                                <TextBlock Text="Country" Margin="0,0,0,1"/>
+                                <dxe:TextEdit x:Name="txtBcountry" MaxLength="30" Height="28" Margin="0,0,0,4"
+                                              EditValueChanged="Txt_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                                <TextBlock Text="Zip / Postcode" Margin="0,0,0,1"/>
+                                <dxe:TextEdit x:Name="cmbBzip" MaxLength="12" Height="28" Margin="0,0,0,4"
+                                              EditValueChanged="Txt_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                                <TextBlock Text="State / County" Margin="0,0,0,1"/>
+                                <dxe:TextEdit x:Name="txtBstate" MaxLength="20" Height="28"
+                                              EditValueChanged="Txt_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                            </StackPanel>
+
+                            <Grid Grid.Column="1" Style="{DynamicResource ScreenSeparator}"/>
+
+                            <!-- Column 2: Contact info + Notes (one field per row) -->
+                            <StackPanel Grid.Column="2" Margin="8,0,8,0">
+                                <Border Style="{DynamicResource OrangeBorder}" Margin="0,0,0,4">
+                                    <TextBlock Style="{DynamicResource OrangeBorderInfo}" Text="Contact info."/>
+                                </Border>
+                                <TextBlock x:Name="lblContact" Text="Contact Person" Margin="0,0,0,1"/>
+                                <dxe:TextEdit x:Name="txtContact" MaxLength="60" Height="28" Margin="0,0,0,4"
+                                              EditValueChanged="Txt_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+
+                                <TextBlock Text="Phone" Margin="0,0,0,1"/>
+                                <dxe:TextEdit x:Name="txtPhone" MaxLength="20" Height="28" Margin="0,0,0,4"
+                                              EditValueChanged="Txt_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+
+                                <TextBlock Text="Fax" Margin="0,0,0,1"/>
+                                <dxe:TextEdit x:Name="txtFax" MaxLength="20" Height="28" Margin="0,0,0,4"
+                                              EditValueChanged="Txt_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+
+                                <TextBlock Text="Email *" Margin="0,0,0,1"/>
+                                <dxe:TextEdit x:Name="txtEmail" MaxLength="60" Height="28" Margin="0,0,0,8"
+                                              EditValueChanged="Txt_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+
+                                <Border Style="{DynamicResource BlueBorder}" Margin="0,0,0,4">
+                                    <TextBlock Style="{DynamicResource BlueBorderInfo}" Text="Notes"/>
+                                </Border>
+                                <dxe:TextEdit Height="120" x:Name="txtNotes" VerticalContentAlignment="Top" TextWrapping="Wrap" AcceptsReturn="True"
+                                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxLength="250"
+                                              EditValueChanged="Txt_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                            </StackPanel>
+
+                            <Grid Grid.Column="3" Style="{DynamicResource ScreenSeparator}"/>
+
+                            <!-- Column 3: Commission and balance -->
+                            <StackPanel Grid.Column="4" Margin="8,0,4,0">
+                                <Border Style="{DynamicResource PurpleBorder}" Margin="0,0,0,4">
+                                    <TextBlock Style="{DynamicResource PurpleBorderInfo}" Text="Commission and balance"/>
+                                </Border>
+
+                                <TextBlock Text="Store Commission %" Margin="0,0,0,1"/>
+                                <dxe:TextEdit x:Name="numCommissionPercent" Mask="f2" MaskType="Numeric" MaxLength="10" Text="0.00" Height="28" Margin="0,0,0,4"
+                                              MaskUseAsDisplayFormat="True" EditValueChanged="Txt_EditValueChanged" GotFocus="Num_GotFocus" LostFocus="Num_LostFocus"/>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <dxe:ToggleSwitch x:Name="chkActive"
+                                              Width="44" Height="28" Padding="0" IsChecked="True"
+                                              CheckedStateContent="" UncheckedStateContent=""
+                                              Checked="ChkActive_Changed" Unchecked="ChkActive_Changed"/>
+                                    <TextBlock Text="Active" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                </StackPanel>
+
+                                <TextBlock x:Name="lbOpenBalance" Text="Open Balance (read-only)" FontWeight="SemiBold" Margin="0,0,0,1"/>
+                                <TextBlock Text="Negative = rent/charges owed by consignor" FontSize="11" Opacity="0.7" Margin="0,0,0,1"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="lbOpenBalanceCurrency" Text="$" VerticalAlignment="Center" Margin="0,0,8,0"
+                                               FontFamily="{StaticResource OSSemiBold}" FontSize="14"/>
+                                    <dxe:TextEdit Grid.Column="1" x:Name="numOpenBalance" Height="28" Text="0.00" IsReadOnly="True" IsTabStop="False" Background="#FFF5F5F5"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem x:Name="tpSalesHistory" Style="{DynamicResource OuterPOSTabItemStyle}">
+                        <TabItem.Header>
+                            <TextBlock Text="Sales History" Style="{DynamicResource TabItemText}"/>
+                        </TabItem.Header>
+                        <Grid Margin="9">
+                            <dxg:GridControl x:Name="grdSalesHistory" AutoGenerateColumns="None">
+                                <dxg:GridControl.View>
+                                    <dxg:TableView ShowGroupPanel="False" AllowEditing="False" NavigationStyle="Row"
+                                                   ShowFilterPanelMode="Never" AutoWidth="True"
+                                                   ShowIndicator="False" ShowVerticalLines="False"/>
+                                </dxg:GridControl.View>
+                                <dxg:GridColumn FieldName="TransDate" Header="Date" Width="160" FixedWidth="True" HorizontalHeaderContentAlignment="Left">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings HorizontalContentAlignment="Left"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="InvoiceNo" Header="Invoice" Width="80" FixedWidth="True" HorizontalHeaderContentAlignment="Left">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings HorizontalContentAlignment="Left"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="SKU" Header="SKU" Width="130" FixedWidth="True" HorizontalHeaderContentAlignment="Left">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings HorizontalContentAlignment="Left"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="Description" Header="Description" Width="*" MinWidth="140" HorizontalHeaderContentAlignment="Left">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings HorizontalContentAlignment="Left"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="Qty" Header="Qty" Width="70" FixedWidth="True" HorizontalHeaderContentAlignment="Left">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings DisplayFormat="f3" MaskType="Numeric" HorizontalContentAlignment="Left"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="Payable" Header="Payable" Width="90" FixedWidth="True" HorizontalHeaderContentAlignment="Left">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings DisplayFormat="f2" MaskType="Numeric" HorizontalContentAlignment="Left"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="StoreComm" Header="Store Comm" Width="110" FixedWidth="True" HorizontalHeaderContentAlignment="Left">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings DisplayFormat="f2" MaskType="Numeric" HorizontalContentAlignment="Left"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                            </dxg:GridControl>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem x:Name="tpPayments" Style="{DynamicResource OuterPOSTabItemStyle}">
+                        <TabItem.Header>
+                            <TextBlock Text="Payments" Style="{DynamicResource TabItemText}"/>
+                        </TabItem.Header>
+                        <Grid Margin="9">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Button x:Name="btnPay" Grid.Row="0" Content="Record Payout" HorizontalAlignment="Left"
+                                    Margin="0,0,0,9" Padding="18,6" MinWidth="140" Click="BtnPay_Click" Visibility="Collapsed"/>
+                            <dxg:GridControl x:Name="grdPayments" Grid.Row="1">
+                                <dxg:GridControl.View>
+                                    <dxg:TableView ShowGroupPanel="False" AllowEditing="False" NavigationStyle="Row"
+                                                   ShowFilterPanelMode="Never" AutoWidth="True"/>
+                                </dxg:GridControl.View>
+                                <dxg:GridColumn FieldName="CreatedOn" Header="Date" Width="140"/>
+                                <dxg:GridColumn FieldName="Amount" Header="Amount" Width="100">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings DisplayFormat="f2" MaskType="Numeric"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="TenderName" Header="Tender" Width="140"/>
+                                <dxg:GridColumn FieldName="InvoiceNo" Header="Invoice" Width="90"/>
+                                <dxg:GridColumn FieldName="Notes" Header="Notes" Width="*"/>
+                            </dxg:GridControl>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem x:Name="tpSpaces" Style="{DynamicResource OuterPOSTabItemStyle}">
+                        <TabItem.Header>
+                            <TextBlock Text="Spaces / Rent" Style="{DynamicResource TabItemText}"/>
+                        </TabItem.Header>
+                        <Grid Margin="9">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,9">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="140"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Orientation="Vertical" VerticalAlignment="Center">
+                                    <TextBlock Text="Rent Due (read-only)" FontWeight="SemiBold" Margin="0,0,0,1"/>
+                                    <TextBlock Text="Overdue from active space rentals" FontSize="11" Opacity="0.7"/>
+                                </StackPanel>
+                                <Grid Grid.Column="2" VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="lbRentDueCurrency" Text="$" VerticalAlignment="Center" Margin="0,0,8,0"
+                                               FontFamily="{StaticResource OSSemiBold}" FontSize="14"/>
+                                    <dxe:TextEdit Grid.Column="1" x:Name="numRentDue" Height="28" Text="0.00"
+                                                  IsReadOnly="True" IsTabStop="False" Background="#FFF5F5F5"/>
+                                </Grid>
+                            </Grid>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,9">
+                                <Button x:Name="btnAssignSpace" Content="Assign Space" Padding="18,6" MinWidth="140" Click="BtnAssignSpace_Click"/>
+                                <Button x:Name="btnEditSpace" Content="Edit Space" Padding="18,6" MinWidth="120" Margin="9,0,0,0" Click="BtnEditSpace_Click"/>
+                                <Button x:Name="btnRecordRent" Content="Record Rent Charge" Padding="18,6" MinWidth="160" Margin="9,0,0,0" Click="BtnRecordRent_Click" Visibility="Collapsed"/>
+                                <Button x:Name="btnPostDueRent" Content="Post Due Rent" Padding="18,6" MinWidth="140" Margin="9,0,0,0" Click="BtnPostDueRent_Click" Visibility="Collapsed"/>
+                                <Button x:Name="btnEndRental" Content="End Rental" Padding="18,6" MinWidth="120" Margin="9,0,0,0" Click="BtnEndRental_Click"/>
+                                <Button x:Name="btnDeleteSpace" Content="Delete Space" Padding="18,6" MinWidth="120" Margin="9,0,0,0" Click="BtnDeleteSpace_Click"/>
+                            </StackPanel>
+                            <dxg:GridControl x:Name="grdRentals" Grid.Row="2">
+                                <dxg:GridControl.View>
+                                    <dxg:TableView x:Name="viewRentals" ShowGroupPanel="False" AllowEditing="False" NavigationStyle="Row"
+                                                   ShowFilterPanelMode="Never" AutoWidth="True"
+                                                   ShowIndicator="False" ShowVerticalLines="False"
+                                                   MouseDoubleClick="ViewRentals_MouseDoubleClick"/>
+                                </dxg:GridControl.View>
+                                <dxg:GridColumn FieldName="SpaceDisplay" Header="Space" Width="*" HorizontalHeaderContentAlignment="Left">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings HorizontalContentAlignment="Left"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="SpaceType" Header="Type" Width="90" HorizontalHeaderContentAlignment="Left">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings HorizontalContentAlignment="Left"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="RentAmount" Header="Rent" Width="90" HorizontalHeaderContentAlignment="Left">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings DisplayFormat="f2" MaskType="Numeric" HorizontalContentAlignment="Left"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="BillingPeriodDisplay" Header="Period" Width="90" HorizontalHeaderContentAlignment="Left">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings HorizontalContentAlignment="Left"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="StartDate" Header="Start" Width="100" HorizontalHeaderContentAlignment="Left">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:DateEditSettings DisplayFormat="d" HorizontalContentAlignment="Left"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="NextDueDate" Header="Next Due" Width="100" HorizontalHeaderContentAlignment="Left">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:DateEditSettings DisplayFormat="d" HorizontalContentAlignment="Left"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="StatusDisplay" Header="Status" Width="90" HorizontalHeaderContentAlignment="Left">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings HorizontalContentAlignment="Left"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                            </dxg:GridControl>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem x:Name="tpStock" Style="{DynamicResource OuterPOSTabItemStyle}">
+                        <TabItem.Header>
+                            <TextBlock Text="Stock" Style="{DynamicResource TabItemText}"/>
+                        </TabItem.Header>
+                        <Grid Margin="9">
+                            <dxg:GridControl x:Name="grdStock" AutoGenerateColumns="None">
+                                <dxg:GridControl.View>
+                                    <dxg:TableView ShowGroupPanel="False" AllowEditing="False" NavigationStyle="Row"
+                                                   ShowFilterPanelMode="Never" AutoWidth="True"
+                                                   ShowIndicator="False" ShowVerticalLines="False"/>
+                                </dxg:GridControl.View>
+                                <dxg:GridColumn FieldName="SKU" Header="SKU" Width="160" FixedWidth="True"/>
+                                <dxg:GridColumn FieldName="Description" Header="Description" Width="*" MinWidth="200"/>
+                                <dxg:GridColumn FieldName="QtyOnHand" Header="On Hand Quantity" Width="140" FixedWidth="True" HorizontalHeaderContentAlignment="Left">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings DisplayFormat="f3" MaskType="Numeric" HorizontalContentAlignment="Left"/>
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                            </dxg:GridControl>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+
+            <Grid x:Name="blurGrid" Grid.RowSpan="3" Visibility="Collapsed" Background="#99000000"/>
+        </Grid>
+    </cc:ModalWindow>
+</Window>

@@ -1,0 +1,139 @@
+<Window x:Class="OfflineRetailV2.UserControls.frm_ConsignorRentalDlg"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cc="clr-namespace:OfflineRetailV2.Controls"
+        xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+        AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
+        Title="" Foreground="White" Width="780" SizeToContent="Height" MaxHeight="560"
+        Loaded="Window_Loaded" Closed="Window_Closed">
+    <cc:ModalWindow x:Name="ModalWindow">
+        <Grid Margin="9">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="9"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- NdTitleTile: approved back-office header icon -->
+                    <Border Width="42" Height="42" CornerRadius="10" Background="#2E3A5C" Margin="6,0,0,0" VerticalAlignment="Center">
+                        <Path Data="M4,20 H8 L19,9 L15,5 L4,16 Z M13,7 L17,11" Stroke="#FFFFFF" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="17" Height="17"/>
+                    </Border>
+                    <TextBlock Text="Assign Space" x:Name="Title" VerticalAlignment="Center" Style="{DynamicResource BlueHeading}" />
+                </StackPanel>
+                <Grid Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,20,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="9"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Content="CANCEL" Height="35" Width="120" FontFamily="{StaticResource OSSemiBold}"
+                        Style="{DynamicResource CancelButtonStyle}" x:Name="btnCancel" Click="BtnCancel_Click" />
+                    <Button Grid.Column="2" Content="OK" Height="35" Width="120" FontFamily="{StaticResource OSSemiBold}"
+                        Style="{DynamicResource SaveButtonStyle}" x:Name="btnOK" Click="BtnOK_Click"/>
+                </Grid>
+            </Grid>
+            <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}" VerticalAlignment="Center" Margin="-9,0"/>
+
+            <Grid Grid.Row="2" Margin="0,9,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="2"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Space selection / quick create -->
+                <Grid Grid.Column="0" Margin="7,0,7,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="9"/>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="3"/>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="9"/>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="3"/>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="9"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{DynamicResource GreenBorder}">
+                        <TextBlock Style="{DynamicResource GreenBorderInfo}" Text="Space"/>
+                    </Border>
+
+                    <TextBlock Grid.Row="2" Text="Consignor"/>
+                    <dxe:TextEdit Grid.Row="4" x:Name="txtConsignorName" IsReadOnly="True" IsTabStop="False"/>
+
+                    <TextBlock Grid.Row="6" x:Name="lblSpace" Text="Existing Space"/>
+                    <Grid Grid.Row="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="9"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <dxe:ComboBoxEdit Grid.Column="0" x:Name="cmbSpace" IsTextEditable="False"
+                                          EditValueChanged="CmbSpace_EditValueChanged"/>
+                        <Button Grid.Column="2" x:Name="btnNewSpace" Content="New Space" Padding="14,4" MinWidth="100"
+                                Click="BtnNewSpace_Click"/>
+                    </Grid>
+
+                    <!-- Quick create a space when none exist (or New Space is pressed) -->
+                    <Grid Grid.Row="10" x:Name="pnlNewSpace" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="9"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="3"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="3"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="3"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="3"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="3"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="3"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Style="{DynamicResource OrangeBorder}">
+                            <TextBlock Style="{DynamicResource OrangeBorderInfo}" Text="New space"/>
+                        </Border>
+                        <TextBlock Grid.Row="2" Text="Space Code"/>
+                        <dxe:TextEdit Grid.Row="4" x:Name="txtSpaceCode" MaxLength="30" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                        <TextBlock Grid.Row="6" Text="Space Name"/>
+                        <dxe:TextEdit Grid.Row="8" x:Name="txtSpaceName" MaxLength="60" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                        <TextBlock Grid.Row="10" Text="Type" Visibility="Collapsed"/>
+                        <dxe:ComboBoxEdit Grid.Row="12" x:Name="cmbSpaceType" IsTextEditable="False" Visibility="Collapsed"/>
+                    </Grid>
+                </Grid>
+
+                <Grid Grid.Column="1" Style="{DynamicResource ScreenSeparator}"></Grid>
+
+                <!-- Rent terms -->
+                <StackPanel Grid.Column="2" Margin="7,0,7,0">
+                    <Border Style="{DynamicResource PurpleBorder}" Margin="0,0,0,9">
+                        <TextBlock Style="{DynamicResource PurpleBorderInfo}" Text="Rent terms"/>
+                    </Border>
+
+                    <TextBlock x:Name="lbRentAmount" Text="Rent Amount (per billing period)" Margin="0,0,0,3"/>
+                    <Grid Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="lbRentCurrency" Text="$" VerticalAlignment="Center" Margin="0,0,8,0"
+                                   FontFamily="{StaticResource OSSemiBold}" FontSize="14"/>
+                        <dxe:TextEdit Grid.Column="1" x:Name="numRent" Height="28" Mask="f2" MaskType="Numeric" MaxLength="12" Text="0.00"
+                                      MaskUseAsDisplayFormat="True"
+                                      GotFocus="Num_GotFocus" LostFocus="Num_LostFocus"/>
+                    </Grid>
+
+                    <TextBlock Text="Billing Period" Margin="0,0,0,3"/>
+                    <dxe:ComboBoxEdit x:Name="cmbPeriod" Height="28" Margin="0,0,0,9" IsTextEditable="False"/>
+
+                    <TextBlock Text="Start Date (first rent due)" Margin="0,0,0,3"/>
+                    <dxe:DateEdit x:Name="dtStart" Height="28" Margin="0,0,0,9" PreviewMouseLeftButtonDown="DtStart_PreviewMouseLeftButtonDown"/>
+
+                    <TextBlock Text="Notes" Margin="0,0,0,3"/>
+                    <dxe:TextEdit x:Name="txtNotes" Height="90"
+                                  AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                                  MaxLength="250" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </cc:ModalWindow>
+</Window>

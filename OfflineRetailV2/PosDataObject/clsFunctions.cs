@@ -266,6 +266,55 @@ namespace PosDataObject
             return ret;
         }
 
+        /// <summary>
+        /// Same as AddStockJournal; when consignorId &gt; 0 (and consignment is active) the new StockJournal row is tagged
+        /// with ConsignorID (column added by DB script 125). Tagging is best effort and never fails the journal.
+        /// </summary>
+        public static int AddStockJournal(SqlCommand objCommand, string TranType, string TranSubType, string IsUpdateProduct,
+                                            int ItemID, int EmpID, double ItemQuantity,
+                                            double ItemCost, string DocNo, string Terminal, DateTime DocDate,
+                                            DateTime TranDate, string jNotes, int consignorId)
+        {
+            int ret = AddStockJournal(objCommand, TranType, TranSubType, IsUpdateProduct, ItemID, EmpID, ItemQuantity,
+                                            ItemCost, DocNo, Terminal, DocDate, TranDate, jNotes);
+            if (ret >= 0 && consignorId > 0 && ItemID > 0 && OfflineRetailV2.Data.Settings.IsConsignmentActive == 1)
+                TagStockJournalConsignor(objCommand, ItemID, TranType, TranSubType, DocNo, consignorId);
+            return ret;
+        }
+
+        private static void TagStockJournalConsignor(SqlCommand objCommand, int itemId, string tranType, string tranSubType,
+                                            string docNo, int consignorId)
+        {
+            try
+            {
+                objCommand.Parameters.Clear();
+                objCommand.CommandType = CommandType.Text;
+                objCommand.CommandText =
+                    " if COL_LENGTH('StockJournal','ConsignorID') is not null " +
+                    " exec sp_executesql N'update StockJournal set ConsignorID = @CID where ID = (select max(ID) from StockJournal " +
+                    " where ProductID = @PID and DocNo = @DNO and TranType = @TT and TranSubType = @TST)', " +
+                    " N'@CID int, @PID int, @DNO nvarchar(50), @TT nvarchar(10), @TST nvarchar(15)', " +
+                    " @CID = @CID, @PID = @PID, @DNO = @DNO, @TT = @TT, @TST = @TST ";
+                objCommand.Parameters.Add(new SqlParameter("@CID", System.Data.SqlDbType.Int)).Value = consignorId;
+                objCommand.Parameters.Add(new SqlParameter("@PID", System.Data.SqlDbType.Int)).Value = itemId;
+                objCommand.Parameters.Add(new SqlParameter("@DNO", System.Data.SqlDbType.NVarChar, 50)).Value = (object)docNo ?? DBNull.Value;
+                objCommand.Parameters.Add(new SqlParameter("@TT", System.Data.SqlDbType.NVarChar, 10)).Value = (object)tranType ?? DBNull.Value;
+                objCommand.Parameters.Add(new SqlParameter("@TST", System.Data.SqlDbType.NVarChar, 15)).Value = (object)tranSubType ?? DBNull.Value;
+                objCommand.ExecuteNonQuery();
+            }
+            catch { }
+            finally
+            {
+                try
+                {
+                    objCommand.Parameters.Clear();
+                    objCommand.CommandType = CommandType.StoredProcedure;
+                    objCommand.CommandText = "sp_AddJournal";
+                }
+                catch { }
+            }
+        }
+
         public static int AddJournal(SqlCommand objCommand, string TranType, string TranSubType, string IsUpdateProduct,
                                             int ItemID, int EmpID, double ItemQuantity,
                                             double ItemCost, string DocNo, string Terminal, DateTime DocDate,

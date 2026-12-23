@@ -9,13 +9,116 @@
 xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid" 
         xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
-        Title="" Foreground="White" Width="1024" Height="740" Loaded="Window_Loaded" Closing="Window_Closing">
+        Title="" Foreground="White" Width="1024" Height="755" Loaded="Window_Loaded" Closing="Window_Closing">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/Resources/NewDesignStyles.xaml"/>
                 <ResourceDictionary Source="/Resources/NewDesignDialogOverrides.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <!-- one navy accent (#2E3A5C) for the whole form, like the rest of the admin side -->
+            <Style x:Key="OuterPOSTabItemStyle" TargetType="{x:Type TabItem}">
+                <Setter Property="Height" Value="40"/>
+                <Setter Property="Margin" Value="0,0,8,8"/>
+                <Setter Property="Padding" Value="16,0"/>
+                <Setter Property="MinWidth" Value="96"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="IsTabStop" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type TabItem}">
+                            <Border x:Name="bd" CornerRadius="10" Background="#FFFFFF" BorderBrush="#DCE0EC" BorderThickness="1.2" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#F3F5FA"/></Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="#2E3A5C"/>
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="#2E3A5C"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.5"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="DeletePhotoButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NdPhotoButton}">
+                <Setter Property="Background" Value="#2E3A5C"/>
+                <Setter Property="Tag" Value="Delete Photo"/>
+                <Setter Property="Content" Value="{StaticResource ND.Icon.Trash}"/>
+                <Setter Property="Template" Value="{StaticResource NdPhotoTemplate}"/>
+            </Style>
+            <Style x:Key="ScanPhotoButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NdPhotoButton}">
+                <Setter Property="Background" Value="#2E3A5C"/>
+                <Setter Property="Tag" Value="Scan Photo"/>
+                <Setter Property="Content" Value="{StaticResource ND.Icon.Fullscreen}"/>
+                <Setter Property="Template" Value="{StaticResource NdPhotoTemplate}"/>
+            </Style>
+            <Style x:Key="SelectPhotoButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NdPhotoButton}">
+                <Setter Property="Background" Value="#2E3A5C"/>
+                <Setter Property="Tag" Value="Select Photo"/>
+                <Setter Property="Content" Value="{StaticResource ND.Icon.Grid}"/>
+                <Setter Property="Template" Value="{StaticResource NdPhotoTemplate}"/>
+            </Style>
+            <Style TargetType="{x:Type dxg:GridColumnHeader}">
+                <Setter Property="Background" Value="#2E3A5C"/>
+                <Setter Property="BorderBrush" Value="#3B4A72"/>
+                <Setter Property="Foreground" Value="#FFFFFF"/>
+                <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="MinHeight" Value="42"/>
+            </Style>
+            <!-- "+" (add department / category): navy rounded square instead of the green circle -->
+            <DrawingImage x:Key="GreenAdd">
+                <DrawingImage.Drawing>
+                    <DrawingGroup>
+                        <GeometryDrawing Brush="#2E3A5C">
+                            <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,24,24" RadiusX="6" RadiusY="6"/></GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                        <GeometryDrawing Geometry="M12,7 L12,17 M7,12 L17,12">
+                            <GeometryDrawing.Pen><Pen Brush="#FFFFFF" Thickness="2.2" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                </DrawingImage.Drawing>
+            </DrawingImage>
+            <!-- approved back-office header buttons: red outline Cancel x, navy Save -->
+            <Style x:Key="NdBoCancel" TargetType="{x:Type Button}">
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="#FFFFFF" BorderBrush="#E0645C" BorderThickness="1.4" CornerRadius="8">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock Text="{TemplateBinding Content}" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="14" Foreground="#D93A30" VerticalAlignment="Center"/>
+                                    <Path Data="{StaticResource ND.Icon.Close}" Style="{StaticResource ND.IconPath}" Stroke="#D93A30" StrokeThickness="2.2" Width="10" Height="10" Margin="9,0,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#FDF1F0"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="NdBoSave" TargetType="{x:Type Button}">
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="bd" Background="#2E3A5C" CornerRadius="8">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock Text="{TemplateBinding Content}" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="14" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                                    <Path Data="{StaticResource ND.Icon.Check}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2.2" Width="12" Height="12" Margin="9,0,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#3B4A72"/></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.45"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -37,14 +140,14 @@ xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
                     <ColumnDefinition Width="*"></ColumnDefinition>
                     <ColumnDefinition Width="Auto"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
-                <Border Grid.ColumnSpan="2" Background="#0B1F4D" CornerRadius="20,20,0,0"/>
+                <Border Grid.ColumnSpan="2" Background="#FFFFFF" CornerRadius="20,20,0,0" BorderBrush="#E3E7EF" BorderThickness="0,0,0,1"/>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="22,0,0,0">
-                    <Border Width="44" Height="44" CornerRadius="12" Background="#26FFFFFF" Margin="0,0,14,0">
+                    <Border Width="44" Height="44" CornerRadius="10" Background="#2E3A5C" Margin="0,0,14,0">
                         <Path Data="{StaticResource ND.Icon.Layers}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="1.9" Width="21" Height="21"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Title" x:Name="Title" FontFamily="{StaticResource ND.Font.Bold}" FontSize="22" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="Item details, pricing, stock and options" FontFamily="{StaticResource ND.Font.Regular}" FontSize="13" Foreground="#DCE7FA" Margin="0,1,0,0"/>
+                        <TextBlock Text="Title" x:Name="Title" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="24" Foreground="#111827" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="Name, category, price and tax — enough to sell on the till" FontFamily="Segoe UI" FontSize="13.5" Foreground="#4B5563" Margin="0,1,0,0"/>
                     </StackPanel>
                 </StackPanel>
                 <Grid Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,18,0">
@@ -55,10 +158,10 @@ xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
                         <ColumnDefinition Width="9"></ColumnDefinition>
                         <ColumnDefinition Width="Auto"></ColumnDefinition>
                     </Grid.ColumnDefinitions>
-                    <Button Content="OK" Grid.Column="0" Height="42" Width="250" 
-                        Style="{DynamicResource GeneralButtonStyle}" x:Name="btnProductType" Visibility="Hidden" Click="BtnProductType_Click"/>
-                    <Button Grid.Column="2" Content="Cancel" Height="42" Width="116" FontSize="15" HorizontalContentAlignment="Center" Style="{StaticResource ND.PosSoftButton}" x:Name="btnCancel" Click="BtnCancel_Click" />
-                    <Button Grid.Column="4" Content="Save" Height="42" Width="126" FontSize="16" Style="{StaticResource NdPurpleButton}" x:Name="btnLogin" Click="BtnLogin_Click" VerticalAlignment="Center"/>
+                    <Button Content="OK" Grid.Column="0" Height="42" MinWidth="150" Padding="14,0"
+                        Style="{DynamicResource GeneralButtonStyle}" x:Name="btnProductType" Visibility="Collapsed" Click="BtnProductType_Click"/>
+                    <Button Grid.Column="2" Content="CANCEL" Height="42" Width="130" Style="{StaticResource NdBoCancel}" x:Name="btnCancel" Click="BtnCancel_Click" />
+                    <Button Grid.Column="4" Content="SAVE" Height="42" Width="130" Style="{StaticResource NdBoSave}" x:Name="btnLogin" Click="BtnLogin_Click" VerticalAlignment="Center"/>
                 </Grid>
             </Grid>
 
@@ -82,68 +185,79 @@ xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
 
                         <Grid Grid.Column="0" Margin="7,0,7,0">
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="9"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
-                                <RowDefinition Height="3"></RowDefinition>
-                                <RowDefinition Height="Auto"></RowDefinition>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="9"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="3"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"></ColumnDefinition>
-                                <ColumnDefinition Width="5"></ColumnDefinition>
-                                <ColumnDefinition Width="Auto"></ColumnDefinition>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="5"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
                             <Border Grid.Row="0" Grid.ColumnSpan="3" Style="{DynamicResource GreenBorder}">
-                                <TextBlock Style="{DynamicResource GreenBorderInfo}"  FontSize="13"  Text="Product Description"></TextBlock>
+                                <TextBlock Style="{DynamicResource GreenBorderInfo}" FontSize="13" Text="Product Description"/>
                             </Border>
 
                             <TextBlock Grid.Row="2" Text="SKU" FontSize="12" FontFamily="{StaticResource OSSemiBold}"/>
-                            <dxe:TextEdit Grid.Row="4"   HorizontalAlignment="Stretch" x:Name="txtSKU" MaxLength="16" EditValueChanged="TxtSKU_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                            <dxe:TextEdit Grid.Row="4" Height="28" HorizontalAlignment="Stretch" x:Name="txtSKU" MaxLength="16"
+                                          EditValueChanged="TxtSKU_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
 
-                            <TextBlock Grid.Row="6" Text="Product Name" FontSize="12" FontFamily="{StaticResource OSSemiBold}"/>
-                            <dxe:TextEdit Grid.Row="8"   HorizontalAlignment="Stretch" x:Name="txtDesc" MaxLength="150" EditValueChanged="TxtSKU_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                            <Grid Grid.Row="6" Grid.ColumnSpan="3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Product Name" FontSize="12" FontFamily="{StaticResource OSSemiBold}"/>
+                                <dxe:HyperlinkEdit FontSize="11" HorizontalAlignment="Right" Visibility="Collapsed" AllowAutoNavigate="True"
+                                                   Grid.Column="1" Text="changed to weighed" x:Name="lnkType"
+                                                   RequestNavigation="LnkType_RequestNavigation" Margin="0,0,30,0"/>
+                            </Grid>
+                            <dxe:TextEdit Grid.Row="8" Height="28" HorizontalAlignment="Stretch" x:Name="txtDesc" MaxLength="150"
+                                          EditValueChanged="TxtSKU_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
 
                             <TextBlock Grid.Row="10" Text="Product Type" FontSize="12" FontFamily="{StaticResource OSSemiBold}"/>
-
-                            <dxe:ComboBoxEdit  Grid.Row="12" HorizontalAlignment="Stretch"
-                                          x:Name="cmbProductType" SelectedIndex="-1" IsTextEditable="False" SelectedIndexChanged="CmbProductType_SelectedIndexChanged" PreviewMouseLeftButtonDown="CmbProductType_PreviewMouseLeftButtonDown">
+                            <dxe:ComboBoxEdit Grid.Row="12" Height="28" HorizontalAlignment="Stretch"
+                                              x:Name="cmbProductType" SelectedIndex="-1" IsTextEditable="False"
+                                              SelectedIndexChanged="CmbProductType_SelectedIndexChanged"
+                                              PreviewMouseLeftButtonDown="CmbProductType_PreviewMouseLeftButtonDown">
                                 <dxe:ComboBoxEditItem>Product</dxe:ComboBoxEditItem>
                                 <dxe:ComboBoxEditItem>Unit Of Measure</dxe:ComboBoxEditItem>
                                 <dxe:ComboBoxEditItem>Matrix</dxe:ComboBoxEditItem>
@@ -153,29 +267,15 @@ xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
                                 <dxe:ComboBoxEditItem>Weighted</dxe:ComboBoxEditItem>
                                 <dxe:ComboBoxEditItem>Donation</dxe:ComboBoxEditItem>
                                 <dxe:ComboBoxEditItem>Entry Ticket</dxe:ComboBoxEditItem>
+                                <dxe:ComboBoxEditItem>Variant</dxe:ComboBoxEditItem>
                             </dxe:ComboBoxEdit>
 
-                            <Grid Grid.Row="14" Grid.ColumnSpan="3">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"></ColumnDefinition>
-                                    <ColumnDefinition Width="5"></ColumnDefinition>
-                                    <ColumnDefinition Width="*"></ColumnDefinition>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Department" FontSize="12" FontFamily="{StaticResource OSSemiBold}"/>
-                                <dxe:HyperlinkEdit FontSize="11" HorizontalAlignment="Right" Visibility="Collapsed" AllowAutoNavigate="True" Grid.Column="2" Text="changed to weighed" x:Name="lnkType" RequestNavigation="LnkType_RequestNavigation" Margin="0,0,30,0"></dxe:HyperlinkEdit>
-                            </Grid>
-
-                            <dxg:LookUpEdit Grid.Row="16"  x:Name="cmbDept" HorizontalAlignment="Stretch" ItemsSource="{Binding}"
-                                        DisplayMember="Description"
-                                        ValueMember="ID"
-                                            
-                                        AutoPopulateColumns="False"
-                                        AutoComplete="True"
-                                        IncrementalFiltering="True"
-                                        ImmediatePopup="True"
-                                        IsPopupAutoWidth="False"
-                                         EditValueChanged="TxtSKU_EditValueChanged" PreviewMouseLeftButtonDown="CmbDept_PreviewMouseLeftButtonDown" 
-                                            PopupOpened="gen_PopupOpened">
+                            <TextBlock Grid.Row="14" Text="Department" FontSize="12" FontFamily="{StaticResource OSSemiBold}"/>
+                            <dxg:LookUpEdit Grid.Row="16" Height="28" x:Name="cmbDept" HorizontalAlignment="Stretch" ItemsSource="{Binding}"
+                                    DisplayMember="Description" ValueMember="ID" AutoPopulateColumns="False"
+                                    AutoComplete="True" IncrementalFiltering="True" ImmediatePopup="True" IsPopupAutoWidth="False"
+                                    EditValueChanged="TxtSKU_EditValueChanged" PreviewMouseLeftButtonDown="CmbDept_PreviewMouseLeftButtonDown"
+                                    PopupOpened="gen_PopupOpened">
                                 <dxg:LookUpEdit.PopupContentTemplate>
                                     <ControlTemplate>
                                         <dxg:GridControl Name="PART_GridControl" AutoGenerateColumns="None">
@@ -196,23 +296,15 @@ xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
                                     </ControlTemplate>
                                 </dxg:LookUpEdit.PopupContentTemplate>
                             </dxg:LookUpEdit>
-
-                            <Image Grid.Row="16" Grid.Column="2"  
-                                       Source="{DynamicResource GreenAdd}"  x:Name="btnDAdd"  PreviewMouseLeftButtonDown="btnDAdd_PreviewMouseLeftButtonDown" >
-                            </Image>
-
+                            <Image Grid.Row="16" Grid.Column="2" Source="{DynamicResource GreenAdd}" x:Name="btnDAdd"
+                                   VerticalAlignment="Center" PreviewMouseLeftButtonDown="btnDAdd_PreviewMouseLeftButtonDown"/>
 
                             <TextBlock Grid.Row="18" Text="Categories" FontSize="12" FontFamily="{StaticResource OSSemiBold}"/>
-                            <dxg:LookUpEdit Grid.Row="20"   x:Name="cmbCategory" HorizontalAlignment="Stretch" ItemsSource="{Binding}"
-                                    DisplayMember="Description"
-                                        ValueMember="ID"
-                                        AutoPopulateColumns="False"
-                                        AutoComplete="True"
-                                        IncrementalFiltering="True"
-                                        ImmediatePopup="True"
-                                        
-                                        IsPopupAutoWidth="False" EditValueChanged="CmbCategory_EditValueChanged" PreviewMouseLeftButtonDown="CmbCategory_PreviewMouseLeftButtonDown" PopupOpened="CmbCategory_PopupOpened"
-                                        >
+                            <dxg:LookUpEdit Grid.Row="20" Height="28" x:Name="cmbCategory" HorizontalAlignment="Stretch" ItemsSource="{Binding}"
+                                    DisplayMember="Description" ValueMember="ID" AutoPopulateColumns="False"
+                                    AutoComplete="True" IncrementalFiltering="True" ImmediatePopup="True" IsPopupAutoWidth="False"
+                                    EditValueChanged="CmbCategory_EditValueChanged" PreviewMouseLeftButtonDown="CmbCategory_PreviewMouseLeftButtonDown"
+                                    PopupOpened="CmbCategory_PopupOpened">
                                 <dxg:LookUpEdit.PopupContentTemplate>
                                     <ControlTemplate>
                                         <dxg:GridControl Name="PART_GridControl" AutoGenerateColumns="None">
@@ -232,25 +324,16 @@ xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
                                         </dxg:GridControl>
                                     </ControlTemplate>
                                 </dxg:LookUpEdit.PopupContentTemplate>
-
                             </dxg:LookUpEdit>
-                            <Image Grid.Row="20" Grid.Column="2"  x:Name="btnCAdd"
-                                       Source="{DynamicResource GreenAdd}" PreviewMouseLeftButtonDown="btnCAdd_PreviewMouseLeftButtonDown">
-
-                            </Image>
-
+                            <Image Grid.Row="20" Grid.Column="2" Source="{DynamicResource GreenAdd}" x:Name="btnCAdd"
+                                   VerticalAlignment="Center" PreviewMouseLeftButtonDown="btnCAdd_PreviewMouseLeftButtonDown"/>
 
                             <TextBlock Grid.Row="22" Text="Family" FontSize="12" FontFamily="{StaticResource OSSemiBold}"/>
-                            <dxg:LookUpEdit Grid.Row="24"  x:Name="cmbBrand" HorizontalAlignment="Stretch" ItemsSource="{Binding}"
-                                    DisplayMember="BrandDescription"
-                                        ValueMember="ID"
-                                        AutoPopulateColumns="False"
-                                        AutoComplete="True"
-                                        IncrementalFiltering="True"
-                                        ImmediatePopup="True"
-                                        IsPopupAutoWidth="False"
-                                        EditValueChanged="TxtSKU_EditValueChanged" PreviewMouseLeftButtonDown="CmbBrand_PreviewMouseLeftButtonDown"
-                                            PopupOpened="gen_PopupOpened">
+                            <dxg:LookUpEdit Grid.Row="24" Height="28" x:Name="cmbBrand" HorizontalAlignment="Stretch" ItemsSource="{Binding}"
+                                    DisplayMember="BrandDescription" ValueMember="ID" AutoPopulateColumns="False"
+                                    AutoComplete="True" IncrementalFiltering="True" ImmediatePopup="True" IsPopupAutoWidth="False"
+                                    EditValueChanged="TxtSKU_EditValueChanged" PreviewMouseLeftButtonDown="CmbBrand_PreviewMouseLeftButtonDown"
+                                    PopupOpened="gen_PopupOpened">
                                 <dxg:LookUpEdit.PopupContentTemplate>
                                     <ControlTemplate>
                                         <dxg:GridControl Name="PART_GridControl" AutoGenerateColumns="None">
@@ -272,17 +355,72 @@ xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
                                 </dxg:LookUpEdit.PopupContentTemplate>
                             </dxg:LookUpEdit>
 
-                            <TextBlock Grid.Row="26" Text="Alt SKU" FontSize="12" FontFamily="{StaticResource OSSemiBold}" x:Name="lbAltSKU"/>
-                            <dxe:TextEdit Grid.Row="28"   x:Name="txtAltSKU" MaxLength="16" EditValueChanged="TxtSKU_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                            <!-- Consignor + Override Comm % (same width as Family; no ColumnSpan so + button column is excluded) -->
+                            <Grid Grid.Row="26" x:Name="pnlConsignor" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="3"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="3"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="3"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="Consignor" FontSize="12" FontFamily="{StaticResource OSSemiBold}"/>
+                                <dxg:LookUpEdit Grid.Row="2" Height="28" x:Name="cmbConsignor" HorizontalAlignment="Stretch" ItemsSource="{Binding}"
+                                        DisplayMember="Name" ValueMember="ID" AutoPopulateColumns="False"
+                                        AutoComplete="True" IncrementalFiltering="True" ImmediatePopup="True" IsPopupAutoWidth="False"
+                                        NullText="" EditValueChanged="CmbConsignor_EditValueChanged"
+                                        PreviewMouseLeftButtonDown="CmbBrand_PreviewMouseLeftButtonDown" PopupOpened="gen_PopupOpened">
+                                    <dxg:LookUpEdit.PopupContentTemplate>
+                                        <ControlTemplate>
+                                            <dxg:GridControl Name="PART_GridControl" AutoGenerateColumns="None">
+                                                <dxg:GridControl.Columns>
+                                                    <dxg:GridColumn FieldName="Image" Visible="False" VisibleIndex="-1" Width="*" AllowAutoFilter="False" Focusable="False">
+                                                        <dxg:GridColumn.EditSettings>
+                                                            <dxe:ImageEditSettings Stretch="UniformToFill"/>
+                                                        </dxg:GridColumn.EditSettings>
+                                                    </dxg:GridColumn>
+                                                    <dxg:GridColumn FieldName="ID" Visible="False" />
+                                                    <dxg:GridColumn FieldName="ConsignorID" Header="Consignor ID" VisibleIndex="1" />
+                                                    <dxg:GridColumn FieldName="Name" Header="Consignor Name" VisibleIndex="2" />
+                                                </dxg:GridControl.Columns>
+                                                <dxg:GridControl.View>
+                                                    <dxg:TableView AutoWidth="True" />
+                                                </dxg:GridControl.View>
+                                            </dxg:GridControl>
+                                        </ControlTemplate>
+                                    </dxg:LookUpEdit.PopupContentTemplate>
+                                </dxg:LookUpEdit>
+                                <TextBlock Grid.Row="4" Text="Override Comm %" FontSize="12" FontFamily="{StaticResource OSSemiBold}"/>
+                                <dxe:TextEdit Grid.Row="6" Height="28" x:Name="numConsignorComm" Mask="f2" MaskType="Numeric"
+                                              MaskUseAsDisplayFormat="True" Text="0.00"
+                                              EditValueChanged="TxtSKU_EditValueChanged"
+                                              GotFocus="Num_GotFocus" LostFocus="Num_LostFocus"/>
+                            </Grid>
 
-                            <TextBlock Grid.Row="30" Text="Alt SKU2" FontSize="12" FontFamily="{StaticResource OSSemiBold}" x:Name="lbAltSKU2"/>
-                            <dxe:TextEdit Grid.Row="32"   x:Name="txtAltSKU2" MaxLength="16" EditValueChanged="TxtSKU_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                            <TextBlock Grid.Row="28" Text="Alt SKU" FontSize="12" FontFamily="{StaticResource OSSemiBold}" x:Name="lbAltSKU"/>
+                            <dxe:TextEdit Grid.Row="30" Height="28" HorizontalAlignment="Stretch" x:Name="txtAltSKU" MaxLength="16"
+                                          EditValueChanged="TxtSKU_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
 
-                            <TextBlock Grid.Row="34" Text="UPC" FontSize="12" FontFamily="{StaticResource OSSemiBold}" x:Name="lbUPC"/>
-                            <dxe:TextEdit Grid.Row="36"   x:Name="txtUPC" MaxLength="20" EditValueChanged="TxtSKU_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                            <TextBlock Grid.Row="32" Text="Alt SKU2" FontSize="12" FontFamily="{StaticResource OSSemiBold}" x:Name="lbAltSKU2"/>
+                            <dxe:TextEdit Grid.Row="34" Height="28" HorizontalAlignment="Stretch" x:Name="txtAltSKU2" MaxLength="16"
+                                          EditValueChanged="TxtSKU_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
 
-                            <TextBlock Grid.Row="38" Text="Expiry Date" FontSize="12" FontFamily="{StaticResource OSSemiBold}" x:Name="lbExpiry"/>
-                            <dxe:DateEdit Grid.Row="40" x:Name="dtExpiry" EditValueChanged="TxtSKU_EditValueChanged" PreviewMouseLeftButtonDown="DtExpiry_PreviewMouseLeftButtonDown"/>
+                            <!-- UPC | Expiry Date -->
+                            <Grid Grid.Row="36" Grid.ColumnSpan="3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="UPC" FontSize="12" FontFamily="{StaticResource OSSemiBold}" x:Name="lbUPC" Margin="0,0,0,1"/>
+                                    <dxe:TextEdit Height="28" x:Name="txtUPC" MaxLength="20" EditValueChanged="TxtSKU_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Expiry Date" FontSize="12" FontFamily="{StaticResource OSSemiBold}" x:Name="lbExpiry" Margin="0,0,0,1"/>
+                                    <dxe:DateEdit Height="28" x:Name="dtExpiry" EditValueChanged="TxtSKU_EditValueChanged" PreviewMouseLeftButtonDown="DtExpiry_PreviewMouseLeftButtonDown"/>
+                                </StackPanel>
+                            </Grid>
                         </Grid>
                         <Grid Grid.Column="1" Style="{DynamicResource ScreenSeparator}"></Grid>
                         <Grid Grid.Column="2" Margin="7,0,7,0">

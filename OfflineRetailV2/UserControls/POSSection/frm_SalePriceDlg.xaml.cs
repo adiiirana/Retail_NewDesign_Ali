@@ -708,14 +708,14 @@ namespace OfflineRetailV2.UserControls.POSSection
 
         private void BtnCancel_Click(object sender, RoutedEventArgs e)
         {
-
+            boolControlChanged = false;
+            CloseKeyboards();
+            Close();
         }
 
         private void BtnCancel_Click_1(object sender, RoutedEventArgs e)
         {
-            boolControlChanged = false;
-            CloseKeyboards();
-            Close();
+            BtnCancel_Click(sender, e);
         }
 
         private void BtnOK_Click(object sender, RoutedEventArgs e)

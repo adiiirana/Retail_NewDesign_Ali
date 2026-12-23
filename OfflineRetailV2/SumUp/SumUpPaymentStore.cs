@@ -1,4 +1,4 @@
-﻿using OfflineRetailV2.Data;
+using OfflineRetailV2.Data;
 using System;
 using System.Data;
 using System.Data.SqlClient;
@@ -70,41 +70,6 @@ namespace OfflineRetailV2.SumUp
                 }
             }
             catch (Exception) { }
-        }
-
-        // Links a payment taken before the sale was saved (InvoiceNo 0) to the invoice created afterwards.
-        public static bool SetInvoiceNo(int id, int invoiceNo)
-        {
-            try
-            {
-                using (SqlConnection con = new SqlConnection(SystemVariables.ConnectionString))
-                using (SqlCommand cmd = new SqlCommand(" update SumUpPayment set InvoiceNo=@InvoiceNo where ID=@ID ", con))
-                {
-                    cmd.Parameters.AddWithValue("@InvoiceNo", invoiceNo);
-                    cmd.Parameters.AddWithValue("@ID", id);
-                    con.Open();
-                    return cmd.ExecuteNonQuery() > 0;
-                }
-            }
-            catch (Exception) { return false; }
-        }
-
-        // True when a saved sale (CardTrans with a transaction number) carries this SumUp reference, even if
-        // SumUpPayment.InvoiceNo was never set. Returns true on error, so callers never refund a sale by mistake.
-        public static bool IsReferenceOnSavedSale(string reference)
-        {
-            if (string.IsNullOrEmpty(reference)) return false;
-            try
-            {
-                using (SqlConnection con = new SqlConnection(SystemVariables.ConnectionString))
-                using (SqlCommand cmd = new SqlCommand(" select count(*) from CardTrans where Reference=@Ref and isnull(TransactionNo,0) > 0 ", con))
-                {
-                    cmd.Parameters.AddWithValue("@Ref", reference);
-                    con.Open();
-                    return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
-                }
-            }
-            catch (Exception) { return true; }
         }
 
         private static string Trim(string s, int max)

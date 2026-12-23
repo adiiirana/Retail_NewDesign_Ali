@@ -1,148 +1,153 @@
-/* Loyalty columns for Customer / Tender (idempotent). No CouponNumber. */
 
--- Customer.LoyaltyPhoneNumber
-IF EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Customer]') AND NAME = 'Loyalty_Phone_Number'
-)
-AND NOT EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Customer]') AND NAME = 'LoyaltyPhoneNumber'
-)
-BEGIN
-    EXEC sp_rename '[dbo].[Customer].[Loyalty_Phone_Number]', 'LoyaltyPhoneNumber', 'COLUMN';
-END
-GO
+/* 
+    Loyalty columns for Customer / Tender
+    Safe and idempotent migration.
+    SQL Server 2012+
+    No CouponNumber.
+*/
 
-IF EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Customer]') AND NAME = 'Loyalty-Phone-Number'
-)
-AND NOT EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Customer]') AND NAME = 'LoyaltyPhoneNumber'
-)
-BEGIN
-    EXEC sp_rename '[dbo].[Customer].[Loyalty-Phone-Number]', 'LoyaltyPhoneNumber', 'COLUMN';
-END
-GO
+SET NOCOUNT ON;
 
-IF EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Customer]') AND NAME = 'Loyalty Phone Number'
-)
-AND NOT EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Customer]') AND NAME = 'LoyaltyPhoneNumber'
-)
-BEGIN
-    EXEC sp_rename '[dbo].[Customer].[Loyalty Phone Number]', 'LoyaltyPhoneNumber', 'COLUMN';
-END
-GO
+------------------------------------------------------------
+-- CUSTOMER: LoyaltyPhoneNumber
+------------------------------------------------------------
 
-IF NOT EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Customer]') AND NAME = 'LoyaltyPhoneNumber'
-)
+IF OBJECT_ID(N'dbo.Customer', N'U') IS NOT NULL
 BEGIN
-    ALTER TABLE [dbo].[Customer] ADD [LoyaltyPhoneNumber] VARCHAR(50) NULL;
+    IF COL_LENGTH(N'dbo.Customer', N'LoyaltyPhoneNumber') IS NULL
+    BEGIN
+        IF COL_LENGTH(N'dbo.Customer', N'Loyalty_Phone_Number') IS NOT NULL
+        BEGIN
+            EXEC sys.sp_rename
+                N'dbo.Customer.Loyalty_Phone_Number',
+                N'LoyaltyPhoneNumber',
+                N'COLUMN';
+        END
+        ELSE IF COL_LENGTH(N'dbo.Customer', N'Loyalty-Phone-Number') IS NOT NULL
+        BEGIN
+            EXEC sys.sp_rename
+                N'dbo.Customer.[Loyalty-Phone-Number]',
+                N'LoyaltyPhoneNumber',
+                N'COLUMN';
+        END
+        ELSE IF COL_LENGTH(N'dbo.Customer', N'Loyalty Phone Number') IS NOT NULL
+        BEGIN
+            EXEC sys.sp_rename
+                N'dbo.Customer.[Loyalty Phone Number]',
+                N'LoyaltyPhoneNumber',
+                N'COLUMN';
+        END
+        ELSE
+        BEGIN
+            ALTER TABLE dbo.Customer
+            ADD LoyaltyPhoneNumber VARCHAR(50) NULL;
+        END
+    END
 END
-GO
+ELSE
+BEGIN
+    PRINT 'WARNING: dbo.Customer table does not exist. LoyaltyPhoneNumber skipped.';
+END;
 
--- Customer.LoyaltyNumber
-IF EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Customer]') AND NAME = 'Loyalty_Number'
-)
-AND NOT EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Customer]') AND NAME = 'LoyaltyNumber'
-)
-BEGIN
-    EXEC sp_rename '[dbo].[Customer].[Loyalty_Number]', 'LoyaltyNumber', 'COLUMN';
-END
-GO
+------------------------------------------------------------
+-- CUSTOMER: LoyaltyNumber
+------------------------------------------------------------
 
-IF EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Customer]') AND NAME = 'Loyalty-Number'
-)
-AND NOT EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Customer]') AND NAME = 'LoyaltyNumber'
-)
+IF OBJECT_ID(N'dbo.Customer', N'U') IS NOT NULL
 BEGIN
-    EXEC sp_rename '[dbo].[Customer].[Loyalty-Number]', 'LoyaltyNumber', 'COLUMN';
+    IF COL_LENGTH(N'dbo.Customer', N'LoyaltyNumber') IS NULL
+    BEGIN
+        IF COL_LENGTH(N'dbo.Customer', N'Loyalty_Number') IS NOT NULL
+        BEGIN
+            EXEC sys.sp_rename
+                N'dbo.Customer.Loyalty_Number',
+                N'LoyaltyNumber',
+                N'COLUMN';
+        END
+        ELSE IF COL_LENGTH(N'dbo.Customer', N'Loyalty-Number') IS NOT NULL
+        BEGIN
+            EXEC sys.sp_rename
+                N'dbo.Customer.[Loyalty-Number]',
+                N'LoyaltyNumber',
+                N'COLUMN';
+        END
+        ELSE IF COL_LENGTH(N'dbo.Customer', N'Loyalty Number') IS NOT NULL
+        BEGIN
+            EXEC sys.sp_rename
+                N'dbo.Customer.[Loyalty Number]',
+                N'LoyaltyNumber',
+                N'COLUMN';
+        END
+        ELSE
+        BEGIN
+            ALTER TABLE dbo.Customer
+            ADD LoyaltyNumber VARCHAR(50) NULL;
+        END
+    END
 END
-GO
+ELSE
+BEGIN
+    PRINT 'WARNING: dbo.Customer table does not exist. LoyaltyNumber skipped.';
+END;
 
-IF EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Customer]') AND NAME = 'Loyalty Number'
-)
-AND NOT EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Customer]') AND NAME = 'LoyaltyNumber'
-)
-BEGIN
-    EXEC sp_rename '[dbo].[Customer].[Loyalty Number]', 'LoyaltyNumber', 'COLUMN';
-END
-GO
+------------------------------------------------------------
+-- TENDER: LoyaltyNumber
+------------------------------------------------------------
 
-IF NOT EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Customer]') AND NAME = 'LoyaltyNumber'
-)
+IF OBJECT_ID(N'dbo.Tender', N'U') IS NOT NULL
 BEGIN
-    ALTER TABLE [dbo].[Customer] ADD [LoyaltyNumber] VARCHAR(50) NULL;
+    IF COL_LENGTH(N'dbo.Tender', N'LoyaltyNumber') IS NULL
+    BEGIN
+        IF COL_LENGTH(N'dbo.Tender', N'Loyalty_Number') IS NOT NULL
+        BEGIN
+            EXEC sys.sp_rename
+                N'dbo.Tender.Loyalty_Number',
+                N'LoyaltyNumber',
+                N'COLUMN';
+        END
+        ELSE IF COL_LENGTH(N'dbo.Tender', N'Loyalty-Number') IS NOT NULL
+        BEGIN
+            EXEC sys.sp_rename
+                N'dbo.Tender.[Loyalty-Number]',
+                N'LoyaltyNumber',
+                N'COLUMN';
+        END
+        ELSE IF COL_LENGTH(N'dbo.Tender', N'Loyalty Number') IS NOT NULL
+        BEGIN
+            EXEC sys.sp_rename
+                N'dbo.Tender.[Loyalty Number]',
+                N'LoyaltyNumber',
+                N'COLUMN';
+        END
+        ELSE
+        BEGIN
+            ALTER TABLE dbo.Tender
+            ADD LoyaltyNumber VARCHAR(50) NULL;
+        END
+    END
 END
-GO
+ELSE
+BEGIN
+    PRINT 'WARNING: dbo.Tender table does not exist. LoyaltyNumber skipped.';
+END;
 
--- Tender.LoyaltyNumber
-IF EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Tender]') AND NAME = 'Loyalty_Number'
-)
-AND NOT EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Tender]') AND NAME = 'LoyaltyNumber'
-)
-BEGIN
-    EXEC sp_rename '[dbo].[Tender].[Loyalty_Number]', 'LoyaltyNumber', 'COLUMN';
-END
-GO
+------------------------------------------------------------
+-- VERIFICATION
+------------------------------------------------------------
 
-IF EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Tender]') AND NAME = 'Loyalty-Number'
-)
-AND NOT EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Tender]') AND NAME = 'LoyaltyNumber'
-)
-BEGIN
-    EXEC sp_rename '[dbo].[Tender].[Loyalty-Number]', 'LoyaltyNumber', 'COLUMN';
-END
-GO
+SELECT
+    TABLE_NAME,
+    COLUMN_NAME,
+    DATA_TYPE,
+    CHARACTER_MAXIMUM_LENGTH,
+    IS_NULLABLE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE
+    (TABLE_NAME = 'Customer'
+        AND COLUMN_NAME IN ('LoyaltyPhoneNumber', 'LoyaltyNumber'))
+    OR
+    (TABLE_NAME = 'Tender'
+        AND COLUMN_NAME = 'LoyaltyNumber')
+ORDER BY TABLE_NAME, COLUMN_NAME;
 
-IF EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Tender]') AND NAME = 'Loyalty Number'
-)
-AND NOT EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Tender]') AND NAME = 'LoyaltyNumber'
-)
-BEGIN
-    EXEC sp_rename '[dbo].[Tender].[Loyalty Number]', 'LoyaltyNumber', 'COLUMN';
-END
-GO
-
-IF NOT EXISTS (
-    SELECT 1 FROM syscolumns
-    WHERE ID = OBJECT_ID('[dbo].[Tender]') AND NAME = 'LoyaltyNumber'
-)
-BEGIN
-    ALTER TABLE [dbo].[Tender] ADD [LoyaltyNumber] VARCHAR(50) NULL;
-END
-GO
+PRINT 'Loyalty column migration completed.';
