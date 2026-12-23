@@ -24,8 +24,9 @@ namespace OfflineRetailV2
             InitializeComponent();
 
             // new design: sliding loading bar, started in code so it runs as soon as the splash exists
-            var slide = new System.Windows.Media.Animation.DoubleAnimation(-84, 220, TimeSpan.FromSeconds(1.5))
+            var slide = new System.Windows.Media.Animation.DoubleAnimation(0, 250, TimeSpan.FromSeconds(1.2))
             {
+                AutoReverse = true,
                 RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever,
                 EasingFunction = new System.Windows.Media.Animation.SineEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseInOut }
             };
