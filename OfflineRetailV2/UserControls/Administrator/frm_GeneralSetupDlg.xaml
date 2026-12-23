@@ -64,6 +64,24 @@
                     <Border x:Name="FocusElement" BorderBrush="#0F4AA6" BorderThickness="1.6" CornerRadius="8" Opacity="0"/>
                 </Grid>
             </ControlTemplate>
+            <!-- typing boxes: the theme gives every Border a transparent background, so the focus ring must let clicks through to the text -->
+            <ControlTemplate x:Key="GsTextEditorBorder" TargetType="{x:Type ContentControl}">
+                <Grid>
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroup x:Name="InternalFocusStates">
+                            <VisualState x:Name="InternalFocused">
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="FocusElement" Storyboard.TargetProperty="Opacity" Duration="0" To="1"/>
+                                </Storyboard>
+                            </VisualState>
+                            <VisualState x:Name="InternalUnfocused"/>
+                        </VisualStateGroup>
+                    </VisualStateManager.VisualStateGroups>
+                    <Border Background="#FFFFFF" BorderBrush="#CFD6E4" BorderThickness="1.2" CornerRadius="8"/>
+                    <ContentPresenter Margin="8,1,6,1"/>
+                    <Border x:Name="FocusElement" IsHitTestVisible="False" BorderBrush="#0F4AA6" BorderThickness="1.6" CornerRadius="8" Opacity="0"/>
+                </Grid>
+            </ControlTemplate>
             <Style x:Key="GsEditorStyle" TargetType="{x:Type dxe:BaseEdit}">
                 <Style.Triggers>
                     <Trigger Property="EditMode" Value="Standalone">
@@ -75,11 +93,18 @@
                     </Trigger>
                 </Style.Triggers>
             </Style>
-            <Style TargetType="{x:Type dxe:TextEdit}" BasedOn="{StaticResource GsEditorStyle}"/>
+            <Style x:Key="GsTextEditorStyle" TargetType="{x:Type dxe:BaseEdit}" BasedOn="{StaticResource GsEditorStyle}">
+                <Style.Triggers>
+                    <Trigger Property="EditMode" Value="Standalone">
+                        <Setter Property="BorderTemplate" Value="{StaticResource GsTextEditorBorder}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style TargetType="{x:Type dxe:TextEdit}" BasedOn="{StaticResource GsTextEditorStyle}"/>
             <Style TargetType="{x:Type dxe:ComboBoxEdit}" BasedOn="{StaticResource GsEditorStyle}"/>
             <Style TargetType="{x:Type dxe:DateEdit}" BasedOn="{StaticResource GsEditorStyle}"/>
             <Style TargetType="{x:Type dxe:ButtonEdit}" BasedOn="{StaticResource GsEditorStyle}"/>
-            <Style TargetType="{x:Type dxe:PasswordBoxEdit}" BasedOn="{StaticResource GsEditorStyle}"/>
+            <Style TargetType="{x:Type dxe:PasswordBoxEdit}" BasedOn="{StaticResource GsTextEditorStyle}"/>
             <Style TargetType="{x:Type dxe:SpinEdit}" BasedOn="{StaticResource GsEditorStyle}"/>
             <Style TargetType="{x:Type dxe:MemoEdit}" BasedOn="{StaticResource GsEditorStyle}"/>
 
@@ -420,7 +445,7 @@
                                 <TextBlock  Text="Store Info" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Stretch" TextAlignment="Center"  />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
-                        <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
+                        <ScrollViewer Focusable="False" Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
                             <ScrollViewer.Resources>
                                 <Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource GsLabel}"/>
                             </ScrollViewer.Resources>
@@ -841,7 +866,7 @@
                                 <TextBlock Background="Transparent" Text="General" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
-                        <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
+                        <ScrollViewer Focusable="False" Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
                             <ScrollViewer.Resources>
                                 <Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource GsLabel}"/>
                             </ScrollViewer.Resources>
@@ -1663,7 +1688,7 @@
                                 <TextBlock Background="Transparent" Text="POS" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
-                        <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
+                        <ScrollViewer Focusable="False" Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
                             <Grid Margin="9">
                                 <Grid.Resources>
                                     <Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource GsLabel}"/>
@@ -2514,7 +2539,7 @@ Unchecked="RgCustInfo_0_Checked"/>
                                 <TextBlock Background="Transparent" Text="Online Booking" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center"  />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
-                        <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
+                        <ScrollViewer Focusable="False" Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
                             <Grid Margin="6,6,4,6">
                                 <Grid.Resources>
                                     <Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource GsLabel}"/>
@@ -3382,7 +3407,7 @@ Unchecked="RgCustInfo_0_Checked"/>
                                 <TextBlock Background="Transparent" Text="Item Printers" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center"  />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
-                        <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
+                        <ScrollViewer Focusable="False" Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
                             <Grid Margin="10,6,10,6">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -3542,7 +3567,7 @@ Unchecked="RgCustInfo_0_Checked"/>
                                 <TextBlock Background="Transparent" Text="COM Printers" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center" />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
-                        <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
+                        <ScrollViewer Focusable="False" Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
                             <Grid Margin="10,6,10,6">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="44"/>
@@ -3605,7 +3630,7 @@ Unchecked="RgCustInfo_0_Checked"/>
                                 <TextBlock Background="Transparent" Text="Grid Dimensions" Style="{DynamicResource TabItemTextD}"/>
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
-                        <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
+                        <ScrollViewer Focusable="False" Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
                             <Grid Margin="5">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="*"/>
@@ -3783,7 +3808,7 @@ Unchecked="RgCustInfo_0_Checked"/>
                                 <TextBlock Background="Transparent" Text="Internationalization" Style="{DynamicResource TabItemTextD}" HorizontalAlignment="Center" TextAlignment="Center"  />
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
-                        <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
+                        <ScrollViewer Focusable="False" Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="Both" PanningRatio="1" PanningDeceleration="2" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
                             <Grid Margin="8,6,8,8">
                                 <Grid.Resources>
                                     <Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource GsLabel}"/>
@@ -3994,7 +4019,7 @@ Unchecked="RgCustInfo_0_Checked"/>
                             </DataTemplate>
                         </dx:DXTabItem.HeaderTemplate>
 
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
+                        <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" ManipulationBoundaryFeedback="ScrlViewer_ManipulationBoundaryFeedback">
                         <Grid Margin="8,8,8,6">
                             <Grid.Resources>
                                 <Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource GsLabel}">

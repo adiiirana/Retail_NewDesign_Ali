@@ -5989,12 +5989,15 @@ namespace OfflineRetailV2.Data
             SumUpPairingCode = "";
 
             using (SqlConnection conn = new SqlConnection(SystemVariables.ConnectionString))
-            using (SqlCommand cmd = new SqlCommand(" select top 1 * from SumUpInfo where UserID=@UserID ", conn))
+            // One row per till (HostName). Rows saved before script 141 have no till name: their keys are used until this till is saved.
+            using (SqlCommand cmd = new SqlCommand(" select top 1 * from SumUpInfo where HostName=@HostName or (HostName='' and ApiKey<>'') "
+                + " order by case when HostName=@HostName then 0 when UserID=@UserID then 1 else 2 end, ID desc ", conn))
             {
                 try
                 {
                     conn.Open();
                     cmd.Parameters.AddWithValue("@UserID", SystemVariables.CurrentUserID);
+                    cmd.Parameters.AddWithValue("@HostName", GeneralFunctions.GetHostName());
                     using (SqlDataReader rdr = cmd.ExecuteReader())
                     {
                         if (rdr.Read())
@@ -6010,12 +6013,19 @@ namespace OfflineRetailV2.Data
                             SumUpUseCardForm = rdr["UseCardForm"].ToString();
                             SumUpUseSoloReader = rdr["UseSoloReader"].ToString();
                             SumUpPairingCode = rdr["PairingCode"].ToString();
+                            if (rdr["HostName"].ToString() == "")
+                            {
+                                // Which till that reader stands at is unknown. Never send a payment to another till's reader.
+                                SumUpReaderId = "";
+                                SumUpReaderName = "";
+                                SumUpPairingCode = "";
+                            }
                         }
                     }
                 }
                 catch (SqlException)
                 {
-                    // SumUpInfo table is created by DB scripts 128-134.
+                    // SumUpInfo table is created by DB scripts 128-134 and 141.
                 }
             }
         }

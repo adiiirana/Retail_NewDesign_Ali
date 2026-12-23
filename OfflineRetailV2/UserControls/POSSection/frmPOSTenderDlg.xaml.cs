@@ -4,6 +4,7 @@ using DevExpress.Xpf.Printing;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using OfflineRetailV2.Data;
+using OfflineRetailV2.SumUp;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -3555,6 +3556,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 val20 = dr["TransactionType"].ToString();
                 val21 = dr["RefCardAuthAmount"].ToString();
                 pmntgwy = GeneralFunctions.fnInt32(dr["PaymentGateway"].ToString());
+                if (pmntgwy == 11) continue;    // SumUp: refunded in the SumUp app
 
                 PosDataObject.POS objcard = new PosDataObject.POS();
                 objcard.Connection = new SqlConnection(SystemVariables.ConnectionString);
@@ -7114,6 +7116,8 @@ namespace OfflineRetailV2.UserControls.POSSection
             {
                 WriteToDatacapLogFile("CardVarify() - before insert into cardtrans");
             }
+            if (Settings.PaymentGateway == 11 && !CheckSumUpTenders()) return false;
+
             foreach (DataRow drP in dtblTender.Rows)
             {
 
@@ -9333,6 +9337,49 @@ namespace OfflineRetailV2.UserControls.POSSection
                     }
 
 
+                    if (Settings.PaymentGateway == 11) // SumUp
+                    {
+                        Cursor = System.Windows.Input.Cursors.Wait;
+                        SumUpResult sumUp = intCardTranID > 0
+                            ? TakeSumUpPayment((decimal)dblCardAmt)
+                            : SumUpResult.NotPaid("The card record could not be saved, so nothing was charged. Check the database connection.");
+                        Cursor = System.Windows.Input.Cursors.Arrow;
+
+                        if (sumUp.Outcome == SumUpOutcome.Paid)
+                        {
+                            // The money is taken: from here on this tender counts as paid, even if a log update fails.
+                            drP["CCTRANNO"] = intCardTranID.ToString();
+                            drP["PROCESSCARD"] = "Y";
+                            _sumUpPaid[intCardTranID] = sumUp.LogId;
+                            _sumUpCodes[intCardTranID] = sumUp.TransactionCode;
+                            blCardVarify = true;
+
+                            objcard.CardAmount = dblCardAmt;
+                            objcard.AuthCode = sumUp.TransactionCode;
+                            objcard.Reference = sumUp.TransactionId;
+                            objcard.RefCardAuthID = sumUp.TransactionCode;
+                            objcard.RefCardTranID = sumUp.TransactionId;
+                            objcard.RefCardAuthAmount = dblCardAmt;
+                            objcard.CardTranType = "Sale";
+                            objcard.ID = intCardTranID;
+                            objcard.LoginUserID = SystemVariables.CurrentUserID;
+                            objcard.AdjustFlag = "N";
+                            string updateError = objcard.UpdateCardTransOnEvoResponse();
+                            if (updateError != "") WriteTenderDiag("SumUp CardTrans update error: " + updateError);
+                        }
+                        else
+                        {
+                            blCardVarify = false;
+                            cardidentity.Rows.RemoveAt(cardidentity.Rows.Count - 1);
+                            if (sumUp.Outcome == SumUpOutcome.Unknown)
+                                DocMessage.MsgInformation("SumUp has not confirmed whether the card was charged. The sale is NOT saved yet." + "\r\n\r\n"
+                                    + "Do not take another payment. Press DONE to check again." + "\r\n\r\n" + sumUp.Message);
+                            else if (sumUp.Message != "")
+                                DocMessage.MsgInformation(sumUp.Message + "\r\n\r\n" + "The sale is not saved. Press DONE to try again, or choose another payment type.");
+                            break;
+                        }
+                    }
+
                     if (Settings.PaymentGateway == 4) // Demo Payment Gateway
                     {
                         bool bprocess = false;
@@ -9576,134 +9623,256 @@ namespace OfflineRetailV2.UserControls.POSSection
 
         #region SumUp
 
-        // After the sale is saved, asks the cashier whether to send the card amount to SumUp.
-        private void OfferSumUpPost(int invoiceNo)
+        // SumUp (gateway 11): the card is charged before the sale is saved. No confirmed payment, no sale.
+
+        // CardTrans.ID -> SumUpPayment.ID of the payments taken for the sale on this screen.
+        private readonly Dictionary<int, int> _sumUpPaid = new Dictionary<int, int>();
+        private readonly Dictionary<int, string> _sumUpCodes = new Dictionary<int, string>();
+        // SumUpPayment.ID of every payment started from this screen, whatever the result.
+        private readonly HashSet<int> _sumUpStarted = new HashSet<int>();
+
+        private bool IsSumUpActive()
         {
-            try
-            {
-                Settings.LoadSumUpSettings();
-                if (Settings.SumUpIsActive != "Y") return;
-
-                double cardAmt = 0;
-                foreach (DataRow dr in dtblTender.Rows)
-                {
-                    string t = dr["TENDER"].ToString();
-                    if ((t == "Visa") || (t == "MasterCard") || (t == "American Express") || (t == "Discover")
-                        || (t == "Diner") || (t == "Debit Card") || (t == "Credit Card"))
-                    {
-                        cardAmt += GeneralFunctions.fnDouble(dr["AMOUNT"].ToString());
-                    }
-                }
-                cardAmt = GeneralFunctions.FormatDouble(cardAmt);
-                if (cardAmt <= 0) return;
-
-                MessageBoxResult answer = new MessageBoxWindow().Show(
-                    "Invoice #" + invoiceNo + " saved." + "\n" + "Send " + cardAmt.ToString("f2") + " to SumUp?",
-                    "SumUp", MessageBoxButton.YesNo, MessageBoxImage.Question);
-                WriteTenderDiag("SumUp confirmation for invoice " + invoiceNo + " answer=" + answer);
-                if (answer != MessageBoxResult.Yes) return;
-
-                string checkoutId, txnId, txnCode, err;
-                string reference = "XE-" + invoiceNo + "-" + DateTime.Now.ToString("yyyyMMddHHmmss");
-
-                bool readerReady = Settings.SumUpReaderId != "" && Settings.SumUpAffiliateKey != "" && Settings.SumUpAppId != "";
-                // Methods enabled in General Settings > SumUp. One enabled method is used directly, without the chooser popup.
-                bool allowCard = Settings.SumUpUseCardForm != "N";
-                bool allowReader = Settings.SumUpUseSoloReader != "N";
-                string method;
-                if (allowCard && !allowReader)
-                {
-                    method = OfflineRetailV2.SumUp.SumUpReaderPayDialog.MethodCardForm;
-                }
-                else if (allowReader && !allowCard)
-                {
-                    if (!readerReady)
-                    {
-                        string missing = "";
-                        if (Settings.SumUpReaderId == "") missing += "\r\n - a paired reader (Reader ID is empty: click Pair Reader with a valid pairing code)";
-                        if (Settings.SumUpAffiliateKey == "") missing += "\r\n - Affiliate Key";
-                        if (Settings.SumUpAppId == "") missing += "\r\n - App ID";
-                        string notReady = "Solo card reader is not set up. Missing:" + missing;
-                        OfflineRetailV2.SumUp.SumUpPaymentStore.Insert(invoiceNo, reference, "", (decimal)cardAmt, Settings.SumUpCurrency,
-                            "FAILED", "Solo card reader is not set up.", "", "READER", "");
-                        DocMessage.MsgInformation("The sale is saved, but it was not sent to SumUp." + "\r\n" + notReady
-                            + "\r\n\r\n" + "Pair the reader in General Settings, or turn on 'Card details' there.");
-                        return;
-                    }
-                    method = OfflineRetailV2.SumUp.SumUpReaderPayDialog.MethodReader;
-                }
-                else
-                {
-                    method = OfflineRetailV2.SumUp.SumUpReaderPayDialog.ChooseMethod(this, (decimal)cardAmt, Settings.SumUpCurrency, readerReady);
-                }
-                WriteTenderDiag("SumUp method chosen=" + method + " (card=" + allowCard + " reader=" + allowReader + ")");
-                if (method == "") return;
-                if (method == OfflineRetailV2.SumUp.SumUpReaderPayDialog.MethodReader)
-                {
-                    OfflineRetailV2.SumUp.SumUpReaderPayDialog.Pay(this, invoiceNo, (decimal)cardAmt, Settings.SumUpCurrency, reference);
-                    return;
-                }
-
-                Cursor = System.Windows.Input.Cursors.Wait;
-                bool ok;
-                try
-                {
-                    ok = ProcessSumUpSale(cardAmt, reference, out checkoutId, out txnId, out txnCode, out err);
-                }
-                finally
-                {
-                    Cursor = System.Windows.Input.Cursors.Arrow;
-                }
-                int sumUpRowId = OfflineRetailV2.SumUp.SumUpPaymentStore.Insert(invoiceNo, reference, checkoutId, (decimal)cardAmt,
-                    Settings.SumUpCurrency, ok ? "PENDING" : "FAILED", ok ? "" : err, ok ? sumUpLastPayUrl : "");
-                if (ok)
-                {
-                    // Posted to SumUp: open the payment form so the checkout can be paid straight away.
-                    OfflineRetailV2.SumUp.SumUpPayDialog.Show(this, sumUpRowId, checkoutId, reference, (decimal)cardAmt,
-                        Settings.SumUpCurrency, sumUpLastPayUrl, null);
-                }
-                else
-                {
-                    DocMessage.MsgInformation("The sale is saved, but sending it to SumUp failed." + "\r\n" + err);
-                }
-            }
-            catch (Exception ex)
-            {
-                WriteTenderDiag("SumUp post error: " + ex.Message);
-            }
+            return Settings.POSCardPayment == "Y" && Settings.PaymentGateway == 11;
         }
 
-        private string sumUpLastPayUrl = "";
-
-        // Posts the sale amount to SumUp as a checkout (POST /v0.1/checkouts) and returns the checkout id.
-        private bool ProcessSumUpSale(double amount, string reference, out string checkoutId, out string transactionId, out string transactionCode, out string errorMessage)
+        // Returns are recorded only. The money is refunded in SumUp, not from here.
+        private bool IsSumUpCharge()
         {
-            checkoutId = "";
-            transactionId = "";
-            transactionCode = "";
-            errorMessage = "";
+            return IsSumUpActive() && !blReturnItem && !blLayawayRefund && !blRentRecall;
+        }
 
-            if (Settings.SumUpApiKey == "" || Settings.SumUpMerchantCode == "")
+        private static bool IsSumUpCardTender(string tender)
+        {
+            return tender == "Visa" || tender == "MasterCard" || tender == "American Express" || tender == "Discover"
+                || tender == "Diner" || tender == "Debit Card" || tender == "Credit Card";
+        }
+
+        // Account and trade sales are saved by their own methods, so they take the card payment here first.
+        private bool TakeSumUpPaymentBeforeSave()
+        {
+            if (!IsSumUpCharge() || !CheckIfCardTenderingExists()) return true;
+            return CardVarify();
+        }
+
+        // Checked before the first card is charged, so a sale never stops half way because of a tender SumUp cannot take.
+        private bool CheckSumUpTenders()
+        {
+            foreach (DataRow dr in dtblTender.Rows)
             {
-                errorMessage = "SumUp is not configured. Please enter the API key and merchant code in General Settings > SumUp.";
-                return false;
+                string tender = dr["TENDER"].ToString();
+                if (dr["PROCESSCARD"].ToString() != "N" || IsSumUpCardTender(tender)) continue;
+                if (tender.StartsWith("Credit Card") || tender == "Food Stamps" || tender == "EBT Cash" || tender == "EBT Voucher"
+                    || tender == "Mercury Gift Card" || tender == "Precidia Gift Card" || tender == "Datacap Gift Card" || tender == "POSLink Gift Card")
+                {
+                    DocMessage.MsgInformation(tender + " cannot be taken with SumUp. Remove it and choose another payment type.");
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static SumUpResult RunSumUp(Func<Task<SumUpResult>> work)
+        {
+            return Task.Run(work).GetAwaiter().GetResult();
+        }
+
+        private SumUpResult TakeSumUpPayment(decimal amount)
+        {
+            if (amount <= 0) return SumUpResult.NotPaid("The card amount must be more than zero.");
+
+            Settings.LoadSumUpSettings();
+            if (Settings.SumUpApiKey == "" || Settings.SumUpMerchantCode == "")
+                return SumUpResult.NotPaid("SumUp is not set up on this till. Enter the API key and merchant code in General Settings > SumUp.");
+
+            bool readerReady = Settings.SumUpReaderId != "" && Settings.SumUpAffiliateKey != "" && Settings.SumUpAppId != "";
+            bool useReader = Settings.SumUpUseSoloReader != "N" && readerReady;
+            if (!useReader && Settings.SumUpUseCardForm == "N")
+            {
+                string missing = "";
+                if (Settings.SumUpReaderId == "") missing += "\r\n - a paired reader";
+                if (Settings.SumUpAffiliateKey == "") missing += "\r\n - Affiliate Key";
+                if (Settings.SumUpAppId == "") missing += "\r\n - App ID";
+                return SumUpResult.NotPaid("The SumUp card reader is not set up on this till. Missing in General Settings > SumUp:" + missing);
             }
 
+            string currency = Settings.SumUpCurrency;
+            SumUpPaymentFlow flow = new SumUpPaymentFlow(new SumUpClient(Settings.SumUpApiKey, Settings.SumUpMerchantCode));
+
+            SumUpResult earlier;
+            if (!SettleEarlierSumUpPayments(flow, amount, currency, out earlier)) return SumUpResult.NotPaid("");
+            if (earlier != null) return earlier;
+
+            return useReader ? PayOnSumUpReader(flow, amount, currency) : PayOnSumUpPage(flow, amount, currency);
+        }
+
+        private SumUpResult PayOnSumUpReader(SumUpPaymentFlow flow, decimal amount, string currency)
+        {
+            DateTime now = DateTime.Now;
+            SumUpAttempt attempt = new SumUpAttempt
+            {
+                Reference = SumUpPaymentFlow.NewReference(GeneralFunctions.GetHostName(), now),
+                ReaderId = Settings.SumUpReaderId,
+                Amount = amount,
+                StartedAt = now
+            };
+            int logId = SumUpPaymentStore.Insert(0, attempt.Reference, "", amount, currency, SumUpPaymentStore.Pending, "", "", "READER");
+            if (logId == 0) return SumUpResult.NotPaid("The payment could not be logged, so nothing was charged. Check the database connection.");
+            _sumUpStarted.Add(logId);
+            WriteTenderDiag("SumUp reader payment start ref=" + attempt.Reference + " amount=" + amount.ToString("f2"));
+
+            SumUpResult r = SumUpReaderPayDialog.Pay(this, flow, attempt, currency, Settings.SumUpAppId, Settings.SumUpAffiliateKey,
+                a => SumUpPaymentStore.SetCheckout(logId, a.CheckoutId, a.ClientTransactionId));
+            SaveSumUpResult(logId, r);
+            return r;
+        }
+
+        private SumUpResult PayOnSumUpPage(SumUpPaymentFlow flow, decimal amount, string currency)
+        {
+            string reference = SumUpPaymentFlow.NewReference(GeneralFunctions.GetHostName(), DateTime.Now);
+            SumUpClient client = new SumUpClient(Settings.SumUpApiKey, Settings.SumUpMerchantCode);
+            SumUpCheckout co;
             try
             {
-                OfflineRetailV2.SumUp.SumUpClient client = new OfflineRetailV2.SumUp.SumUpClient(Settings.SumUpApiKey, Settings.SumUpMerchantCode);
-                OfflineRetailV2.SumUp.SumUpCheckout co = client.CreateCheckoutAsync(reference, (decimal)amount,
-                    Settings.SumUpCurrency, "Sale " + reference).GetAwaiter().GetResult();
-                checkoutId = co.Id ?? "";
-                sumUpLastPayUrl = co.HostedCheckoutUrl ?? "";
-                WriteTenderDiag("SumUp checkout posted id=" + checkoutId + " status=" + co.Status);
-                return true;
+                co = Task.Run(() => client.CreateCheckoutAsync(reference, amount, currency, "Sale " + reference)).GetAwaiter().GetResult();
             }
             catch (Exception ex)
             {
-                errorMessage = "SumUp checkout error: " + ex.Message;
+                // Nobody has the payment page yet, so nothing can have been paid.
+                WriteTenderDiag("SumUp page payment not started ref=" + reference + ": " + ex.Message
+                    + (ex.InnerException == null ? "" : " (" + ex.InnerException.Message + ")"));
+                return SumUpResult.NotPaid("The payment could not be started. " + ex.Message);
+            }
+
+            int logId = SumUpPaymentStore.Insert(0, reference, co.Id, amount, currency, SumUpPaymentStore.Pending, "", co.HostedCheckoutUrl);
+            if (logId == 0) return SumUpResult.NotPaid("The payment could not be logged, so nothing was charged. Check the database connection.");
+            _sumUpStarted.Add(logId);
+            WriteTenderDiag("SumUp page payment start ref=" + reference + " amount=" + amount.ToString("f2"));
+
+            SumUpPayDialog.Show(this, logId, co.Id, reference, amount, currency, co.HostedCheckoutUrl, null, true, co.MerchantSandbox);
+            SumUpResult r = RunSumUp(() => flow.SettleCheckoutAsync(co.Id));
+            SaveSumUpResult(logId, r);
+            return r;
+        }
+
+        private void SaveSumUpResult(int logId, SumUpResult r)
+        {
+            r.LogId = logId;
+            string status = r.Outcome == SumUpOutcome.Paid ? SumUpPaymentStore.Paid
+                : r.Outcome == SumUpOutcome.NotPaid ? SumUpPaymentStore.Failed : SumUpPaymentStore.Pending;
+            bool saved = SumUpPaymentStore.UpdateStatus(logId, status, r.TransactionCode, r.Message);
+            WriteTenderDiag("SumUp result=" + r.Outcome + " code=" + r.TransactionCode + " log=" + logId + " saved=" + saved + " " + r.Message);
+        }
+
+        // Payments this till started earlier without a known result, or paid without a saved sale.
+        // They are settled first, so a customer is not charged twice. Returns false to stop here.
+        private bool SettleEarlierSumUpPayments(SumUpPaymentFlow flow, decimal amount, string currency, out SumUpResult use)
+        {
+            use = null;
+            DataTable open;
+            try
+            {
+                open = SumUpPaymentStore.FetchOpen(SumUpPaymentFlow.ReferencePrefix(GeneralFunctions.GetHostName()));
+            }
+            catch (Exception ex)
+            {
+                WriteTenderDiag("SumUp open payments error: " + ex.Message);
+                DocMessage.MsgInformation("Earlier card payments could not be checked, so nothing was charged. Check the database connection.");
                 return false;
             }
+
+            foreach (DataRow dr in open.Rows)
+            {
+                int id = GeneralFunctions.fnInt32(dr["ID"].ToString());
+                if (_sumUpPaid.ContainsValue(id)) continue;     // already part of this sale
+
+                decimal oldAmount = Convert.ToDecimal(dr["Amount"]);
+                DateTime oldTime = SumUpPaymentFlow.StartedAtFromReference(dr["CheckoutReference"].ToString(), Convert.ToDateTime(dr["CreatedOn"]));
+                string what = oldAmount.ToString("f2") + " " + dr["Currency"] + " (started " + oldTime.ToString("g") + ")";
+
+                SumUpResult r = CheckSumUpLogRow(flow, dr);
+                r.LogId = id;
+                if (dr["Status"].ToString() == SumUpPaymentStore.Paid && r.Outcome == SumUpOutcome.Unknown)
+                {
+                    // Already known as paid. It stays paid when SumUp cannot be asked right now.
+                    r.Outcome = SumUpOutcome.Paid;
+                    r.TransactionCode = dr["TransactionCode"].ToString();
+                }
+                else
+                {
+                    SaveSumUpResult(id, r);
+                }
+
+                if (r.Outcome == SumUpOutcome.NotPaid) continue;
+
+                if (r.Outcome == SumUpOutcome.Unknown)
+                {
+                    if (new MessageBoxWindow().Show("SumUp has not confirmed an earlier card payment of " + what + "." + "\n\n"
+                        + "Check the card reader or the SumUp app. Are you sure this payment was NOT taken?" + "\n"
+                        + "Yes = take a new payment.  No = stop and check again later.",
+                        "SumUp", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return false;
+                    SumUpPaymentStore.UpdateStatus(id, SumUpPaymentStore.Unconfirmed, "", "Cashier confirmed that no payment was taken.");
+                    WriteTenderDiag("SumUp log " + id + " set to unconfirmed by user " + SystemVariables.CurrentUserID);
+                    continue;
+                }
+
+                bool sameAmount = oldAmount == amount && string.Equals(dr["Currency"].ToString(), currency, StringComparison.OrdinalIgnoreCase);
+                if (sameAmount && (_sumUpStarted.Contains(id) || new MessageBoxWindow().Show(
+                    "An earlier card payment of " + what + ", code " + r.TransactionCode + ", was taken but its sale was not saved." + "\n\n"
+                    + "Is it for this sale?" + "\n" + "Yes = use it.  No = it belongs to another sale.",
+                    "SumUp", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes))
+                {
+                    use = r;
+                    return true;
+                }
+
+                if (new MessageBoxWindow().Show("An earlier card payment of " + what + ", code " + r.TransactionCode + ", was taken but has no saved sale." + "\n\n"
+                    + "Refund it in the SumUp app if the customer should get it back." + "\n"
+                    + "Take a NEW card payment of " + amount.ToString("f2") + " now?",
+                    "SumUp", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return false;
+                SumUpPaymentStore.UpdateStatus(id, SumUpPaymentStore.PaidNoSale, r.TransactionCode, "Paid, but no sale was saved. Refund it in SumUp if needed.");
+            }
+            return true;
+        }
+
+        private SumUpResult CheckSumUpLogRow(SumUpPaymentFlow flow, DataRow dr)
+        {
+            if (dr["Method"].ToString() != "READER")
+            {
+                string checkoutId = dr["CheckoutId"].ToString();
+                return RunSumUp(() => flow.SettleCheckoutAsync(checkoutId));
+            }
+            SumUpAttempt attempt = SumUpAttempt.FromLog(dr, Settings.SumUpReaderId);
+            return RunSumUp(() => flow.CheckReaderAsync(attempt, true));
+        }
+
+        // The sale is saved: the payments now belong to it.
+        private void LinkSumUpPayments(int invoiceNo)
+        {
+            foreach (int logId in _sumUpPaid.Values)
+            {
+                if (!SumUpPaymentStore.SetInvoice(logId, invoiceNo))
+                    WriteTenderDiag("SumUp log " + logId + " could not be linked to invoice " + invoiceNo);
+            }
+            _sumUpPaid.Clear();
+        }
+
+        // Removing a paid card tender does not give the money back, so the cashier must know. cardTranId 0 = all.
+        private bool ConfirmDropSumUpPayments(int cardTranId)
+        {
+            List<int> ids = _sumUpPaid.Keys.Where(k => cardTranId == 0 || k == cardTranId).ToList();
+            if (ids.Count == 0) return true;
+            if (new MessageBoxWindow().Show("The customer has already paid by card with SumUp." + "\n\n"
+                + "Press DONE to finish the sale. If you remove the payment here, the customer is NOT refunded: refund it in the SumUp app." + "\n\n"
+                + "Remove it anyway?", "SumUp", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return false;
+            foreach (int id in ids)
+            {
+                SumUpPaymentStore.UpdateStatus(_sumUpPaid[id], SumUpPaymentStore.PaidNoSale, _sumUpCodes[id],
+                    "Paid, but the cashier removed it. Refund it in SumUp if needed.");
+                WriteTenderDiag("SumUp log " + _sumUpPaid[id] + " removed by user " + SystemVariables.CurrentUserID);
+                _sumUpPaid.Remove(id);
+            }
+            return true;
         }
 
         #endregion
@@ -19988,8 +20157,8 @@ namespace OfflineRetailV2.UserControls.POSSection
 
                 if (CCf)
                 {
-                    // SumUp (gateway 11) takes the card amount after the sale is saved, so skip the terminal step here.
-                    if ((Settings.POSCardPayment == "Y") && (Settings.PaymentGateway != 11))
+                    // SumUp (gateway 11) only charges sales. Returns skip this step and are refunded in SumUp.
+                    if ((Settings.POSCardPayment == "Y") && ((Settings.PaymentGateway != 11) || IsSumUpCharge()))
                     {
                         if (Settings.PaymentGateway == 1)
                         {
@@ -20114,7 +20283,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                             }
                         }
 
-                        if (CheckIfEBTTenderingExists())
+                        if ((Settings.PaymentGateway != 11) && CheckIfEBTTenderingExists())
                         {
                             //if ((Settings.PaymentGateway == 3) && (!CheckPrecidiaProcced2())) return;
 
@@ -24827,8 +24996,8 @@ namespace OfflineRetailV2.UserControls.POSSection
                     if (CCf)
                     {
 
-                        // SumUp (gateway 11) takes the card amount after the sale is saved, so skip the terminal step here.
-                        if ((Settings.POSCardPayment == "Y") && (Settings.PaymentGateway != 11))
+                        // SumUp (gateway 11) only charges sales. Returns skip this step and are refunded in SumUp.
+                        if ((Settings.POSCardPayment == "Y") && ((Settings.PaymentGateway != 11) || IsSumUpCharge()))
                         {
                             if (Settings.PaymentGateway == 1)
                             {
@@ -25145,7 +25314,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                                 }
                             }
 
-                            if (CheckIfEBTTenderingExists())
+                            if ((Settings.PaymentGateway != 11) && CheckIfEBTTenderingExists())
                             {
                                 if ((blReturnItem) || (blLayawayRefund) || (blRentRecall))
                                 {
@@ -25811,7 +25980,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                         {
                             PaidInOutTranId = createdLayTran;
                         }
-                        OfferSumUpPost(createdInvId);
+                        LinkSumUpPayments(createdInvId);
 
                         if (!string.IsNullOrWhiteSpace(_pendingLoyaltyRedeemReferenceId))
                             LoyaltyRedeemRefByInvoice[intINV] = _pendingLoyaltyRedeemReferenceId;
@@ -26784,6 +26953,12 @@ namespace OfflineRetailV2.UserControls.POSSection
             string cctran = await GeneralFunctions.GetCellValue1(rwindex, grdTender, colCCTranNo);
             bool removedLoyaltyTender = IsLoyaltyTender(tendr);
 
+            if (cctran != "" && !ConfirmDropSumUpPayments(GeneralFunctions.fnInt32(cctran)))
+            {
+                btnClearTender.IsEnabled = true;
+                return;
+            }
+
             if (cctran != "")
             {
                 bool f = false;
@@ -26872,6 +27047,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         private void btnCancel_Click(object sender, RoutedEventArgs e)
         {
             bCancelClick = false;
+            if (!ConfirmDropSumUpPayments(0)) return;
 
             if ((Settings.POSCardPayment == "Y") && (Settings.PaymentGateway == 3) && (Settings.PrecidiaUsePINPad == "Y"))
             {
@@ -28339,6 +28515,11 @@ namespace OfflineRetailV2.UserControls.POSSection
         TextBlock lbPrecidiaErrorResponse = new TextBlock();
         private void frmPOSTenderDlg_FormClosing(object sender, CancelEventArgs e)
         {
+            if (!ConfirmDropSumUpPayments(0))
+            {
+                e.Cancel = true;
+                return;
+            }
             CloseCustomInvoiceKeyboard();
             if ((!bCancelClick) && ((grdTender.ItemsSource as DataTable).Rows.Count > 0) && (GeneralFunctions.fnDouble(numTender.Text.Substring(numTender.Text.IndexOf(" ") + 1)) < GeneralFunctions.fnDouble(numTotalsale.Text.Substring(numTotalsale.Text.IndexOf(" ") + 1))))
             {
@@ -32633,6 +32814,8 @@ namespace OfflineRetailV2.UserControls.POSSection
 
         private void ProcessAccountSaleAndPayInFull()
         {
+            if (!TakeSumUpPaymentBeforeSave()) return;
+
             double currentInvoiceTotal = GeneralFunctions.fnDouble(numTotalsale.Text.Substring(numTotalsale.Text.IndexOf(" ") + 1));
 
             PosDataObject.POS objTrade = new PosDataObject.POS();
@@ -32697,6 +32880,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                     new MessageBoxWindow().Show("Error processing payment: " + resultMsg, "Database Error", MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
+                LinkSumUpPayments(PayTradeInvoiceId);
 
                 this.Cursor = System.Windows.Input.Cursors.Arrow;
 
@@ -32759,6 +32943,8 @@ namespace OfflineRetailV2.UserControls.POSSection
                 return;
             }
 
+            if (!TakeSumUpPaymentBeforeSave()) return;
+
             // Invoice Create
             PosDataObject.POS objTrade = new PosDataObject.POS();
             objTrade.Connection = SystemVariables.Conn;
@@ -32808,6 +32994,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                         new MessageBoxWindow().Show("Error processing deposit: " + resultMsg, "Database Error", MessageBoxButton.OK, MessageBoxImage.Error);
                         return;
                     }
+                    LinkSumUpPayments(intTradeINV);
 
                     this.Cursor = System.Windows.Input.Cursors.Arrow;
 

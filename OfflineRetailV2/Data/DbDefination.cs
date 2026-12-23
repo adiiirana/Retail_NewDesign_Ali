@@ -10,7 +10,7 @@ namespace OfflineRetailV2.Data
     {
         public static ArrayList arlLanguageTables = new ArrayList();
         public static ArrayList arlTables = new ArrayList();
-        public static string strDbVersion = "140.000"; // DB Version
+        public static string strDbVersion = "141.000"; // DB Version
 
         // add script files
 
@@ -529,6 +529,9 @@ namespace OfflineRetailV2.Data
 
             // Invoice.CustomeInvoiceNo - shown invoice number (ID stays the primary key)
             if (currver <= 140) arlTables.Add("140.0sql1.sql");
+
+            // SumUpInfo.HostName - SumUp settings per till instead of per user
+            if (currver <= 141) arlTables.Add("141.0sql1.sql");
 
         }
 

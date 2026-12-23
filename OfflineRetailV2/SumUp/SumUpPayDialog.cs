@@ -12,7 +12,7 @@ namespace OfflineRetailV2.SumUp
     public static class SumUpPayDialog
     {
         public static void Show(Window owner, int paymentRowId, string checkoutId, string reference,
-            decimal amount, string currency, string payUrl, Action onChanged)
+            decimal amount, string currency, string payUrl, Action onChanged, bool forSale = false, bool sandbox = true)
         {
             Settings.LoadSumUpSettings();
             if (Settings.SumUpApiKey == "" || Settings.SumUpMerchantCode == "")
@@ -50,8 +50,8 @@ namespace OfflineRetailV2.SumUp
 
             Button btnFill = new Button { Content = "Use SumUp Sandbox Test Card", Height = 32, Margin = new Thickness(0, 8, 0, 4) };
             Button btnPay = new Button { Content = "Pay " + amountText, Height = 38, Margin = new Thickness(0, 4, 0, 4) };
-            Button btnPage = new Button { Content = "Open SumUp Payment Page (live customers)", Height = 32, Margin = new Thickness(0, 4, 0, 4) };
-            Button btnLater = new Button { Content = "Close (pay later)", Height = 32, Margin = new Thickness(0, 4, 0, 4) };
+            Button btnPage = new Button { Content = "Open SumUp Payment Page", Height = 32, Margin = new Thickness(0, 4, 0, 4) };
+            Button btnLater = new Button { Content = forSale ? "Cancel payment" : "Close (pay later)", Height = 32, Margin = new Thickness(0, 4, 0, 4) };
             TextBlock note = new TextBlock
             {
                 TextWrapping = TextWrapping.Wrap,
@@ -70,13 +70,22 @@ namespace OfflineRetailV2.SumUp
             below.Children.Add(btnLater);
             below.Children.Add(result);
             below.Children.Add(note);
+            if (!sandbox)
+            {
+                // Live account: the customer pays on SumUp's own page. No card details are typed into the till.
+                foreach (UIElement el in g.Children)
+                    if (Grid.GetRow(el) >= 2) el.Visibility = Visibility.Collapsed;
+                btnFill.Visibility = Visibility.Collapsed;
+                btnPay.Visibility = Visibility.Collapsed;
+                note.Text = "The customer enters the card details on SumUp's payment page. This window closes by itself once SumUp confirms the payment.";
+            }
             StackPanel sp = new StackPanel();
             sp.Children.Add(g);
             sp.Children.Add(below);
 
             Window w = new Window
             {
-                Title = "Pay SumUp Checkout (Sandbox Test)",
+                Title = sandbox ? "Pay SumUp Checkout (Sandbox Test)" : "SumUp Card Payment",
                 Content = sp,
                 Width = 480,
                 SizeToContent = SizeToContent.Height,
@@ -152,6 +161,28 @@ namespace OfflineRetailV2.SumUp
                     btnPay.IsEnabled = true;
                 }
             };
+
+            if (forSale)
+            {
+                // Watches the checkout, so a payment made on SumUp's page is noticed without the cashier doing anything.
+                SumUpClient watcher = new SumUpClient(Settings.SumUpApiKey, Settings.SumUpMerchantCode);
+                bool checking = false;
+                System.Windows.Threading.DispatcherTimer timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+                timer.Tick += async (s, ev) =>
+                {
+                    if (checking) return;
+                    checking = true;
+                    try
+                    {
+                        SumUpCheckout co = await watcher.GetCheckoutAsync(checkoutId);
+                        if (co.Status == "PAID" && timer.IsEnabled) w.Close();
+                    }
+                    catch (Exception) { }   // tried again on the next tick
+                    finally { checking = false; }
+                };
+                w.Closed += (s, ev) => timer.Stop();
+                timer.Start();
+            }
 
             w.ShowDialog();
         }

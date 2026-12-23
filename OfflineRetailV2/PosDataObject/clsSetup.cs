@@ -10755,25 +10755,26 @@ namespace PosDataObject
             try
             {
                 objSQlComm.Parameters.Clear();
-                objSQlComm.CommandText = " select count(*) from SumUpInfo where UserID=@UserID ";
-                objSQlComm.Parameters.Add(new SqlParameter("@UserID", System.Data.SqlDbType.Int)).Value = SystemVariables.CurrentUserID;
+                objSQlComm.CommandText = " select count(*) from SumUpInfo where HostName=@HostName ";
+                objSQlComm.Parameters.Add(new SqlParameter("@HostName", System.Data.SqlDbType.NVarChar)).Value = System.Net.Dns.GetHostName();
                 int cnt = Convert.ToInt32(objSQlComm.ExecuteScalar());
 
                 objSQlComm.Parameters.Clear();
                 if (cnt == 0)
                 {
-                    objSQlComm.CommandText = " insert into SumUpInfo(UserID, IsActive, ApiKey, MerchantCode, AffiliateKey, AppId, Currency, ReaderId, ReaderName, UseCardForm, UseSoloReader, PairingCode) "
-                        + " values (@UserID, @IsActive, @ApiKey, @MerchantCode, @AffiliateKey, @AppId, @Currency, @ReaderId, @ReaderName, @UseCardForm, @UseSoloReader, @PairingCode) ";
+                    objSQlComm.CommandText = " insert into SumUpInfo(HostName, UserID, IsActive, ApiKey, MerchantCode, AffiliateKey, AppId, Currency, ReaderId, ReaderName, UseCardForm, UseSoloReader, PairingCode) "
+                        + " values (@HostName, @UserID, @IsActive, @ApiKey, @MerchantCode, @AffiliateKey, @AppId, @Currency, @ReaderId, @ReaderName, @UseCardForm, @UseSoloReader, @PairingCode) ";
                 }
                 else
                 {
                     // isUpdated / UpdatedDate are the cloud sync columns added by DB script 136.
-                    objSQlComm.CommandText = " update SumUpInfo set IsActive=@IsActive, ApiKey=@ApiKey, MerchantCode=@MerchantCode, AffiliateKey=@AffiliateKey, "
+                    objSQlComm.CommandText = " update SumUpInfo set UserID=@UserID, IsActive=@IsActive, ApiKey=@ApiKey, MerchantCode=@MerchantCode, AffiliateKey=@AffiliateKey, "
                         + " AppId=@AppId, Currency=@Currency, ReaderId=@ReaderId, ReaderName=@ReaderName, UseCardForm=@UseCardForm, UseSoloReader=@UseSoloReader, PairingCode=@PairingCode, "
-                        + " isUpdated = 1, UpdatedDate = GETDATE() where UserID=@UserID ";
+                        + " isUpdated = 1, UpdatedDate = GETDATE() where HostName=@HostName ";
                 }
 
                 objSQlComm.Parameters.Add(new SqlParameter("@UserID", System.Data.SqlDbType.Int)).Value = SystemVariables.CurrentUserID;
+                objSQlComm.Parameters.Add(new SqlParameter("@HostName", System.Data.SqlDbType.NVarChar)).Value = System.Net.Dns.GetHostName();
                 objSQlComm.Parameters.Add(new SqlParameter("@IsActive", System.Data.SqlDbType.Char)).Value = strSumUpIsActive;
                 objSQlComm.Parameters.Add(new SqlParameter("@ApiKey", System.Data.SqlDbType.NVarChar)).Value = strSumUpApiKey;
                 objSQlComm.Parameters.Add(new SqlParameter("@MerchantCode", System.Data.SqlDbType.NVarChar)).Value = strSumUpMerchantCode;

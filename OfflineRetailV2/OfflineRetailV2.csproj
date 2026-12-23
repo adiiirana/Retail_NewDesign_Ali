@@ -540,6 +540,7 @@
     <Compile Include="SharedData.cs" />
     <Compile Include="SumUp\SumUpClient.cs" />
     <Compile Include="SumUp\SumUpPayDialog.cs" />
+    <Compile Include="SumUp\SumUpPaymentFlow.cs" />
     <Compile Include="SumUp\SumUpPaymentStore.cs" />
     <Compile Include="SumUp\SumUpReaderPayDialog.cs" />
     <Compile Include="UserControls\Administrator\CloudSyncStatusHelper.cs" />

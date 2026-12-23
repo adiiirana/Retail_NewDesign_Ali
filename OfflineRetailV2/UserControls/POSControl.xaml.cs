@@ -153,6 +153,7 @@ namespace OfflineRetailV2.UserControls
         {
             InitializeComponent();
             posScroll.LayoutUpdated += NdPosScroll_LayoutUpdated;   // new design tile skin
+            posScroll.ScrollChanged += NdPosScroll_ScrollChanged;   // keeps five tiles per row
             NdInitCustomerList();
             AppEvents.RunMiscFunctionRequested += OnRunMiscFunctionRequested;
             timerdisplay = new DispatcherTimer();
@@ -27087,6 +27088,18 @@ namespace OfflineRetailV2.UserControls
         }
 
         private double _ndFlowWidth;
+
+        /// <summary>
+        /// The scroll bar appears only after the tiles are laid out and takes some of their width, which pushed the
+        /// fifth tile to the next row and left an empty strip. The tiles are sized again when the width has changed.
+        /// </summary>
+        private void NdPosScroll_ScrollChanged(object sender, ScrollChangedEventArgs e)
+        {
+            if (!ReferenceEquals(e.OriginalSource, posScroll)) return;
+            if (pnlNdFlow == null || pnlNdFlow.Visibility != Visibility.Visible || pnlNdFlow.Children.Count == 0) return;
+            if (posScroll.ViewportWidth <= 0 || Math.Abs(posScroll.ViewportWidth - _ndFlowWidth) < 0.5) return;
+            Dispatcher.BeginInvoke(new Action(NdRefreshList), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
 
         /// <summary>Shows the tile canvases (grid), the re-flowed grid (narrow screens) or rows built from the same tiles (list).</summary>
         private void NdRefreshList()

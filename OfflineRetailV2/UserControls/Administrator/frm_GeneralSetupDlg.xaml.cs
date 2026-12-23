@@ -6502,9 +6502,31 @@ namespace OfflineRetailV2.UserControls.Administrator
             PosDataObject.Setup objSetup = new PosDataObject.Setup();
             FillSumUpSettings(objSetup);
             string err = objSetup.PostSumUpSettings();
-            if (err == "") Settings.LoadSumUpSettings();
-            else SumUpLog("SaveSumUpFromForm failed: " + err);
+            if (err == "")
+            {
+                Settings.LoadSumUpSettings();
+                err = SaveSumUpAsGateway();
+            }
+            if (err != "") SumUpLog("SaveSumUpFromForm failed: " + err);
             return err;
+        }
+
+        // The keys alone do not start SumUp at the till: the gateway and the card payment switch must be saved with them.
+        private string SaveSumUpAsGateway()
+        {
+            if (rgPaymentGateway_10.IsChecked != true || chkPOS7.IsChecked != true) return "";
+
+            SetUsePaymentService();
+            SetPaymentGateway();
+
+            string host = GeneralFunctions.GetHostName();
+            if (GeneralFunctions.GetLocalSetupData(host, "Payment Gateway") != "11"
+                || GeneralFunctions.GetLocalSetupData(host, "Use Kiss Retail as Card Payment Processor") != "Y")
+                return "SumUp could not be set as the payment gateway of this till.";
+
+            Settings.PaymentGateway = 11;
+            Settings.POSCardPayment = "Y";
+            return "";
         }
 
         private static void SumUpLog(string msg)
@@ -6551,7 +6573,8 @@ namespace OfflineRetailV2.UserControls.Administrator
                     return;
                 }
 
-                DocMessage.MsgInformation("Connected to SumUp successfully and settings saved." + "\r\n" + "Readers paired to this merchant: " + readers.Count);
+                DocMessage.MsgInformation("Connected to SumUp successfully and settings saved." + "\r\n" + "Readers paired to this merchant: " + readers.Count
+                    + (Settings.PaymentGateway == 11 && Settings.POSCardPayment == "Y" ? "\r\n" + "Card sales on this till now use SumUp." : ""));
             }
             catch (Exception ex)
             {
@@ -6659,12 +6682,12 @@ namespace OfflineRetailV2.UserControls.Administrator
                 return;
             }
             string checkoutId = row["CheckoutId"].ToString();
-            if (checkoutId == "")
+            if (checkoutId == "" || row["Method"].ToString() == "READER")
             {
                 DocMessage.MsgInformation("This row has no SumUp checkout.");
                 return;
             }
-            if (row["Status"].ToString() == "PAID")
+            if (row["Status"].ToString().StartsWith("PAID"))
             {
                 DocMessage.MsgInformation("This checkout is already paid.");
                 return;
@@ -6693,7 +6716,7 @@ namespace OfflineRetailV2.UserControls.Administrator
             catch (Exception ex) { DocMessage.MsgError("Could not open the payment page." + "\r\n" + ex.Message); }
         }
 
-        // Re-checks the status of PENDING checkouts with SumUp, then reloads the list.
+        // Re-checks payments without a final answer with SumUp, then reloads the list.
         private async void BtnSumUpRefresh_Click(object sender, RoutedEventArgs e)
         {
             btnSumUpRefresh.IsEnabled = false;
@@ -6703,25 +6726,48 @@ namespace OfflineRetailV2.UserControls.Administrator
                 if (Settings.SumUpApiKey != "" && Settings.SumUpMerchantCode != "")
                 {
                     var client = new OfflineRetailV2.SumUp.SumUpClient(Settings.SumUpApiKey, Settings.SumUpMerchantCode);
+                    var flow = new OfflineRetailV2.SumUp.SumUpPaymentFlow(client);
                     DataTable dt = OfflineRetailV2.SumUp.SumUpPaymentStore.Fetch();
                     foreach (DataRow dr in dt.Rows)
                     {
                         string status = dr["Status"].ToString();
                         string checkoutId = dr["CheckoutId"].ToString();
-                        if (checkoutId == "" || status != "PENDING") continue;
+                        bool reader = dr["Method"].ToString() == "READER";
+                        if (status != "PENDING" && status != "UNCONFIRMED") continue;
+                        if (checkoutId == "" && !reader) continue;
                         try
                         {
-                            var co = await client.GetCheckoutAsync(checkoutId);
-                            if (co.Status != "" && co.Status != status)
-                                OfflineRetailV2.SumUp.SumUpPaymentStore.UpdateStatus(Convert.ToInt32(dr["ID"]), co.Status, co.TransactionCode);
+                            string newStatus = "", code = "";
+                            if (reader)
+                            {
+                                var r = await flow.CheckReaderAsync(OfflineRetailV2.SumUp.SumUpAttempt.FromLog(dr, Settings.SumUpReaderId), false);
+                                if (r.Outcome == OfflineRetailV2.SumUp.SumUpOutcome.Paid) newStatus = "PAID";
+                                if (r.Outcome == OfflineRetailV2.SumUp.SumUpOutcome.NotPaid) newStatus = "FAILED";
+                                code = r.TransactionCode;
+                            }
+                            else
+                            {
+                                var co = await client.GetCheckoutAsync(checkoutId);
+                                newStatus = co.Status;
+                                code = co.TransactionCode;
+                            }
+                            // The cashier had given this payment up, but it was taken after all.
+                            if (newStatus == "PAID" && status == "UNCONFIRMED") newStatus = OfflineRetailV2.SumUp.SumUpPaymentStore.PaidNoSale;
+                            if (newStatus != "" && newStatus != "PENDING" && newStatus != status)
+                                OfflineRetailV2.SumUp.SumUpPaymentStore.UpdateStatus(Convert.ToInt32(dr["ID"]), newStatus, code);
                         }
                         catch (Exception ex)
                         {
-                            SumUpLog("Refresh status failed for " + checkoutId + ": " + ex.Message);
+                            SumUpLog("Refresh status failed for " + dr["CheckoutReference"] + ": " + ex.Message);
                         }
                     }
                 }
                 LoadSumUpPayments();
+            }
+            catch (Exception ex)
+            {
+                SumUpLog("Refresh failed: " + ex.Message);
+                DocMessage.MsgError("The list could not be refreshed." + "\r\n" + ex.Message);
             }
             finally
             {
