@@ -209,7 +209,7 @@
                     </UniformGrid>
                     <Button Style="{StaticResource ND.DangerOutlineButton}" Height="44" Margin="5,12,5,0" Click="Shortcut_Click" CommandParameter="ClearOrder">
                         <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource ND.Icon.Trash}" Style="{StaticResource ND.IconPath}" Stroke="#D32F2F" StrokeThickness="2" Width="17" Height="18" Margin="0,0,10,0"/>
+                            <Path Data="{StaticResource ND.Icon.Trash}" Style="{StaticResource ND.IconPath}" Stroke="#082F75" StrokeThickness="2" Width="17" Height="18" Margin="0,0,10,0"/>
                             <TextBlock Text="Clear Order" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>

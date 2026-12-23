@@ -70,7 +70,7 @@
                                 <RowDefinition Height="0"></RowDefinition>
                                 <RowDefinition Height="Auto"></RowDefinition>
                             </Grid.RowDefinitions>
-                            <Border BorderBrush="DarkBlue" BorderThickness="1" Background="DarkBlue"  PreviewMouseLeftButtonDown="BtnECHeader_PreviewMouseLeftButtonDown">
+                            <Border BorderBrush="#082F75" BorderThickness="1" Background="#082F75"  PreviewMouseLeftButtonDown="BtnECHeader_PreviewMouseLeftButtonDown">
                                 <Canvas Height="30"  Panel.ZIndex="6">
                                     <cc:CustomButton Style="{DynamicResource MenuShowhidestyleNew}"   Width="30" Height="30" Canvas.Left="90" Canvas.Top="0" x:Name="btnECHeader" >
                                         <Grid Margin="-30">
@@ -107,13 +107,13 @@
                                 </Canvas>
                             </Border>
 
-                            <DockPanel Grid.Row="2" Background="#64343B" Height="50"  VerticalAlignment="Bottom" x:Name="mnuExit" PreviewMouseLeftButtonDown="NavGroupExit1_PreviewMouseLeftButtonDown" >
+                            <DockPanel Grid.Row="2" Background="#0F4AA6" Height="50"  VerticalAlignment="Bottom" x:Name="mnuExit" PreviewMouseLeftButtonDown="NavGroupExit1_PreviewMouseLeftButtonDown" >
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="40"></ColumnDefinition>
                                         <ColumnDefinition Width="*"></ColumnDefinition>
                                     </Grid.ColumnDefinitions>
-                                    <Image Source="{DynamicResource ExitMenu}" Width="21" Height="21" HorizontalAlignment="Center"></Image>
+                                    <Rectangle Fill="#FFFFFF" Width="21" Height="21" HorizontalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource ExitMenu}"/></Rectangle.OpacityMask></Rectangle>
                                     <TextBlock Grid.Column="1" Text="Exit" VerticalAlignment="Center" FontFamily="{StaticResource OSRegular}" Padding="10" Foreground="White" FontSize="12"></TextBlock>
                                 </Grid>
 
@@ -207,13 +207,13 @@
                             <TextBlock Text="Menu" FontFamily="{StaticResource OSRegular}" Padding="15,0,0,1" Foreground="#FFFFFFFF"></TextBlock>
                         </DockPanel>
 
-                        <DockPanel Grid.Row="2" Background="#64343B" Height="50" Tag="99" VerticalAlignment="Bottom" x:Name="navExit1" PreviewMouseLeftButtonDown="NavGroupExit1_PreviewMouseLeftButtonDown" >
+                        <DockPanel Grid.Row="2" Background="#0F4AA6" Height="50" Tag="99" VerticalAlignment="Bottom" x:Name="navExit1" PreviewMouseLeftButtonDown="NavGroupExit1_PreviewMouseLeftButtonDown" >
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="40"></ColumnDefinition>
                                     <ColumnDefinition Width="*"></ColumnDefinition>
                                 </Grid.ColumnDefinitions>
-                                <Image Source="{DynamicResource ExitMenu}" Width="21" Height="21" HorizontalAlignment="Center"></Image>
+                                <Rectangle Fill="#FFFFFF" Width="21" Height="21" HorizontalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource ExitMenu}"/></Rectangle.OpacityMask></Rectangle>
                                 <TextBlock Grid.Column="1" Text="Exit" VerticalAlignment="Center" FontFamily="{StaticResource OSRegular}" Padding="10" Foreground="White" FontSize="12"></TextBlock>
                             </Grid>
 

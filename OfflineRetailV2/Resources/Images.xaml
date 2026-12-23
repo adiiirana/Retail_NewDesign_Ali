@@ -7,7 +7,7 @@
     <BitmapImage x:Key="Print" UriSource="/Resources/Images/print.png"/>
     <BitmapImage x:Key="Combine" UriSource="/Resources/Images/combine.png"/>
     <BitmapImage x:Key="Duplicate" UriSource="/Resources/Images/duplicate.png"/>
-    <BitmapImage x:Key="DeleteBrowse" UriSource="/Resources/Images/delete.png"/>
+    <DrawingImage x:Key="DeleteBrowse"><DrawingImage.Drawing><DrawingGroup><GeometryDrawing Brush="#082F75"><GeometryDrawing.Geometry><EllipseGeometry Center="12,12" RadiusX="12" RadiusY="12"/></GeometryDrawing.Geometry></GeometryDrawing><GeometryDrawing Geometry="M8,8 L16,16 M16,8 L8,16"><GeometryDrawing.Pen><Pen Brush="#FFFFFF" Thickness="2.6" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen></GeometryDrawing></DrawingGroup></DrawingImage.Drawing></DrawingImage>
     <BitmapImage x:Key="DropdownIcon" UriSource="/Resources/Icons/DownCyan.png"/>
     <BitmapImage x:Key="DropdownIconT" UriSource="/Resources/Icons/UpCyan.png"/>
     <BitmapImage x:Key="DropdownIconGold" UriSource="/Resources/Icons/DownGold.png"/>
@@ -99,7 +99,7 @@
     <BitmapImage x:Key="GreenDropdownU" UriSource="/Resources/Images/green_up.png"/>
     <BitmapImage x:Key="BlueCircle" UriSource="/Resources/Images/blue_circle.png"/>
 
-    <BitmapImage x:Key="GreenAdd" UriSource="/Resources/Images/green_add.png"/>
+    <DrawingImage x:Key="GreenAdd"><DrawingImage.Drawing><DrawingGroup><GeometryDrawing Brush="#082F75"><GeometryDrawing.Geometry><EllipseGeometry Center="12,12" RadiusX="12" RadiusY="12"/></GeometryDrawing.Geometry></GeometryDrawing><GeometryDrawing Geometry="M12,6.5 V17.5 M6.5,12 H17.5"><GeometryDrawing.Pen><Pen Brush="#FFFFFF" Thickness="2.6" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen></GeometryDrawing></DrawingGroup></DrawingImage.Drawing></DrawingImage>
 
 
 </ResourceDictionary>

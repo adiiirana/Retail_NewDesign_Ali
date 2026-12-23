@@ -13,7 +13,7 @@
         xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
         Title="" Foreground="White"  
-        Width="850" Height="240" Loaded="Window_Loaded">
+        Width="960" Height="256" Loaded="Window_Loaded">
     <cc:ModalWindow  x:Name="ModalWindow">
         <Grid Margin="9">
             <Grid.RowDefinitions>

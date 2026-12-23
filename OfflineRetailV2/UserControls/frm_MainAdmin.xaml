@@ -119,10 +119,10 @@
                                 <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
                             </Border>
                             <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#1A2A55"/></Trigger>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#082F75"/></Trigger>
                                 <Trigger Property="Tag" Value="sel">
                                     <Setter TargetName="bd" Property="Background" Value="#EEF1F7"/>
-                                    <Setter Property="Foreground" Value="#1E2A4A"/>
+                                    <Setter Property="Foreground" Value="#082F75"/>
                                     <Setter Property="FontWeight" Value="Bold"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
@@ -337,10 +337,10 @@
                         <StackPanel Grid.Row="4">
                             <Border Height="1" Background="#22346A" Margin="0,8,8,12"/>
                             <DockPanel Height="40" Cursor="Hand" x:Name="mnuExit" Background="Transparent" Margin="0,0,8,0" PreviewMouseLeftButtonDown="NavGroupExit1_PreviewMouseLeftButtonDown">
-                                <Border CornerRadius="9" BorderBrush="#D9534F" BorderThickness="1.3" Background="Transparent">
+                                <Border CornerRadius="9" BorderBrush="#FFFFFF" BorderThickness="1.3" Background="Transparent">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <Path Data="{StaticResource ND.Icon.LogOut}" Style="{StaticResource ND.IconPath}" Stroke="#F0605A" StrokeThickness="1.9" Width="14" Height="14" Margin="0,0,8,0"/>
-                                        <TextBlock Text="Exit admin" FontFamily="{StaticResource NdA.Font}" FontWeight="SemiBold" FontSize="14" Foreground="#F0605A" VerticalAlignment="Center"/>
+                                        <Path Data="{StaticResource ND.Icon.LogOut}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="1.9" Width="14" Height="14" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Exit admin" FontFamily="{StaticResource NdA.Font}" FontWeight="SemiBold" FontSize="14" Foreground="#FFFFFF" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Border>
                             </DockPanel>

@@ -7,9 +7,9 @@
         WindowStartupLocation="CenterScreen" ResizeMode="NoResize">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="AccentGreen" Color="#e28f1e"/>
-        <SolidColorBrush x:Key="AccentBlue" Color="#3db6eb"/>
-        <SolidColorBrush x:Key="AccentRed" Color="#29bf6a"/>
+        <SolidColorBrush x:Key="AccentGreen" Color="#082F75"/>
+        <SolidColorBrush x:Key="AccentBlue" Color="#082F75"/>
+        <SolidColorBrush x:Key="AccentRed" Color="#082F75"/>
 
         <Style x:Key="BaseOrderButtonStyle" TargetType="Button">
             <Setter Property="FontSize" Value="20"/>

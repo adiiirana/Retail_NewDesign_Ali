@@ -6,7 +6,7 @@
         <!-- Background -->
         <Border x:Name="SwitchBackground"
                 CornerRadius="12.5"
-                Background="#009999"
+                Background="#082F75"
                 Width="50" Height="25"/>
 
         <!-- Knob -->

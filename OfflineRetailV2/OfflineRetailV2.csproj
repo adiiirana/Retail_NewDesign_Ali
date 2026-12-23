@@ -444,6 +444,7 @@
       <DependentUpon>LoginControl1.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\ModalWindow.cs" />
+    <Compile Include="Controls\NdWindowFit.cs" />
     <Compile Include="Controls\ModalWindowWC.cs" />
     <Compile Include="Controls\TabControlModeType.cs" />
     <Compile Include="CustomReportDesigner.xaml.cs">

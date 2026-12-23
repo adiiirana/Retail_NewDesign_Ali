@@ -15,8 +15,8 @@
 
     <!-- ===================== Palette ===================== -->
     <SolidColorBrush x:Key="ND.Navy" Color="#26324F"/>
-    <SolidColorBrush x:Key="ND.NavyButton" Color="#323C5B"/>
-    <SolidColorBrush x:Key="ND.NavyPressed" Color="#1E2840"/>
+    <SolidColorBrush x:Key="ND.NavyButton" Color="#082F75"/>
+    <SolidColorBrush x:Key="ND.NavyPressed" Color="#061F52"/>
     <SolidColorBrush x:Key="ND.Orange" Color="#E8961C"/>
     <SolidColorBrush x:Key="ND.Yellow" Color="#F8C95A"/>
     <SolidColorBrush x:Key="ND.PageBg" Color="#EEF2F7"/>
@@ -354,14 +354,14 @@
                             <Path Grid.Column="2" Data="{StaticResource ND.Icon.ChevronRight}" Style="{StaticResource ND.IconPath}"
                                   Stroke="#9AA3B5" Width="9" Height="16" Margin="0,0,26,0"/>
                         </Grid>
-                        <Border x:Name="hover" CornerRadius="12" Background="#0A26324F" Visibility="Collapsed"/>
+                        <Border x:Name="hover" CornerRadius="12" Background="#0A082F75" Visibility="Collapsed"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="hover" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="hover" Property="Background" Value="#1426324F"/>
+                            <Setter TargetName="hover" Property="Background" Value="#14082F75"/>
                             <Setter TargetName="hover" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
@@ -408,7 +408,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="bd" Property="Background" Value="#323C5B"/>
+                            <Setter TargetName="bd" Property="Background" Value="#082F75"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{StaticResource ND.NavyPressed}"/>
@@ -450,7 +450,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="bd" Property="Background" Value="#2E3B5D"/>
+                            <Setter TargetName="bd" Property="Background" Value="#082F75"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{StaticResource ND.NavyPressed}"/>
@@ -950,8 +950,8 @@
             <Style TargetType="{x:Type TextBlock}"/>
         </Style.Resources>
         <Setter Property="Background" Value="#FFFFFF"/>
-        <Setter Property="Foreground" Value="#C0392B"/>
-        <Setter Property="BorderBrush" Value="#C0392B"/>
+        <Setter Property="Foreground" Value="#082F75"/>
+        <Setter Property="BorderBrush" Value="#082F75"/>
         <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -966,10 +966,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="bd" Property="Background" Value="#FDF0EE"/>
+                            <Setter TargetName="bd" Property="Background" Value="#EAF2FD"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="bd" Property="Background" Value="#F9DEDA"/>
+                            <Setter TargetName="bd" Property="Background" Value="#EAF2FD"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1232,6 +1232,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="#33000000"/></Trigger>
+                        <!-- tapped clock tile, waiting for the passcode -->
+                        <Trigger Property="Tag" Value="selected">
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            <Setter TargetName="bd" Property="BorderThickness" Value="2.5"/>
+                        </Trigger>
                         <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Opacity" Value="0.85"/></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.42"/></Trigger>
                     </ControlTemplate.Triggers>

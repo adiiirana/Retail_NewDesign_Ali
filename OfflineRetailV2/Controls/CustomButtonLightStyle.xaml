@@ -3,8 +3,8 @@
                     xmlns:local="clr-namespace:OfflineRetailV2.Controls">
 
     <Style  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#763E98" />
-        <Setter Property="BorderBrush" Value="#763E98" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -33,7 +33,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#61327D"/>
+                            <Setter Property="Background" Value="#061F52"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -47,7 +47,7 @@
 
     <Style x:Key="CustomButtonRoundedStyle"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="#0A64C2DB" />
+        <Setter Property="BorderBrush" Value="#0A082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="5.31" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -77,7 +77,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#3F64C2DB"/>
+                            <Setter Property="BorderBrush" Value="#3F082F75"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -92,11 +92,11 @@
     <Style x:Key="CustomButtonKeyPadStyle"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#FF64C2DB" Opacity="0.06"/>
+                <SolidColorBrush Color="#FF082F75" Opacity="0.06"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#64C2DB" />
-        <Setter Property="Foreground" Value="#4F9DAD" />
+        <Setter Property="BorderBrush" Value="#082F75" />
+        <Setter Property="Foreground" Value="#082F75" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -126,7 +126,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4564C0D9"/>
+                            <Setter Property="Background" Value="#45082F75"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -140,7 +140,7 @@
         <Setter Property="ContentTemplate">
             <Setter.Value>
                 <DataTemplate>
-                    <TextBlock Text="{Binding}"  Foreground="#4F9DAD"/>
+                    <TextBlock Text="{Binding}"  Foreground="#082F75"/>
                 </DataTemplate>
             </Setter.Value>
         </Setter>
@@ -148,8 +148,8 @@
     </Style>
 
     <Style x:Key="RedButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#53D53734" />
-        <Setter Property="BorderBrush" Value="#3AD53734" />
+        <Setter Property="Background" Value="#53082F75" />
+        <Setter Property="BorderBrush" Value="#3A082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -180,7 +180,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#3AD53734"/>
+                            <Setter Property="Background" Value="#3A082F75"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -193,8 +193,8 @@
     </Style>
 
     <Style x:Key="GreenButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#3A75AD83" />
-        <Setter Property="BorderBrush" Value="#3A75AD83" />
+        <Setter Property="Background" Value="#3A082F75" />
+        <Setter Property="BorderBrush" Value="#3A082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -225,7 +225,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#3A75AD83"/>
+                            <Setter Property="Background" Value="#3A082F75"/>
                         </Trigger>
 
                         <Trigger Property="IsEnabled" Value="false">
@@ -239,7 +239,7 @@
     </Style>
 
     <Style x:Key="GeneralButtonStyle0" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#2370C6DD" />
+        <Setter Property="Background" Value="#23082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -269,7 +269,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#2369B9CE"/>
+                            <Setter Property="Background" Value="#23082F75"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -282,7 +282,7 @@
     </Style>
 
     <Style x:Key="GeneralButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#6DC4DB" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -312,7 +312,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#6DC4DB"/>
+                            <Setter Property="Background" Value="#082F75"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -334,7 +334,7 @@
     </Style>
 
     <Style x:Key="GeneralButtonStyle1" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#64C0D9" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -364,7 +364,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#5EB2C9"/>
+                            <Setter Property="Background" Value="#082F75"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -388,7 +388,7 @@
     <Style x:Key="GeneralButtonStyle2" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#FF40BAEE" Opacity="0.61"/>
+                <SolidColorBrush Color="#FF082F75" Opacity="0.61"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -420,7 +420,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#5EB2C9"/>
+                            <Setter Property="Background" Value="#082F75"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -438,7 +438,7 @@
     <Style x:Key="GeneralButtonStyle22" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#FF40BAEE" Opacity="1"/>
+                <SolidColorBrush Color="#FF082F75" Opacity="1"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -539,13 +539,13 @@
                 <ControlTemplate TargetType="Button" x:Name="ctemp">
                     <Border x:Name="bd" Background="#292F41" BorderThickness="0,1,0,0">
                         <Border.BorderBrush>
-                            <SolidColorBrush Color="#FF6EC1DA" Opacity="0.9"/>
+                            <SolidColorBrush Color="#FFFFFF" Opacity="0.9"/>
                         </Border.BorderBrush>
                         <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter Property="BorderBrush" TargetName="bd" Value="#2370C6DD"/>
+                            <Setter Property="BorderBrush" TargetName="bd" Value="#0F4AA6"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -560,13 +560,13 @@
                 <ControlTemplate TargetType="Button" x:Name="ctemp">
                     <Border x:Name="bd" Background="#292F41" BorderThickness="0,1,0,0">
                         <Border.BorderBrush>
-                            <SolidColorBrush Color="#FF6EC1DA" Opacity="0.9"/>
+                            <SolidColorBrush Color="#FFFFFF" Opacity="0.9"/>
                         </Border.BorderBrush>
                         <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter Property="BorderBrush" TargetName="bd" Value="#2370C6DD"/>
+                            <Setter Property="BorderBrush" TargetName="bd" Value="#0F4AA6"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -616,7 +616,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4564C0D9"/>
+                            <Setter Property="Background" Value="#45082F75"/>
                             <Setter Property="BorderBrush" Value="Aqua" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -677,7 +677,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4564C0D9"/>
+                            <Setter Property="Background" Value="#45082F75"/>
                             <Setter Property="BorderBrush" Value="Aqua" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -738,7 +738,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4564C0D9"/>
+                            <Setter Property="Background" Value="#45082F75"/>
                             <Setter Property="BorderBrush" Value="Aqua" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -762,12 +762,12 @@
     <Style x:Key="CustomEmp4"  TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#46A04F" Opacity="0.06"/>
+                <SolidColorBrush Color="#082F75" Opacity="0.06"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" >
             <Setter.Value>
-                <SolidColorBrush Color="#46A04F" Opacity="0.2"/>
+                <SolidColorBrush Color="#082F75" Opacity="0.2"/>
             </Setter.Value>
         </Setter>
         <Setter Property="Foreground" Value="#FFFFFF" />
@@ -781,7 +781,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border
-                        Background="#46A04F"
+                        Background="#082F75"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
                         CornerRadius="150"
@@ -799,7 +799,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4564C0D9"/>
+                            <Setter Property="Background" Value="#45082F75"/>
                             <Setter Property="BorderBrush" Value="Aqua" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -860,7 +860,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4564C0D9"/>
+                            <Setter Property="Background" Value="#45082F75"/>
                             <Setter Property="BorderBrush" Value="Aqua" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -922,7 +922,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4564C0D9"/>
+                            <Setter Property="Background" Value="#45082F75"/>
                             <Setter Property="BorderBrush" Value="Aqua" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -983,7 +983,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4564C0D9"/>
+                            <Setter Property="Background" Value="#45082F75"/>
                             <Setter Property="BorderBrush" Value="Aqua" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -1045,7 +1045,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4564C0D9"/>
+                            <Setter Property="Background" Value="#45082F75"/>
                             <Setter Property="BorderBrush" Value="Aqua" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -1107,7 +1107,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4564C0D9"/>
+                            <Setter Property="Background" Value="#45082F75"/>
                             <Setter Property="BorderBrush" Value="Aqua" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -1169,7 +1169,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4564C0D9"/>
+                            <Setter Property="Background" Value="#45082F75"/>
                             <Setter Property="BorderBrush" Value="Aqua" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -1197,10 +1197,10 @@
     <Style x:Key="POSFunctionButtonStyle" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#62C6DD" Opacity="1"/>
+                <SolidColorBrush Color="#082F75" Opacity="1"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#62C6DD" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -1248,7 +1248,7 @@
 
 
     <Style x:Key="AddButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#47A929" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -1285,7 +1285,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#47A929"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -1299,7 +1299,7 @@
     </Style>
 
     <Style x:Key="AddButtonC" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#47A929" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -1338,7 +1338,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#47A929"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -1352,7 +1352,7 @@
     </Style>
 
     <Style x:Key="EditButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#489DAC" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -1389,7 +1389,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#489DAC"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -1403,7 +1403,7 @@
     </Style>
 
     <Style x:Key="PrintButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#9A60A5" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -1440,7 +1440,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#9A60A5"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -1454,7 +1454,7 @@
     </Style>
 
     <Style x:Key="PrintScheduleButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#E69410" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -1491,7 +1491,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#E69410"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -1505,7 +1505,7 @@
     </Style>
 
     <Style x:Key="PrintLabelButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#74A88E" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -1542,7 +1542,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#74A88E"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -1556,7 +1556,7 @@
     </Style>
 
     <Style x:Key="DuplicateButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#E69410" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -1593,7 +1593,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#E69410"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -1658,7 +1658,7 @@
     </Style>
 
     <Style x:Key="DeleteButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#991F1D" />
+        <Setter Property="Background" Value="#061F52" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -1695,7 +1695,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#991F1D"/>
+                            <Setter Property="Background" Value="#061F52"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -1813,7 +1813,7 @@
     </Style>
 
     <Style x:Key="LockButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#3A75AD83" />
+        <Setter Property="Background" Value="#3A082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -1850,7 +1850,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#3A75AD83"/>
+                            <Setter Property="Background" Value="#3A082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -1864,7 +1864,7 @@
     </Style>
 
     <Style x:Key="PostButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#766541" />
+        <Setter Property="Background" Value="#061F52" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -1901,7 +1901,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#766541"/>
+                            <Setter Property="Background" Value="#061F52"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -1916,7 +1916,7 @@
 
 
     <Style x:Key="DuplicateButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#E69410" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -1951,7 +1951,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#E69410"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -1978,7 +1978,7 @@
     <!-- Approved back-office form buttons (Back_Office_Design_Rating.docx): navy Save, red outline Cancel x.
          The redesigned front-desk dialogs override both keys locally (NewDesignDialogOverrides.xaml). -->
     <Style x:Key="SaveButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#2E3A5C" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
@@ -1991,7 +1991,7 @@
                         </StackPanel>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#3B4A72"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#0F4AA6"/></Trigger>
                         <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#232D49"/></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.45"/></Trigger>
                     </ControlTemplate.Triggers>
@@ -2009,20 +2009,20 @@
 
     <Style x:Key="CancelButtonStyle" TargetType="{x:Type Button}">
         <Setter Property="Background" Value="#FFFFFF" />
-        <Setter Property="Foreground" Value="#D93A30" />
+        <Setter Property="Foreground" Value="#082F75" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="#E0645C" BorderThickness="1.4" CornerRadius="8" SnapsToDevicePixels="True">
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="#082F75" BorderThickness="1.4" CornerRadius="8" SnapsToDevicePixels="True">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
-                            <Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="#D93A30" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="9" Height="9" Margin="8,0,0,0"/>
+                            <Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="#082F75" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="9" Height="9" Margin="8,0,0,0"/>
                         </StackPanel>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#FDF1F0"/></Trigger>
-                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#FBE2E0"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#EAF2FD"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#EAF2FD"/></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.45"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -2031,14 +2031,14 @@
         <Setter Property="ContentTemplate">
             <Setter.Value>
                 <DataTemplate>
-                    <TextBlock Text="{Binding}" Foreground="#D93A30" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13.5"/>
+                    <TextBlock Text="{Binding}" Foreground="#082F75" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13.5"/>
                 </DataTemplate>
             </Setter.Value>
         </Setter>
     </Style>
 
     <Style x:Key="PrintButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#9A60A5" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -2068,7 +2068,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#9A60A5"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2091,7 +2091,7 @@
     </Style>
 
     <Style x:Key="BatchButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#4B4139" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -2121,7 +2121,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4B4139"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2143,7 +2143,7 @@
     </Style>
 
     <Style x:Key="BatchButtonStyleS" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#4B4139" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -2173,7 +2173,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4B4139"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2190,7 +2190,7 @@
 
 
     <Style x:Key="RedButtonStyle1" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#D23735" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -2220,7 +2220,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#D23735"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2242,7 +2242,7 @@
     </Style>
 
     <Style x:Key="PurpleButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#763E98" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -2272,7 +2272,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#763E98"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2294,7 +2294,7 @@
     </Style>
 
     <Style x:Key="PurpleButtonStyleS" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#763E98" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -2324,7 +2324,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#763E98"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2340,7 +2340,7 @@
     </Style>
 
     <Style x:Key="DeleteButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#991F1D" />
+        <Setter Property="Background" Value="#061F52" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -2370,7 +2370,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#991F1D"/>
+                            <Setter Property="Background" Value="#061F52"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2393,7 +2393,7 @@
 
 
     <Style x:Key="SavePostButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#766541" />
+        <Setter Property="Background" Value="#061F52" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -2423,7 +2423,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#766541"/>
+                            <Setter Property="Background" Value="#061F52"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2448,7 +2448,7 @@
     <Style x:Key="TenderButtonStyle1" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#6EC1DA"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -2480,7 +2480,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#6EC1DA"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2498,7 +2498,7 @@
     <Style x:Key="TenderButtonStyle2" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#8982BD"/>
+                <SolidColorBrush Color="#C9D8F0"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -2530,7 +2530,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#8982BD"/>
+                            <Setter Property="Background" Value="#C9D8F0"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2548,7 +2548,7 @@
     <Style x:Key="TenderButtonStyle3" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#E69410"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -2580,7 +2580,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#E69410"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2598,7 +2598,7 @@
     <Style x:Key="TenderButtonStyle4" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#75AD83"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -2630,7 +2630,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#75AD83"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2649,7 +2649,7 @@
     <Style x:Key="TenderButtonStyle1S" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#6EC1DA"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -2681,7 +2681,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#6EC1DA"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2699,7 +2699,7 @@
     <Style x:Key="TenderButtonStyle2S" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#8982BD"/>
+                <SolidColorBrush Color="#C9D8F0"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -2731,7 +2731,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#8982BD"/>
+                            <Setter Property="Background" Value="#C9D8F0"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2749,7 +2749,7 @@
     <Style x:Key="TenderButtonStyle3S" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#E69410"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -2781,7 +2781,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#E69410"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2799,7 +2799,7 @@
     <Style x:Key="TenderButtonStyle4S" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#75AD83"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -2831,7 +2831,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#75AD83"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2849,8 +2849,8 @@
 
 
     <Style x:Key="MenuShowhidestyle"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#4F9DAD" />
-        <Setter Property="BorderBrush" Value="#4F9DAD" />
+        <Setter Property="Background" Value="#FFFFFF" />
+        <Setter Property="BorderBrush" Value="#FFFFFF" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -2880,7 +2880,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#4F9DAD"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -2924,7 +2924,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#4F9DAD"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -2940,11 +2940,11 @@
     <Style x:Key="CustomButtonKeyPadCancel"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#E6EFF1" />
+                <SolidColorBrush Color="#EAF2FD" />
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#E6EFF1" />
-        <Setter Property="Foreground" Value="#519EAE" />
+        <Setter Property="BorderBrush" Value="#EAF2FD" />
+        <Setter Property="Foreground" Value="#082F75" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -2973,7 +2973,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#E6EFF1"/>
+                            <Setter Property="Background" Value="#EAF2FD"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -2987,7 +2987,7 @@
         <Setter Property="ContentTemplate">
             <Setter.Value>
                 <DataTemplate>
-                    <TextBlock Text="{Binding}"  Foreground="#519EAE"/>
+                    <TextBlock Text="{Binding}"  Foreground="#082F75"/>
                 </DataTemplate>
             </Setter.Value>
         </Setter>
@@ -3048,8 +3048,8 @@
     </Style>
 
     <Style x:Key="SubmenuButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#4F9DAD" />
-        <Setter Property="BorderBrush" Value="#59B5C7" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3082,7 +3082,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4F9DAD"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -3133,7 +3133,7 @@
 
                                         <ColorAnimation
                                         Storyboard.TargetProperty="Background.Color"
-                                        To="#D246f4"
+                                        To="#082F75"
                                         Duration="0:0:0.100" />
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -3160,8 +3160,8 @@
     </Style>
 
     <Style x:Key="CashInOutButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#4F9DAD" />
-        <Setter Property="BorderBrush" Value="#59B5C7" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3198,7 +3198,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4F9DAD"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -3212,8 +3212,8 @@
     </Style>
 
     <Style x:Key="XReportButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#9A60A5" />
-        <Setter Property="BorderBrush" Value="#B684BF" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#C9D8F0" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3250,7 +3250,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#9A60A5"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -3265,8 +3265,8 @@
 
 
     <Style x:Key="ZReportButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#E28F1E" />
-        <Setter Property="BorderBrush" Value="#E6B268" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3303,7 +3303,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#E28F1E"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -3423,8 +3423,8 @@
 
 
     <Style x:Key="FunctionButtonExpandCollapsed" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#4F9DAD" />
-        <Setter Property="BorderBrush" Value="#4F9DAD" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3454,7 +3454,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4F9DAD"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -3471,8 +3471,8 @@
 
 
     <Style x:Key="POSLogout"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#428998" />
-        <Setter Property="BorderBrush" Value="#428998" />
+        <Setter Property="Background" Value="#0F4AA6" />
+        <Setter Property="BorderBrush" Value="#0F4AA6" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3502,12 +3502,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSLogoutMenu}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSLogoutMenu}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#428998"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -3520,8 +3520,8 @@
     </Style>
 
     <Style x:Key="POSLogoutS"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#64C0D9" />
-        <Setter Property="BorderBrush" Value="#64C0D9" />
+        <Setter Property="Background" Value="#3B7BDB" />
+        <Setter Property="BorderBrush" Value="#FFFFFF" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3551,12 +3551,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSLogoutMenuS}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSLogoutMenuS}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#64C0D9"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -3570,8 +3570,8 @@
 
 
     <Style x:Key="POSCustomer"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#428998" />
-        <Setter Property="BorderBrush" Value="#428998" />
+        <Setter Property="Background" Value="#0F4AA6" />
+        <Setter Property="BorderBrush" Value="#0F4AA6" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3601,12 +3601,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSCustomerMenu}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSCustomerMenu}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#428998"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -3619,8 +3619,8 @@
     </Style>
 
     <Style x:Key="POSCustomerS"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#64C0D9" />
-        <Setter Property="BorderBrush" Value="#64C0D9" />
+        <Setter Property="Background" Value="#3B7BDB" />
+        <Setter Property="BorderBrush" Value="#FFFFFF" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3650,12 +3650,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSCustomerMenuS}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSCustomerMenuS}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#64C0D9"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -3668,8 +3668,8 @@
     </Style>
 
     <Style x:Key="POSItem"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#428998" />
-        <Setter Property="BorderBrush" Value="#428998" />
+        <Setter Property="Background" Value="#0F4AA6" />
+        <Setter Property="BorderBrush" Value="#0F4AA6" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3699,12 +3699,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSItemMenu}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSItemMenu}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#428998"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -3717,8 +3717,8 @@
     </Style>
 
     <Style x:Key="POSItemS"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#64C0D9" />
-        <Setter Property="BorderBrush" Value="#64C0D9" />
+        <Setter Property="Background" Value="#3B7BDB" />
+        <Setter Property="BorderBrush" Value="#FFFFFF" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3748,12 +3748,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSItemMenuS}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSItemMenuS}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#64C0D9"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -3766,8 +3766,8 @@
     </Style>
 
     <Style x:Key="POSCart"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#428998" />
-        <Setter Property="BorderBrush" Value="#428998" />
+        <Setter Property="Background" Value="#0F4AA6" />
+        <Setter Property="BorderBrush" Value="#0F4AA6" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3797,12 +3797,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSCartMenu}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSCartMenu}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#428998"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -3815,8 +3815,8 @@
     </Style>
 
     <Style x:Key="POSCartS"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#64C0D9" />
-        <Setter Property="BorderBrush" Value="#64C0D9" />
+        <Setter Property="Background" Value="#3B7BDB" />
+        <Setter Property="BorderBrush" Value="#FFFFFF" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3846,12 +3846,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSCartMenuS}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSCartMenuS}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#64C0D9"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -3864,8 +3864,8 @@
     </Style>
 
     <Style x:Key="POSSetup"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#428998" />
-        <Setter Property="BorderBrush" Value="#428998" />
+        <Setter Property="Background" Value="#0F4AA6" />
+        <Setter Property="BorderBrush" Value="#0F4AA6" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3895,12 +3895,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSSetupMenu}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSSetupMenu}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#428998"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -3913,8 +3913,8 @@
     </Style>
 
     <Style x:Key="POSSetupS"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#64C0D9" />
-        <Setter Property="BorderBrush" Value="#64C0D9" />
+        <Setter Property="Background" Value="#3B7BDB" />
+        <Setter Property="BorderBrush" Value="#FFFFFF" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3944,12 +3944,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSSetupMenuS}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSSetupMenuS}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#64C0D9"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -3962,8 +3962,8 @@
     </Style>
 
     <Style x:Key="POSWeight"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#428998" />
-        <Setter Property="BorderBrush" Value="#428998" />
+        <Setter Property="Background" Value="#0F4AA6" />
+        <Setter Property="BorderBrush" Value="#0F4AA6" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -3982,22 +3982,22 @@
                         SnapsToDevicePixels="True">
                         <Viewbox Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <Canvas Width="24" Height="24">
-                                <Path Stroke="#6ED9EE" StrokeThickness="1.8"
+                                <Path Stroke="#FFFFFF" StrokeThickness="1.8"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                       Data="M3.5,4.5 H20.5"/>
-                                <Path Stroke="#6ED9EE" StrokeThickness="1.8"
+                                <Path Stroke="#FFFFFF" StrokeThickness="1.8"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                       Data="M8,4.5 V8 M16,4.5 V8"/>
-                                <Path Stroke="#6ED9EE" StrokeThickness="1.8" StrokeLineJoin="Round" Fill="Transparent"
+                                <Path Stroke="#FFFFFF" StrokeThickness="1.8" StrokeLineJoin="Round" Fill="Transparent"
                                       Data="M7,8 H17 L20.5,20.5 H3.5 Z"/>
-                                <Path Stroke="#6ED9EE" StrokeThickness="1.6" StrokeLineJoin="Round" Fill="Transparent"
+                                <Path Stroke="#FFFFFF" StrokeThickness="1.6" StrokeLineJoin="Round" Fill="Transparent"
                                       Data="M12,12.2 L14.3,14.8 L12,17.4 L9.7,14.8 Z"/>
                             </Canvas>
                         </Viewbox>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#428998"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -4010,8 +4010,8 @@
     </Style>
 
     <Style x:Key="POSWeightS"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#64C0D9" />
-        <Setter Property="BorderBrush" Value="#64C0D9" />
+        <Setter Property="Background" Value="#3B7BDB" />
+        <Setter Property="BorderBrush" Value="#FFFFFF" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4045,7 +4045,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#64C0D9"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -4058,8 +4058,8 @@
     </Style>
 
     <Style x:Key="POSPrint"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#428998" />
-        <Setter Property="BorderBrush" Value="#428998" />
+        <Setter Property="Background" Value="#0F4AA6" />
+        <Setter Property="BorderBrush" Value="#0F4AA6" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4089,12 +4089,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSPrintMenu}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSPrintMenu}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#428998"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -4107,8 +4107,8 @@
     </Style>
 
     <Style x:Key="POSPrintS"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#64C0D9" />
-        <Setter Property="BorderBrush" Value="#64C0D9" />
+        <Setter Property="Background" Value="#3B7BDB" />
+        <Setter Property="BorderBrush" Value="#FFFFFF" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4138,12 +4138,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSPrintMenuS}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSPrintMenuS}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#64C0D9"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -4156,8 +4156,8 @@
     </Style>
 
     <Style x:Key="POSOrderNotes"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#428998" />
-        <Setter Property="BorderBrush" Value="#428998" />
+        <Setter Property="Background" Value="#0F4AA6" />
+        <Setter Property="BorderBrush" Value="#0F4AA6" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4187,12 +4187,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSNoteMenu}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSNoteMenu}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#428998"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -4205,8 +4205,8 @@
     </Style>
 
     <Style x:Key="POSOrderNotesS"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#64C0D9" />
-        <Setter Property="BorderBrush" Value="#64C0D9" />
+        <Setter Property="Background" Value="#3B7BDB" />
+        <Setter Property="BorderBrush" Value="#FFFFFF" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4236,12 +4236,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSNoteMenuS}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSNoteMenuS}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#64C0D9"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -4255,8 +4255,8 @@
 
 
     <Style x:Key="POSHold"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#428998" />
-        <Setter Property="BorderBrush" Value="#428998" />
+        <Setter Property="Background" Value="#0F4AA6" />
+        <Setter Property="BorderBrush" Value="#0F4AA6" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4286,12 +4286,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSHoldMenu}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSHoldMenu}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#428998"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -4304,8 +4304,8 @@
     </Style>
 
     <Style x:Key="POSHoldS"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#64C0D9" />
-        <Setter Property="BorderBrush" Value="#64C0D9" />
+        <Setter Property="Background" Value="#3B7BDB" />
+        <Setter Property="BorderBrush" Value="#FFFFFF" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4335,12 +4335,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSHoldMenuS}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSHoldMenuS}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#64C0D9"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -4354,8 +4354,8 @@
 
 
     <Style x:Key="POSRetrieve"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#428998" />
-        <Setter Property="BorderBrush" Value="#428998" />
+        <Setter Property="Background" Value="#0F4AA6" />
+        <Setter Property="BorderBrush" Value="#0F4AA6" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4385,12 +4385,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSRetrieveMenu}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSRetrieveMenu}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#428998"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -4403,8 +4403,8 @@
     </Style>
 
     <Style x:Key="POSRetrieveS"  TargetType="{x:Type local:CustomButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#64C0D9" />
-        <Setter Property="BorderBrush" Value="#64C0D9" />
+        <Setter Property="Background" Value="#3B7BDB" />
+        <Setter Property="BorderBrush" Value="#FFFFFF" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4434,12 +4434,12 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                            <Image Grid.Column="0" Source="{DynamicResource POSRetrieveMenuS}" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"></Image>
+                            <Rectangle Fill="#FFFFFF" Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="{DynamicResource POSRetrieveMenuS}"/></Rectangle.OpacityMask></Rectangle>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="BorderBrush" Value="#64C0D9"/>
+                            <Setter Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -4454,8 +4454,8 @@
 
 
     <Style x:Key="POSVoidButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#C63E3B" />
-        <Setter Property="BorderBrush" Value="#E86E6B" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4493,7 +4493,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#C63E3B"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -4507,8 +4507,8 @@
     </Style>
 
     <Style x:Key="POSEditButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#E28F1E" />
-        <Setter Property="BorderBrush" Value="#EAA956" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4546,7 +4546,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#E28F1E"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -4560,8 +4560,8 @@
     </Style>
 
     <Style x:Key="POSDiscountButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#9A60A5" />
-        <Setter Property="BorderBrush" Value="#BA85C2" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#C9D8F0" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4599,7 +4599,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#9A60A5"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -4613,8 +4613,8 @@
     </Style>
 
     <Style x:Key="POSSplitButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#9A60A5" />
-        <Setter Property="BorderBrush" Value="#BA85C2" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#C9D8F0" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4652,7 +4652,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#9A60A5"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -4666,8 +4666,8 @@
     </Style>
 
     <Style x:Key="POSSeparateButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#E28F1E" />
-        <Setter Property="BorderBrush" Value="#EAA956" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4712,7 +4712,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#E28F1E"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -4727,8 +4727,8 @@
 
 
     <Style x:Key="POSPrintButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#9A60A5" />
-        <Setter Property="BorderBrush" Value="#9A60A5" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4766,7 +4766,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#9A60A5"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -4786,7 +4786,7 @@
                 <SolidColorBrush Color="Transparent" Opacity="0.06"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#446EC1DA" />
+        <Setter Property="BorderBrush" Value="#44082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -4817,7 +4817,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#4564C0D9"/>
+                            <Setter Property="Background" Value="#45082F75"/>
                             <Setter Property="BorderBrush" Value="Aqua" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -4833,7 +4833,7 @@
 
     <Style x:Key="ServiceType" TargetType="{x:Type Button}">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderBrush" Value="#446EC1DA"/>
+        <Setter Property="BorderBrush" Value="#44082F75"/>
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="Foreground" Value="White"/>
         <Setter Property="Padding" Value="0"/>
@@ -4848,7 +4848,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="#266EC1DA"/>
+                            <Setter Property="Background" Value="#26082F75"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter Property="Background" Value="Transparent"/>
@@ -4865,9 +4865,9 @@
 
     <Style x:Key="Seat_Change" TargetType="{x:Type Button}">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderBrush" Value="#E1DAE8"/>
+        <Setter Property="BorderBrush" Value="#EAF2FD"/>
         <Setter Property="BorderThickness" Value="2"/>
-        <Setter Property="Foreground" Value="#9A52A7"/>
+        <Setter Property="Foreground" Value="#082F75"/>
         <Setter Property="Padding" Value="0"></Setter>
         <Setter Property="FontSize" Value="9"/>
         <Setter Property="Width" Value="60"/>
@@ -4901,13 +4901,13 @@
     </Style>
 
     <Style x:Key="Seat_Change_Selected" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#E1DAE8"/>
+        <Setter Property="Background" Value="#EAF2FD"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="FontSize" Value="7"/>
         <Setter Property="Width" Value="60"/>
         <Setter Property="Height" Value="40"/>
-        <Setter Property="Foreground" Value="#9A52A7"/>
+        <Setter Property="Foreground" Value="#082F75"/>
 
         <Setter Property="Template" >
             <Setter.Value>
@@ -4937,7 +4937,7 @@
 
     <Style x:Key="Seat_More" TargetType="{x:Type Button}">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderBrush" Value="#D9ECF4"/>
+        <Setter Property="BorderBrush" Value="#EAF2FD"/>
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="Foreground" Value="White"/>
         <Setter Property="Padding" Value="0"></Setter>
@@ -4954,7 +4954,7 @@
 
                         <TextBlock  Text="{TemplateBinding Button.Content}" 
                                         HorizontalAlignment="Center" 
-                                        VerticalAlignment="Center" TextAlignment="Center" Margin="0" Foreground="#6DC4DB" TextWrapping="Wrap"/>
+                                        VerticalAlignment="Center" TextAlignment="Center" Margin="0" Foreground="#082F75" TextWrapping="Wrap"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -4975,7 +4975,7 @@
 
     <Style x:Key="Seat_General" TargetType="{x:Type Button}">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderBrush" Value="#FFFFC0CB"/>
+        <Setter Property="BorderBrush" Value="#FFEAF2FD"/>
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="Foreground" Value="White"/>
         <Setter Property="Padding" Value="0"></Setter>
@@ -5010,7 +5010,7 @@
     </Style>
 
     <Style x:Key="Seat_General_Selected" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#FF800080"/>
+        <Setter Property="Background" Value="#FF061F52"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
         <Setter Property="Foreground" Value="#FFFFFF"/>
         <Setter Property="BorderThickness" Value="2"/>
@@ -5049,8 +5049,8 @@
 
 
     <Style x:Key="BlueButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#58A2B1" />
-        <Setter Property="BorderBrush" Value="#58A2B1" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -5084,7 +5084,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#58A2B1"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -5107,8 +5107,8 @@
 
 
     <Style x:Key="YellowButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#E28F1E" />
-        <Setter Property="BorderBrush" Value="#E9A956" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -5142,7 +5142,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#E28F1E"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -5455,7 +5455,7 @@
     <Style x:Key="SplitButtonStyle" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#6EC1DA"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -5487,7 +5487,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#6EC1DA"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -5503,7 +5503,7 @@
     <Style x:Key="SplitButtonStyleSelected" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#8982BD"/>
+                <SolidColorBrush Color="#C9D8F0"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -5535,7 +5535,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#8982BD"/>
+                            <Setter Property="Background" Value="#C9D8F0"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -5552,11 +5552,11 @@
     <Style x:Key="MinuteButtonStyle" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#E1DAE8"/>
+                <SolidColorBrush Color="#EAF2FD"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#E1DAE8" />
-        <Setter Property="Foreground" Value="#9A52A7" />
+        <Setter Property="BorderBrush" Value="#EAF2FD" />
+        <Setter Property="Foreground" Value="#082F75" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -5584,7 +5584,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#E1DAE8"/>
+                            <Setter Property="Background" Value="#EAF2FD"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -5598,7 +5598,7 @@
     </Style>
 
     <Style x:Key="MinuteMoreButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#2370C6DD" />
+        <Setter Property="Background" Value="#23082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -5628,7 +5628,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#2369B9CE"/>
+                            <Setter Property="Background" Value="#23082F75"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter Property="Opacity" Value="0.7" />
@@ -5645,7 +5645,7 @@
     <Style x:Key="MoveMergeButtonStyle" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#47A929"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -5676,7 +5676,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#47A929"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -5700,7 +5700,7 @@
     <Style x:Key="MoveMergeButtonStyleSelected" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#47A929"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -5732,7 +5732,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#47A929"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="1.0" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -5761,7 +5761,7 @@
                 <SolidColorBrush Color="#FFFFFF"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#B684BF"/>
+        <Setter Property="BorderBrush" Value="#C9D8F0"/>
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="Template" >
             <Setter.Value>
@@ -5773,7 +5773,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="brd" Property="Background" Value="#64C0D9"/>
+                            <Setter TargetName="brd" Property="Background" Value="#082F75"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="False">
                             <Setter TargetName="brd" Property="Background" Value="#FFFFFF"/>
@@ -5791,7 +5791,7 @@
                 <SolidColorBrush Color="#FFFFFF"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#B684BF"/>
+        <Setter Property="BorderBrush" Value="#C9D8F0"/>
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="Template" >
             <Setter.Value>
@@ -5820,10 +5820,10 @@
     <Style x:Key="ModifierCategoryStyle" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#B684BF"/>
+                <SolidColorBrush Color="#C9D8F0"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#B684BF" />
+        <Setter Property="BorderBrush" Value="#C9D8F0" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="3" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -5852,7 +5852,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#B684BF"/>
+                            <Setter Property="Background" Value="#C9D8F0"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -5868,10 +5868,10 @@
     <Style x:Key="ModifierCategoryStyleS" TargetType="{x:Type Button}">
         <Setter Property="Background" >
             <Setter.Value>
-                <SolidColorBrush Color="#9A60A5"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#B684BF" />
+        <Setter Property="BorderBrush" Value="#C9D8F0" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="3" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -5900,7 +5900,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#9A60A5"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -5916,8 +5916,8 @@
 
 
     <Style x:Key="POSNoButtonS" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#EAA956" />
-        <Setter Property="BorderBrush" Value="#EAA956" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -5946,7 +5946,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#EAA956"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -5968,8 +5968,8 @@
     </Style>
 
     <Style x:Key="POSNoButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#E28F1E" />
-        <Setter Property="BorderBrush" Value="#E28F1E" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -5998,7 +5998,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#E28F1E"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -6025,10 +6025,10 @@
 
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Color="#8652A1"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#8652A1"/>
+        <Setter Property="BorderBrush" Value="#082F75"/>
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="Template" >
             <Setter.Value>
@@ -6043,7 +6043,7 @@
                             <Setter TargetName="brd" Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="False">
-                            <Setter TargetName="brd" Property="BorderBrush" Value="#8652A1"/>
+                            <Setter TargetName="brd" Property="BorderBrush" Value="#082F75"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -6055,10 +6055,10 @@
 
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Color="#34BFEA"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#34BFEA"/>
+        <Setter Property="BorderBrush" Value="#082F75"/>
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="Template" >
             <Setter.Value>
@@ -6073,7 +6073,7 @@
                             <Setter TargetName="brd" Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="False">
-                            <Setter TargetName="brd" Property="BorderBrush" Value="#34BFEA"/>
+                            <Setter TargetName="brd" Property="BorderBrush" Value="#082F75"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -6085,10 +6085,10 @@
 
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Color="#FBBC05"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#FBBC05"/>
+        <Setter Property="BorderBrush" Value="#082F75"/>
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="Template" >
             <Setter.Value>
@@ -6103,7 +6103,7 @@
                             <Setter TargetName="brd" Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="False">
-                            <Setter TargetName="brd" Property="BorderBrush" Value="#FBBC05"/>
+                            <Setter TargetName="brd" Property="BorderBrush" Value="#082F75"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -6115,10 +6115,10 @@
 
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Color="#9CDBD9"/>
+                <SolidColorBrush Color="#C9D8F0"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#9CDBD9"/>
+        <Setter Property="BorderBrush" Value="#C9D8F0"/>
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="Template" >
             <Setter.Value>
@@ -6133,7 +6133,7 @@
                             <Setter TargetName="brd" Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="False">
-                            <Setter TargetName="brd" Property="BorderBrush" Value="#9CDBD9"/>
+                            <Setter TargetName="brd" Property="BorderBrush" Value="#C9D8F0"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -6145,10 +6145,10 @@
 
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Color="#F04A46"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#F04A46"/>
+        <Setter Property="BorderBrush" Value="#082F75"/>
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="Template" >
             <Setter.Value>
@@ -6163,7 +6163,7 @@
                             <Setter TargetName="brd" Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="False">
-                            <Setter TargetName="brd" Property="BorderBrush" Value="#F04A46"/>
+                            <Setter TargetName="brd" Property="BorderBrush" Value="#082F75"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -6175,10 +6175,10 @@
 
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Color="#40B1A3"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#40B1A3"/>
+        <Setter Property="BorderBrush" Value="#082F75"/>
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="Template" >
             <Setter.Value>
@@ -6193,7 +6193,7 @@
                             <Setter TargetName="brd" Property="BorderBrush" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="False">
-                            <Setter TargetName="brd" Property="BorderBrush" Value="#40B1A3"/>
+                            <Setter TargetName="brd" Property="BorderBrush" Value="#082F75"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -6207,10 +6207,10 @@
 
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Color="#4F9DAD"/>
+                <SolidColorBrush Color="#082F75"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="#4F9DAD"/>
+        <Setter Property="BorderBrush" Value="#082F75"/>
         <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -6261,12 +6261,12 @@
 
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Color="#8652A1"/>
+                <SolidColorBrush Color="#0F4AA6"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush">
             <Setter.Value>
-                <SolidColorBrush Color="#8652A1" Opacity="0.2"/>
+                <SolidColorBrush Color="#FFFFFF" Opacity="0.2"/>
             </Setter.Value>
         </Setter> 
         
@@ -6310,12 +6310,12 @@
 
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Color="#34BFEA"/>
+                <SolidColorBrush Color="#0F4AA6"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush">
             <Setter.Value>
-                <SolidColorBrush Color="#34BFEA" Opacity="0.2"/>
+                <SolidColorBrush Color="#FFFFFF" Opacity="0.2"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderThickness" Value="2"/>
@@ -6358,12 +6358,12 @@
 
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Color="#FBBC05"/>
+                <SolidColorBrush Color="#0F4AA6"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" >
             <Setter.Value>
-                <SolidColorBrush Color="#FBBC05" Opacity="0.2"/>
+                <SolidColorBrush Color="#FFFFFF" Opacity="0.2"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderThickness" Value="2"/>
@@ -6406,12 +6406,12 @@
 
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Color="#9CDBD9"/>
+                <SolidColorBrush Color="#0F4AA6"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" >
             <Setter.Value>
-                <SolidColorBrush Color="#9CDBD9" Opacity="0.2"/>
+                <SolidColorBrush Color="#FFFFFF" Opacity="0.2"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderThickness" Value="2"/>
@@ -6454,12 +6454,12 @@
 
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Color="#F04A46"/>
+                <SolidColorBrush Color="#0F4AA6"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" >
             <Setter.Value>
-                <SolidColorBrush Color="#F04A46" Opacity="0.2"/>
+                <SolidColorBrush Color="#FFFFFF" Opacity="0.2"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderThickness" Value="2"/>
@@ -6502,12 +6502,12 @@
 
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Color="#40B1A3"/>
+                <SolidColorBrush Color="#0F4AA6"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" >
             <Setter.Value>
-                <SolidColorBrush Color="#40B1A3" Opacity="0.2"/>
+                <SolidColorBrush Color="#FFFFFF" Opacity="0.2"/>
             </Setter.Value>
         </Setter>
         <Setter Property="BorderThickness" Value="2"/>
@@ -6595,7 +6595,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#991F1D"/>
+                            <Setter Property="Background" Value="#061F52"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -6615,8 +6615,8 @@
 
 
     <Style x:Key="SelectPhotoButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#9A52A7" />
-        <Setter Property="BorderBrush" Value="#B381BD" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#C9D8F0" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -6652,7 +6652,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#9A52A7"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -6666,8 +6666,8 @@
     </Style>
 
     <Style x:Key="ScanPhotoButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#E3952A" />
-        <Setter Property="BorderBrush" Value="#EBD2AC" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#C9D8F0" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -6703,7 +6703,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#E3952A"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -6717,7 +6717,7 @@
     </Style>
 
     <Style x:Key="DeletePhotoButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#A52A27" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="#E0CDCC" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -6754,7 +6754,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#47A929"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -6772,7 +6772,7 @@
 
 
     <Style x:Key="PriceShdButtonA" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#E4962B" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -6807,7 +6807,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#E4962B"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -6829,7 +6829,7 @@
     </Style>
 
     <Style x:Key="PriceShdButtonB" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#C94947" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -6864,7 +6864,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#C94947"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -6886,7 +6886,7 @@
     </Style>
 
     <Style x:Key="PriceShdButtonC" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#7CAD95" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -6921,7 +6921,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#7CAD95"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -6943,7 +6943,7 @@
     </Style>
 
     <Style x:Key="PriceShdButtonD" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#9B53A8" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -6978,7 +6978,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#9B53A8"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -7000,7 +7000,7 @@
     </Style>
 
     <Style x:Key="PriceShdButtonE" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#6DC4DB" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -7035,7 +7035,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#6DC4DB"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -7058,9 +7058,9 @@
 
 
     <Style x:Key="PriceShdButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#DAEDF0" />
+        <Setter Property="Background" Value="#EAF2FD" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Foreground" Value="#60A7B5" />
+        <Setter Property="Foreground" Value="#082F75" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -7093,7 +7093,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#DAEDF0"/>
+                            <Setter Property="Background" Value="#EAF2FD"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -7108,7 +7108,7 @@
         <Setter Property="ContentTemplate">
             <Setter.Value>
                 <DataTemplate>
-                    <TextBlock Text="{Binding}"  Foreground="#60A7B5" FontFamily="{DynamicResource OSRegular}"/>
+                    <TextBlock Text="{Binding}"  Foreground="#082F75" FontFamily="{DynamicResource OSRegular}"/>
                 </DataTemplate>
             </Setter.Value>
         </Setter>
@@ -7215,8 +7215,8 @@
 
 
     <Style x:Key="DocOpenButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#9A52A7" />
-        <Setter Property="BorderBrush" Value="#B381BD" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#C9D8F0" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -7252,7 +7252,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#9A52A7"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -7267,9 +7267,9 @@
 
 
     <Style x:Key="BrowseButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#DAEDF0" />
+        <Setter Property="Background" Value="#EAF2FD" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Foreground" Value="#4F9DAD" />
+        <Setter Property="Foreground" Value="#082F75" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -7294,7 +7294,7 @@
                                 Focusable="False"
                                 RecognizesAccessKey="True"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
-                                TextElement.Foreground="#4F9DAD"
+                                TextElement.Foreground="#082F75"
                                 OverridesDefaultStyle="True"
                                  />
 
@@ -7302,7 +7302,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#DAEDF0"/>
+                            <Setter Property="Background" Value="#EAF2FD"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -7317,7 +7317,7 @@
         <Setter Property="ContentTemplate">
             <Setter.Value>
                 <DataTemplate>
-                    <TextBlock Text="{Binding}"  Foreground="#4F9DAD" FontFamily="{DynamicResource OSSemiBold}" FontSize="10"/>
+                    <TextBlock Text="{Binding}"  Foreground="#082F75" FontFamily="{DynamicResource OSSemiBold}" FontSize="10"/>
                 </DataTemplate>
             </Setter.Value>
         </Setter>
@@ -7325,7 +7325,7 @@
 
 
     <Style x:Key="AddIconButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#47A929" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -7361,7 +7361,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#47A929"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -7375,7 +7375,7 @@
     </Style>
 
     <Style x:Key="DeleteIconButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#C63E3B" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -7411,7 +7411,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#C63E3B"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -7464,7 +7464,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#47A929"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -7531,7 +7531,7 @@
 
 
     <Style x:Key="EditPOSButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#E69410" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -7569,7 +7569,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#E69410"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -7584,7 +7584,7 @@
 
  
     <Style x:Key="SaveButtonGeneralStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#47A929" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -7619,7 +7619,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#47A929"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -7642,7 +7642,7 @@
     </Style>
   
     <Style x:Key="SaveButtonBoldStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#47A929" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -7677,7 +7677,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#47A929"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -7700,7 +7700,7 @@
     </Style>
 
     <Style x:Key="PurpleButtonStyleXERO" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#763E98" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -7730,7 +7730,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#763E98"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">

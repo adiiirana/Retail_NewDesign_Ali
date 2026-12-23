@@ -54,10 +54,10 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Inventory Adjust Date: From" FontSize="11"/>
-                <dxe:DateEdit Grid.Column="2" Width="Auto" x:Name="FDate"  EditValueChanged="FDate_EditValueChanged" PreviewMouseLeftButtonDown="FDate_PreviewMouseLeftButtonDown"/>
+                <dxe:DateEdit Grid.Column="2" Width="125" x:Name="FDate"  EditValueChanged="FDate_EditValueChanged" PreviewMouseLeftButtonDown="FDate_PreviewMouseLeftButtonDown"/>
 
                 <TextBlock Grid.Column="4" Text="To"/>
-                <dxe:DateEdit Grid.Column="6" Width="Auto" x:Name="TDate"  EditValueChanged="FDate_EditValueChanged" PreviewMouseLeftButtonDown="FDate_PreviewMouseLeftButtonDown"/>
+                <dxe:DateEdit Grid.Column="6" Width="125" x:Name="TDate"  EditValueChanged="FDate_EditValueChanged" PreviewMouseLeftButtonDown="FDate_PreviewMouseLeftButtonDown"/>
             </Grid>
 
             <Button  Height="35" Width="85" Grid.Column="10" x:Name="btnPost"

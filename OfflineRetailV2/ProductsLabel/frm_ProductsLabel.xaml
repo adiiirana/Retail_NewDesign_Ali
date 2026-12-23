@@ -67,7 +67,7 @@
             </Grid.ColumnDefinitions>
             <Button Content="Add" Grid.Column="0" Width="100" x:Name="btnAdd" Click="BtnAdd_Click"></Button>
             <Button Content="Clear" Grid.Column="1" Width="100" Click="Button_Click"></Button>
-            <Button Content="Delete" Grid.Column="2" Width="100" Background="Red"></Button>
+            <Button Content="Delete" Grid.Column="2" Width="100" Background="#082F75"></Button>
         </Grid>
         <Grid Visibility="Collapsed" Margin="46 20 135 0">
             <Grid.ColumnDefinitions>

@@ -60,14 +60,14 @@
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button x:Name="btnGenerate" Width="110" Height="35" Margin="0,0,10,0" 
-                                Background="#47a929" Foreground="White" BorderThickness="0" 
+                                Background="#082F75" Foreground="White" BorderThickness="0" 
                                 Style="{StaticResource ModernButtonStyle}"
                                 Cursor="Hand" Click="BtnGenerate_Click">
                             <TextBlock Text="GENERATE" Foreground="White" FontWeight="SemiBold"/>
                         </Button>
 
                         <Button x:Name="btnPrint" Width="90" Height="35" 
-                                Background="#F59E0B" Foreground="White" BorderThickness="0" 
+                                Background="#082F75" Foreground="White" BorderThickness="0" 
                                 Style="{StaticResource ModernButtonStyle}"
                                 Cursor="Hand" Click="BtnPrint_Click">
                             <TextBlock Text="PRINT" Foreground="White" FontWeight="SemiBold"/>

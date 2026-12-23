@@ -7,7 +7,7 @@
          xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
         xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
-        Title="" Foreground="White"  Width="550" Height="400"   Loaded="Window_Loaded">
+        Title="" Foreground="White"  Width="550" Height="450"   Loaded="Window_Loaded">
     <cc:ModalWindow  x:Name="ModalWindow">
         <Grid Margin="9">
             <Grid.RowDefinitions>

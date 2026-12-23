@@ -222,7 +222,7 @@
                 <Setter Property="RowStyle">
                     <Setter.Value>
                         <Style TargetType="dxg:RowControl">
-                            <Setter Property="Background" Value="#292E41"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="BorderBrush" Value="#3C4C5C" />
                             <Setter Property="Height" Value="45"/>
                             <!--<Setter Property="Margin" Value="0,0,0,7"/>-->
@@ -231,7 +231,7 @@
                             <Setter Property="HorizontalContentAlignment" Value="Center"/>
                             <Style.Triggers>
                                 <Trigger Property="dxg:GridViewBase.IsFocusedRow" Value="True">
-                                    <Setter Property="Background" Value="#406EC1DA" />
+                                    <Setter Property="Background" Value="#40082F75" />
                                 </Trigger>
                             </Style.Triggers>
 
@@ -243,8 +243,8 @@
     </Style>
 
     <Style x:Key="ModuleButtonTSelected" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#29bf6a" />
-        <Setter Property="BorderBrush" Value="#29bf6a" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />

@@ -110,6 +110,7 @@
                             x:Name="btnGenerate" Click="BtnGenerate_Click"/>
 
                     <Border Grid.Row="8" Grid.Column="4" Grid.RowSpan="3" Style="{DynamicResource DummyBorder}" HorizontalAlignment="Right">
+                        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Right">
                         <Grid Margin="5">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -167,6 +168,7 @@
                         Style="{DynamicResource BrowseButtonStyle}" x:Name="btnPrintLabel" Click="BtnPrintLabel_Click"/>
                             </Grid>
                         </Grid>
+                        </Viewbox>
                     </Border>
 
                 </Grid>

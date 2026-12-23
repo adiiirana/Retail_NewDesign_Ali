@@ -27,7 +27,7 @@
         <Grid Margin="36 20 136 0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
@@ -106,7 +106,7 @@
                 </Grid.RowDefinitions>
                 <Button Grid.Row="0" Width="100" Height="35" x:Name="btnAdd" Click="BtnAdd_Click" Style="{DynamicResource AddButton}"></Button>
                 <Button Content="Clear" Grid.Row="1" Width="100" Height="35" Click="BtnClear_Click" Style="{DynamicResource GeneralButtonStyle1}"></Button>
-                <Button Grid.Row="2" Width="100" Height="35" Click="BtnDelete_Click" Background="Red" Style="{DynamicResource DeleteButton}"></Button>
+                <Button Grid.Row="2" Width="100" Height="35" Click="BtnDelete_Click" Background="#082F75" Style="{DynamicResource DeleteButton}"></Button>
             </Grid>
 
 

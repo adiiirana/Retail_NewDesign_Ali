@@ -55,13 +55,13 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type Button}">
-                            <Border x:Name="bd" Background="#2E3A5C" CornerRadius="8" Padding="18,0">
+                            <Border x:Name="bd" Background="#082F75" CornerRadius="8" Padding="18,0">
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"/></ContentPresenter.Resources>
                                 </ContentPresenter>
                             </Border>
                             <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#3B4A72"/></Trigger>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#0F4AA6"/></Trigger>
                                 <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#232D49"/></Trigger>
                                 <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.45"/></Trigger>
                             </ControlTemplate.Triggers>
@@ -70,8 +70,8 @@
                 </Setter>
             </Style>
             <Style x:Key="NdListDangerButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NdListToolButton}">
-                <Setter Property="Foreground" Value="#C0392B"/>
-                <Setter Property="BorderBrush" Value="#EBC2BD"/>
+                <Setter Property="Foreground" Value="#082F75"/>
+                <Setter Property="BorderBrush" Value="#C9D8F0"/>
             </Style>
             <Style x:Key="NdListIcon" TargetType="{x:Type Path}" BasedOn="{StaticResource ND.IconPath}">
                 <Setter Property="Width" Value="13"/>
@@ -88,7 +88,7 @@
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type Button}">
                             <Border x:Name="bd" Width="34" Height="30" CornerRadius="7" Background="#E8EDF5" BorderBrush="#D5DDEA" BorderThickness="1">
-                                <Path Data="{StaticResource ND.Icon.Edit}" Style="{StaticResource ND.IconPath}" Stroke="#2E3A5C" StrokeThickness="2" Width="13" Height="13" HorizontalAlignment="Center"/>
+                                <Path Data="{StaticResource ND.Icon.Edit}" Style="{StaticResource ND.IconPath}" Stroke="#082F75" StrokeThickness="2" Width="13" Height="13" HorizontalAlignment="Center"/>
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#DCE4F0"/></Trigger>
@@ -104,11 +104,11 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type Button}">
-                            <Border x:Name="bd" Width="34" Height="30" CornerRadius="7" Background="#FDF1F0" BorderBrush="#F3C9C5" BorderThickness="1">
-                                <Path Data="{StaticResource ND.Icon.Trash}" Style="{StaticResource ND.IconPath}" Stroke="#E0453A" StrokeThickness="2" Width="13" Height="13" HorizontalAlignment="Center"/>
+                            <Border x:Name="bd" Width="34" Height="30" CornerRadius="7" Background="#EAF2FD" BorderBrush="#EAF2FD" BorderThickness="1">
+                                <Path Data="{StaticResource ND.Icon.Trash}" Style="{StaticResource ND.IconPath}" Stroke="#082F75" StrokeThickness="2" Width="13" Height="13" HorizontalAlignment="Center"/>
                             </Border>
                             <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#FBE2E0"/></Trigger>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#EAF2FD"/></Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
@@ -170,7 +170,7 @@
                 <TextBlock Text="Manage and organize all your items." FontFamily="{StaticResource NdA.Font}" FontSize="14" Foreground="#4B5563" Margin="0,1,0,0"/>
             </StackPanel>
             <Border x:Name="btnBack" Visibility="Collapsed" PreviewMouseLeftButtonDown="Image_PreviewMouseLeftButtonDown"/>
-            <WrapPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="16,2,0,0">
+            <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="16,2,0,0"><StackPanel Orientation="Horizontal">
                 <Button x:Name="btnPrintBarCode" Style="{StaticResource NdListToolButton}" Margin="0,0,8,0" Click="BtnPrintBarCode_Click">
                     <StackPanel Orientation="Horizontal"><Path Data="{StaticResource ND.Icon.Tag}" Style="{StaticResource NdListIcon}"/><TextBlock Text="PRINT LABEL" VerticalAlignment="Center"/></StackPanel>
                 </Button>
@@ -190,7 +190,7 @@
                     <StackPanel Orientation="Horizontal"><Path Data="{StaticResource ND.Icon.Plus}" Style="{StaticResource NdListIcon}"/><TextBlock Text="ADD" VerticalAlignment="Center"/></StackPanel>
                 </Button>
                 <Button x:Name="barButtonFetch" Visibility="Collapsed" Style="{DynamicResource AddButton}" Click="BarButtonFetch_Click"/>
-            </WrapPanel>
+            </StackPanel></Viewbox>
         </Grid>
 
         <Rectangle Grid.Row="1" Height="0" Margin="0,8" />
@@ -201,7 +201,7 @@
             <cc:CustomTextBox Grid.Column="0" HorizontalAlignment="Stretch" Height="40" BorderThickness="1" BorderBrush="#C9D3E3" CornerRadius="8" Background="#FFFFFF"
                               InfoText="Search Items" Icon="{DynamicResource Search}" FontSize="14" FontFamily="{StaticResource NdA.Font}" x:Name="txtSearchGrdData" GotFocus="TxtSearchGrdData_GotFocus" LostFocus="TxtSearchGrdData_LostFocus" TextChanged="TxtSearchGrdData_TextChanged" PreviewMouseLeftButtonDown="TxtSearchGrdData_PreviewMouseLeftButtonDown" />
             <!-- navy status filter -->
-            <Border Grid.Column="2" Width="230" Height="40" CornerRadius="8" Background="#2E3A5C">
+            <Border Grid.Column="2" Width="230" Height="40" CornerRadius="8" Background="#082F75">
                 <Grid>
                     <Path Data="{StaticResource ND.Icon.Sliders}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" Width="13" Height="13" HorizontalAlignment="Left" Margin="14,0,0,0" IsHitTestVisible="False"/>
                     <dxe:ComboBoxEdit x:Name="cmbFilter" ShowBorder="False" Background="Transparent" Foreground="#FFFFFF" Padding="32,0,28,0" FontFamily="{StaticResource NdA.Font}" FontWeight="SemiBold" FontSize="14" VerticalContentAlignment="Center" AllowDefaultButton="False" ItemsSource="{Binding}" DisplayMember="DisplayText" ValueMember="FilterText" EditValueChanged="CmbFilter_EditValueChanged" PreviewMouseLeftButtonDown="CmbFilter_PreviewMouseLeftButtonDown"/>
@@ -212,7 +212,7 @@
 
         <dxg:GridControl Grid.Row="4" Margin="1,1,1,7" ShowBorder="False" Background="Transparent" x:Name="gridControl1"  >
             <dxg:GridControl.View>
-                <dxg:TableView  x:Name="gridView1" IncrementalSearchMode="Enabled" UseOnlyCurrentColumnInIncrementalSearch="True" IncrementalSearchClearDelay="3000"  NavigationStyle="Cell" ShowTotalSummary="False" ShowFilterPanelMode="Never" AllowColumnFiltering="False" MouseDoubleClick="GridView1_MouseDoubleClick" FontFamily="{StaticResource NdA.Font}"
+                <dxg:TableView  x:Name="gridView1" HorizontalScrollbarVisibility="Auto" FixedLineWidth="0" ExtendScrollBarToFixedColumns="True" IncrementalSearchMode="Enabled" UseOnlyCurrentColumnInIncrementalSearch="True" IncrementalSearchClearDelay="3000"  NavigationStyle="Cell" ShowTotalSummary="False" ShowFilterPanelMode="Never" AllowColumnFiltering="False" MouseDoubleClick="GridView1_MouseDoubleClick" FontFamily="{StaticResource NdA.Font}"
                                 UseEvenRowBackground="False" RowStyle="{StaticResource NdListRowStyle}" RowMinHeight="48" ShowVerticalLines="False">
 
                     <dxg:TableView.CellTemplate>
@@ -242,11 +242,11 @@
                     <dxe:ImageEditSettings Stretch="UniformToFill"/>
                 </dxg:GridColumn.EditSettings>
             </dxg:GridColumn>
-            <dxg:GridColumn FieldName="SKU" Header="SKU" Width="*"  x:Name="colSKU" >
+            <dxg:GridColumn FieldName="SKU" Header="SKU" Width="*"  x:Name="colSKU" MinWidth="80" >
                 
             </dxg:GridColumn>
 
-            <dxg:GridColumn FieldName="ProductName" HorizontalHeaderContentAlignment="Left"    Header="Description" Width="2*"  x:Name="colDesc" UnboundType="String" AllowAutoFilter="True"  AutoFilterCriteria="Contains">
+            <dxg:GridColumn FieldName="ProductName" HorizontalHeaderContentAlignment="Left"    Header="Description" Width="2*"  x:Name="colDesc" MinWidth="140" UnboundType="String" AllowAutoFilter="True"  AutoFilterCriteria="Contains">
 
 
                 <!--<dxg:GridColumn.CellTemplate>
@@ -268,24 +268,24 @@
         
             </dxg:GridColumn>
             
-            <dxg:GridColumn FieldName="PriceA" Header="Price" Width="0.5*"  x:Name="colPrice"   AllowIncrementalSearch="False">
+            <dxg:GridColumn FieldName="PriceA" Header="Price" Width="0.5*"  x:Name="colPrice" MinWidth="70"   AllowIncrementalSearch="False">
                 
                 <dxg:GridColumn.EditSettings>
                     <dxe:TextEditSettings DisplayFormat="f" MaskType="Numeric" HorizontalContentAlignment="Left"/>
                 </dxg:GridColumn.EditSettings>
             </dxg:GridColumn>
-            <dxg:GridColumn FieldName="QtyOnHand" Header="Qty" Width="0.5*"  x:Name="colQty" HorizontalHeaderContentAlignment="Left">
+            <dxg:GridColumn FieldName="QtyOnHand" Header="Qty" Width="0.5*"  x:Name="colQty" MinWidth="60" HorizontalHeaderContentAlignment="Left">
                 <dxg:GridColumn.EditSettings>
                     <dxe:TextEditSettings DisplayFormat="f" MaskType="Numeric" HorizontalContentAlignment="Left"/>
                 </dxg:GridColumn.EditSettings>
              
             </dxg:GridColumn>
 
-            <dxg:GridColumn FieldName="Department" Header="Department" Width="*"  x:Name="colDept">
+            <dxg:GridColumn FieldName="Department" Header="Department" Width="*"  x:Name="colDept" MinWidth="100">
             </dxg:GridColumn>
-            <dxg:GridColumn FieldName="Category" Header="Category" Width="*"  x:Name="colCat">
+            <dxg:GridColumn FieldName="Category" Header="Category" Width="*"  x:Name="colCat" MinWidth="90">
             </dxg:GridColumn>
-            <dxg:GridColumn FieldName="ProductType" Header="Type" Width="*"  x:Name="colType">
+            <dxg:GridColumn FieldName="ProductType" Header="Type" Width="*"  x:Name="colType" MinWidth="80">
             </dxg:GridColumn>
             <dxg:GridColumn FieldName="NoPriceOnLabel" Header="No Price Label" Width="*"  x:Name="colNoPriceLabel" Visible="False">
             </dxg:GridColumn>
@@ -305,10 +305,10 @@
             <dxg:GridColumn FieldName="SKU2" Header="Alt SKU" Width="*" x:Name="colSKU2" Visible="False"/>
             <dxg:GridColumn FieldName="SKU3" Header="Alt SKU2" Width="*" x:Name="colSKU3" Visible="False"/>
             <!-- per-row Edit / Delete (hidden where the toolbar is hidden, e.g. the front-desk picker) -->
-            <dxg:GridColumn x:Name="colNdActions" FieldName="NdActions" UnboundType="Object" Header=" " Width="96" FixedWidth="True" AllowResizing="False" AllowSorting="False" AllowEditing="False" AllowIncrementalSearch="False">
+            <dxg:GridColumn x:Name="colNdActions" Fixed="Right" FieldName="NdActions" UnboundType="Object" Header=" " Width="106" FixedWidth="True" AllowResizing="False" AllowSorting="False" AllowEditing="False" AllowIncrementalSearch="False">
                 <dxg:GridColumn.CellTemplate>
                     <DataTemplate>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0">
                             <Button Style="{StaticResource NdRowEditButton}" Click="NdRowEdit_Click"/>
                             <Button Style="{StaticResource NdRowDeleteButton}" Click="NdRowDelete_Click" Margin="8,0,0,0"/>
                         </StackPanel>

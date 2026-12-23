@@ -445,10 +445,7 @@ namespace OfflineRetailV2
             {
                 GeneralFunctions.ExecuteCopyBackground();
                 GeneralFunctions.ExecuteCopyLabelDesign();
-                // New design: the login area always uses the new login photo (Resources/Images/LoginBackground.jpg).
-                // The old Background.png (copied to the user data folder) is no longer shown at start-up.
-                LoginGrid.Background = (this.TryFindResource("ND.LoginPhoto") as System.Windows.Media.Brush)
-                                       ?? (System.Windows.Media.Brush)this.FindResource("ND.Navy");
+                // LoginGrid keeps its plain navy from the XAML; the store photo belongs to LoginBorder.
                 string arg = "";
                 try
                 {
@@ -1366,13 +1363,30 @@ namespace OfflineRetailV2
             LoginMenuBorder.Visibility = Visibility.Visible;
         }
 
-        /// <summary>
-        /// New design: typing the passcode no longer logs in on the 4th digit. It enables
-        /// LOGIN / Clock In / Start Break / Clock Out; those buttons call TryLogin().
-        /// </summary>
+        /// <summary>The 4th digit logs in (no LOGIN button), or opens Attendance when a clock tile was tapped first.</summary>
         private void KeyPadPasswordControl_PasswordChanged(object sender, EventArgs e)
         {
-            UpdateLoginActions();
+            if (_passcodeSubmitting || !IsPasscodeComplete()) return;
+            _passcodeSubmitting = true;
+            // deferred so the 4th dot is drawn and the key press finishes before the login starts
+            Dispatcher.BeginInvoke(new System.Action(SubmitPasscode), DispatcherPriority.Background);
+        }
+
+        private bool _passcodeSubmitting;
+
+        private void SubmitPasscode()
+        {
+            try
+            {
+                if (!IsPasscodeComplete()) return;
+                if (_clockMode) ClockLogin();
+                else TryLogin();
+            }
+            finally
+            {
+                KeyPadPasswordControl.ResetPassCode();   // a wrong passcode can be typed again straight away
+                _passcodeSubmitting = false;
+            }
         }
 
         private bool IsPasscodeComplete()
@@ -1380,29 +1394,14 @@ namespace OfflineRetailV2
             return KeyPadPasswordControl.Password != null && KeyPadPasswordControl.Password.Length == 4;
         }
 
-        /// <summary>LOGIN and the Clock In / Start Break / Clock Out tiles are enabled once 4 digits are entered.</summary>
-        private void UpdateLoginActions()
-        {
-            if (btnLogin == null) return;
-            bool ready = IsPasscodeComplete();
-            btnLogin.IsEnabled = ready;
-            btnClockIn.IsEnabled = ready;
-            btnStartBreak.IsEnabled = ready;
-            btnClockOut.IsEnabled = ready;
-        }
-
-        private void BtnLogin_Click(object sender, RoutedEventArgs e)
-        {
-            if (!IsPasscodeComplete()) return;
-            TryLogin();
-        }
-
-        // Kept so existing callers still compile; clock actions are now the three tiles on the pad.
+        // On after a Clock In / Start Break / Clock Out tile is tapped: the next passcode opens Attendance instead of logging in.
         private bool _clockMode;
 
-        private void SetClockMode(bool on)
+        private void SetClockMode(bool on, Button tile = null)
         {
             _clockMode = on;
+            foreach (Button b in new[] { btnClockIn, btnStartBreak, btnClockOut })
+                if (b != null) b.Tag = on && ReferenceEquals(b, tile) ? "selected" : null;   // outlined by ND.LoginTile
         }
 
         /// <summary>Validates the entered passcode for the current LoginSection and logs in. Returns true on success.</summary>
@@ -2992,7 +2991,7 @@ namespace OfflineRetailV2
 
             Dispatcher.BeginInvoke(new System.Action(() => InitializeUserControls()));
 
-            if (LoginSection == LoginSection.POS)
+            if (LoginSection == LoginSection.POS && !_clockMode)   // a clock tile always needs the passcode
             {
 
                 PosDataObject.Login objLogin = new PosDataObject.Login();
@@ -3792,7 +3791,9 @@ namespace OfflineRetailV2
         {
             if (LoginMenuBorder.Visibility != Visibility.Visible) return;
             LoginMenuBorder.Visibility = Visibility.Collapsed;
-            Dispatcher.BeginInvoke(new System.Action(ShowLoginHome), DispatcherPriority.Background);
+            // Callers go on to hide LoginBorder, so wait for them to finish, but run before the next paint
+            // (Normal is above Render): otherwise the bare LoginGrid backdrop flashes before the login screen.
+            Dispatcher.BeginInvoke(new System.Action(ShowLoginHome), DispatcherPriority.Normal);
         }
 
         /// <summary>Shows Select Employee with the default section (Ordering, or Admin when POS is not registered).</summary>
@@ -3807,7 +3808,6 @@ namespace OfflineRetailV2
             KeyPadPasswordControl.ShowHeader = false;   // the pad shows its own centred title
             SetClockMode(false);
             UpdateLoginInfo();
-            UpdateLoginActions();
 
             RadioButton target = rbNavOrdering.Visibility == Visibility.Visible ? rbNavOrdering : rbNavAdmin;
             if (target.IsChecked == true)
@@ -3818,6 +3818,7 @@ namespace OfflineRetailV2
 
         private void ActivateNavSection(RadioButton rb)
         {
+            SetClockMode(false);
             if (rb == rbNavAdmin) AdminButton_Click(rb, null);
             else if (rb == rbNavRegister) CashOutButton_Click(rb, null);
             else PointOfSaleButton_Click(rb, null);
@@ -3848,13 +3849,21 @@ namespace OfflineRetailV2
             SalesSnapShotButton_Click(sender, e);
         }
 
-        /// <summary>Clock In / Start Break / Clock Out tiles: with the passcode entered, open Attendance for the selected employee.</summary>
+        /// <summary>Clock In / Start Break / Clock Out tiles: tap one, then enter the passcode. Tapping it again cancels.</summary>
         private void BtnClockAction_Click(object sender, RoutedEventArgs e)
         {
-            if (!IsPasscodeComplete()) return;
+            Button tile = sender as Button;
+            bool cancel = tile != null && (tile.Tag as string) == "selected";
+            SetClockMode(!cancel, tile);
+        }
+
+        /// <summary>Opens Attendance for the selected employee; a wrong passcode keeps the tile selected for another try.</summary>
+        private void ClockLogin()
+        {
             LoginSection previous = LoginSection;
             ClockButton_ClickKeepSelection();
-            if (!TryLogin()) LoginSection = previous;
+            if (TryLogin()) SetClockMode(false);
+            else LoginSection = previous;
         }
 
         /// <summary>Same as ClockButton_Click but keeps the selected employee and passcode.</summary>

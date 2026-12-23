@@ -128,13 +128,13 @@
                 </ControlTemplate.Triggers>
             </ControlTemplate>
             <Style x:Key="DeletePhotoButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NdPhotoButton}">
-                <Setter Property="Background" Value="#D9534F"/>
+                <Setter Property="Background" Value="#082F75"/>
                 <Setter Property="Tag" Value="Delete Photo"/>
                 <Setter Property="Content" Value="{StaticResource ND.Icon.Trash}"/>
                 <Setter Property="Template" Value="{StaticResource NdPhotoTemplate}"/>
             </Style>
             <Style x:Key="ScanPhotoButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NdPhotoButton}">
-                <Setter Property="Background" Value="#E8912A"/>
+                <Setter Property="Background" Value="#082F75"/>
                 <Setter Property="Tag" Value="Scan Photo"/>
                 <Setter Property="Content" Value="{StaticResource ND.Icon.Fullscreen}"/>
                 <Setter Property="Template" Value="{StaticResource NdPhotoTemplate}"/>
@@ -295,7 +295,7 @@
                 <Setter Property="Template" Value="{StaticResource NdPhotoTemplate}"/>
             </Style>
             <Style x:Key="DeleteButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NdPhotoButton}">
-                <Setter Property="Background" Value="#D9534F"/>
+                <Setter Property="Background" Value="#082F75"/>
                 <Setter Property="Tag" Value="Delete"/>
                 <Setter Property="Content" Value="{StaticResource ND.Icon.Trash}"/>
                 <Setter Property="Template" Value="{StaticResource NdPhotoTemplate}"/>
@@ -1259,7 +1259,7 @@
                                                 <RowDefinition Height="3"/>
                                                 <RowDefinition Height="*"/>
                                             </Grid.RowDefinitions>
-                                            <Button Grid.Row="0" Width="139" MinHeight="30" BorderBrush="#446EC1DA" Foreground="#446EC1DA" IsTabStop="False"
+                                            <Button Grid.Row="0" Width="139" MinHeight="30" BorderBrush="#44082F75" Foreground="#44082F75" IsTabStop="False"
                                             Style="{DynamicResource PadActionButtonStyle}" x:Name="btnClearImage" Click="BtnClearImage_Click">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -1272,7 +1272,7 @@
                                            FontSize="13" VerticalAlignment="Center"/>
                                                 </Grid>
                                             </Button>
-                                            <Button Grid.Row="2" Width="139" MinHeight="30" BorderBrush="#44E69511" Foreground="#44E69511" IsTabStop="False"
+                                            <Button Grid.Row="2" Width="139" MinHeight="30" BorderBrush="#44082F75" Foreground="#44082F75" IsTabStop="False"
                                 Style="{DynamicResource PadActionButtonStyle}" x:Name="btnScanImage">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -1285,7 +1285,7 @@
                                            FontSize="13" VerticalAlignment="Center"/>
                                                 </Grid>
                                             </Button>
-                                            <Button Grid.Row="4" Width="139" MinHeight="30" BorderBrush="#448982BD" Foreground="#448982BD" IsTabStop="False"
+                                            <Button Grid.Row="4" Width="139" MinHeight="30" BorderBrush="#44C9D8F0" Foreground="#44C9D8F0" IsTabStop="False"
                                 Style="{DynamicResource PadActionButtonStyle}" x:Name="btnOpen" Click="BtnOpen_Click">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>

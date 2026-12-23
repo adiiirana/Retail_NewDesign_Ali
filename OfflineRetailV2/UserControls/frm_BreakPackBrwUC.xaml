@@ -69,7 +69,7 @@
                                   InfoText="Search Breakpacks"  Icon="{DynamicResource Search}" FontSize="13"  FontFamily="{DynamicResource OSSemiBold}"  x:Name="txtSearchGrdData" GotFocus="TxtSearchGrdData_GotFocus" LostFocus="TxtSearchGrdData_LostFocus" TextChanged="TxtSearchGrdData_TextChanged" Grid.ColumnSpan="2" />
         </Grid>
 
-        <dxg:GridControl Grid.Row="2" ShowBorder="False" x:Name="grdProduct">
+        <dxg:GridControl Grid.Row="3" ShowBorder="False" x:Name="grdProduct">
             <dxg:GridControl.View>
                 <dxg:TableView x:Name="gridView1"  NavigationStyle="Cell" IncrementalSearchMode="Enabled" UseOnlyCurrentColumnInIncrementalSearch="True" IncrementalSearchClearDelay="3000" ShowTotalSummary="False" MouseDoubleClick="GridView1_MouseDoubleClick"/>
             </dxg:GridControl.View>

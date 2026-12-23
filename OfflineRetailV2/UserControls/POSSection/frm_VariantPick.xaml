@@ -35,7 +35,7 @@
                                 <Setter Property="Margin" Value="6"/>
                                 <Setter Property="Focusable" Value="False"/>
                                 <Setter Property="Background" Value="White"/>
-                                <Setter Property="BorderBrush" Value="#FF6EC1DA"/>
+                                <Setter Property="BorderBrush" Value="#FF082F75"/>
                                 <Setter Property="Template">
                                     <Setter.Value>
                                         <ControlTemplate TargetType="Button">

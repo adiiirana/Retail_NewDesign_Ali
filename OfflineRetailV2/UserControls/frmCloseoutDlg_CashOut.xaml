@@ -155,11 +155,11 @@
 
         <!-- ===================== Action tiles (3 x 2; hidden tiles drop out) ===================== -->
         <UniformGrid Grid.Row="2" Columns="3" Margin="32,8,32,0" x:Name="pnlTiles" VerticalAlignment="Top">
-            <Button x:Name="btnBD" Style="{StaticResource ND.Tile}" BorderBrush="#3DB6ED" Height="140" Click="BtnBD_Click">
+            <Button x:Name="btnBD" Style="{StaticResource ND.Tile}" BorderBrush="#082F75" Height="140" Click="BtnBD_Click">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource TileIconBox}" Background="#E8F7FC">
-                        <Path Data="{StaticResource ND.Icon.Swap}" Style="{StaticResource ND.IconPath}" Stroke="#3DB6ED" StrokeThickness="2" Width="28" Height="24"/>
+                    <Border Style="{StaticResource TileIconBox}" Background="#EAF2FD">
+                        <Path Data="{StaticResource ND.Icon.Swap}" Style="{StaticResource ND.IconPath}" Stroke="#082F75" StrokeThickness="2" Width="28" Height="24"/>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="Cash In / Out" Style="{StaticResource MrTileTitle}"/>
@@ -167,11 +167,11 @@
                     </StackPanel>
                 </Grid>
             </Button>
-            <Button x:Name="btnBC" Style="{StaticResource ND.Tile}" BorderBrush="#9A60A5" Height="140" Click="BtnBC_Click">
+            <Button x:Name="btnBC" Style="{StaticResource ND.Tile}" BorderBrush="#082F75" Height="140" Click="BtnBC_Click">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource TileIconBox}" Background="#F3ECF7">
-                        <Path Data="{StaticResource ND.Icon.Report}" Style="{StaticResource ND.IconPath}" Stroke="#9A60A5" StrokeThickness="2" Width="24" Height="28"/>
+                    <Border Style="{StaticResource TileIconBox}" Background="#EAF2FD">
+                        <Path Data="{StaticResource ND.Icon.Report}" Style="{StaticResource ND.IconPath}" Stroke="#082F75" StrokeThickness="2" Width="24" Height="28"/>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="X Report" Style="{StaticResource MrTileTitle}"/>
@@ -179,11 +179,11 @@
                     </StackPanel>
                 </Grid>
             </Button>
-            <Button x:Name="btnRC" Style="{StaticResource ND.Tile}" BorderBrush="#E8961C" Height="140" Click="BtnRC_Click">
+            <Button x:Name="btnRC" Style="{StaticResource ND.Tile}" BorderBrush="#082F75" Height="140" Click="BtnRC_Click">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource TileIconBox}" Background="#FFF3E2">
-                        <Path Data="{StaticResource ND.Icon.AreaChart}" Style="{StaticResource ND.IconPath}" Stroke="#E8961C" StrokeThickness="2" Width="28" Height="26"/>
+                    <Border Style="{StaticResource TileIconBox}" Background="#EAF2FD">
+                        <Path Data="{StaticResource ND.Icon.AreaChart}" Style="{StaticResource ND.IconPath}" Stroke="#082F75" StrokeThickness="2" Width="28" Height="26"/>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="Z Report" Style="{StaticResource MrTileTitle}"/>
@@ -191,11 +191,11 @@
                     </StackPanel>
                 </Grid>
             </Button>
-            <Button x:Name="btnReprint" Style="{StaticResource ND.Tile}" BorderBrush="#2AA7A1" Height="140" Click="BtnReprint_Click">
+            <Button x:Name="btnReprint" Style="{StaticResource ND.Tile}" BorderBrush="#082F75" Height="140" Click="BtnReprint_Click">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource TileIconBox}" Background="#E4F6F4">
-                        <Path Data="{StaticResource ND.Icon.Printer}" Style="{StaticResource ND.IconPath}" Stroke="#2AA7A1" StrokeThickness="2" Width="28" Height="28"/>
+                    <Border Style="{StaticResource TileIconBox}" Background="#EAF2FD">
+                        <Path Data="{StaticResource ND.Icon.Printer}" Style="{StaticResource ND.IconPath}" Stroke="#082F75" StrokeThickness="2" Width="28" Height="28"/>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="Reprint" Style="{StaticResource MrTileTitle}"/>
@@ -215,11 +215,11 @@
                     </StackPanel>
                 </Grid>
             </Button>
-            <Button x:Name="btnTillSummary" Style="{StaticResource ND.Tile}" BorderBrush="#F2B705" Height="140" Click="BtnTillSummary_Click">
+            <Button x:Name="btnTillSummary" Style="{StaticResource ND.Tile}" BorderBrush="#082F75" Height="140" Click="BtnTillSummary_Click">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource TileIconBox}" Background="#FFF7DC">
-                        <Path Data="{StaticResource MrIconDatabase}" Style="{StaticResource ND.IconPath}" Stroke="#E3A008" StrokeThickness="2" Width="26" Height="28"/>
+                    <Border Style="{StaticResource TileIconBox}" Background="#EAF2FD">
+                        <Path Data="{StaticResource MrIconDatabase}" Style="{StaticResource ND.IconPath}" Stroke="#082F75" StrokeThickness="2" Width="26" Height="28"/>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="Till Summary" Style="{StaticResource MrTileTitle}"/>
@@ -237,7 +237,7 @@
             <Button x:Name="btnOpenRegister" Style="{StaticResource ND.OutlineNavyButton}" Height="46" MinWidth="190" HorizontalAlignment="Right"
                     Click="BtnOpenRegister_Click">
                 <StackPanel Orientation="Horizontal">
-                    <Path Data="{StaticResource ND.Icon.Lock}" Style="{StaticResource ND.IconPath}" Stroke="#26324F" Width="14" Height="17" Margin="0,0,9,0"/>
+                    <Path Data="{StaticResource ND.Icon.Lock}" Style="{StaticResource ND.IconPath}" Stroke="#082F75" Width="14" Height="17" Margin="0,0,9,0"/>
                     <TextBlock Text="Open Register" VerticalAlignment="Center" FontSize="15"/>
                 </StackPanel>
             </Button>

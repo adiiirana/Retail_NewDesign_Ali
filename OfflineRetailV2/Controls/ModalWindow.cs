@@ -21,6 +21,20 @@ namespace OfflineRetailV2.Controls
 
         public CommandBase CloseCommand { get; set; }
 
+        /// <summary>Size the popup was designed at, read before the window is shown: Windows trims a window to
+        /// the screen and overwrites its Width/Height, so NdWindowFit could not tell how much was cut off.</summary>
+        internal Size DesignSize = Size.Empty;
+
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+        {
+            base.OnPropertyChanged(e);
+            if (!DesignSize.IsEmpty) return;
+            DependencyObject d = this;
+            while (d != null && !(d is Window)) d = LogicalTreeHelper.GetParent(d);
+            Window w = d as Window;
+            if (w != null && !w.IsLoaded && w.Width > 0 && w.Height > 0) DesignSize = new Size(w.Width, w.Height);
+        }
+
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();

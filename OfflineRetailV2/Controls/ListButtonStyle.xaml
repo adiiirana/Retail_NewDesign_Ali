@@ -3,7 +3,7 @@
                     xmlns:local="clr-namespace:OfflineRetailV2.Controls">
 
     <Style TargetType="{x:Type local:ListButton}" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#763E98"/>
+        <Setter Property="Background" Value="#082F75"/>
         <Setter Property="BorderBrush" Value="#43FFFFFF"/>
         <Setter Property="BorderThickness" Value="0,0"/>
         <Setter Property="Foreground" Value="White"/>

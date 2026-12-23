@@ -451,7 +451,7 @@
                                 </StackPanel>
                                 <TextBlock DockPanel.Dock="Top" x:Name="txtLoggingInAs" HorizontalAlignment="Center" Margin="0,4,0,0" FontFamily="{StaticResource ND.Font.Regular}" FontSize="16" Foreground="#4B4F6B"
                                            Text="Select your account to continue."/>
-                                <!-- Clock In / Start Break / Clock Out: enabled once 4 digits are entered; each opens Attendance -->
+                                <!-- The 4th digit logs in. Clock In / Start Break / Clock Out: tap first, then the passcode opens Attendance -->
                                 <Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -461,23 +461,23 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <Button x:Name="btnClockIn" Grid.Column="0" Style="{StaticResource ND.LoginTile}" Background="#EAF2FD" Foreground="#2F6FC7"
-                                            Click="BtnClockAction_Click" IsEnabled="False" ToolTip="Enter your passcode, then tap to clock in">
+                                            Click="BtnClockAction_Click" ToolTip="Tap, then enter your passcode to clock in">
                                         <StackPanel>
                                             <Path Data="{StaticResource ND.Icon.Clock}" Style="{StaticResource ND.IconPath}" Width="24" Height="24" StrokeThickness="1.8"
                                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                                             <TextBlock Text="Clock In" Margin="0,6,0,0" HorizontalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
-                                    <Button x:Name="btnStartBreak" Grid.Column="2" Style="{StaticResource ND.LoginTile}" Background="#FDF1E3" Foreground="#C9761A"
-                                            Click="BtnClockAction_Click" IsEnabled="False" ToolTip="Enter your passcode, then tap to start a break">
+                                    <Button x:Name="btnStartBreak" Grid.Column="2" Style="{StaticResource ND.LoginTile}" Background="#EAF2FD" Foreground="#082F75"
+                                            Click="BtnClockAction_Click" ToolTip="Tap, then enter your passcode to start a break">
                                         <StackPanel>
                                             <Path Data="{StaticResource ND.Icon.Coffee}" Style="{StaticResource ND.IconPath}" Width="24" Height="24" StrokeThickness="1.8"
                                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                                             <TextBlock Text="Start Break" Margin="0,6,0,0" HorizontalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
-                                    <Button x:Name="btnClockOut" Grid.Column="4" Style="{StaticResource ND.LoginTile}" Background="#FDECEC" Foreground="#D2453F"
-                                            Click="BtnClockAction_Click" IsEnabled="False" ToolTip="Enter your passcode, then tap to clock out">
+                                    <Button x:Name="btnClockOut" Grid.Column="4" Style="{StaticResource ND.LoginTile}" Background="#EAF2FD" Foreground="#082F75"
+                                            Click="BtnClockAction_Click" ToolTip="Tap, then enter your passcode to clock out">
                                         <StackPanel>
                                             <Path Data="{StaticResource ND.Icon.Clock}" Style="{StaticResource ND.IconPath}" Width="24" Height="24" StrokeThickness="1.8"
                                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
@@ -485,14 +485,6 @@
                                         </StackPanel>
                                     </Button>
                                 </Grid>
-                                <!-- LOGIN: enabled once 4 digits are entered -->
-                                <Button DockPanel.Dock="Bottom" x:Name="btnLogin" Style="{StaticResource ND.LoginButton}" Height="58" FontSize="21" Margin="0,16,0,0" IsEnabled="False" Click="BtnLogin_Click">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="LOGIN" VerticalAlignment="Center"/>
-                                        <Path Data="{StaticResource ND.Icon.ArrowRight}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2.2"
-                                              Width="20" Height="16" Margin="12,0,0,0" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
                                 <cc:KeyPadPasswordControl x:Name="KeyPadPasswordControl" KeyRowMaxHeight="Infinity" PasswordChanged="KeyPadPasswordControl_PasswordChanged"/>
                             </DockPanel>
                         </Border>
@@ -751,15 +743,15 @@
                     </Grid.RowDefinitions>
                     <TextBlock HorizontalAlignment="Center" FontSize="31"
                                Text="{x:Static prop:Resources.Login}" Style="{DynamicResource DefaultText}"/>
-                    <cc:ListButton Grid.Row="2" Background="#70763E98" x:Name="PointOfSaleButton" Height="62.07"
+                    <cc:ListButton Grid.Row="2" Background="#70082F75" x:Name="PointOfSaleButton" Height="62.07"
                                    Content="{x:Static prop:Resources.PointOfSale}"  Click="PointOfSaleButton_Click"/>
-                    <cc:ListButton Grid.Row="4" Background="#56763E98" x:Name="AdminButton" Height="62.07"
+                    <cc:ListButton Grid.Row="4" Background="#56082F75" x:Name="AdminButton" Height="62.07"
                                    Content="{x:Static prop:Resources.Admin}" Click="AdminButton_Click"/>
-                    <cc:ListButton Grid.Row="6" Background="#3D763E98" x:Name="ClockButton" Height="62.07"
+                    <cc:ListButton Grid.Row="6" Background="#3D082F75" x:Name="ClockButton" Height="62.07"
                                    Content="{x:Static prop:Resources.ClockInClockOut}" Click="ClockButton_Click"/>
-                    <cc:ListButton Grid.Row="8" Background="#23763E98" x:Name="CashOutButton" Height="62.07"
+                    <cc:ListButton Grid.Row="8" Background="#23082F75" x:Name="CashOutButton" Height="62.07"
                                    Content="Manage Register" Click="CashOutButton_Click"/>
-                    <cc:ListButton Grid.Row="10"  Background="#0F763E98" x:Name="SalesSnapShotButton" Height="62.07"
+                    <cc:ListButton Grid.Row="10"  Background="#0F082F75" x:Name="SalesSnapShotButton" Height="62.07"
                                    Content="{x:Static prop:Resources.SalesSnapShot}" Click="SalesSnapShotButton_Click"/>
                     <cc:LinkButton Grid.Row="12" VerticalContentAlignment="Center" x:Name="ExitButton" Height="42" FontSize="13"
                                    Content="{x:Static prop:Resources.ExitSoftware}" Click="ExitButton_Click"/>

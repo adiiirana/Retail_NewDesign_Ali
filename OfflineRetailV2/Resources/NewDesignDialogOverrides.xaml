@@ -126,13 +126,13 @@
         </ControlTemplate.Triggers>
     </ControlTemplate>
     <Style x:Key="DeletePhotoButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NdPhotoButton}">
-        <Setter Property="Background" Value="#D9534F"/>
+        <Setter Property="Background" Value="#082F75"/>
         <Setter Property="Tag" Value="Delete Photo"/>
         <Setter Property="Content" Value="{StaticResource ND.Icon.Trash}"/>
         <Setter Property="Template" Value="{StaticResource NdPhotoTemplate}"/>
     </Style>
     <Style x:Key="ScanPhotoButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NdPhotoButton}">
-        <Setter Property="Background" Value="#E8912A"/>
+        <Setter Property="Background" Value="#082F75"/>
         <Setter Property="Tag" Value="Scan Photo"/>
         <Setter Property="Content" Value="{StaticResource ND.Icon.Fullscreen}"/>
         <Setter Property="Template" Value="{StaticResource NdPhotoTemplate}"/>
@@ -305,7 +305,7 @@
         <Setter Property="Template" Value="{StaticResource NdPhotoTemplate}"/>
     </Style>
     <Style x:Key="DeleteButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NdPhotoButton}">
-        <Setter Property="Background" Value="#D9534F"/>
+        <Setter Property="Background" Value="#082F75"/>
         <Setter Property="Tag" Value="Delete"/>
         <Setter Property="Content" Value="{StaticResource ND.Icon.Trash}"/>
         <Setter Property="Template" Value="{StaticResource NdPhotoTemplate}"/>
@@ -315,7 +315,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Border x:Name="bd" CornerRadius="10" Background="#D9534F">
+                    <Border x:Name="bd" CornerRadius="10" Background="#082F75">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0" TextElement.Foreground="#FFFFFF">
                             <ContentPresenter.Resources><Style TargetType="{x:Type TextBlock}"><Setter Property="Foreground" Value="#FFFFFF"/></Style></ContentPresenter.Resources>
                         </ContentPresenter>
@@ -421,10 +421,10 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
                     <Border x:Name="bd" Width="22" Height="22" CornerRadius="11" Background="#FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="#D9534F" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="8" Height="8"/>
+                        <Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="#082F75" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="8" Height="8"/>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#FDECEC"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#EAF2FD"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

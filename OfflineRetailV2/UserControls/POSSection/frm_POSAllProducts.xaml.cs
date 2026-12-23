@@ -199,7 +199,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                     btn.Height = 70;
                     btn.Margin = new Thickness(5);
                     btn.BorderThickness = new Thickness(3);
-                    btn.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FF6EC1DA"));
+                    btn.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FF082F75"));
                     
                     btn.Content = tb;
 

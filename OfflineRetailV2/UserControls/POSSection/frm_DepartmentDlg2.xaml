@@ -8,7 +8,7 @@
         xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
         xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid" 
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
-        Title="" Width="600" Height="360" MinHeight="360" MinWidth="600" Closing="Window_Closing" Loaded="Window_Loaded" 
+        Title="" Width="600" Height="665" MinHeight="385" MinWidth="600" Closing="Window_Closing" Loaded="Window_Loaded" 
         >
 
     <Window.Resources>
@@ -52,7 +52,7 @@
         <Style x:Key="CancelButtonStyle1" TargetType="Button" >
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#BE0909"/>
+            <Setter Property="Background" Value="#082F75"/>
             <Setter Property="Height" Value="40"/>
             <Setter Property="Margin" Value="0"/>
             <Setter Property="BorderBrush" Value="Transparent"/>

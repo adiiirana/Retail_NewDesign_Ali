@@ -1475,12 +1475,12 @@
                                             <ColumnDefinition Width="10"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <Button Focusable="False" x:Name="btnDelete1" Grid.Column="0" Margin="0"  BorderBrush="#446EC1DA" Foreground="#446EC1DA"
+                                        <Button Focusable="False" x:Name="btnDelete1" Grid.Column="0" Margin="0"  BorderBrush="#44082F75" Foreground="#44082F75"
                                 Style="{DynamicResource POSVoidButton}" FontWeight="Bold"  HorizontalContentAlignment="Center">
 
                                         </Button>
 
-                                        <Button Focusable="False" x:Name="btnDelete" Grid.Column="0" Width="63"  BorderBrush="#446EC1DA" Foreground="#446EC1DA"
+                                        <Button Focusable="False" x:Name="btnDelete" Grid.Column="0" Width="63"  BorderBrush="#44082F75" Foreground="#44082F75"
                                 Style="{DynamicResource PadActionButtonStyle}"  Visibility="Hidden"  HorizontalContentAlignment="Center">
                                             <Grid>
                                                 <Grid.RowDefinitions>
@@ -1492,22 +1492,22 @@
                                                     <ColumnDefinition Width="*"></ColumnDefinition>
                                                 </Grid.ColumnDefinitions>
                                                 <Image Source="{StaticResource Trash}" Grid.Column="0" Margin="0,0,0,2" Width="55" Height="25"/>
-                                                <TextBlock Text="Void" Grid.Row="2" Grid.Column="0" Foreground="#70B1D3" FontWeight="Bold" FontFamily="{StaticResource OSRegular}"
+                                                <TextBlock Text="Void" Grid.Row="2" Grid.Column="0" Foreground="#082F75" FontWeight="Bold" FontFamily="{StaticResource OSRegular}"
                                            FontSize="11" HorizontalAlignment="Center" TextAlignment="Center" Width="55"/>
                                             </Grid>
                                         </Button>
 
-                                        <Button Focusable="False" x:Name="simpleButton6" Grid.Column="2"   BorderBrush="#44E69511" Foreground="#44E69511"
+                                        <Button Focusable="False" x:Name="simpleButton6" Grid.Column="2"   BorderBrush="#44082F75" Foreground="#44082F75"
                                 Style="{DynamicResource POSEditButton}"  FontWeight="Bold" HorizontalContentAlignment="Center">
 
                                         </Button>
 
-                                        <Button Focusable="False" x:Name="btnDiscount1" Grid.Column="4"  BorderBrush="#44E69511" Foreground="#44E69511"
+                                        <Button Focusable="False" x:Name="btnDiscount1" Grid.Column="4"  BorderBrush="#44082F75" Foreground="#44082F75"
                                 Style="{DynamicResource POSDiscountButton}"  FontWeight="Bold" HorizontalContentAlignment="Center">
 
                                         </Button>
 
-                                        <ToggleButton Focusable="False" x:Name="btnMoreQty" Grid.Column="4" Width="63"  BorderBrush="#448982BD" Foreground="#448982BD" 
+                                        <ToggleButton Focusable="False" x:Name="btnMoreQty" Grid.Column="4" Width="63"  BorderBrush="#44C9D8F0" Foreground="#44C9D8F0" 
                                 Style="{DynamicResource PadActionButtonStyle1}" HorizontalContentAlignment="Center" Visibility="Collapsed" >
                                             <Grid>
                                                 <Grid.RowDefinitions>

@@ -48,7 +48,7 @@
             <Setter Property="FontSize" Value="18"/>
             <Setter Property="FontWeight" Value="ExtraBold"/>
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#29BF6A"/>
+            <Setter Property="Background" Value="#082F75"/>
             <Setter Property="Width" Value="280"/>
             <Setter Property="Height" Value="53"/>
             <Setter Property="BorderBrush" Value="{x:Null}"/>
@@ -183,7 +183,7 @@
                     Click="PayNow_Click" IsEnabled="False"  Width="NaN"/>
                 <Button x:Name="btnCloseAmount" 
              Content="Clear"  Grid.Row="4" Height="53" Width="95"
-             Background="#BE0909"
+             Background="#082F75"
              BorderBrush="#fff"
              Foreground="#fff"
              FontSize="24" Style="{StaticResource PayNowButtonStyle}"

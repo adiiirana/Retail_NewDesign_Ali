@@ -4,7 +4,7 @@
              xmlns:local="clr-namespace:OfflineRetailV2.UserControls.POSSection" MinHeight="200">
     <UserControl.Resources>
         <Style TargetType="{x:Type Button}">
-            <Setter Property="Background" Value="#2370C6DD" />
+            <Setter Property="Background" Value="#23082F75" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="Foreground" Value="#FFFFFF" />
             <Setter Property="BorderThickness" Value="0" />
@@ -38,7 +38,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="Background" Value="#2369B9CE"/>
+                                <Setter Property="Background" Value="#23082F75"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="false">
                                 <Setter Property="Opacity" Value="0.7" />

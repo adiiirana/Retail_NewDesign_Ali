@@ -12,9 +12,9 @@
 
     <Window.Resources>
         <!-- Colors -->
-        <SolidColorBrush x:Key="AccentGreen" Color="#28B463"/>
-        <SolidColorBrush x:Key="AccentBlue" Color="#2DAAE1"/>
-        <SolidColorBrush x:Key="AccentOrange" Color="#E67E22"/>
+        <SolidColorBrush x:Key="AccentGreen" Color="#082F75"/>
+        <SolidColorBrush x:Key="AccentBlue" Color="#082F75"/>
+        <SolidColorBrush x:Key="AccentOrange" Color="#082F75"/>
         <SolidColorBrush x:Key="HeaderTextColor" Color="#232B38"/>
 
         <!-- Header -->

@@ -50,7 +50,7 @@
 
     <Style  TargetType="{x:Type RadioButton}">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="#E0ECEF" />
+        <Setter Property="BorderBrush" Value="#EAF2FD" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -75,13 +75,13 @@
                                           SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
 
-                        <Border Grid.Column="0" Width="25" Height="25" Background="White" BorderBrush="#E0ECEF" BorderThickness="1"
+                        <Border Grid.Column="0" Width="25" Height="25" Background="White" BorderBrush="#EAF2FD" BorderThickness="1"
                                 CornerRadius="85"
                                 HorizontalAlignment="Center" VerticalAlignment="Center">
                             <Image Source="{DynamicResource BlueCircle}" Width="9" Height="9" VerticalAlignment="Center" HorizontalAlignment="Center" Name="check" Visibility="Hidden"></Image>
 
                         </Border>
-                        <Border Grid.Column="0" Width="25" Height="25" Background="White" BorderBrush="#3AD6D2" BorderThickness="1" Name="check1"
+                        <Border Grid.Column="0" Width="25" Height="25" Background="White" BorderBrush="#082F75" BorderThickness="1" Name="check1"
                                 CornerRadius="85" Visibility="Hidden">
                             <Image Source="{DynamicResource BlueCircle}" Width="9" Height="9" VerticalAlignment="Center" HorizontalAlignment="Center" Name="check2" Visibility="Hidden"></Image>
 
@@ -174,7 +174,7 @@
                 <Style.Triggers>
                     <Trigger Property="Orientation" Value="Vertical">
                         <Setter Property="Width" Value="40"/>
-                        <Setter Property="Background" Value="#E0ECEF"/>
+                        <Setter Property="Background" Value="#EAF2FD"/>
                     </Trigger>
                 </Style.Triggers>
             </Style>
@@ -239,7 +239,7 @@
                 <Style.Triggers>
                     <Trigger Property="Orientation" Value="Vertical">
                         <Setter Property="Width" Value="40"/>
-                        <Setter Property="Background" Value="#E0ECEF"/>
+                        <Setter Property="Background" Value="#EAF2FD"/>
                     </Trigger>
                 </Style.Triggers>
             </Style>
@@ -272,8 +272,8 @@
         
     </Style>
     <Style x:Key="LiveChatButton" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#3db6eb" />
-        <Setter Property="BorderBrush" Value="#3db6eb" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -285,7 +285,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border
-Background="#3db6eb"
+Background="#082F75"
 BorderBrush="{TemplateBinding BorderBrush}"
 BorderThickness="{TemplateBinding BorderThickness}"
 CornerRadius="5"
@@ -314,8 +314,8 @@ SnapsToDevicePixels="True">
 
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#3db6eb"/>
-                            <Setter Property="BorderBrush" Value="#3db6eb" />
+                            <Setter Property="Background" Value="#082F75"/>
+                            <Setter Property="BorderBrush" Value="#082F75" />
                         </Trigger>
 
                     </ControlTemplate.Triggers>
@@ -326,7 +326,7 @@ SnapsToDevicePixels="True">
     </Style>
     <Style x:Key="ModuleButtonT" TargetType="{x:Type Button}">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="#29bf6a" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -364,8 +364,8 @@ VerticalAlignment="Center" />
         </Setter>
     </Style>
     <Style x:Key="ModuleButtonTSelected" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#29bf6a" />
-        <Setter Property="BorderBrush" Value="#29bf6a" />
+        <Setter Property="Background" Value="#082F75" />
+        <Setter Property="BorderBrush" Value="#082F75" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -487,7 +487,7 @@ VerticalAlignment="Center" />
             <Setter.Value>
                 <Style TargetType="ListBoxItem">
                     <Setter Property="Height" Value="45" />
-                    <Setter Property="Background" Value="#E0ECEF"/>
+                    <Setter Property="Background" Value="#EAF2FD"/>
                     <Setter Property="BorderBrush" Value="#FFFFFF"/>
                 </Style>
             </Setter.Value>
@@ -500,7 +500,7 @@ VerticalAlignment="Center" />
                 <Style.Triggers>
                     <Trigger Property="Orientation" Value="Vertical">
                         <Setter Property="Width" Value="40"/>
-                        <Setter Property="Background" Value="#E0ECEF"/>
+                        <Setter Property="Background" Value="#EAF2FD"/>
                     </Trigger>
                 </Style.Triggers>
             </Style>
@@ -1067,7 +1067,7 @@ VerticalAlignment="Center" />
     </Style>
 
     <Style TargetType="{x:Type DockPanel}" x:Key="AdminMenuHeaderMainBackground">
-        <Setter Property="Background" Value="#4F9DAD"></Setter>
+        <Setter Property="Background" Value="#0B1F4D"></Setter>
     </Style>
 
     <Style TargetType="{x:Type DockPanel}" x:Key="AdminSubMenuHeaderMainBackground">
@@ -1075,7 +1075,7 @@ VerticalAlignment="Center" />
     </Style>
 
     <Style TargetType="{x:Type DockPanel}" x:Key="AdminMenuHeaderBackground">
-        <Setter Property="Background" Value="#4F9DAD"></Setter>
+        <Setter Property="Background" Value="#0B1F4D"></Setter>
     </Style>
 
     <Style TargetType="{x:Type Rectangle}" x:Key="AdminMenuSeparator">
@@ -1310,7 +1310,7 @@ VerticalAlignment="Center" />
 
     </Style>
     <Style x:Key="PayButtonStyle16" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="#29bf6a" />
+        <Setter Property="Background" Value="#082F75" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderThickness" Value="0" />
@@ -1346,7 +1346,7 @@ VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#27b464"/>
+                            <Setter Property="Background" Value="#082F75"/>
                             <Setter Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
@@ -2051,13 +2051,13 @@ VerticalAlignment="Center" />
     <!--<SolidColorBrush x:Key="BlueHeading" Color="Black"/>-->
     <SolidColorBrush x:Key="TitleBackgroundNew" Color="#777777"/>
     <SolidColorBrush x:Key="ControlForeground" Color="Black"/>
-    <SolidColorBrush x:Key="AccentGreen" Color="#29BF6A"/>
-    <SolidColorBrush x:Key="AccentGreenHover" Color="#24A65C"/>
-    <SolidColorBrush x:Key="AccentGreenPressed" Color="#1F8F50"/>
+    <SolidColorBrush x:Key="AccentGreen" Color="#082F75"/>
+    <SolidColorBrush x:Key="AccentGreenHover" Color="#0F4AA6"/>
+    <SolidColorBrush x:Key="AccentGreenPressed" Color="#061F52"/>
     <SolidColorBrush x:Key="AccentGray" Color="#999999"/>
     <SolidColorBrush x:Key="AccentGrayHover" Color="#888888"/>
     <SolidColorBrush x:Key="AccentGrayPressed" Color="#777777"/>
-    <SolidColorBrush x:Key="AccentRed" Color="#BE0909"/>
+    <SolidColorBrush x:Key="AccentRed" Color="#082F75"/>
     <SolidColorBrush x:Key="AccentRedHover" Color="#A80808"/>
     <SolidColorBrush x:Key="AccentRedPressed" Color="#900707"/>
     <SolidColorBrush x:Key="HeaderBackground" Color="#EFF6FF"/>
@@ -2070,8 +2070,8 @@ VerticalAlignment="Center" />
     <SolidColorBrush x:Key="InputFieldsColor" Color="#fff"/>
   
     <SolidColorBrush x:Key="CancelRed" Color="#E53935"/>
-    <SolidColorBrush x:Key="CancelRedHover" Color="#CC3330"/>
-    <SolidColorBrush x:Key="CancelRedPressed" Color="#B22D2B"/>
+    <SolidColorBrush x:Key="CancelRedHover" Color="#0F4AA6"/>
+    <SolidColorBrush x:Key="CancelRedPressed" Color="#061F52"/>
     <SolidColorBrush x:Key="InputBackground" Color="#F5F5F5"/>
    
     <SolidColorBrush x:Key="InfoIconBlue" Color="#52A7E8"/>
@@ -2107,9 +2107,9 @@ VerticalAlignment="Center" />
     <SolidColorBrush x:Key="scTextSecondaryBrush" Color="#7F8C8D"/>
     <SolidColorBrush x:Key="scTextInverseBrush" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="scPriceInput" Color="#EBF5FB"/>
-    <SolidColorBrush x:Key="scPrimaryGreenBrush" Color="#28a745"/>
-    <SolidColorBrush x:Key="scPrimaryGreenHoverBrush" Color="#218838"/>
-    <SolidColorBrush x:Key="scPrimaryGreenPressedBrush" Color="#1e7e34"/>
+    <SolidColorBrush x:Key="scPrimaryGreenBrush" Color="#082F75"/>
+    <SolidColorBrush x:Key="scPrimaryGreenHoverBrush" Color="#0F4AA6"/>
+    <SolidColorBrush x:Key="scPrimaryGreenPressedBrush" Color="#061F52"/>
 
     <SolidColorBrush x:Key="scSecondaryButtonBrush" Color="#E0E2E5"/>
     <SolidColorBrush x:Key="scSecondaryButtonHoverBrush" Color="#D1D3D6"/>

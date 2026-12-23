@@ -39,7 +39,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             if (Settings.CloseoutExport == "N")
             {
                 pGL.Visibility = Visibility.Collapsed;
-                Height = 250;
+                Height = 385;
             }
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }

@@ -59,6 +59,7 @@ namespace OfflineRetailV2
             AppDomain.CurrentDomain.UnhandledException += App_UnhandledException;
             System.Threading.Tasks.TaskScheduler.UnobservedTaskException += App_UnobservedTaskException;
 
+            OfflineRetailV2.Controls.NdWindowFit.Register();   // popups never larger than the screen
             PerformBackgroundWarmUp();
             /*
             if (SystemVariables.SelectedTheme == "Dark")

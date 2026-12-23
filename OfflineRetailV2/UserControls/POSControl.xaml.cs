@@ -26255,6 +26255,50 @@ namespace OfflineRetailV2.UserControls
             grdProduct.FilterChanged += (s, e) => NdUpdateItemCount();
             grdCustomer.FilterChanged += (s, e) => NdUpdateCustomerCount();
             NdUpdateCustomerCount();
+
+            grdNdCustHeader.SizeChanged += (s, e) => NdArrangeCustHeader();
+            pnlcuststore1.SizeChanged += (s, e) => NdArrangeCustHeader();
+            pnlcuststore.IsVisibleChanged += (s, e) => NdArrangeCustHeader();
+            cmbCustConsignorMode.IsVisibleChanged += (s, e) => NdArrangeCustHeader();
+            grdNdItemHeader.SizeChanged += (s, e) => NdArrangeItemHeader();
+            pnlProdtTop.SizeChanged += (s, e) => NdArrangeItemHeader();
+        }
+
+        // narrow screens (1024 x 768): the buttons move to their own row under the title
+        private void NdArrangeItemHeader()
+        {
+            if (grdNdItemHeader.ActualWidth <= 0) return;
+            bool narrow = pnlNdItemTitle.DesiredSize.Width + pnlProdtTop.ActualWidth + 12 > grdNdItemHeader.ActualWidth;
+            NdPlaceActions(vbNdItemActions, narrow, 2, 3);
+        }
+
+        private void NdArrangeCustHeader()
+        {
+            if (grdNdCustHeader.ActualWidth <= 0) return;
+            bool store = pnlcuststore.Visibility == Visibility.Visible;
+            bool mode = cmbCustConsignorMode.Visibility == Visibility.Visible;
+            double need = pnlNdCustTitle.DesiredSize.Width + pnlcuststore1.ActualWidth + 12 + (store ? 246 : 0) + (mode ? 162 : 0);
+            bool narrow = need > grdNdCustHeader.ActualWidth;
+            NdPlaceActions(vbNdCustActions, narrow, 4, 5);
+
+            cmbStore.Width = narrow ? 115 : 172;
+            pnlcuststore.Margin = new Thickness(0, 0, narrow ? 0 : 12, 0);
+
+            // the Customers / Consignors switch gets the last row when the store box already fills the first
+            bool modeBelow = narrow && store;
+            Grid.SetRow(cmbCustConsignorMode, modeBelow ? 2 : 0);
+            Grid.SetColumn(cmbCustConsignorMode, modeBelow ? 0 : 3);
+            Grid.SetColumnSpan(cmbCustConsignorMode, modeBelow ? 5 : 1);
+            cmbCustConsignorMode.Margin = new Thickness(0, modeBelow ? 10 : 0, narrow ? 0 : 12, 0);
+        }
+
+        private static void NdPlaceActions(FrameworkElement actions, bool narrow, int column, int columns)
+        {
+            Grid.SetRow(actions, narrow ? 1 : 0);
+            Grid.SetColumn(actions, narrow ? 0 : column);
+            Grid.SetColumnSpan(actions, narrow ? columns : 1);
+            actions.Margin = new Thickness(0, narrow ? 12 : 0, 0, 0);
+            actions.HorizontalAlignment = narrow ? System.Windows.HorizontalAlignment.Left : System.Windows.HorizontalAlignment.Right;
         }
 
         private void NdUpdateCustomerCount()
