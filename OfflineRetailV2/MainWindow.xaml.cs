@@ -1363,13 +1363,26 @@ namespace OfflineRetailV2
             LoginMenuBorder.Visibility = Visibility.Visible;
         }
 
-        /// <summary>The 4th digit logs in (no LOGIN button), or opens Attendance when a clock tile was tapped first.</summary>
+        /// <summary>The 4th digit logs in by itself, or opens Attendance when a clock tile was tapped first.</summary>
         private void KeyPadPasswordControl_PasswordChanged(object sender, EventArgs e)
         {
             if (_passcodeSubmitting || !IsPasscodeComplete()) return;
             _passcodeSubmitting = true;
             // deferred so the 4th dot is drawn and the key press finishes before the login starts
             Dispatcher.BeginInvoke(new System.Action(SubmitPasscode), DispatcherPriority.Background);
+        }
+
+        /// <summary>LOGIN button: the 4th digit already logs in, so this only submits a complete passcode or asks for one.</summary>
+        private void BtnLogin_Click(object sender, RoutedEventArgs e)
+        {
+            if (_passcodeSubmitting) return;   // the 4th digit has already started the login
+            if (IsPasscodeComplete())
+            {
+                _passcodeSubmitting = true;
+                SubmitPasscode();
+                return;
+            }
+            new MessageBoxWindow().Show("Please enter your 4-digit passcode.", Properties.Resources.Login_Validation, MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private bool _passcodeSubmitting;

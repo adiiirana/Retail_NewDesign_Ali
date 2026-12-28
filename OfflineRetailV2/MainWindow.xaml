@@ -485,6 +485,14 @@
                                         </StackPanel>
                                     </Button>
                                 </Grid>
+                                <!-- LOGIN: always enabled; the 4th digit logs in without it -->
+                                <Button DockPanel.Dock="Bottom" x:Name="btnLogin" Style="{StaticResource ND.LoginButton}" Height="58" FontSize="21" Margin="0,16,0,0" Click="BtnLogin_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="LOGIN" VerticalAlignment="Center"/>
+                                        <Path Data="{StaticResource ND.Icon.ArrowRight}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2.2"
+                                              Width="20" Height="16" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
                                 <cc:KeyPadPasswordControl x:Name="KeyPadPasswordControl" KeyRowMaxHeight="Infinity" PasswordChanged="KeyPadPasswordControl_PasswordChanged"/>
                             </DockPanel>
                         </Border>
