@@ -32,6 +32,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         public frm_GroupDlg()
         {
             InitializeComponent();
+            OfflineRetailV2.Controls.NdFormHeader.Attach(this, "Layers", "Enter customer group information", true);
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }
 

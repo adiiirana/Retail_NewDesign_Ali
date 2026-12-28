@@ -67,6 +67,7 @@ namespace OfflineRetailV2.UserControls.Administrator
         public frm_TaxDlg()
         {
             InitializeComponent();
+            OfflineRetailV2.Controls.NdFormHeader.Attach(this, "Percent", "Enter tax rate and details");
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }
 

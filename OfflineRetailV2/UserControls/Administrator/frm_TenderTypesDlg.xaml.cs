@@ -58,6 +58,7 @@ namespace OfflineRetailV2.UserControls.Administrator
         public frm_TenderTypesDlg()
         {
             InitializeComponent();
+            OfflineRetailV2.Controls.NdFormHeader.Attach(this, "Card", "Enter payment method details");
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }
 

@@ -34,6 +34,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         public frm_BrandDlg()
         {
             InitializeComponent();
+            OfflineRetailV2.Controls.NdFormHeader.Attach(this, "Layers", "Enter family information", true);
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }
 

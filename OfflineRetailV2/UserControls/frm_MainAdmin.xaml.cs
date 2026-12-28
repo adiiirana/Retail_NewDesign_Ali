@@ -85,6 +85,8 @@ namespace OfflineRetailV2.UserControls
             InitializeComponent();
             NdActive = this;
             Administrator.NdFormFlow.Register();
+            // the shared window header turns white while the back office is open
+            IsVisibleChanged += (s, e) => { MainWindow mw = Window.GetWindow(this) as MainWindow; if (mw != null) mw.NdAdminHeader(IsVisible); };
 
         }
 
@@ -291,6 +293,10 @@ namespace OfflineRetailV2.UserControls
             {
                 SetItemsPanelFromSelectedGroup(SelectedDocPanel);
             }
+            else if (NdDashboardAllowed)
+            {
+                NdShowDashboard(Administrator.NdDashboardPage.Overview);
+            }
             else
             {
                 NdShowOverviewPage();
@@ -457,10 +463,13 @@ namespace OfflineRetailV2.UserControls
             pthEdgeShow.Visibility = wide ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        private void NdToggleOverview(bool show)
+        private void NdToggleOverview(bool overview, bool dashboard)
         {
-            pnlOverview.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            bool show = overview || dashboard;
+            pnlOverview.Visibility = overview ? Visibility.Visible : Visibility.Collapsed;
+            pnlDash.Visibility = dashboard ? Visibility.Visible : Visibility.Collapsed;
             pnlBody.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+            if (show) pnlNdHeader.Visibility = Visibility.Collapsed;
             // overview: light panel behind white cards; screens: one white page (approved back-office pattern)
             bdPage.Background = show ? new SolidColorBrush(Color.FromRgb(0xF5, 0xF7, 0xFB)) : Brushes.White;
         }
@@ -468,6 +477,7 @@ namespace OfflineRetailV2.UserControls
         // ---------------- New design: pages listed under the open area in the sidebar ----------------
         private StackPanel NdSubPanelFor(DockPanel dp)
         {
+            if (dp == mnuDashboard) return subDashboard;
             if (dp == mnuItem) return subItem;
             if (dp == mnuCustomer) return subCustomer;
             if (dp == mnuOrdering) return subOrdering;
@@ -480,7 +490,7 @@ namespace OfflineRetailV2.UserControls
 
         private DockPanel NdRowForSubPanel(StackPanel sp)
         {
-            foreach (DockPanel dp in new DockPanel[] { mnuItem, mnuCustomer, mnuOrdering, mnuInvoice, mnuEmployee, mnuDiscounts, mnuSettings })
+            foreach (DockPanel dp in new DockPanel[] { mnuDashboard, mnuItem, mnuCustomer, mnuOrdering, mnuInvoice, mnuEmployee, mnuDiscounts, mnuSettings })
                 if (NdSubPanelFor(dp) == sp) return dp;
             return null;
         }
@@ -500,26 +510,24 @@ namespace OfflineRetailV2.UserControls
         /// <summary>Opens the selected area in the sidebar: its pages appear under it, every other area closes.</summary>
         private void NdExpandSubMenu(DockPanel dp)
         {
-            foreach (StackPanel sp in new StackPanel[] { subItem, subCustomer, subOrdering, subInvoice, subEmployee, subDiscounts, subSettings })
+            foreach (StackPanel sp in new StackPanel[] { subDashboard, subItem, subCustomer, subOrdering, subInvoice, subEmployee, subDiscounts, subSettings })
                 sp.Visibility = Visibility.Collapsed;
 
             StackPanel panel = NdSubPanelFor(dp);
-            string mainMenu = NdMainMenuFor(dp, this);
-            if (panel == null || mainMenu == null || SystemVariables.Menu == null) return;
-
+            if (panel == null) return;
             panel.Children.Clear();
-            foreach (System.Data.DataRow dr in SystemVariables.Menu.Rows)
+            bool dash = dp == mnuDashboard;
+            foreach (string page in dash ? new System.Collections.Generic.List<string>(NdDashboards) : NdPagesOf(NdMainMenuFor(dp, this)))
             {
-                if (dr["MainMenu"].ToString() != mainMenu) continue;
-                if (dr["Visible"].ToString() == "N") continue;
-                string name = dr["SubMenu"].ToString();
+                string name = page;
+                string iconKey = !dash ? Administrator.NdAdminUI.IconFor(name) : name == Administrator.NdDashboardPage.Sales ? "BarChart" : name == Administrator.NdDashboardPage.Operations ? "List" : "Grid";
 
                 Grid g = new Grid();
                 g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) });
                 g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 System.Windows.Shapes.Path icon = new System.Windows.Shapes.Path
                 {
-                    Data = TryFindResource("ND.Icon." + Administrator.NdAdminUI.IconFor(name)) as Geometry,
+                    Data = TryFindResource("ND.Icon." + iconKey) as Geometry,
                     Style = TryFindResource("ND.IconPath") as Style,
                     Width = 15,
                     Height = 15,
@@ -537,11 +545,89 @@ namespace OfflineRetailV2.UserControls
                 Grid.SetColumn(tb, 1);
                 g.Children.Add(tb);
 
-                Button b = new Button { Style = TryFindResource("NdSubItem") as Style, Content = g, Uid = name };
-                b.Click += (s, e) => ExecuteClickFromSubMenu(name);
+                Button b = new Button { Style = TryFindResource("NdSubItem") as Style, Content = g, Uid = dash ? NdDashUid + name : name };
+                if (dash) b.Click += (s, e) => NdShowDashboard(name);
+                else b.Click += (s, e) => ExecuteClickFromSubMenu(name);
                 panel.Children.Add(b);
             }
             panel.Visibility = Visibility.Visible;
+        }
+
+        // ---------------- New design: dashboards ----------------
+        private const string NdDashUid = "dash:"; // keeps the dashboards apart from menu pages of the same name
+        private static readonly string[] NdDashboards = { Administrator.NdDashboardPage.Overview, Administrator.NdDashboardPage.Sales, Administrator.NdDashboardPage.Operations };
+        private Administrator.NdDashboardPage _ndDash;
+
+        // same right as the sales dashboard on the till ("Dashboard" in the security profile)
+        private static bool NdDashboardAllowed
+        {
+            get { return SecurityPermission.AccessDashboard || SystemVariables.CurrentUserID <= 0; }
+        }
+
+        private void MnuDashboard_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            NdShowDashboard(Administrator.NdDashboardPage.Overview);
+        }
+
+        /// <summary>Opens a dashboard ("Overview", "Sales" or "Operations").</summary>
+        public void NdShowDashboard(string view)
+        {
+            if (!NdDashboardAllowed)
+            {
+                NdShowOverviewPage();
+                return;
+            }
+            SetItemsPanelFromSelectedGroup(mnuDashboard);
+            NdMarkSubItem(NdDashUid + view);
+            if (_ndDash == null)
+            {
+                _ndDash = new Administrator.NdDashboardPage { PageOpener = NdOpenerFor };
+                pnlDash.Children.Add(_ndDash);
+            }
+            _ndDash.ShowView(view);
+        }
+
+        /// <summary>Visible pages of a main menu, in menu order.</summary>
+        private static System.Collections.Generic.List<string> NdPagesOf(string mainMenu)
+        {
+            System.Collections.Generic.List<string> pages = new System.Collections.Generic.List<string>();
+            if (mainMenu == null || SystemVariables.Menu == null) return pages;
+            foreach (System.Data.DataRow dr in SystemVariables.Menu.Rows)
+                if (dr["MainMenu"].ToString() == mainMenu && dr["Visible"].ToString() != "N") pages.Add(dr["SubMenu"].ToString());
+            return pages;
+        }
+
+        /// <summary>Everything the signed-in user can open from the sidebar: { page, area, open }. Used by the header search.</summary>
+        public System.Collections.Generic.List<Tuple<string, string, Action>> NdSearchPages()
+        {
+            var list = new System.Collections.Generic.List<Tuple<string, string, Action>>();
+            if (NdDashboardAllowed)
+                foreach (string d in NdDashboards) { string view = d; list.Add(Tuple.Create(view, "Dashboard", new Action(() => NdShowDashboard(view)))); }
+            foreach (DockPanel dp in new DockPanel[] { mnuItem, mnuCustomer, mnuOrdering, mnuInvoice, mnuEmployee, mnuDiscounts, mnuSettings })
+            {
+                if (dp.Visibility != Visibility.Visible) continue;
+                DockPanel row = dp;
+                string main = NdMainMenuFor(dp, this);
+                foreach (string p in NdPagesOf(main))
+                {
+                    string page = p;
+                    list.Add(Tuple.Create(page, Administrator.NdAdminUI.SectionTitle(main), new Action(() =>
+                    {
+                        SelectedDocPanel = row;
+                        SetItemsPanelFromSelectedGroup(row);
+                        ExecuteClickFromSubMenu(page);
+                    })));
+                }
+            }
+            if (mnuReport.Visibility == Visibility.Visible)
+                list.Add(Tuple.Create("Reports", "Tools", new Action(() => { SelectedDocPanel = mnuReport; SetItemsPanelFromSelectedGroup(mnuReport); })));
+            return list;
+        }
+
+        private Action NdOpenerFor(string page)
+        {
+            foreach (var p in NdSearchPages()) if (p.Item1 == page) return p.Item3;
+            return null;
         }
 
         // last page opened from the sidebar / section cards: names the list screen's title
@@ -580,7 +666,7 @@ namespace OfflineRetailV2.UserControls
         private void NdMarkSubItem(string clickitem)
         {
             _ndLastSub = clickitem ?? "";
-            foreach (StackPanel sp in new StackPanel[] { subItem, subCustomer, subOrdering, subInvoice, subEmployee, subDiscounts, subSettings })
+            foreach (StackPanel sp in new StackPanel[] { subDashboard, subItem, subCustomer, subOrdering, subInvoice, subEmployee, subDiscounts, subSettings })
             {
                 if (sp.Visibility != Visibility.Visible) continue;
                 bool found = false;
@@ -656,7 +742,7 @@ namespace OfflineRetailV2.UserControls
 
         private void SetItemsPanelFromSelectedGroup(DockPanel dp)
         {
-            NdToggleOverview(dp == mnuOverview);
+            NdToggleOverview(dp == mnuOverview, dp == mnuDashboard);
             NdExpandSubMenu(dp);
             HideAllGroupItems1();
 
@@ -1166,7 +1252,7 @@ namespace OfflineRetailV2.UserControls
 
         private void SetItemsPanelFromSelectedGroupSpl(DockPanel dp)
         {
-            NdToggleOverview(dp == mnuOverview);
+            NdToggleOverview(dp == mnuOverview, dp == mnuDashboard);
             NdExpandSubMenu(dp);
             HideAllGroupItems1();
 
@@ -2239,6 +2325,7 @@ namespace OfflineRetailV2.UserControls
             int intNavLabel = 0;
             int intNavInvoice = 0;
 
+            mnuDashboard.Visibility = NdDashboardAllowed ? Visibility.Visible : Visibility.Collapsed;
             mnuCustomer.Visibility = Visibility.Visible;
             mnuItem.Visibility = Visibility.Visible;
             mnuOrdering.Visibility = Visibility.Visible;

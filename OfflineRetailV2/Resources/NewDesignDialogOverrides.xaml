@@ -7,7 +7,8 @@
                     xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
                     xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
                     xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
-                    xmlns:dxcn="http://schemas.devexpress.com/winfx/2008/xaml/core/internal">
+                    xmlns:dxcn="http://schemas.devexpress.com/winfx/2008/xaml/core/internal"
+                    xmlns:nd="clr-namespace:OfflineRetailV2.Controls">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/Resources/NewDesignStyles.xaml"/>
     </ResourceDictionary.MergedDictionaries>
@@ -207,13 +208,19 @@
         </Style.Triggers>
     </Style>
     <Style TargetType="{x:Type dxe:TextEdit}" BasedOn="{StaticResource NdEditorStyle}"/>
-    <Style TargetType="{x:Type dxe:ComboBoxEdit}" BasedOn="{StaticResource NdEditorStyle}"/>
-    <Style TargetType="{x:Type dxe:DateEdit}" BasedOn="{StaticResource NdEditorStyle}"/>
+    <!-- fields that open a list: a plain navy arrow instead of the grey button -->
+    <Style x:Key="NdDropEditorStyle" TargetType="{x:Type dxe:ButtonEdit}" BasedOn="{StaticResource NdEditorStyle}">
+        <Setter Property="nd:NdDropArrow.Flat" Value="True"/>
+    </Style>
+    <Style TargetType="{x:Type dxe:ComboBoxEdit}" BasedOn="{StaticResource NdDropEditorStyle}"/>
+    <Style TargetType="{x:Type dxe:DateEdit}" BasedOn="{StaticResource NdDropEditorStyle}"/>
+    <Style TargetType="{x:Type dxe:PopupColorEdit}" BasedOn="{StaticResource NdDropEditorStyle}"/>
+    <Style TargetType="{x:Type dxe:FontEdit}" BasedOn="{StaticResource NdDropEditorStyle}"/>
+    <Style TargetType="{x:Type dxg:LookUpEdit}" BasedOn="{StaticResource NdDropEditorStyle}"/>
     <Style TargetType="{x:Type dxe:ButtonEdit}" BasedOn="{StaticResource NdEditorStyle}"/>
     <Style TargetType="{x:Type dxe:PasswordBoxEdit}" BasedOn="{StaticResource NdEditorStyle}"/>
     <Style TargetType="{x:Type dxe:SpinEdit}" BasedOn="{StaticResource NdEditorStyle}"/>
     <Style TargetType="{x:Type dxe:MemoEdit}" BasedOn="{StaticResource NdEditorStyle}"/>
-    <Style TargetType="{x:Type dxg:LookUpEdit}" BasedOn="{StaticResource NdEditorStyle}"/>
 
     <!-- ===== new design tables: navy header, roomier rows ===== -->
     <!-- drop-downs that use the old teal frame: rounded light frame, login blue when focused -->
@@ -369,8 +376,6 @@
     </Style>
 
     <!-- colour / font pickers: same rounded input -->
-    <Style TargetType="{x:Type dxe:PopupColorEdit}" BasedOn="{StaticResource NdEditorStyle}"/>
-    <Style TargetType="{x:Type dxe:FontEdit}" BasedOn="{StaticResource NdEditorStyle}"/>
 
     <!-- table frame: thin light border, like the customer list -->
     <Style TargetType="{x:Type dxg:GridControl}">

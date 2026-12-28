@@ -185,7 +185,7 @@
                             <ColumnDefinition Width="8"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Background="{TemplateBinding Background}" CornerRadius="18" BorderBrush="#E3E6F1" BorderThickness="1"
+                        <Border x:Name="card" Grid.Column="0" Background="{TemplateBinding Background}" CornerRadius="18" BorderBrush="#E3E6F1" BorderThickness="1"
                                     MinWidth="150" MinHeight="100" Padding="8,6,8,6">
                             <ContentPresenter
                                     Margin="{TemplateBinding Padding}" 
@@ -194,6 +194,12 @@
                         <Button Grid.Column="2" VerticalAlignment="Top" Width="38" Height="38" x:Name="CloseButton" Margin="0,4,0,0"
                                     Style="{DynamicResource CloseButtonStyle}"/>
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="CloseInside" Value="True">
+                            <Setter TargetName="card" Property="Grid.ColumnSpan" Value="3"/>
+                            <Setter TargetName="CloseButton" Property="Margin" Value="0,18,18,0"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

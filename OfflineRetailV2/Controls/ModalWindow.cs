@@ -19,6 +19,10 @@ namespace OfflineRetailV2.Controls
         {
         }
 
+        /// <summary>New design: the X sits in the top right corner of the card instead of beside it.</summary>
+        public static readonly DependencyProperty CloseInsideProperty = DependencyProperty.Register("CloseInside", typeof(bool), typeof(ModalWindow), new PropertyMetadata(false));
+        public bool CloseInside { get { return (bool)GetValue(CloseInsideProperty); } set { SetValue(CloseInsideProperty, value); } }
+
         public CommandBase CloseCommand { get; set; }
 
         /// <summary>Size the popup was designed at, read before the window is shown: Windows trims a window to

@@ -186,6 +186,9 @@ namespace OfflineRetailV2.UserControls.POSSection
         public AddProductWindow()
         {
             InitializeComponent();
+            // new design: sections as cards that open and close
+            foreach (Grid column in new Grid[] { ndColBasics, ndColPricing, ndColStock }) Administrator.NdSectionCards.Attach(column);
+            Administrator.NdPickers.AttachTaxes(this, grdTax, 3, () => boolControlChanged = true);
             ModalWindow.CloseCommand = new CommandBase(OnCloseCommandExecute);
             // new design: rounded corners
             dlgBody.SizeChanged += (s1, e1) => dlgBody.Clip = new System.Windows.Media.RectangleGeometry(new System.Windows.Rect(dlgBody.RenderSize), 20, 20);

@@ -94,7 +94,7 @@
                     </Border>
 
                     <TextBlock Grid.Row="2" Text="Fees Name"/>
-                    <dxe:TextEdit Grid.Row="4" Grid.Column="2" Width="300" x:Name="txtName" MaxLength="15" EditValueChanged="TxtName_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                    <dxe:TextEdit Grid.Row="4" Grid.Column="2" x:Name="txtName" MaxLength="15" EditValueChanged="TxtName_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
                     <TextBlock Grid.Row="6" Text="Fees Description" VerticalAlignment="Top"/>
                     <dxe:TextEdit Grid.Row="8" Grid.Column="2" Height="100" x:Name="txtDesc"
                                       VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Visible"

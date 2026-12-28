@@ -45,9 +45,9 @@
             <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}"  VerticalAlignment="Center"  Margin="-9,0"/>
             <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="0.8*"></ColumnDefinition>
+                    <ColumnDefinition Width="0.9*"></ColumnDefinition>
                     <ColumnDefinition Width="2"></ColumnDefinition>
-                    <ColumnDefinition Width="0.8*"></ColumnDefinition>
+                    <ColumnDefinition Width="0.75*"></ColumnDefinition>
                     <ColumnDefinition Width="2"></ColumnDefinition>
                     <ColumnDefinition Width="*"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
@@ -92,7 +92,7 @@
 
 
                     <Border Grid.Row="0"  Style="{DynamicResource GreenBorder}">
-                        <TextBlock Style="{DynamicResource GreenBorderInfo}" Text="Main Details"></TextBlock>
+                        <TextBlock Style="{DynamicResource GreenBorderInfo}" Text="General Details"></TextBlock>
                     </Border>
 
                     <TextBlock Grid.Row="2" Text="Category ID"  />
@@ -142,7 +142,7 @@ TreeDerivationMode="Selfreference" NavigationStyle="Row" ShowFilterPanelMode="Ne
 
 
 
-                    <CheckBox Grid.Row="16" Grid.Column="0" Content="FS ?" x:Name="chkFoodStamp" Visibility="Hidden"
+                    <CheckBox Grid.Row="16" Grid.Column="0" Content="FS ?" x:Name="chkFoodStamp" Visibility="Collapsed"
                                         HorizontalAlignment="Left"  />
 
 
@@ -154,14 +154,14 @@ TreeDerivationMode="Selfreference" NavigationStyle="Row" ShowFilterPanelMode="Ne
                     <dxe:TextEdit Grid.Row="22"  Text="0" x:Name="txtDisplayOrder" Mask="N0" MaskType="Numeric" IsReadOnly="True" EditValueChanged="TxtID_EditValueChanged"/>
                     <TextBlock Text="Max. No. of Products" Grid.Row="24"  />
                     <dxe:TextEdit Grid.Row="26"   Text="0" x:Name="txtProducts" Mask="N0" MaskType="Numeric" EditValueChanged="TxtID_EditValueChanged" GotFocus="Num_GotFocus" LostFocus="Num_LostFocus"/>
-                    <dxe:ToggleSwitch HorizontalAlignment="Left" Grid.Row="28"  ContentPlacement="Far"  CheckedStateContent="Add to POS Main Screen"  UncheckedStateContent="Add to POS Main Screen" x:Name="chkPOSScreen" Checked="ChkPOSScreen_Checked" Unchecked="ChkPOSScreen_Checked" Width="197" />
+                    <dxe:ToggleSwitch HorizontalAlignment="Left" Grid.Row="28"  ContentPlacement="Far"  CheckedStateContent="Add to POS Main Screen"  UncheckedStateContent="Add to POS Main Screen" x:Name="chkPOSScreen" Checked="ChkPOSScreen_Checked" Unchecked="ChkPOSScreen_Checked" />
 
                     
                     <!-- PHOTO SECTION -->
                     <Border Grid.Row="30" Style="{DynamicResource PurpleBorder}">
                         <TextBlock Style="{DynamicResource PurpleBorderInfo}" FontSize="13" Text="Photo"/>
                     </Border>
-                    <Grid Grid.Row="32" Margin="0,5,0,5">
+                    <Grid Grid.Row="32" Margin="0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="6"/>
@@ -175,7 +175,7 @@ TreeDerivationMode="Selfreference" NavigationStyle="Row" ShowFilterPanelMode="Ne
                         <Border Grid.Column="0" Height="128" Width="140" Style="{DynamicResource GroupBorder}" BorderThickness="1">
                             <Image x:Name="pictPhoto" Stretch="Uniform"/>
                         </Border>
-                        <Grid Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Left" Width="115">
+                        <Grid Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Left" Width="130">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="9"/>

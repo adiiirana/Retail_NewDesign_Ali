@@ -43,10 +43,10 @@
                         <ColumnDefinition Width="Auto"></ColumnDefinition>
                     </Grid.ColumnDefinitions>
 
-                    <Button Grid.Column="0" Content="CANCEL" Height="40" Width="120" FontFamily="{StaticResource OSSemiBold}" 
+                    <Button Grid.Column="0" Content="CANCEL" Height="38" Width="120" VerticalAlignment="Center" FontFamily="{StaticResource OSSemiBold}" 
                         Style="{DynamicResource CancelButtonStyle}" x:Name="btnCancel" Click="BtnCancel_Click" />
-                    <Button Grid.Column="2" Content="SAVE" Height="40" Width="120" FontFamily="{StaticResource OSSemiBold}" 
-                        Style="{DynamicResource SaveButtonStyle}" x:Name="btnOK" Click="BtnOK_Click" Margin="0.2,0,-0.2,0" VerticalAlignment="Top"/>
+                    <Button Grid.Column="2" Content="SAVE" Height="38" Width="120" VerticalAlignment="Center" FontFamily="{StaticResource OSSemiBold}" 
+                        Style="{DynamicResource SaveButtonStyle}" x:Name="btnOK" Click="BtnOK_Click" />
                 </Grid>
             </Grid>
             <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}"  VerticalAlignment="Center"  Margin="-9,0"/>
@@ -92,14 +92,14 @@
                     </Border>
 
                     <TextBlock Grid.Row="2" Text="Discount Name"/>
-                    <dxe:TextEdit Grid.Row="4" Grid.Column="2" Width="300" x:Name="txtName" MaxLength="15" EditValueChanged="TxtName_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                    <dxe:TextEdit Grid.Row="4" Grid.Column="2" x:Name="txtName" MaxLength="15" EditValueChanged="TxtName_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
                     <TextBlock Grid.Row="6" Text="Description" VerticalAlignment="Top"/>
                     <dxe:TextEdit Grid.Row="8" Grid.Column="2" Height="100" x:Name="txtDesc"
                                       VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Visible"
                                       VerticalContentAlignment="Top" AcceptsReturn="True" TextWrapping="Wrap" EditValueChanged="TxtName_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
 
                     <dxe:ToggleSwitch Grid.Row="10"  x:Name="chkActive" ContentPlacement="Far" CheckedStateContent="Active ?" UncheckedStateContent="Active ?" HorizontalAlignment="Left" Checked="ChkActive_Checked" Unchecked="ChkActive_Checked"></dxe:ToggleSwitch>
-                    <dxe:ToggleSwitch Grid.Row="12"  x:Name="chkAuto" ContentPlacement="Far" CheckedStateContent="Discount will be applied automatically" UncheckedStateContent="Discount will be applied automatically" HorizontalAlignment="Left" Checked="ChkActive_Checked" Unchecked="ChkActive_Checked"></dxe:ToggleSwitch>
+                    <dxe:ToggleSwitch Grid.Row="12"  x:Name="chkAuto" ContentPlacement="Far" FontSize="12" CheckedStateContent="Discount will be applied automatically" UncheckedStateContent="Discount will be applied automatically" HorizontalAlignment="Left" Checked="ChkActive_Checked" Unchecked="ChkActive_Checked"></dxe:ToggleSwitch>
 
                     <dxe:ToggleSwitch Grid.Row="14" Grid.Column="0" ContentPlacement="Far" CheckedStateContent="Apply on Customer only" UncheckedStateContent="Apply on Customer only" HorizontalAlignment="Left"   IsChecked="False"
                                   x:Name="chkCustomer" Checked="ChkActive_Checked"  Unchecked="ChkActive_Checked"/>
@@ -564,7 +564,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Row="0" Text="Discount Name"/>
-                        <dxe:TextEdit Grid.Row="0" Grid.Column="2" Width="300" x:Name="txtName" MaxLength="15" EditValueChanged="TxtName_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
+                        <dxe:TextEdit Grid.Row="0" Grid.Column="2" x:Name="txtName" MaxLength="15" EditValueChanged="TxtName_EditValueChanged" GotFocus="Full_GotFocus" LostFocus="Full_LostFocus"/>
                         <TextBlock Grid.Row="2" Text="Description" VerticalAlignment="Top"/>
                         <dxe:TextEdit Grid.Row="2" Grid.Column="2" Height="Auto" x:Name="txtDesc"
                                       VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Visible"

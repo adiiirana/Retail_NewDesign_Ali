@@ -444,6 +444,8 @@
       <DependentUpon>LoginControl1.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\ModalWindow.cs" />
+    <Compile Include="Controls\NdFormHeader.cs" />
+    <Compile Include="Controls\NdPickDialog.cs" />
     <Compile Include="Controls\NdWindowFit.cs" />
     <Compile Include="Controls\ModalWindowWC.cs" />
     <Compile Include="Controls\TabControlModeType.cs" />
@@ -483,6 +485,7 @@
     <Compile Include="PosDataObject\BookerPreIntegeration.cs" />
     <Compile Include="PosDataObject\BookerService.cs" />
     <Compile Include="PosDataObject\clsReceiptTemplate.cs" />
+    <Compile Include="PosDataObject\clsDashboard.cs" />
     <Compile Include="PosDataObject\clsUnpaidInvoice.cs" />
     <Compile Include="ReceiptTemplateControls\rt_Barcode.xaml.cs">
       <DependentUpon>rt_Barcode.xaml</DependentUpon>
@@ -2079,6 +2082,9 @@
       <DependentUpon>frm_SMHostBrwUC.xaml</DependentUpon>
     </Compile>
     <Compile Include="UserControls\Administrator\NdAdminUI.cs" />
+    <Compile Include="UserControls\Administrator\NdDashboardPage.cs" />
+    <Compile Include="UserControls\Administrator\NdPickers.cs" />
+    <Compile Include="UserControls\Administrator\NdSectionCards.cs" />
     <Compile Include="UserControls\Administrator\NdListDecorator.cs" />
     <Compile Include="UserControls\Administrator\NdFormFlow.cs" />
     <Compile Include="UserControls\Administrator\frm_SMItemBrwUC.xaml.cs">

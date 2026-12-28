@@ -31,6 +31,7 @@ namespace OfflineRetailV2.UserControls
         public frm_DiscountDlg()
         {
             InitializeComponent();
+            OfflineRetailV2.Controls.NdFormHeader.Attach(this, "Percent", "Enter discount rate, times and items");
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }
 
@@ -982,24 +983,6 @@ namespace OfflineRetailV2.UserControls
             grdTime.ItemsSource = dtblTime;
         }
 
-        private void populategitem()
-        {
-            if (intItemID > 0)
-            {
-                dtblIG.Rows.Add(new object[] { intItemID.ToString(), strItemTxt, GeneralFunctions.GetImageAsByteArray() });
-            }
-            grdG.ItemsSource = dtblIG;
-        }
-
-        private void populateitem()
-        {
-            if (intItemID > 0)
-            {
-                dtblI.Rows.Add(new object[] { intItemID.ToString(), strItemTxt, GeneralFunctions.GetImageAsByteArray() });
-            }
-            grdI.ItemsSource = dtblI;
-        }
-
         private void BtnAddTime_Click(object sender, RoutedEventArgs e)
         {
             if (blViewMode) return;
@@ -1050,25 +1033,7 @@ namespace OfflineRetailV2.UserControls
         private void BtnAddCategory_Click(object sender, RoutedEventArgs e)
         {
             if (blViewMode) return;
-            blurGrid.Visibility = Visibility.Visible;
-            POSSection.frm_SelectItemDlg frm_SelectItemDlg = new POSSection.frm_SelectItemDlg();
-            try
-            {
-                frm_SelectItemDlg.LevelID = 0;
-                frm_SelectItemDlg.ShowDialog();
-                if (frm_SelectItemDlg.OK)
-                {
-                    intItemID = frm_SelectItemDlg.ITMID;
-                    strItemTxt = frm_SelectItemDlg.ITMTXT;
-                    populategitem();
-                    boolControlChanged = true;
-                }
-            }
-            finally
-            {
-                frm_SelectItemDlg.Close();
-                blurGrid.Visibility = Visibility.Collapsed;
-            }
+            if (Administrator.NdPickers.Rows(this, grdG, dtblIG, 0)) boolControlChanged = true;
         }
 
         private async void BtnDeleteCategory_Click(object sender, RoutedEventArgs e)
@@ -1097,25 +1062,7 @@ namespace OfflineRetailV2.UserControls
         private void BtnAddItem_Click(object sender, RoutedEventArgs e)
         {
             if (blViewMode) return;
-            blurGrid.Visibility = Visibility.Visible;
-            POSSection.frm_SelectItemDlg frm_SelectItemDlg = new POSSection.frm_SelectItemDlg();
-            try
-            {
-                frm_SelectItemDlg.LevelID = 10;
-                frm_SelectItemDlg.ShowDialog();
-                if (frm_SelectItemDlg.OK)
-                {
-                    intItemID = frm_SelectItemDlg.ITMID;
-                    strItemTxt = frm_SelectItemDlg.ITMTXT;
-                    populateitem();
-                    boolControlChanged = true;
-                }
-            }
-            finally
-            {
-                frm_SelectItemDlg.Close();
-                blurGrid.Visibility = Visibility.Collapsed;
-            }
+            if (Administrator.NdPickers.Rows(this, grdI, dtblI, 10)) boolControlChanged = true;
         }
 
         private async void BtnDeleteItem_Click(object sender, RoutedEventArgs e)

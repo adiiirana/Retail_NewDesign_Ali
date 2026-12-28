@@ -183,7 +183,7 @@ xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
                             <ColumnDefinition Width="*"></ColumnDefinition>
                         </Grid.ColumnDefinitions>
 
-                        <Grid Grid.Column="0" Margin="7,0,7,0">
+                        <Grid Grid.Column="0" Margin="7,0,7,0" x:Name="ndColBasics">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="9"/>
@@ -234,7 +234,7 @@ xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
                             </Grid.ColumnDefinitions>
 
                             <Border Grid.Row="0" Grid.ColumnSpan="3" Style="{DynamicResource GreenBorder}">
-                                <TextBlock Style="{DynamicResource GreenBorderInfo}" FontSize="13" Text="Product Description"/>
+                                <TextBlock Style="{DynamicResource GreenBorderInfo}" FontSize="13" Text="Basics"/>
                             </Border>
 
                             <TextBlock Grid.Row="2" Text="SKU" FontSize="12" FontFamily="{StaticResource OSSemiBold}"/>
@@ -423,7 +423,7 @@ xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
                             </Grid>
                         </Grid>
                         <Grid Grid.Column="1" Style="{DynamicResource ScreenSeparator}"></Grid>
-                        <Grid Grid.Column="2" Margin="7,0,7,0">
+                        <Grid Grid.Column="2" Margin="7,0,7,0" x:Name="ndColPricing">
 
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"></RowDefinition>
@@ -463,7 +463,7 @@ xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
                             </Grid.ColumnDefinitions>
 
                             <Border Grid.Row="0" Grid.ColumnSpan="3" Style="{DynamicResource OrangeBorder}">
-                                <TextBlock Style="{DynamicResource OrangeBorderInfo}"  FontSize="13" Text="Finances"></TextBlock>
+                                <TextBlock Style="{DynamicResource OrangeBorderInfo}"  FontSize="13" Text="Pricing"></TextBlock>
                             </Border>
 
                             <TextBlock Grid.Row="2" Text="Original Cost" FontSize="12" FontFamily="{StaticResource OSSemiBold}"/>
@@ -550,7 +550,7 @@ xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
 
                         </Grid>
                         <Grid Grid.Column="3" Style="{DynamicResource ScreenSeparator}"></Grid>
-                        <Grid Grid.Column="4" Margin="7,0,7,0">
+                        <Grid Grid.Column="4" Margin="7,0,7,0" x:Name="ndColStock">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"></RowDefinition>
                                 <RowDefinition Height="9"></RowDefinition>

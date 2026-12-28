@@ -59,6 +59,7 @@ namespace OfflineRetailV2.UserControls.Administrator
         public frm_SecurityGroupDlg()
         {
             InitializeComponent();
+            OfflineRetailV2.Controls.NdFormHeader.Attach(this, "Lock", "Enter security profile information", true);
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }
 

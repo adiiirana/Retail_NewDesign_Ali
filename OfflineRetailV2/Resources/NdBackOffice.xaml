@@ -98,6 +98,56 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <Style x:Key="LockButton" TargetType="{x:Type Button}">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="MinWidth" Value="80"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="bd" Background="#FFFFFF" BorderBrush="#C9D3E3" BorderThickness="1" CornerRadius="8" Padding="10,0" SnapsToDevicePixels="True">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Data="{StaticResource ND.Icon.Lock}" Style="{StaticResource ND.IconPath}" Stroke="#374151" StrokeThickness="2" Width="12" Height="12" Margin="0,0,7,0"/>
+                            <TextBlock Text="PERMISSION" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="11.5" Foreground="#374151" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#F5F7FB"/><Setter TargetName="bd" Property="BorderBrush" Value="#AEB9CF"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Opacity" Value="0.85"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.45"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Per Page: white box with a plain arrow -->
+    <Style x:Key="NdBO.Combo" TargetType="{x:Type ComboBox}">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBox}">
+                    <Grid>
+                        <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                    <Border Background="#FFFFFF" BorderBrush="#C9D3E3" BorderThickness="1" CornerRadius="8">
+                                        <Path Data="{StaticResource ND.Icon.ChevronDown}" Style="{StaticResource ND.IconPath}" Stroke="#082F75" StrokeThickness="2" Width="10" Height="10" HorizontalAlignment="Right" Margin="0,0,10,0"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" Margin="11,0,26,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" IsOpen="{TemplateBinding IsDropDownOpen}">
+                            <Border Background="#FFFFFF" BorderBrush="#C9D3E3" BorderThickness="1" CornerRadius="8" Padding="4" Margin="0,3,0,0" MinWidth="{TemplateBinding ActualWidth}">
+                                <ItemsPresenter/>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="DuplicateButton" TargetType="{x:Type Button}">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Focusable" Value="False"/>
@@ -317,8 +367,8 @@
 
     <!-- tables: grey-blue header band, roomy rows, light-blue selection, no vertical lines -->
     <Style TargetType="{x:Type dxg:GridColumnHeader}">
-        <Setter Property="Background" Value="#E8EEF7"/>
-        <Setter Property="BorderBrush" Value="#E8EEF7"/>
+        <Setter Property="Background" Value="#F1F5FB"/>
+        <Setter Property="BorderBrush" Value="#F1F5FB"/>
         <Setter Property="Foreground" Value="#374151"/>
         <Setter Property="MinHeight" Value="42"/>
     </Style>

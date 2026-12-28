@@ -57,6 +57,7 @@ namespace OfflineRetailV2.UserControls.Administrator
         public frm_GLDlg()
         {
             InitializeComponent();
+            OfflineRetailV2.Controls.NdFormHeader.Attach(this, "BarChart", "Enter account information", true);
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }
 

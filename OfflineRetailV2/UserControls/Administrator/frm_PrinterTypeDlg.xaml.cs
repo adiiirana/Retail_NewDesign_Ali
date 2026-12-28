@@ -58,6 +58,7 @@ namespace OfflineRetailV2.UserControls.Administrator
         public frm_PrinterTypeDlg()
         {
             InitializeComponent();
+            OfflineRetailV2.Controls.NdFormHeader.Attach(this, "Printer", "Enter printer type information", true);
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }
 

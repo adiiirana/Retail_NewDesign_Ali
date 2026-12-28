@@ -15,6 +15,9 @@
                     xmlns:dxsch="http://schemas.devexpress.com/winfx/2008/xaml/scheduling" 
         xmlns:dxschv="http://schemas.devexpress.com/winfx/2008/xaml/scheduling/visual"
              xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- drop-down arrows: navy (the old pictures were green) -->
+    <DrawingImage x:Key="GreenDropdownD"><DrawingImage.Drawing><GeometryDrawing Geometry="M0,0 L6,6 L12,0"><GeometryDrawing.Pen><Pen Brush="#082F75" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="GreenDropdownU"><DrawingImage.Drawing><GeometryDrawing Geometry="M0,6 L6,0 L12,6"><GeometryDrawing.Pen><Pen Brush="#082F75" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing></DrawingImage.Drawing></DrawingImage>
 
 
     <Style TargetType="{x:Type GroupBox}" >

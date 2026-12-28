@@ -39,6 +39,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         public frm_UOMDlg()
         {
             InitializeComponent();
+            OfflineRetailV2.Controls.NdFormHeader.Attach(this, "Sliders", "Enter unit, price and pieces");
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }
 

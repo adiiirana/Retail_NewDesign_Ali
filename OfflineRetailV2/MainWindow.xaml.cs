@@ -178,7 +178,109 @@ namespace OfflineRetailV2
             if (LoggedInUserTextBlock != null) LoggedInUserTextBlock.Margin = new Thickness(0, 0, gap, 0);
             if (TimeTextBlock != null) TimeTextBlock.Margin = new Thickness(0, 0, gap, 0);
             if (DateTextBlock != null) DateTextBlock.Margin = new Thickness(0, 0, w < 1200 ? 14 : 24, 0);
+            if (_ndAdminHeader && sepHeaderSoftware != null) sepHeaderSoftware.Visibility = Visibility.Collapsed;
         }
+
+        #region Back office header (new design)
+
+        private bool _ndAdminHeader;
+
+        /// <summary>
+        /// White header with title, page search and full screen while the back office is open; the navy header
+        /// everywhere else. Called by frm_MainAdmin when it is shown or hidden.
+        /// </summary>
+        public void NdAdminHeader(bool on)
+        {
+            string user = SystemVariables.CurrentUserID > 0 ? (SystemVariables.CurrentUserName ?? "").Trim() : "";
+            txtHeaderWelcome.Text = "Welcome, " + (user.Length > 0 ? user : "store owner");
+            if (_ndAdminHeader == on) return;
+            _ndAdminHeader = on;
+
+            Visibility admin = on ? Visibility.Visible : Visibility.Collapsed, other = on ? Visibility.Collapsed : Visibility.Visible;
+            pnlHeaderAdmin.Visibility = admin;
+            pnlHeaderSearch.Visibility = admin;
+            txtHeaderBrand.Visibility = other;
+            sepHeaderBrand.Visibility = other;
+            // user, till, time and date: the greeting names the user, the rest belongs to the till screens
+            foreach (UIElement el in new UIElement[] { SoftwareNameTextBlock, LoggedInUserTextBlock, TillTextBlock, TimeTextBlock, DateTextBlock }) el.Visibility = other;
+            sepHeaderSoftware.Visibility = on || ActualWidth < 1500 ? Visibility.Collapsed : Visibility.Visible;
+
+            bdHeader.Background = Hex(on ? "#FFFFFF" : "#0B1F4D");
+            bdHeader.BorderBrush = Hex(on ? "#DCE3EE" : "#26FFFFFF");
+            System.Windows.Media.Brush text = Hex(on ? "#0B1F4D" : "#FFFFFF");
+            txtCloudSyncStatus.Foreground = text;
+            cloudSyncStatusIcon.Fill = text;
+            txtHeaderOnline.Foreground = text;
+            txtCloudSyncLastTime.Foreground = Hex(on ? "#5B6474" : "#9CA3AF");
+            btnFrontOffice.Style = (Style)FindResource(on ? "ND.HeaderPillNavy" : "ND.HeaderPill");
+            // the logo and the full screen picture are white: they need a navy tile on the white header
+            bdHeaderLogo.Background = bdFullScreen.Background = on ? (System.Windows.Media.Brush)Hex("#082F75") : System.Windows.Media.Brushes.Transparent;
+            bdHeaderLogo.Padding = on ? new Thickness(5, 5, 5, 5) : new Thickness(0);
+            bdFullScreen.Padding = new Thickness(on ? 7 : 0);
+            bdFullScreen.Margin = new Thickness(0, 0, on ? 8 : 0, 0);
+            txtHeaderSearch.Text = "";
+            popHeaderSearch.IsOpen = false;
+        }
+
+        private void TxtHeaderSearch_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            NdShowSearchResults();
+        }
+
+        private void TxtHeaderSearch_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            // open after the click that gave the focus, or that click closes the list again
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(() => { if (txtHeaderSearch.IsKeyboardFocused) NdShowSearchResults(); }));
+        }
+
+        private void TxtHeaderSearch_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape)
+            {
+                popHeaderSearch.IsOpen = false;
+                txtHeaderSearch.Text = "";
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Enter && popHeaderSearch.IsOpen && pnlHeaderResults.Children.Count > 0 && pnlHeaderResults.Children[0] is Button)
+            {
+                e.Handled = true;
+                pnlHeaderResults.Children[0].RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            }
+        }
+
+        /// <summary>Pages whose name or area contains every typed word; names that start with the text come first.</summary>
+        public static List<Tuple<string, string, Action>> NdFindPages(List<Tuple<string, string, Action>> pages, string text)
+        {
+            string typed = (text ?? "").Trim();
+            string[] words = typed.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            return pages.Where(p => words.All(w => (p.Item1 + " " + p.Item2).IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0))
+                .OrderBy(p => typed.Length == 0 || p.Item1.StartsWith(typed, StringComparison.OrdinalIgnoreCase) ? 0 : 1).ToList();
+        }
+
+        private void NdShowSearchResults()
+        {
+            txtHeaderSearchHint.Visibility = txtHeaderSearch.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            pnlHeaderResults.Children.Clear();
+            if (!_ndAdminHeader || frm_MainAdmin == null || !txtHeaderSearch.IsKeyboardFocusWithin) return;
+            foreach (Tuple<string, string, Action> page in NdFindPages(frm_MainAdmin.NdSearchPages(), txtHeaderSearch.Text))
+            {
+                Action open = page.Item3;
+                Button b = new Button { Style = (Style)FindResource("ND.SearchResult"), Content = page.Item1, Tag = page.Item2 };
+                b.Click += (s, e) =>
+                {
+                    popHeaderSearch.IsOpen = false;
+                    txtHeaderSearch.Text = "";
+                    Keyboard.ClearFocus();
+                    open();
+                };
+                pnlHeaderResults.Children.Add(b);
+            }
+            if (pnlHeaderResults.Children.Count == 0)
+                pnlHeaderResults.Children.Add(new TextBlock { Text = "No page found", FontFamily = new System.Windows.Media.FontFamily("Segoe UI"), FontSize = 13.5, Foreground = Hex("#5B6474"), Margin = new Thickness(10, 8, 10, 8) });
+            popHeaderSearch.IsOpen = true;
+        }
+
+        #endregion
 
         public MainWindow()
         {

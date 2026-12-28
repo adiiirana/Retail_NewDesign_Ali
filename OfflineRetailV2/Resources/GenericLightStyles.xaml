@@ -5,6 +5,9 @@
                     xmlns:dxcn="http://schemas.devexpress.com/winfx/2008/xaml/core/internal" 
                     xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- drop-down arrows: navy (the old pictures were green) -->
+    <DrawingImage x:Key="DropdownIconGold"><DrawingImage.Drawing><GeometryDrawing Geometry="M0,0 L6,6 L12,0"><GeometryDrawing.Pen><Pen Brush="#082F75" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="DropdownIconGoldT"><DrawingImage.Drawing><GeometryDrawing Geometry="M0,6 L6,0 L12,6"><GeometryDrawing.Pen><Pen Brush="#082F75" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing></DrawingImage.Drawing></DrawingImage>
 
     <Style x:Key="DxTabControl" TargetType="{x:Type dx:DXTabControl}">
         

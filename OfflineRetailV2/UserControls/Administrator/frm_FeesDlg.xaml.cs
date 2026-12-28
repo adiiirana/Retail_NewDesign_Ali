@@ -87,6 +87,10 @@ namespace OfflineRetailV2.UserControls.Administrator
         public frm_FeesDlg()
         {
             InitializeComponent();
+            OfflineRetailV2.Controls.NdFormHeader.Attach(this, "Coins", "Enter fee information and details");
+            OfflineRetailV2.UserControls.Administrator.NdSectionCards.AttachAll(this);
+            grdTax.Height = 156;
+            NdPickers.AttachTaxes(this, grdTax, 3, () => boolControlChanged = true, () => blViewMode);
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }
 
@@ -162,64 +166,10 @@ namespace OfflineRetailV2.UserControls.Administrator
             }
         }
 
-        private void populategitem()
-        {
-            if (intItemID > 0)
-            {
-                dtblIG.Rows.Add(new object[] { intItemID.ToString(), strItemTxt, GeneralFunctions.GetImageAsByteArray() });
-            }
-            grdG.ItemsSource = dtblIG;
-        }
-
-        private void populateitem()
-        {
-            if (intItemID > 0)
-            {
-                dtblI.Rows.Add(new object[] { intItemID.ToString(), strItemTxt, GeneralFunctions.GetImageAsByteArray() });
-            }
-            grdI.ItemsSource = dtblI;
-        }
-
-        private void populatefamily()
-        {
-            if (intItemID > 0)
-            {
-                dtblF.Rows.Add(new object[] { intItemID.ToString(), strItemTxt, GeneralFunctions.GetImageAsByteArray() });
-            }
-            grdB.ItemsSource = dtblF;
-        }
-
-        private void populatedept()
-        {
-            if (intItemID > 0)
-            {
-                dtblD.Rows.Add(new object[] { intItemID.ToString(), strItemTxt, GeneralFunctions.GetImageAsByteArray() });
-            }
-            grdD.ItemsSource = dtblD;
-        }
-
         private void BarButtonItem3_Click(object sender, RoutedEventArgs e)
         {
             if (blViewMode) return;
-            blurGrid.Visibility = Visibility.Visible;
-            POSSection.frm_SelectItemDlg frm_SelectItemDlg = new POSSection.frm_SelectItemDlg();
-            try
-            {
-                frm_SelectItemDlg.LevelID = 2;
-                frm_SelectItemDlg.ShowDialog();
-                if (frm_SelectItemDlg.OK)
-                {
-                    intItemID = frm_SelectItemDlg.ITMID;
-                    strItemTxt = frm_SelectItemDlg.ITMTXT;
-                    populatefamily();
-                    boolControlChanged = true;
-                }
-            }
-            finally
-            {
-                frm_SelectItemDlg.Close();
-                blurGrid.Visibility = Visibility.Collapsed;
-            }
+            if (NdPickers.Rows(this, grdB, dtblF, 2)) boolControlChanged = true;
         }
 
         private async void BarButtonItem4_Click(object sender, RoutedEventArgs e)
@@ -248,25 +198,7 @@ namespace OfflineRetailV2.UserControls.Administrator
         private void BarButtonItem9_Click(object sender, RoutedEventArgs e)
         {
             if (blViewMode) return;
-            blurGrid.Visibility = Visibility.Visible;
-            POSSection.frm_SelectItemDlg frm_SelectItemDlg = new POSSection.frm_SelectItemDlg();
-            try
-            {
-                frm_SelectItemDlg.LevelID = 3;
-                frm_SelectItemDlg.ShowDialog();
-                if (frm_SelectItemDlg.OK)
-                {
-                    intItemID = frm_SelectItemDlg.ITMID;
-                    strItemTxt = frm_SelectItemDlg.ITMTXT;
-                    populatedept();
-                    boolControlChanged = true;
-                }
-            }
-            finally
-            {
-                frm_SelectItemDlg.Close();
-                blurGrid.Visibility = Visibility.Collapsed;
-            }
+            if (NdPickers.Rows(this, grdD, dtblD, 3)) boolControlChanged = true;
         }
 
         private async void BarButtonItem10_Click(object sender, RoutedEventArgs e)
@@ -295,25 +227,7 @@ namespace OfflineRetailV2.UserControls.Administrator
         private void BarButtonItem5_Click(object sender, RoutedEventArgs e)
         {
             if (blViewMode) return;
-            blurGrid.Visibility = Visibility.Visible;
-            POSSection.frm_SelectItemDlg frm_SelectItemDlg = new POSSection.frm_SelectItemDlg();
-            try
-            {
-                frm_SelectItemDlg.LevelID = 0;
-                frm_SelectItemDlg.ShowDialog();
-                if (frm_SelectItemDlg.OK)
-                {
-                    intItemID = frm_SelectItemDlg.ITMID;
-                    strItemTxt = frm_SelectItemDlg.ITMTXT;
-                    populategitem();
-                    boolControlChanged = true;
-                }
-            }
-            finally
-            {
-                frm_SelectItemDlg.Close();
-                blurGrid.Visibility = Visibility.Collapsed;
-            }
+            if (NdPickers.Rows(this, grdG, dtblIG, 0)) boolControlChanged = true;
         }
 
         private async void BarButtonItem6_Click(object sender, RoutedEventArgs e)
@@ -343,25 +257,7 @@ namespace OfflineRetailV2.UserControls.Administrator
         private void BarButtonItem7_Click(object sender, RoutedEventArgs e)
         {
             if (blViewMode) return;
-            blurGrid.Visibility = Visibility.Visible;
-            POSSection.frm_SelectItemDlg frm_SelectItemDlg = new POSSection.frm_SelectItemDlg();
-            try
-            {
-                frm_SelectItemDlg.LevelID = 1;
-                frm_SelectItemDlg.ShowDialog();
-                if (frm_SelectItemDlg.OK)
-                {
-                    intItemID = frm_SelectItemDlg.ITMID;
-                    strItemTxt = frm_SelectItemDlg.ITMTXT;
-                    populateitem();
-                    boolControlChanged = true;
-                }
-            }
-            finally
-            {
-                frm_SelectItemDlg.Close();
-                blurGrid.Visibility = Visibility.Collapsed;
-            }
+            if (NdPickers.Rows(this, grdI, dtblI, 1)) boolControlChanged = true;
         }
 
         private async void BarButtonItem8_Click(object sender, RoutedEventArgs e)

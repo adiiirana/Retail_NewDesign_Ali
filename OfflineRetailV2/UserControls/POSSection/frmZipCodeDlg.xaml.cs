@@ -36,6 +36,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         public frmZipCodeDlg()
         {
             InitializeComponent();
+            OfflineRetailV2.Controls.NdFormHeader.Attach(this, "Home", "Enter post code information");
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }
 

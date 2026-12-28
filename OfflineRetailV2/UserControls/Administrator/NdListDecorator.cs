@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
@@ -20,6 +21,7 @@ namespace OfflineRetailV2.UserControls.Administrator
     /// </summary>
     public static class NdListDecorator
     {
+        private static readonly System.Windows.Media.Brush SearchLine = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xC9, 0xD3, 0xE3));
         private static readonly HashSet<UserControl> _done = new HashSet<UserControl>();
 
         /// <param name="ownTitleRow">Items and Customers already draw the title row and row actions.</param>
@@ -125,6 +127,8 @@ namespace OfflineRetailV2.UserControls.Administrator
             if (search != null)
             {
                 search.Height = 40;
+                OfflineRetailV2.Controls.CustomTextBox box = search as OfflineRetailV2.Controls.CustomTextBox;
+                if (box != null) { box.CornerRadius = new CornerRadius(8); box.BorderThickness = new Thickness(1); box.BorderBrush = SearchLine; box.SetResourceReference(OfflineRetailV2.Controls.CustomTextBox.IconProperty, "ND.SearchImage"); }
                 Grid sg = search.Parent as Grid;
                 if (sg != null && sg.Children.Count == 1 && sg.ColumnDefinitions.Count > 1)
                     Grid.SetColumnSpan(search, sg.ColumnDefinitions.Count);
@@ -243,6 +247,9 @@ namespace OfflineRetailV2.UserControls.Administrator
                 }
                 (isAction ? actions : filters).Children.Add(c);
             }
+            // the main action (Add) comes last, at the right edge
+            Button addBtn = actions.Children.OfType<Button>().FirstOrDefault(b => b.Name == "btnAdd");
+            if (addBtn != null) { actions.Children.Remove(addBtn); actions.Children.Add(addBtn); }
 
             Viewbox actVb = new Viewbox { Stretch = System.Windows.Media.Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
                                           HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Child = actions };
@@ -484,7 +491,7 @@ namespace OfflineRetailV2.UserControls.Administrator
             });
             // plain white box (the app's dark drop-down style is not wanted here)
             ComboBox per = new ComboBox { Width = 74, Height = 34, FontSize = 14, VerticalContentAlignment = VerticalAlignment.Center, Focusable = false,
-                Style = new Style(typeof(ComboBox)), Background = Brush("#FFFFFF"), Foreground = Brush("#1F2937"), BorderBrush = Brush("#C9D3E3"), Padding = new Thickness(8, 0, 4, 0) };
+                Style = _grid.TryFindResource("NdBO.Combo") as Style ?? new Style(typeof(ComboBox)), Background = Brush("#FFFFFF"), Foreground = Brush("#1F2937"), BorderBrush = Brush("#C9D3E3"), Padding = new Thickness(8, 0, 4, 0) };
             foreach (int n in PageSizes) per.Items.Add(n);
             per.SelectedItem = _perPage;
             per.SelectionChanged += (s, e) =>

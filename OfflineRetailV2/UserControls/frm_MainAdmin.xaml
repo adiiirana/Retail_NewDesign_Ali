@@ -31,7 +31,14 @@
             <FontFamily x:Key="NdA.Font">Segoe UI</FontFamily>
 
             <Style TargetType="{x:Type Grid}" x:Key="GrdBkColor">
-                <Setter Property="Background" Value="#EEF1F6"/>
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#EEF2F9" Offset="0"/>
+                            <GradientStop Color="#E1E9F5" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Setter.Value>
+                </Setter>
             </Style>
             <Style TargetType="{x:Type DockPanel}" x:Key="AdminMenuHeaderMainBackground">
                 <Setter Property="Background" Value="Transparent"/>
@@ -184,7 +191,13 @@
         <!-- ===================== sidebar ===================== -->
         <Grid Grid.Column="1" Panel.ZIndex="3">
             <DockPanel Style="{StaticResource AdminMenuHeaderMainBackground}" Panel.ZIndex="4" x:Name="pnlMenuHeader" Width="258">
-                <Border Margin="8,8,0,8" CornerRadius="12" Background="#0F1D45" ClipToBounds="True">
+                <Border Margin="8,8,0,8" CornerRadius="14" ClipToBounds="True">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.4,1">
+                            <GradientStop Color="#0B1B41" Offset="0"/>
+                            <GradientStop Color="#0E2A63" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
                     <Grid Panel.ZIndex="5" Margin="14,14,8,10">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -209,7 +222,7 @@
                         </Grid>
 
                         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-                            <WrapPanel Orientation="Vertical" x:Name="MenuPanel">
+                            <StackPanel x:Name="MenuPanel">
                                 <DockPanel Style="{StaticResource AdminMenuHeaderBackground}" x:Name="mnuOverview" Tag="0" PreviewMouseLeftButtonDown="MnuOverview_PreviewMouseLeftButtonDown">
                                     <Border Style="{StaticResource NdMenuRow}">
                                         <Grid>
@@ -221,6 +234,17 @@
                                         </Grid>
                                     </Border>
                                 </DockPanel>
+                                <DockPanel Style="{StaticResource AdminMenuHeaderBackground}" x:Name="mnuDashboard" Tag="0" PreviewMouseLeftButtonDown="MnuDashboard_PreviewMouseLeftButtonDown">
+                                    <Border Style="{StaticResource NdMenuRow}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="44"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <Path Data="{StaticResource ND.Icon.AreaChart}" Style="{StaticResource NdMenuIcon}"/>
+                                            <TextBlock Grid.Column="1" Text="Dashboard" Style="{StaticResource NdAdminMenuText}"/>
+                                            <Path Grid.Column="2" Style="{StaticResource NdMenuChevron}"/>
+                                        </Grid>
+                                    </Border>
+                                </DockPanel>
+                                <StackPanel x:Name="subDashboard" Visibility="Collapsed" Margin="14,0,6,6"/>
                                 <DockPanel Style="{StaticResource AdminMenuHeaderBackground}" x:Name="mnuItem" Tag="0" PreviewMouseLeftButtonDown="Grp_PreviewMouseLeftButtonDown">
                                     <Border Style="{StaticResource NdMenuRow}">
                                         <Grid>
@@ -295,7 +319,7 @@
                                 <StackPanel x:Name="subDiscounts" Visibility="Collapsed" Margin="14,0,6,6"/>
                                 <!-- XEPOS Host: hidden entry kept for the code-behind -->
                                 <DockPanel Style="{StaticResource AdminMenuHeaderBackground}" x:Name="mnuHost" Tag="0" PreviewMouseLeftButtonDown="Grp_PreviewMouseLeftButtonDown" Height="0" Margin="0"/>
-                            </WrapPanel>
+                            </StackPanel>
                         </ScrollViewer>
 
                         <!-- tools section -->
@@ -396,6 +420,9 @@
                         <UniformGrid x:Name="ovCards" Columns="2" Margin="0,0,-12,0"/>
                     </StackPanel>
                 </ScrollViewer>
+
+                <!-- Overview / Sales / Operations dashboards (built in code: NdDashboardPage) -->
+                <Grid Grid.Row="2" x:Name="pnlDash" Visibility="Collapsed"/>
 
                 <Grid Grid.Row="2" x:Name="pnlBody" Panel.ZIndex="1">
 

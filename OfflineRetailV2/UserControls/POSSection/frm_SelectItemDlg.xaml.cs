@@ -27,6 +27,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         public frm_SelectItemDlg()
         {
             InitializeComponent();
+            OfflineRetailV2.Controls.NdFormHeader.Attach(this, "Tag", "Choose one from the list", true);
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }
         private void OnCloseCOmmand(object obj)

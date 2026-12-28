@@ -1302,6 +1302,49 @@
         </Setter>
     </Style>
     <!-- Outlined pill in the main header (FRONT OFFICE) -->
+    <!-- the same pill on the white back-office header -->
+    <Style x:Key="ND.HeaderPillNavy" TargetType="{x:Type Button}">
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Padding" Value="18,0"/>
+        <Setter Property="Foreground" Value="#082F75"/>
+        <Setter Property="FontFamily" Value="{StaticResource ND.Font.SemiBold}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="bd" Background="#FFFFFF" BorderBrush="#082F75" BorderThickness="1.2" CornerRadius="18" Padding="{TemplateBinding Padding}">
+                        <TextBlock Text="{TemplateBinding Content}" Foreground="#082F75" FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#EAF2FD"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- a page found by the back-office header search: Content = page, Tag = its area -->
+    <Style x:Key="ND.SearchResult" TargetType="{x:Type Button}">
+        <Setter Property="Height" Value="42"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="bd" Background="Transparent" CornerRadius="7" Padding="10,0">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="Segoe UI" FontSize="12" Foreground="#5B6474" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                            <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13.5" Foreground="#0B1F4D" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#EAF2FD"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style x:Key="ND.HeaderPill" TargetType="{x:Type Button}">
         <Style.Resources>
             <Style TargetType="{x:Type TextBlock}"/>
@@ -1333,6 +1376,17 @@
 
     <!-- ===================== POS screen (XEPOS retail ordering design) ===================== -->
     <Geometry x:Key="ND.Icon.Search">M10.5,17.5 A7,7 0 1 0 10.5,3.5 A7,7 0 1 0 10.5,17.5 Z M15.5,15.5 L21,21</Geometry>
+    <!-- search picture on the list screens: navy -->
+    <DrawingImage x:Key="ND.SearchImage">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z"/>
+                <GeometryDrawing Geometry="{StaticResource ND.Icon.Search}">
+                    <GeometryDrawing.Pen><Pen Brush="#082F75" Thickness="2.4" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
     <Geometry x:Key="ND.Icon.Barcode">M3,7 V4 H7 M17,4 H21 V7 M21,17 V20 H17 M7,20 H3 V17 M7,8 V16 M10,8 V16 M13,8 V16 M16,8 V16</Geometry>
     <Geometry x:Key="ND.Icon.Dots">M12,5 V5.1 M12,12 V12.1 M12,19 V19.1</Geometry>
     <Geometry x:Key="ND.Icon.CardPay">M2,6 H22 V18 H2 Z M2,10 H22 M6,14.5 H11</Geometry>

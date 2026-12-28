@@ -65,7 +65,7 @@
         </Grid.RowDefinitions>
 
         <!-- ===================== Header ===================== -->
-        <Border Background="#0B1F4D" Height="55" BorderBrush="#26FFFFFF" BorderThickness="0,0,0,1">
+        <Border x:Name="bdHeader" Background="#0B1F4D" Height="55" BorderBrush="#26FFFFFF" BorderThickness="0,0,0,1">
             <Border.Style>
                 <Style TargetType="{x:Type Border}">
                     <Style.Triggers>
@@ -91,9 +91,16 @@
 
                 <!-- Logo, page title, cloud status pill -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Image Width="35.56" Height="27" Source="{StaticResource Logo}" VerticalAlignment="Center"/>
-                    <TextBlock Text="XEPOS Retail" Margin="12,0,0,0" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="18" Foreground="#FFFFFF" VerticalAlignment="Center"/>
-                    <Rectangle Width="1.2" Height="24" Fill="#4DFFFFFF" Margin="16,0,2,0" VerticalAlignment="Center"/>
+                    <Border x:Name="bdHeaderLogo" CornerRadius="9" VerticalAlignment="Center">
+                        <Image Width="35.56" Height="27" Source="{StaticResource Logo}" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock x:Name="txtHeaderBrand" Text="XEPOS Retail" Margin="12,0,0,0" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="18" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                    <Rectangle x:Name="sepHeaderBrand" Width="1.2" Height="24" Fill="#4DFFFFFF" Margin="16,0,2,0" VerticalAlignment="Center"/>
+                    <!-- back office: title + greeting instead of the brand name (NdAdminHeader) -->
+                    <StackPanel x:Name="pnlHeaderAdmin" Visibility="Collapsed" Margin="12,0,4,0" VerticalAlignment="Center">
+                        <TextBlock Text="Admin" FontFamily="Segoe UI" FontWeight="Bold" FontSize="16" Foreground="#111827"/>
+                        <TextBlock x:Name="txtHeaderWelcome" Text="Welcome" FontFamily="Segoe UI" FontSize="12" Foreground="#5B6474" MaxWidth="170" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
                     <TextBlock x:Name="txtHeaderPageTitle" Text="|  Select Employee" Margin="10,0,0,0" FontFamily="{StaticResource ND.Font.Medium}" FontSize="15"
                                Foreground="#FFFFFF" VerticalAlignment="Center" Visibility="{Binding Visibility, ElementName=LoginGrid}"/>
                     <Border x:Name="pnlCloudSyncStatus"
@@ -154,6 +161,29 @@
                 <cc:CustomTextBox Grid.Column="1" HorizontalAlignment="Left" Height="27" BorderThickness="0" Background="#2D64C0D9" CornerRadius="15" Margin="15,0,0,0"
                                   InfoText="Find Customer" FontSize="14" Icon="{StaticResource Search}" Visibility="Hidden" x:Name="SearchMemberTextBox" />
                 <Button Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,20,0" Style="{StaticResource ND.HeaderPill}" Content="FRONT OFFICE" Visibility="Hidden" x:Name="btnFrontOffice" ></Button>
+                <!-- back office: find a page by name -->
+                <Border x:Name="pnlHeaderSearch" Grid.Column="1" Visibility="Collapsed" Height="36" MaxWidth="430" Margin="20,0,170,0" CornerRadius="18"
+                        Background="#F5F7FB" BorderBrush="#D5DCE8" BorderThickness="1">
+                    <Grid>
+                        <Path Data="{StaticResource ND.Icon.Search}" Style="{StaticResource ND.IconPath}" Stroke="#5B6474" StrokeThickness="1.8" Width="14" Height="14" HorizontalAlignment="Left" Margin="14,0,0,0" IsHitTestVisible="False"/>
+                        <TextBlock x:Name="txtHeaderSearchHint" Text="Search pages" FontFamily="Segoe UI" FontSize="13.5" Foreground="#6B7484" VerticalAlignment="Center" Margin="38,0,10,0" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+                        <TextBox x:Name="txtHeaderSearch" Style="{x:Null}" FontFamily="Segoe UI" FontSize="13.5" Foreground="#111827" VerticalContentAlignment="Center" Margin="34,0,12,0"
+                                 TextChanged="TxtHeaderSearch_TextChanged" GotKeyboardFocus="TxtHeaderSearch_GotKeyboardFocus" PreviewKeyDown="TxtHeaderSearch_PreviewKeyDown">
+                            <TextBox.Template>
+                                <ControlTemplate TargetType="{x:Type TextBox}">
+                                    <ScrollViewer x:Name="PART_ContentHost" Background="Transparent" VerticalAlignment="Center"/>
+                                </ControlTemplate>
+                            </TextBox.Template>
+                        </TextBox>
+                        <Popup x:Name="popHeaderSearch" PlacementTarget="{Binding ElementName=pnlHeaderSearch}" Placement="Bottom" VerticalOffset="6" StaysOpen="False" AllowsTransparency="True">
+                            <Border Background="#FFFFFF" BorderBrush="#D5DCE8" BorderThickness="1" CornerRadius="10" Padding="6" Width="{Binding ActualWidth, ElementName=pnlHeaderSearch}">
+                                <ScrollViewer MaxHeight="340" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                                    <StackPanel x:Name="pnlHeaderResults"/>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </Border>
 
                 <!-- Signed-in information (shown after login) -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" x:Name="pnlHeaderInfo" Style="{StaticResource ND.HideOnLogin}">
@@ -165,8 +195,10 @@
                     <TextBlock x:Name="TillTextBlock" Style="{StaticResource ND.HeaderText}" Text="{x:Static prop:Resources.Till}" Margin="0,0,22,0"/>
                     <TextBlock x:Name="TimeTextBlock" Style="{StaticResource ND.HeaderText}" Text="13:59" Margin="0,0,22,0"/>
                     <TextBlock x:Name="DateTextBlock" Style="{StaticResource ND.HeaderText}" Text="" Margin="0,0,24,0"/>
-                    <Image x:Name="btnFullScreen" Width="24" Height="24" Source="{StaticResource FullScreenOut}" Stretch="UniformToFill"
-                           Cursor="Hand" VerticalAlignment="Center" MouseLeftButtonUp="BtnFullScreen_MouseLeftButtonUp"/>
+                    <Border x:Name="bdFullScreen" CornerRadius="9" VerticalAlignment="Center">
+                        <Image x:Name="btnFullScreen" Width="24" Height="24" Source="{StaticResource FullScreenOut}" Stretch="UniformToFill"
+                               Cursor="Hand" VerticalAlignment="Center" MouseLeftButtonUp="BtnFullScreen_MouseLeftButtonUp"/>
+                    </Border>
                     <!-- Exit: shown while a screen registers a close action (Manage Register, POS): far right -->
                     <Button x:Name="btnHeaderExit" Style="{StaticResource ND.OutlineButton}" Height="40" MinWidth="84" Padding="0" Visibility="Collapsed"
                             Margin="16,0,0,0" Click="BtnHeaderExit_Click" ToolTip="Close and sign out">

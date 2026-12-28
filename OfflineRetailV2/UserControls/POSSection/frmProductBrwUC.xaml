@@ -129,9 +129,9 @@
                 </Setter>
             </Style>
             <Style TargetType="{x:Type dxg:GridColumnHeader}">
-                <Setter Property="Background" Value="#E8EEF7"/>
+                <Setter Property="Background" Value="#F1F5FB"/>
                 <Setter Property="Foreground" Value="#374151"/>
-                <Setter Property="BorderBrush" Value="#E8EEF7"/>
+                <Setter Property="BorderBrush" Value="#F1F5FB"/>
                 <Setter Property="MinHeight" Value="44"/>
             </Style>
             <Style x:Key="NdListRowStyle" TargetType="{x:Type dxg:RowControl}">
@@ -199,7 +199,7 @@
         <Grid x:Name="bar2" Grid.Row="2" Margin="0,0,0,16">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <cc:CustomTextBox Grid.Column="0" HorizontalAlignment="Stretch" Height="40" BorderThickness="1" BorderBrush="#C9D3E3" CornerRadius="8" Background="#FFFFFF"
-                              InfoText="Search Items" Icon="{DynamicResource Search}" FontSize="14" FontFamily="{StaticResource NdA.Font}" x:Name="txtSearchGrdData" GotFocus="TxtSearchGrdData_GotFocus" LostFocus="TxtSearchGrdData_LostFocus" TextChanged="TxtSearchGrdData_TextChanged" PreviewMouseLeftButtonDown="TxtSearchGrdData_PreviewMouseLeftButtonDown" />
+                              InfoText="Search Items" Icon="{DynamicResource ND.SearchImage}" FontSize="14" FontFamily="{StaticResource NdA.Font}" x:Name="txtSearchGrdData" GotFocus="TxtSearchGrdData_GotFocus" LostFocus="TxtSearchGrdData_LostFocus" TextChanged="TxtSearchGrdData_TextChanged" PreviewMouseLeftButtonDown="TxtSearchGrdData_PreviewMouseLeftButtonDown" />
             <!-- navy status filter -->
             <Border Grid.Column="2" Width="230" Height="40" CornerRadius="8" Background="#082F75">
                 <Grid>
