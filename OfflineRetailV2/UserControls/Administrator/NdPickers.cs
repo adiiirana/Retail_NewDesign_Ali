@@ -29,7 +29,7 @@ namespace OfflineRetailV2.UserControls.Administrator
         /// Tapping a row of the tax table, or the button added under it, opens the Select Tax pop-up
         /// (instead of a drop-down inside the cell).
         /// </summary>
-        public static void AttachTaxes(Window owner, GridControl grid, int max, Action changed, Func<bool> locked = null)
+        public static void AttachTaxes(Window owner, GridControl grid, int max, Action changed, Func<bool> locked = null, Button button = null)
         {
             Action open = () =>
             {
@@ -44,6 +44,12 @@ namespace OfflineRetailV2.UserControls.Administrator
                 view.FocusedRowHandle = view.CalcHitInfo((DependencyObject)e.OriginalSource).RowHandle;     // the X in the heading removes this row
                 grid.Dispatcher.BeginInvoke(open);
             };
+            if (button != null)     // the window has its own button for it
+            {
+                button.SetBinding(UIElement.IsEnabledProperty, new Binding("IsEnabled") { Source = grid });
+                button.Click += (s, e) => open();
+                return;
+            }
             Grid host = grid.Parent as Grid;
             if (host == null) return;
             Button b = new Button { Height = 36, VerticalAlignment = VerticalAlignment.Bottom, Content = NdFormHeader.Caption(owner, "SELECT TAX", "Percent", "#FFFFFF") };

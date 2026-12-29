@@ -195,10 +195,10 @@
                 <cc:CustomTextBox Grid.Column="0" HorizontalAlignment="Stretch" Height="40" BorderThickness="1" BorderBrush="#C9D3E3" CornerRadius="8" Background="#FFFFFF"
                               InfoText="Search Customers" Icon="{DynamicResource ND.SearchImage}" FontSize="14" FontFamily="{StaticResource NdA.Font}" x:Name="txtSearchGrdData" GotFocus="TxtSearchGrdData_GotFocus" LostFocus="TxtSearchGrdData_LostFocus" TextChanged="TxtSearchGrdData_TextChanged" PreviewMouseLeftButtonDown="TxtSearchGrdData_PreviewMouseLeftButtonDown" />
                 <!-- navy status filter -->
-            <Border Grid.Column="2" Width="230" Height="40" CornerRadius="8" Background="#082F75">
+            <Border Grid.Column="2" Width="230" Height="40" CornerRadius="8" Background="#082F75" Padding="0">
                 <Grid>
                     <Path Data="{StaticResource ND.Icon.Sliders}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" Width="13" Height="13" HorizontalAlignment="Left" Margin="14,0,0,0" IsHitTestVisible="False"/>
-                    <dxe:ComboBoxEdit x:Name="cmbFilter" ShowBorder="False" Background="Transparent" Foreground="#FFFFFF" Padding="32,0,28,0" FontFamily="{StaticResource NdA.Font}" FontWeight="SemiBold" FontSize="14" VerticalContentAlignment="Center" AllowDefaultButton="False" ItemsSource="{Binding}" DisplayMember="DisplayText" ValueMember="FilterText" EditValueChanged="cmbFilter_EditValueChanged" PreviewMouseLeftButtonDown="CmbFilter_PreviewMouseLeftButtonDown"/>
+                    <dxe:ComboBoxEdit x:Name="cmbFilter" ShowBorder="False" Background="Transparent" Foreground="#FFFFFF" Height="40" Padding="36,0,30,0" ItemContainerStyle="{StaticResource ND.FilterItem}" PopupMaxHeight="320" FontFamily="{StaticResource NdA.Font}" FontWeight="SemiBold" FontSize="13" VerticalContentAlignment="Center" AllowDefaultButton="False" ItemsSource="{Binding}" DisplayMember="DisplayText" ValueMember="FilterText" EditValueChanged="cmbFilter_EditValueChanged" PreviewMouseLeftButtonDown="CmbFilter_PreviewMouseLeftButtonDown"/>
                     <Path Data="{StaticResource ND.Icon.ChevronDown}" Style="{StaticResource ND.IconPath}" Stroke="#FFFFFF" StrokeThickness="2" Width="10" Height="10" HorizontalAlignment="Right" Margin="0,0,14,0" IsHitTestVisible="False"/>
                 </Grid>
             </Border>
@@ -214,7 +214,15 @@
                                    UseOnlyCurrentColumnInIncrementalSearch="True" IncrementalSearchClearDelay="3000" 
                                    AllowPerPixelScrolling="True" ShowTotalSummary="False" ShowFilterPanelMode="Never" 
                                    AllowColumnFiltering="False"
-                                   UseEvenRowBackground="False" RowStyle="{StaticResource NdListRowStyle}" RowMinHeight="48" ShowVerticalLines="False" FontFamily="{StaticResource NdA.Font}"/>
+                                   UseEvenRowBackground="False" RowStyle="{StaticResource NdListRowStyle}" RowMinHeight="48" ShowVerticalLines="False" FontFamily="{StaticResource NdA.Font}">
+                    <dxg:TableView.CellTemplate>
+                        <DataTemplate>
+                            <Border Padding="10,0,0,0">
+                                <dxe:InplaceBaseEdit Name="PART_Editor" />
+                            </Border>
+                        </DataTemplate>
+                    </dxg:TableView.CellTemplate>
+                </dxg:TableView>
                 </dxg:GridControl.View>
                 <dxg:GridColumn FieldName="ID" Header="ID" Width="*" x:Name="colID" Visible="False"/>
                 <dxg:GridColumn FieldName="Image" Visible="False" VisibleIndex="-1" Width="*" AllowAutoFilter="False" Focusable="False">

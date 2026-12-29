@@ -187,11 +187,112 @@ namespace OfflineRetailV2.UserControls.POSSection
         {
             InitializeComponent();
             // new design: sections as cards that open and close
-            foreach (Grid column in new Grid[] { ndColBasics, ndColPricing, ndColStock }) Administrator.NdSectionCards.Attach(column);
-            Administrator.NdPickers.AttachTaxes(this, grdTax, 3, () => boolControlChanged = true);
+            foreach (Grid column in new Grid[]
+            {
+                ndColBasics, ndColPricing, ndColStock, ndColOptions, ndColPrinters, ndColWeighted, ndColMisc, ndColNotes, ndColVendor, ndColStyle, ndColRates, ndColMinimum, ndColRentTax,
+                ndColSales, ndColRent, ndColRepair, ndColPurchase, ndColSalePrice, ndColFuture, ndColMix
+            }) Administrator.NdSectionCards.Attach(column, true);
+            Administrator.NdFormTable.Apply(grdTax, grdPrinter, grdDept, grdrenttax, grdSales, grdrent, grdrepair, grdRecv, grd, grdMx);
+            AttachEmptyTables();
+            AttachTilePreview();
+            tcProduct.SelectionChanged += (s1, e1) => { if (e1.OriginalSource == tcProduct) ShowSubtitle(); };
             ModalWindow.CloseCommand = new CommandBase(OnCloseCommandExecute);
             // new design: rounded corners
             dlgBody.SizeChanged += (s1, e1) => dlgBody.Clip = new System.Windows.Media.RectangleGeometry(new System.Windows.Rect(dlgBody.RenderSize), 20, 20);
+        }
+
+        // new design: heading buttons, and what the tables show while they have no entries
+        private void AttachEmptyTables()
+        {
+            foreach (GridControl taxes in new GridControl[] { grdTax, grdrenttax })
+            {
+                Button select = CardButton("Select Tax", "Percent");
+                HeadingOf(taxes, select);
+                Administrator.NdPickers.AttachTaxes(this, taxes, 3, () => boolControlChanged = true, null, select);
+                Administrator.NdEmptyTable none = new Administrator.NdEmptyTable(taxes, "Percent", "No tax selected", null, null, "TaxID", "TaxName");
+                none.Cover.Cursor = Cursors.Hand;
+                none.Cover.MouseLeftButtonUp += (s, e) => select.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            }
+
+            Administrator.NdEmptyTable vendors = new Administrator.NdEmptyTable(grdDept, "Store", "No vendors added", "Add a vendor to link purchasing details.", FillRowinGrid, "VendorID", "VendorName");
+            HeadingOf(grdDept, AddButton("Add Vendor", vendors));
+
+            Administrator.NdEmptyTable printers = new Administrator.NdEmptyTable(grdPrinter, "Printer", "No printers configured", null, FillRowinPrinterGrid, "PrinterID", "CutOffValue");
+            Button first = AddButton("Add Printer", printers);
+            first.Margin = new Thickness(0, 14, 0, 0);
+            first.HorizontalAlignment = HorizontalAlignment.Center;
+            printers.Body.Children.Add(first);
+            // once there is a printer, the button moves to the heading
+            Button more = AddButton("Add", printers);
+            more.ToolTip = "Add Printer";
+            HeadingOf(grdPrinter, more);
+            Action show = () => more.Visibility = printers.Cover.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+            printers.Cover.IsVisibleChanged += (s, e) => show();
+            show();
+        }
+
+        private Button AddButton(string text, Administrator.NdEmptyTable table)
+        {
+            Button b = CardButton(text, "Plus");
+            b.Click += (s, e) => table.Add();
+            return b;
+        }
+
+        private Button CardButton(string text, string icon)
+        {
+            return new Button { Content = text, Tag = TryFindResource("ND.Icon." + icon), Style = (Style)FindResource("NdCardButton"), Margin = new Thickness(6, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center };
+        }
+
+        // the heading of the card that holds the table is the last one above it
+        private static void HeadingOf(GridControl table, Button button)
+        {
+            Border head = ((Grid)table.Parent).Children.OfType<Border>().Where(b => b.Child is DockPanel && Grid.GetRow(b) < Grid.GetRow(table)).OrderBy(b => Grid.GetRow(b)).Last();
+            Administrator.NdSectionCards.AddButton(head, button);
+        }
+
+        private void ShowSubtitle()
+        {
+            object tab = tcProduct.SelectedItem;
+            lbSubtitle.Text = tab == tpOther ? "Configure product behaviour, printing and additional details"
+                : tab == tpVendor ? "Manage suppliers and customise the product tile"
+                : tab == tpRental ? "Set rent rates, deposit and rent tax"
+                : tab == tpSale ? "See the sales, rent, repair and purchase history"
+                : tab == tpLinkedWith ? "See sale prices, future prices and mix and match offers"
+                : Title.Text == Properties.Resources.Edit_Product ? "Update this item in your retail catalogue"
+                : "Create an item for your retail catalogue";
+        }
+
+        // new design: the product tile with the style chosen on the Vendor & Style tab
+        private void AttachTilePreview()
+        {
+            foreach (BaseEdit field in new BaseEdit[] { txtDesc, numPriceA, txtColor, txtFontColor, txtFontType, txtFontSize })
+                field.EditValueChanged += (s, e) => ShowTilePreview();
+            foreach (ToggleSwitch option in new ToggleSwitch[] { chkFontBold, chkFontItalics })
+            {
+                option.Checked += (s, e) => ShowTilePreview();
+                option.Unchecked += (s, e) => ShowTilePreview();
+            }
+            ShowTilePreview();
+        }
+
+        private void ShowTilePreview()
+        {
+            bool ownBack = txtColor.EditValue is Color && txtColor.Color.A > 0, ownFore = txtFontColor.EditValue is Color && txtFontColor.Color.A > 0;
+            lbColorDefault.Visibility = ownBack ? Visibility.Collapsed : txtColor.Visibility;
+            lbFontColorDefault.Visibility = ownFore ? Visibility.Collapsed : Visibility.Visible;
+            tilePreview.Background = new SolidColorBrush(ownBack ? txtColor.Color : (Color)ColorConverter.ConvertFromString("#082F75"));
+            string name = (txtDesc.Text ?? "").Trim(), font = (txtFontType.Text ?? "").Trim();
+            double size = GeneralFunctions.fnDouble(txtFontSize.Text);
+            tileName.Text = name == "" ? "Product name" : name;
+            tilePrice.Text = SystemVariables.CurrencySymbol + GeneralFunctions.fnDouble(numPriceA.Text).ToString(numPriceA.Mask == "f3" ? "0.000" : "0.00");
+            foreach (TextBlock t in new TextBlock[] { tileName, tilePrice })
+            {
+                t.Foreground = new SolidColorBrush(ownFore ? txtFontColor.Color : Colors.White);
+                t.FontFamily = new FontFamily(font == "" ? "Tahoma" : font);
+                t.FontSize = Math.Min((size <= 0 ? 9 : size) * 96 / 72, 27);      // points to pixels; larger sizes do not fit the tile
+                t.FontWeight = chkFontBold.IsChecked == true ? FontWeights.Bold : FontWeights.Normal;
+                t.FontStyle = chkFontItalics.IsChecked == true ? FontStyles.Italic : FontStyles.Normal;
+            }
         }
 
         private void OnCloseCommandExecute(object obj)
@@ -516,6 +617,21 @@ namespace OfflineRetailV2.UserControls.POSSection
 
         #endregion
 
+        // blank rows for new entries: as many as the tables show without scrolling, and always one more to fill in
+        private const int PrinterRows = 6, VendorRows = 12, RentTaxRows = 3;
+
+        private static int BlankRows(int rows, int filled)
+        {
+            return filled >= SystemVariables.FIXEDGRIDROWS ? 0 : Math.Max(rows - filled, 1);
+        }
+
+        private void ShowWeighted(bool show)
+        {
+            ndColWeighted.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            Grid.SetColumn(ndColNotes, show ? 4 : 2);
+            Grid.SetColumnSpan(ndColNotes, show ? 1 : 3);
+        }
+
         private void FillRowinTaxGrid(int FilledupRow)
         {
             try
@@ -544,12 +660,12 @@ namespace OfflineRetailV2.UserControls.POSSection
         {
             try
             {
-                int intRowsToFill = SystemVariables.FIXEDGRIDROWS - FilledupRow;
+                int intRowsToFill = Math.Max(RentTaxRows - FilledupRow, 0);
                 if (intRowsToFill <= 0) return;
                 DataTable dtbl = new DataTable();
                 dtbl = (grdrenttax.ItemsSource) as DataTable;
                 byte[] strip = GeneralFunctions.GetImageAsByteArray();
-                for (int intCount = 0; intCount <= intRowsToFill; intCount++)
+                for (int intCount = 0; intCount < intRowsToFill; intCount++)
                 {
                     dtbl.Rows.Add(new object[] { "0", "0", "", strip });
                 }
@@ -568,13 +684,13 @@ namespace OfflineRetailV2.UserControls.POSSection
         {
             try
             {
-                int intRowsToFill = SystemVariables.FIXEDGRIDROWS - FilledupRow;
+                int intRowsToFill = BlankRows(PrinterRows, FilledupRow);
                 if (intRowsToFill <= 0) return;
                 DataTable dtbl = new DataTable();
 
                 dtbl = (grdPrinter.ItemsSource) as DataTable;
                 byte[] strip = GeneralFunctions.GetImageAsByteArray();
-                for (int intCount = 0; intCount <= intRowsToFill; intCount++)
+                for (int intCount = 0; intCount < intRowsToFill; intCount++)
                 {
                     dtbl.Rows.Add(new object[] { "0", "", "", strip });
                 }
@@ -593,12 +709,12 @@ namespace OfflineRetailV2.UserControls.POSSection
         {
             try
             {
-                int intRowsToFill = SystemVariables.FIXEDGRIDROWS - FilledupRow;
+                int intRowsToFill = BlankRows(VendorRows, FilledupRow);
                 if (intRowsToFill <= 0) return;
                 DataTable dtbl = new DataTable();
                 dtbl = (grdDept.ItemsSource) as DataTable;
                 byte[] strip = GeneralFunctions.GetImageAsByteArray();
-                for (int intCount = 0; intCount <= intRowsToFill; intCount++)
+                for (int intCount = 0; intCount < intRowsToFill; intCount++)
                 {
                     dtbl.Rows.Add(new object[] { "0", "", "", "", null, false, "N", "", null, strip });
                 }
@@ -937,6 +1053,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             if (intID == 0)
             {
                 Title.Text = Properties.Resources.Add_Product;
+                ShowSubtitle();
                 chkOnlyPhotoFullSize.IsChecked = false;
 
                 txtSKU.IsEnabled = true;
@@ -954,7 +1071,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 if (!RegisterModule.Contains("SCALE"))
                 {
                     chkScaleScreen.IsChecked = false;
-                    chkScaleScreen.Visibility = Visibility.Hidden;
+                    chkScaleScreen.Visibility = Visibility.Collapsed;
                     numSplitWeight.Visibility = Visibility.Hidden;
                     lbSplitWeight.Visibility = Visibility.Hidden;
                 }
@@ -993,6 +1110,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 if (!blDuplicate)
                 {
                     Title.Text = Properties.Resources.Edit_Product;
+                    ShowSubtitle();
                     cmbProductType.IsEnabled = false;
                     txtSKU.IsEnabled = false;
 
@@ -1000,6 +1118,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 else
                 {
                     Title.Text = Properties.Resources.New_Product;
+                    ShowSubtitle();
                     if (RegisterModule != "SCALE") cmbProductType.IsEnabled = true;
                     txtSKU.IsEnabled = true;
                     SetDecimalPlace();
@@ -1013,7 +1132,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 {
 
                     chkScaleScreen.IsChecked = false;
-                    chkScaleScreen.Visibility = Visibility.Hidden;
+                    chkScaleScreen.Visibility = Visibility.Collapsed;
                     numSplitWeight.Visibility = Visibility.Hidden;
                     lbSplitWeight.Visibility = Visibility.Hidden;
                 }
@@ -1070,10 +1189,10 @@ namespace OfflineRetailV2.UserControls.POSSection
             if (RegisterModule.Contains("POS"))
             {
                 rgStyle2.IsChecked = true;
-                lbColor.Text = Properties.Resources.Color;
+                lbColor.Text = "Background " + Properties.Resources.Color;
                 cmbSkin.Visibility = Visibility.Collapsed;
                 txtColor.Visibility = Visibility.Visible;
-                lbdelaultcolor.Text = Properties.Resources.Leave_blank_default_color;
+                lbdelaultcolor.Text = "Reset to default";
             }
 
             //Scale Off
@@ -1586,7 +1705,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 btnProductType.Content = Properties.Resources.Unit_of_Measure;
                 btnProductType.Visibility = Visibility.Visible;
                 chkTagInInvoice.IsChecked = false;
-                chkTagInInvoice.Visibility = Visibility.Hidden;
+                chkTagInInvoice.Visibility = Visibility.Collapsed;
             }
             else if (cmbProductType.SelectedIndex == 2)
             {
@@ -1595,7 +1714,7 @@ namespace OfflineRetailV2.UserControls.POSSection
                 numOnHand.IsEnabled = false;
                 btnProductType.Visibility = Visibility.Visible;
                 chkTagInInvoice.IsChecked = false;
-                chkTagInInvoice.Visibility = Visibility.Hidden;
+                chkTagInInvoice.Visibility = Visibility.Collapsed;
             }
             else if (cmbProductType.SelectedIndex == 9)
             {
@@ -1603,21 +1722,21 @@ namespace OfflineRetailV2.UserControls.POSSection
                 numOnHand.IsEnabled = false;
                 btnProductType.Visibility = Visibility.Visible;
                 chkTagInInvoice.IsChecked = false;
-                chkTagInInvoice.Visibility = Visibility.Hidden;
+                chkTagInInvoice.Visibility = Visibility.Collapsed;
             }
             else if (cmbProductType.SelectedIndex == 3)
             {
                 btnProductType.Content = Properties.Resources.Serialization;
                 btnProductType.Visibility = Visibility.Visible;
                 chkTagInInvoice.IsChecked = false;
-                chkTagInInvoice.Visibility = Visibility.Hidden;
+                chkTagInInvoice.Visibility = Visibility.Collapsed;
             }
             else if (cmbProductType.SelectedIndex == 4)
             {
                 btnProductType.Content = Properties.Resources.Kit_Contents;
                 btnProductType.Visibility = Visibility.Visible;
                 chkTagInInvoice.IsChecked = false;
-                chkTagInInvoice.Visibility = Visibility.Hidden;
+                chkTagInInvoice.Visibility = Visibility.Collapsed;
             }
             /*else if (cmbProductType.SelectedIndex == 7)
             {
@@ -1629,7 +1748,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             {
                 btnProductType.Visibility = Visibility.Collapsed;
                 chkTagInInvoice.IsChecked = false;
-                chkTagInInvoice.Visibility = Visibility.Hidden;
+                chkTagInInvoice.Visibility = Visibility.Collapsed;
             }
 
         }
@@ -1699,13 +1818,13 @@ namespace OfflineRetailV2.UserControls.POSSection
 
             if (cmbProductType.SelectedIndex == 6)
             {
-                wb1.Visibility = wb2.Visibility = Visibility.Visible;
+                ShowWeighted(true);
                 cmbUOM.Visibility = lbUOM.Visibility = Visibility.Visible;
                 cmbUOM.SelectedIndex = 1;
             }
             else
             {
-                wb1.Visibility = wb2.Visibility = Visibility.Hidden;
+                ShowWeighted(false);
                 cmbUOM.Visibility = lbUOM.Visibility = Visibility.Hidden;
                 cmbUOM.SelectedIndex = -1;
             }
@@ -3332,10 +3451,10 @@ namespace OfflineRetailV2.UserControls.POSSection
             else    // Absolute color
             {
 
-                lbColor.Text = Properties.Resources.Color;
+                lbColor.Text = "Background " + Properties.Resources.Color;
                 cmbSkin.Visibility = Visibility.Collapsed;
                 txtColor.Visibility = Visibility.Visible;
-                lbdelaultcolor.Text = Properties.Resources.Leave_blank_default_color;
+                lbdelaultcolor.Text = "Reset to default";
             }
         }
 
@@ -5023,4 +5142,4 @@ namespace OfflineRetailV2.UserControls.POSSection
             }
         }
     }
-}
+}

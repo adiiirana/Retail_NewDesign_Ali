@@ -23,6 +23,9 @@ namespace OfflineRetailV2.UserControls.POSSection
         public frm_ItemOrderBrwUC()
         {
             InitializeComponent();
+            // first / last item: the button that cannot be used is faded
+            foreach (Button b in new[] { btnUP, btnDown })
+                b.IsEnabledChanged += (s, e) => ((Button)s).Opacity = (bool)e.NewValue ? 1 : 0.4;
         }
 
         private void BtnUP_Click(object sender, RoutedEventArgs e)

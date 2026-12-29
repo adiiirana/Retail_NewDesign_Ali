@@ -34,6 +34,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             OfflineRetailV2.Controls.NdFormHeader.Attach(this, "Grid", "Enter category information and details");
             OfflineRetailV2.UserControls.Administrator.NdSectionCards.AttachAll(this);
             OfflineRetailV2.UserControls.Administrator.NdPickers.AttachTaxes(this, grdTax, 4, () => { boolControlChanged = true; boolControlChangedItem = true; });
+            OfflineRetailV2.UserControls.Administrator.NdFormTable.Apply(grdTax);
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }
 

@@ -11,30 +11,26 @@
         xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid" 
         xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
-        Title="" Foreground="White"   Width="800" Loaded="Window_Loaded">
+        Title="" Foreground="White"   Width="800" Height="660" Loaded="Window_Loaded">
     <cc:ModalWindow  x:Name="ModalWindow">
         <Grid Margin="9">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="9"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="9"/>
-                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <TextBlock Text="POS Display Order" x:Name="Title" FontFamily="{StaticResource OSRegular}" FontSize="20"/>
-            <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}" Height="2" VerticalAlignment="Center"  Margin="-9,0"/>
+            <StackPanel Orientation="Horizontal" Margin="6,2,0,2">
+                <Border Width="42" Height="42" Padding="0" CornerRadius="11" Background="#082F75" VerticalAlignment="Center">
+                    <Path Data="{DynamicResource ND.Icon.List}" Style="{DynamicResource ND.IconPath}" Stroke="#FFFFFF" Width="19" Height="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="POS Display Order" x:Name="Title" Style="{DynamicResource BlueHeading}"/>
+                    <TextBlock Text="Choose the order of the items on the till, and which ones are shown" FontFamily="Segoe UI" FontSize="13" Foreground="#4B5563" Margin="10,0,0,0"/>
+                </StackPanel>
+            </StackPanel>
+            <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}" VerticalAlignment="Center"  Margin="-9,0"/>
             <Grid Grid.Row="2" Margin="0,9,0,0">
                 <local:frm_ItemOrderBrwUC x:Name="frm_ItemOrderBrwUC"/>
-            </Grid>
-            <Grid Grid.Row="4" Margin="9">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="9"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="9"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
             </Grid>
         </Grid>
     </cc:ModalWindow>

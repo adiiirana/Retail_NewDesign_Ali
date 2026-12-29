@@ -8,9 +8,37 @@
         xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
         xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid" 
         AllowsTransparency="True" WindowStyle="None" Background="Transparent" WindowStartupLocation="CenterScreen"
-        Title="" Foreground="White" Width="1024" Height="780"  Loaded="Window_Loaded" Closing="Window_Closing" >
+        Title="" Foreground="White" Width="1024" Height="750"  Loaded="Window_Loaded" Closing="Window_Closing" >
     <cc:ModalWindow  x:Name="ModalWindow">
         <Grid Margin="9">
+            <Grid.Resources>
+                <Style TargetType="{x:Type dxg:GridColumnHeader}">
+                    <Setter Property="Background" Value="#F1F5FB"/>
+                    <Setter Property="BorderBrush" Value="#DCE3EE"/>
+                    <Setter Property="Foreground" Value="#374151"/>
+                    <Setter Property="FontFamily" Value="Segoe UI"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="FontSize" Value="13"/>
+                    <Setter Property="MinHeight" Value="38"/>
+                </Style>
+                <Style x:Key="DeleteGridRowButton" TargetType="{x:Type Button}">
+                    <Setter Property="Cursor" Value="Hand"/>
+                    <Setter Property="Focusable" Value="False"/>
+                    <Setter Property="ToolTip" Value="Delete the selected row"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type Button}">
+                                <Border x:Name="bd" Width="28" Height="28" Padding="0" CornerRadius="7" Background="#FFFFFF" BorderBrush="#C9D3E3" BorderThickness="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Path Data="{DynamicResource ND.Icon.Trash}" Style="{DynamicResource ND.IconPath}" Stroke="#082F75" StrokeThickness="1.8" Width="13" Height="13"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#EAF2FD"/></Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Grid.Resources>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="9"/>
@@ -45,11 +73,11 @@
             <Rectangle Grid.Row="1" Style="{DynamicResource DefaultLineStyle}"  VerticalAlignment="Center"  Margin="-9,0"/>
             <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="0.9*"></ColumnDefinition>
+                    <ColumnDefinition Width="0.88*"></ColumnDefinition>
                     <ColumnDefinition Width="2"></ColumnDefinition>
-                    <ColumnDefinition Width="0.75*"></ColumnDefinition>
+                    <ColumnDefinition Width="0.72*"></ColumnDefinition>
                     <ColumnDefinition Width="2"></ColumnDefinition>
-                    <ColumnDefinition Width="*"></ColumnDefinition>
+                    <ColumnDefinition Width="1.1*"></ColumnDefinition>
                 </Grid.ColumnDefinitions>
 
                 <Grid Grid.Column="0" Margin="7,0,7,0">
@@ -65,13 +93,13 @@
                         <RowDefinition Height="Auto"></RowDefinition>
                         <RowDefinition Height="3"></RowDefinition>
                         <RowDefinition Height="Auto"></RowDefinition>
+                        <RowDefinition Height="3"></RowDefinition>
+                        <RowDefinition Height="Auto"></RowDefinition>
+                        <RowDefinition Height="3"></RowDefinition>
+                        <RowDefinition Height="Auto"></RowDefinition>
+                        <RowDefinition Height="0"></RowDefinition>
+                        <RowDefinition Height="Auto"></RowDefinition>
                         <RowDefinition Height="15"></RowDefinition>
-                        <RowDefinition Height="Auto"></RowDefinition>
-                        <RowDefinition Height="9"></RowDefinition>
-                        <RowDefinition Height="Auto"></RowDefinition>
-                        <RowDefinition Height="3"></RowDefinition>
-                        <RowDefinition Height="Auto"></RowDefinition>
-                        <RowDefinition Height="3"></RowDefinition>
                         <RowDefinition Height="Auto"></RowDefinition>
                         <RowDefinition Height="3"></RowDefinition>
                         <RowDefinition Height="Auto"></RowDefinition>
@@ -138,7 +166,7 @@ TreeDerivationMode="Selfreference" NavigationStyle="Row" ShowFilterPanelMode="Ne
                         </dxg:LookUpEdit.PopupContentTemplate>
                     </dxg:LookUpEdit>
 
-                    <dxe:HyperlinkEdit Grid.Row="14" HorizontalContentAlignment="Right" HorizontalAlignment="Right" Text="Change to Root Category" x:Name="lnkroot" FontSize="10" Visibility="Hidden" RequestNavigation="HyperlinkEdit_RequestNavigation" ></dxe:HyperlinkEdit>
+                    <dxe:HyperlinkEdit Grid.Row="10" Height="20" MinHeight="0" VerticalAlignment="Center" HorizontalContentAlignment="Right" HorizontalAlignment="Right" Text="Change to Root Category" x:Name="lnkroot" FontSize="10" Visibility="Hidden" RequestNavigation="HyperlinkEdit_RequestNavigation" ></dxe:HyperlinkEdit>
 
 
 
@@ -150,10 +178,22 @@ TreeDerivationMode="Selfreference" NavigationStyle="Row" ShowFilterPanelMode="Ne
                         <TextBlock Style="{DynamicResource BlueBorderInfo}" Text="POS Screen Details"></TextBlock>
                     </Border>
 
-                    <TextBlock Text="Display Order" Grid.Row="20" />
-                    <dxe:TextEdit Grid.Row="22"  Text="0" x:Name="txtDisplayOrder" Mask="N0" MaskType="Numeric" IsReadOnly="True" EditValueChanged="TxtID_EditValueChanged"/>
-                    <TextBlock Text="Max. No. of Products" Grid.Row="24"  />
-                    <dxe:TextEdit Grid.Row="26"   Text="0" x:Name="txtProducts" Mask="N0" MaskType="Numeric" EditValueChanged="TxtID_EditValueChanged" GotFocus="Num_GotFocus" LostFocus="Num_LostFocus"/>
+                    <Grid Grid.Row="20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="1.2*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="3"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Display Order" Grid.Row="0" />
+                        <dxe:TextEdit Grid.Row="2"  Text="0" x:Name="txtDisplayOrder" Mask="N0" MaskType="Numeric" IsReadOnly="True" EditValueChanged="TxtID_EditValueChanged"/>
+                        <TextBlock Text="Max. No. of Products" Grid.Row="0" Grid.Column="2"  />
+                        <dxe:TextEdit Grid.Row="2" Grid.Column="2"   Text="0" x:Name="txtProducts" Mask="N0" MaskType="Numeric" EditValueChanged="TxtID_EditValueChanged" GotFocus="Num_GotFocus" LostFocus="Num_LostFocus"/>
+                    </Grid>
                     <dxe:ToggleSwitch HorizontalAlignment="Left" Grid.Row="28"  ContentPlacement="Far"  CheckedStateContent="Add to POS Main Screen"  UncheckedStateContent="Add to POS Main Screen" x:Name="chkPOSScreen" Checked="ChkPOSScreen_Checked" Unchecked="ChkPOSScreen_Checked" />
 
                     
@@ -168,14 +208,14 @@ TreeDerivationMode="Selfreference" NavigationStyle="Row" ShowFilterPanelMode="Ne
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="15"/>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="132"/>
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Height="128" Width="140" Style="{DynamicResource GroupBorder}" BorderThickness="1">
+                        <Border Grid.Column="0" Height="128" Style="{DynamicResource GroupBorder}" BorderThickness="1">
                             <Image x:Name="pictPhoto" Stretch="Uniform"/>
                         </Border>
-                        <Grid Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Left" Width="130">
+                        <Grid Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Stretch">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="9"/>
@@ -191,26 +231,8 @@ TreeDerivationMode="Selfreference" NavigationStyle="Row" ShowFilterPanelMode="Ne
                                     x:Name="button1" Click="Button1_Click"/>
                         </Grid>
 
-                        <dxe:CheckEdit Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
-                                       x:Name="chkOnlyPhotoFullSize"
-                                       Content="Show Only Photo"
-                                       IsChecked="False"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Left"
-                                       Margin="0,0,0,0"
-                                       Width="250"
-                                       Height="30"
-                                       EditValueChanged="TxtID_EditValueChanged">
-                            <dxe:CheckEdit.Style>
-                                <Style TargetType="dxe:CheckEdit">
-                                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
-                                    <Setter Property="VerticalContentAlignment" Value="Center"/>
-                                    <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="Height" Value="28"/>
-                                    <Setter Property="Width" Value="250"/>
-                                </Style>
-                            </dxe:CheckEdit.Style>
-                        </dxe:CheckEdit>
+                        <dxe:ToggleSwitch Grid.Row="2" Grid.ColumnSpan="3" x:Name="chkOnlyPhotoFullSize" ContentPlacement="Far" HorizontalAlignment="Left" IsChecked="False"
+                                          CheckedStateContent="Show Only Photo" UncheckedStateContent="Show Only Photo" Checked="ChkActive_Checked" Unchecked="ChkActive_Checked"/>
                     </Grid>
 
                 </Grid>
@@ -400,7 +422,7 @@ TreeDerivationMode="Selfreference" NavigationStyle="Row" ShowFilterPanelMode="Ne
                     <TextBlock Grid.Row="12" Text="Min Age" />
                     <dxe:TextEdit Grid.Row="14" Grid.Column="2"  Text="0" x:Name="numMinAge"  Mask="N0" MaskType="Numeric" EditValueChanged="NumMinAge_EditValueChanged" GotFocus="Num_GotFocus" LostFocus="Num_LostFocus" />
 
-                    <dxg:GridControl Grid.Row="16" Height="140" AutoGenerateColumns="AddNew" EnableSmartColumnsGeneration="False" ShowBorder="False" x:Name="grdTax" PreviewMouseLeftButtonDown="GrdTax_PreviewMouseLeftButtonDown">
+                    <dxg:GridControl Grid.Row="16" Height="190" AutoGenerateColumns="AddNew" EnableSmartColumnsGeneration="False" ShowBorder="False" x:Name="grdTax" PreviewMouseLeftButtonDown="GrdTax_PreviewMouseLeftButtonDown">
                         <dxg:GridControl.View>
                             <dxg:TableView x:Name="gridView3" NavigationStyle="Cell" AllowPerPixelScrolling="True" CellValueChanging="GridView3_CellValueChanging" CellValueChanged="GridView3_CellValueChanged" ShowFilterPanelMode="Never" AllowColumnFiltering="False">
                                 
@@ -455,7 +477,7 @@ TreeDerivationMode="Selfreference" NavigationStyle="Row" ShowFilterPanelMode="Ne
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="25"></RowDefinition>
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Column="0" Text="Name" Foreground="White" FontFamily="{DynamicResource OSSemiBold}" />
+                                    <TextBlock Grid.Column="0" Text="Name" VerticalAlignment="Center" Foreground="#374151" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13" />
                                     <Button Grid.Column="1" Style="{DynamicResource DeleteGridRowButton}" Margin="0,-9" Background="Transparent" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" BorderBrush="Transparent" BorderThickness="0"  x:Name="btnDelete" HorizontalAlignment="Right" Click="BtnDelete_Click" Width="30" >
                                         
                                     </Button>

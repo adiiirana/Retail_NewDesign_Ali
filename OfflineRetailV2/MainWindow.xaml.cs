@@ -210,7 +210,6 @@ namespace OfflineRetailV2
             System.Windows.Media.Brush text = Hex(on ? "#0B1F4D" : "#FFFFFF");
             txtCloudSyncStatus.Foreground = text;
             cloudSyncStatusIcon.Fill = text;
-            txtHeaderOnline.Foreground = text;
             txtCloudSyncLastTime.Foreground = Hex(on ? "#5B6474" : "#9CA3AF");
             btnFrontOffice.Style = (Style)FindResource(on ? "ND.HeaderPillNavy" : "ND.HeaderPill");
             // the logo and the full screen picture are white: they need a navy tile on the white header
@@ -1299,6 +1298,21 @@ namespace OfflineRetailV2
                 pnlCloudSyncStatus.Visibility = Visibility.Collapsed;
                 txtCloudSyncLastTime.Visibility = Visibility.Collapsed;
             }
+            finally
+            {
+                CopyCloudStatusToLogin();
+            }
+        }
+
+        /// <summary>The tag on the login page always shows the same cloud status as the one in the top bar.</summary>
+        private void CopyCloudStatusToLogin()
+        {
+            pnlLoginOnline.Visibility = pnlCloudSyncStatus.Visibility;
+            txtLoginOnline.Text = txtCloudSyncStatus.Text;
+            dotLoginOnline.Fill = cloudSyncStatusDot.Fill;
+            pnlLoginOnline.Background = pnlCloudSyncStatus.Background;
+            pnlLoginOnline.BorderBrush = pnlCloudSyncStatus.BorderBrush;
+            pnlLoginOnline.ToolTip = pnlCloudSyncStatus.ToolTip;
         }
 
         private void SetDateTime()
@@ -1307,12 +1321,6 @@ namespace OfflineRetailV2
             int minute = DateTime.Now.TimeOfDay.Minutes;
             TimeTextBlock.Text = (hour > 9 ? hour.ToString() : "0" + hour) + ":" + (minute > 9 ? minute.ToString() : "0" + minute);
             DateTextBlock.Text = DateTime.Now.ToString("d MMM yy");
-            // Online pill refreshes on every clock tick (once a minute)
-            {
-                bool online = InternetChecker.IsConnectedToInternet();
-                txtHeaderOnline.Text = online ? "Online" : "Offline";
-                dotHeaderOnline.Fill = online ? Hex("#22C55E") : Hex("#9CA3AF");
-            }
             if (LoginBorder != null && LoginBorder.Visibility == Visibility.Visible) UpdateLoginInfo();
         }
 
@@ -3224,15 +3232,12 @@ namespace OfflineRetailV2
             });
         }
 
-        /// <summary>Online pill and footer line (product, version, date and time).</summary>
+        /// <summary>Footer line (product, version, date and time).</summary>
         private void UpdateLoginInfo()
         {
             if (txtLoginFooter == null) return;
             try
             {
-                bool online = InternetChecker.IsConnectedToInternet();
-                txtLoginOnline.Text = online ? "Online" : "Offline";
-                dotLoginOnline.Fill = online ? Hex("#22C55E") : Hex("#9CA3AF");
                 var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
                 string brand = SoftwareNameTextBlock != null && !string.IsNullOrWhiteSpace(SoftwareNameTextBlock.Text)
                     ? SoftwareNameTextBlock.Text : "XEPOS Retail";

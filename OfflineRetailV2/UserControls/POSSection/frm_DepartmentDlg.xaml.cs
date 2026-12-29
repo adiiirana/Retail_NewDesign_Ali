@@ -39,13 +39,14 @@ namespace OfflineRetailV2.UserControls.POSSection
         {
             InitializeComponent();
             OfflineRetailV2.Controls.NdFormHeader.Attach(this, "Grid", "Enter department details");
+            Administrator.NdSectionCards.Attach(ndColDepartment);
             PopulateTaxVAT(); // Add this
             if (Settings.CloseoutExport == "N")
             {
                 pGL.Visibility = Visibility.Collapsed;
-                Height = 550;
+                Height = 500;
             }
-            else Height = 820;      // room for the four G/L accounts
+            else Height = 655;      // room for the four G/L accounts, still fits 1024x768
             //cmbVAT.SelectedIndex= 0;
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }

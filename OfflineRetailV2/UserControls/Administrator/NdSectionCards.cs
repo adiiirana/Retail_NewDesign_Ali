@@ -25,6 +25,14 @@ namespace OfflineRetailV2.UserControls.Administrator
             { "Fees Type & Rate", "Coins" }, { "Restricted Discount", "Lock" }
         };
 
+        // icons of the cards on the Add / Edit Product tabs (attached by name, so not part of the list above)
+        private static readonly Dictionary<string, string> MoreIcons = new Dictionary<string, string>
+        {
+            { "Options", "Sliders" }, { "Printers & Others", "Printer" }, { "Weighted info.", "Tag" }, { "Miscellaneous", "List" }, { "Notes", "NoteEdit" },
+            { "Vendor", "Store" }, { "POS Screen Style", "Monitor" }, { "Rent Rates", "Clock" }, { "Minimum & Deposit", "Wallet" }, { "Sales", "BarChart" },
+            { "Rent", "Calendar" }, { "Repair", "Refresh" }, { "Purchase", "Cart" }, { "Sale Price", "Tag" }, { "Future Price", "Calendar" }, { "Mix and Match", "Layers" }, { "G/L Accounts", "Wallet" }
+        };
+
         /// <summary>Every form column that has one of the known section headings.</summary>
         public static void AttachAll(DependencyObject form)
         {
@@ -33,7 +41,8 @@ namespace OfflineRetailV2.UserControls.Administrator
         }
 
         /// <param name="column">Grid whose section headings are Borders holding one TextBlock</param>
-        public static void Attach(Grid column)
+        /// <param name="large">larger heading without the line beside it (Add / Edit Product)</param>
+        public static void Attach(Grid column, bool large = false)
         {
             if (column == null || column.RowDefinitions.Count == 0) return;
             List<Border> heads = column.Children.OfType<Border>().Where(b => b.Child is TextBlock)
@@ -43,11 +52,11 @@ namespace OfflineRetailV2.UserControls.Administrator
             {
                 int first = Grid.GetRow(heads[i]);
                 int last = (i + 1 < heads.Count ? Grid.GetRow(heads[i + 1]) : column.RowDefinitions.Count) - 1;
-                Section(column, heads[i], first, last, cols);
+                Section(column, heads[i], first, last, cols, large);
             }
         }
 
-        private static void Section(Grid column, Border head, int first, int last, int cols)
+        private static void Section(Grid column, Border head, int first, int last, int cols, bool large)
         {
             TextBlock title = (TextBlock)head.Child;
             head.Child = null;
@@ -55,7 +64,7 @@ namespace OfflineRetailV2.UserControls.Administrator
             arrow.Margin = new Thickness(8, 0, 4, 0);
             arrow.RenderTransformOrigin = new Point(0.5, 0.5);
             string icon;
-            if (!Icons.TryGetValue(title.Text, out icon)) icon = "List";
+            if (!Icons.TryGetValue(title.Text, out icon) && !MoreIcons.TryGetValue(title.Text, out icon)) icon = "List";
             Border tile = new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(7), Background = Brush("#EAF2FD"), Child = Icon(column, icon, 13) };
             title.Margin = new Thickness(10, 0, 10, 0);
             Rectangle rule = new Rectangle { Height = 1, Fill = Brush("#E2E6EE"), VerticalAlignment = VerticalAlignment.Center };
@@ -65,6 +74,15 @@ namespace OfflineRetailV2.UserControls.Administrator
             row.Children.Add(title);
             row.Children.Add(arrow);
             row.Children.Add(rule);
+            if (large)
+            {
+                head.Height = 42;
+                rule.Fill = Brushes.Transparent;
+                title.FontFamily = new FontFamily("Segoe UI");
+                title.FontWeight = FontWeights.Bold;
+                title.FontSize = 16;
+                title.Foreground = Brush("#071B49");
+            }
             head.Child = row;
             head.Background = Brushes.Transparent;
             head.Cursor = Cursors.Hand;
@@ -74,12 +92,13 @@ namespace OfflineRetailV2.UserControls.Administrator
             Border card = new Border
             {
                 Background = Brushes.White, BorderBrush = Brush("#DCE3EE"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12),
-                Margin = new Thickness(-6, 0, -6, -7), IsHitTestVisible = false
+                Margin = large ? new Thickness(-10, 0, -10, -10) : new Thickness(-6, 0, -6, -7), IsHitTestVisible = false
             };
             Grid.SetRow(card, first);
             Grid.SetRowSpan(card, last - first + 1);
             Grid.SetColumnSpan(card, cols);
             Panel.SetZIndex(card, -1);
+            card.SetBinding(UIElement.VisibilityProperty, new Binding("Visibility") { Source = head });     // a section that is not shown has no card
             column.Children.Add(card);
 
             // the spacer row before the next card stays open, so closed cards do not touch
@@ -104,6 +123,15 @@ namespace OfflineRetailV2.UserControls.Administrator
                 if (el == card || el == head || r <= first || r > lastField) continue;
                 el.IsKeyboardFocusWithinChanged += (s, e) => { if ((bool)e.NewValue && !(bool)head.Tag) open(true); };
             }
+        }
+
+        /// <summary>Puts a button in a card's heading, beside the open/close arrow.</summary>
+        public static void AddButton(Border head, Button button)
+        {
+            DockPanel row = head.Child as DockPanel;
+            if (row == null) return;
+            DockPanel.SetDock(button, Dock.Right);
+            row.Children.Insert(row.Children.Count - 1, button);
         }
 
         private static Path Icon(FrameworkElement host, string name, double size)

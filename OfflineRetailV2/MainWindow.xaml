@@ -141,15 +141,6 @@
                                        TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Border>
-                    <!-- New design: Online / Offline pill (after login) -->
-                    <Border x:Name="pnlHeaderOnline" Visibility="Collapsed" Height="28" CornerRadius="14" Padding="11,0" Margin="12,0,0,0" VerticalAlignment="Center"
-                            Background="#33158A4A" BorderBrush="#8022C55E" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Ellipse x:Name="dotHeaderOnline" Width="8" Height="8" Fill="#22C55E" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="txtHeaderOnline" Text="Online" Margin="7,0,0,0" FontFamily="{StaticResource ND.Font.Medium}" FontSize="13"
-                                       Foreground="#FFFFFF" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
                     <TextBlock x:Name="txtCloudSyncLastTime"
                                FontSize="12"
                                Foreground="#9CA3AF"
@@ -258,10 +249,10 @@
                                     <Rectangle Width="1.5" Height="32" Fill="#4DFFFFFF" Margin="18,0,20,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Select Employee" FontFamily="{StaticResource ND.Font.Bold}" FontSize="24" Foreground="#FFFFFF" VerticalAlignment="Center"/>
                                     <Border x:Name="pnlLoginOnline" Height="32" CornerRadius="16" Padding="12,0" Margin="18,0,0,0" VerticalAlignment="Center"
-                                            Background="#33158A4A" BorderBrush="#8022C55E" BorderThickness="1.2">
+                                            Background="#2DEF4444" BorderBrush="#EF4444" BorderThickness="1.2">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Ellipse x:Name="dotLoginOnline" Width="9" Height="9" Fill="#22C55E" VerticalAlignment="Center"/>
-                                            <TextBlock x:Name="txtLoginOnline" Text="Online" Margin="8,0,0,0" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="14"
+                                            <Ellipse x:Name="dotLoginOnline" Width="9" Height="9" Fill="#EF4444" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="txtLoginOnline" Text="Offline" Margin="8,0,0,0" FontFamily="{StaticResource ND.Font.SemiBold}" FontSize="14"
                                                        Foreground="#FFFFFF" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Border>

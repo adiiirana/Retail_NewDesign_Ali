@@ -48,7 +48,14 @@ namespace OfflineRetailV2.UserControls.Administrator
             {
                 try { TitleRowAndActions(uc, grid, header); } catch { }
             }
-            try { NdGridPager.Attach(grid); } catch { }
+            try
+            {
+                // only the columns that fit in full, no scroll bars
+                NdGridPager.Attach(grid, NdTableFit.For(uc, grid));
+                foreach (GridControl g in FindAll<GridControl>(uc))
+                    if (g != grid) NdTableFit.AttachPlain(g);
+            }
+            catch { }
         }
 
         private static void StyleTable(UserControl uc, GridControl grid)
@@ -350,6 +357,7 @@ namespace OfflineRetailV2.UserControls.Administrator
         private static readonly int[] PageSizes = { 10, 25, 50, 100 };
 
         private readonly GridControl _grid;
+        private readonly NdTableFit _fit;
         private HashSet<int> _allowed;
         private int _page = 1, _perPage = 10, _pages = 1;
         private bool _busy, _queued, _queuedReset;
@@ -359,16 +367,17 @@ namespace OfflineRetailV2.UserControls.Administrator
         private Button _back, _next;
         private readonly FrameworkElement _bar;
 
-        public static void Attach(GridControl grid)
+        public static void Attach(GridControl grid, NdTableFit fit = null)
         {
             Grid host = grid.Parent as Grid;
             if (host == null) return;
-            new NdGridPager(grid, host);
+            new NdGridPager(grid, host, fit);
         }
 
-        private NdGridPager(GridControl grid, Grid host)
+        private NdGridPager(GridControl grid, Grid host, NdTableFit fit)
         {
             _grid = grid;
+            _fit = fit;
             _bar = BuildBar();
             Grid.SetRow(_bar, Grid.GetRow(grid));
             Grid.SetColumn(_bar, Grid.GetColumn(grid));
@@ -435,10 +444,12 @@ namespace OfflineRetailV2.UserControls.Administrator
                 _allowed = null;
                 _grid.RefreshData();
                 int total = _grid.VisibleRowCount;
+                if (_fit != null && resetPage) _fit.Sample(total);
                 if (_grid.GroupCount > 0 || total <= 0)
                 {
                     _pages = 1; _page = 1;
                     BuildNumbers();
+                    FitTable();
                     return;
                 }
                 _pages = Math.Max(1, (total + _perPage - 1) / _perPage);
@@ -454,6 +465,7 @@ namespace OfflineRetailV2.UserControls.Administrator
                     _grid.RefreshData();
                 }
                 BuildNumbers();
+                FitTable();
             }
             catch
             {
@@ -463,6 +475,13 @@ namespace OfflineRetailV2.UserControls.Administrator
             {
                 _busy = false;
             }
+        }
+
+        private void FitTable()
+        {
+            if (_fit == null) return;
+            _fit.PerPage = _perPage;
+            _fit.Fit();
         }
 
         private void GoTo(int page)

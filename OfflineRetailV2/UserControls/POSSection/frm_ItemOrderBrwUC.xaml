@@ -12,62 +12,47 @@
              xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800"   Loaded="UserControl_Loaded" >
-    <Grid Grid.Row="2" Margin="3">
+    <Grid Margin="3">
+        <Grid.Resources>
+            <Style TargetType="{x:Type dxg:GridColumnHeader}">
+                <Setter Property="Background" Value="#F1F5FB"/>
+                <Setter Property="BorderBrush" Value="#DCE3EE"/>
+                <Setter Property="MinHeight" Value="40"/>
+            </Style>
+        </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="9"/>
+            <RowDefinition Height="12"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <Grid Margin="0,9,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="2*"/>
-                <ColumnDefinition Width="7"/>
-            </Grid.ColumnDefinitions>
-            <TextBlock Text="Category Name" TextAlignment="Center" VerticalAlignment="Top" HorizontalAlignment="Left" TextWrapping="Wrap" x:Name="lbCategory"/>
-
-            <Grid Grid.Column="1" HorizontalAlignment="Right">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"></ColumnDefinition>
-                    <ColumnDefinition Width="7"></ColumnDefinition>
-                    <ColumnDefinition Width="Auto"></ColumnDefinition>
-                    <ColumnDefinition Width="7"></ColumnDefinition>
-                    <ColumnDefinition Width="Auto"></ColumnDefinition>
-                    <ColumnDefinition Width="7"></ColumnDefinition>
-                    <ColumnDefinition Width="Auto"></ColumnDefinition>
-                </Grid.ColumnDefinitions>
-                <Button Content="SET VISIBLE IN POS SCREEN" Height="35" Width="200" Grid.Column="0" x:Name="btnVisible"
-                        Style="{DynamicResource PurpleButtonStyle}" FontSize="10"/>
-
-                <TextBlock Grid.Column="2" Text="RE-ORDER ITEM" TextAlignment="Center" FontSize="10"/>
-                <Button Grid.Column="4"  x:Name="btnUP" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Left" Margin="8,0,0,0"
-                                Style="{DynamicResource UpDownButtonStyle}" Width="50" Height="35" Click="BtnUP_Click">
-                    <Image Source="{DynamicResource UpGold}" Width="25" Height="15"/>
+        <DockPanel Margin="4,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="SHOW ON TILL" Height="38" Width="140" x:Name="btnVisible" Style="{DynamicResource PurpleButtonStyle}" FontSize="13"/>
+                <Button x:Name="btnUP" Height="38" Width="146" Margin="8,0,0,0" Style="{DynamicResource CancelButtonStyle}" Click="BtnUP_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="MOVE UP" FontFamily="Segoe UI" FontSize="13" FontWeight="SemiBold" Foreground="#082F75" VerticalAlignment="Center"/>
+                        <Path Data="{DynamicResource ND.Icon.ChevronDown}" Style="{DynamicResource ND.IconPath}" Stroke="#082F75" StrokeThickness="2" Width="11" Height="11" Margin="9,0,0,0" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                            <Path.RenderTransform><RotateTransform Angle="180"/></Path.RenderTransform>
+                        </Path>
+                    </StackPanel>
                 </Button>
-
-                <Button Grid.Column="6" x:Name="btnDown" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
-                                Style="{DynamicResource UpDownButtonStyle}" Width="50" Height="35">
-                    <Image Source="{DynamicResource DownGold}" Width="25" Height="15"/>
+                <Button x:Name="btnDown" Height="38" Width="146" Margin="8,0,0,0" Style="{DynamicResource CancelButtonStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="MOVE DOWN" FontFamily="Segoe UI" FontSize="13" FontWeight="SemiBold" Foreground="#082F75" VerticalAlignment="Center"/>
+                        <Path Data="{DynamicResource ND.Icon.ChevronDown}" Style="{DynamicResource ND.IconPath}" Stroke="#082F75" StrokeThickness="2" Width="11" Height="11" Margin="9,0,0,0" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                        </Path>
+                    </StackPanel>
                 </Button>
-            </Grid>
-            
-           
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock Text="Category" FontFamily="Segoe UI" FontSize="12" Foreground="#6B7280"/>
+                <TextBlock Text="Category Name" x:Name="lbCategory" FontFamily="Segoe UI" FontSize="16" FontWeight="SemiBold" Foreground="#1F2937" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+        </DockPanel>
 
-            <Grid Grid.Column="4">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                
-                
-                
-            </Grid>
-        </Grid>
-
-        <dxg:GridControl Grid.Row="4" ShowBorder="False"  x:Name="grdCategory">
+        <dxg:GridControl Grid.Row="2" Margin="4,0,4,4" ShowBorder="False"  x:Name="grdCategory">
             <dxg:GridControl.View>
-                <dxg:TableView x:Name="gridView1" NavigationStyle="Cell" IncrementalSearchMode="Enabled" UseOnlyCurrentColumnInIncrementalSearch="True" IncrementalSearchClearDelay="3000" AllowPerPixelScrolling="True" ShowTotalSummary="False"  ShowFilterPanelMode="Never" AllowColumnFiltering="False"/>
+                <dxg:TableView x:Name="gridView1" NavigationStyle="Cell" AllowEditing="False" IncrementalSearchMode="Enabled" UseOnlyCurrentColumnInIncrementalSearch="True" IncrementalSearchClearDelay="3000" AllowPerPixelScrolling="True" ShowTotalSummary="False"  ShowFilterPanelMode="Never" AllowColumnFiltering="False"/>
             </dxg:GridControl.View>
             <dxg:GridColumn FieldName="ID" Header="ID" Width="*" x:Name="colID" Visible="False"/>
             <dxg:GridColumn FieldName="Image" Visible="False" VisibleIndex="-1" Width="*" AllowAutoFilter="False" Focusable="False">
@@ -76,12 +61,12 @@
                 </dxg:GridColumn.EditSettings>
             </dxg:GridColumn>
             <dxg:GridColumn FieldName="Description" Header="Item" Width="*"  x:Name="colDescription"/>
-            <dxg:GridColumn FieldName="POSDisplayOrder" Header="POS Display Order" Width="*"  x:Name="colDisplay" HorizontalHeaderContentAlignment="Right" AllowIncrementalSearch="False">
+            <dxg:GridColumn FieldName="POSDisplayOrder" Header="Display Order" Width="140"  x:Name="colDisplay" HorizontalHeaderContentAlignment="Center" AllowIncrementalSearch="False">
                 <dxg:GridColumn.EditSettings>
-                    <dxe:TextEditSettings DisplayFormat="N0" HorizontalContentAlignment="Right"></dxe:TextEditSettings>
+                    <dxe:TextEditSettings DisplayFormat="N0" HorizontalContentAlignment="Center"></dxe:TextEditSettings>
                 </dxg:GridColumn.EditSettings>
             </dxg:GridColumn>
-            <dxg:GridColumn FieldName="POSVisible" Header="Visible" Width="*"  x:Name="colVisible" AllowEditing="True" HorizontalHeaderContentAlignment="Center" AllowIncrementalSearch="False">
+            <dxg:GridColumn FieldName="POSVisible" Header="Shown on Till" Width="140"  x:Name="colVisible" AllowEditing="False" HorizontalHeaderContentAlignment="Center" AllowIncrementalSearch="False">
                 <dxg:GridColumn.EditSettings>
                     <dxe:TextEditSettings HorizontalContentAlignment="Center"></dxe:TextEditSettings>
                 </dxg:GridColumn.EditSettings>

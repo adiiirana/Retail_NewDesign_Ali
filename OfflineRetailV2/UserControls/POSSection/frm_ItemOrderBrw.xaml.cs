@@ -25,6 +25,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         public frm_ItemOrderBrw()
         {
             InitializeComponent();
+            Administrator.NdFormTable.Apply(frm_ItemOrderBrwUC.grdCategory);
             ModalWindow.CloseCommand = new CommandBase(OnCloseCOmmand);
         }
 
@@ -124,9 +125,9 @@ namespace OfflineRetailV2.UserControls.POSSection
 
             string getval = await GeneralFunctions.GetCellValue1(intRowID, frm_ItemOrderBrwUC.grdCategory, frm_ItemOrderBrwUC.colVisible);
             if (getval == "Yes")
-                frm_ItemOrderBrwUC.btnVisible.Content = "SET INVISIBLE IN POS SCREEN";
+                frm_ItemOrderBrwUC.btnVisible.Content = "HIDE ON TILL";
             else
-                frm_ItemOrderBrwUC.btnVisible.Content = "SET VISIBLE IN POS SCREEN";
+                frm_ItemOrderBrwUC.btnVisible.Content = "SHOW ON TILL";
         }
 
         async void SetVisibleClick(object sender, RoutedEventArgs e)
@@ -170,7 +171,7 @@ namespace OfflineRetailV2.UserControls.POSSection
         }
 
 
-        private void Window_Loaded(object sender, RoutedEventArgs e)
+        private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
             frm_ItemOrderBrwUC.btnVisible.Click += new RoutedEventHandler(SetVisibleClick);
             frm_ItemOrderBrwUC.btnUP.Click += new RoutedEventHandler(BtnUPClick);
@@ -178,6 +179,7 @@ namespace OfflineRetailV2.UserControls.POSSection
             frm_ItemOrderBrwUC.gridView1.FocusedRowChanged += GridView1_FocusedRowChanged;
             FetchData();
             EnableDisableButton();
+            await SetVisibleCaption();
         }
 
         

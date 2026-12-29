@@ -2085,6 +2085,9 @@
     <Compile Include="UserControls\Administrator\NdDashboardPage.cs" />
     <Compile Include="UserControls\Administrator\NdPickers.cs" />
     <Compile Include="UserControls\Administrator\NdSectionCards.cs" />
+    <Compile Include="UserControls\Administrator\NdTableFit.cs" />
+    <Compile Include="UserControls\Administrator\NdFormTable.cs" />
+    <Compile Include="UserControls\Administrator\NdEmptyTable.cs" />
     <Compile Include="UserControls\Administrator\NdListDecorator.cs" />
     <Compile Include="UserControls\Administrator\NdFormFlow.cs" />
     <Compile Include="UserControls\Administrator\frm_SMItemBrwUC.xaml.cs">
